@@ -1,0 +1,30 @@
+# Build output
+build/
+out/
+# Project-local toolchains and packages
+.deps/
+# IDE
+.vs/
+.idea/
+.vscode/
+# Compiled / generated
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+*.pdb
+*.ilk
+compile_commands.json
+# Runtime data
+Data/
+Databases/
+*.db
+*.db-wal
+*.db-shm
+# OS noise
+Thumbs.db
+.DS_Store
+dist/
+aqtinstall.log

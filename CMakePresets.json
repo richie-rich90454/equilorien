@@ -1,0 +1,41 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 24, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "mingw-debug",
+      "displayName": "MinGW Qt 6.8 Debug",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/mingw-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_CXX_COMPILER": "${sourceDir}/.deps/Qt/Tools/mingw1310_64/bin/g++.exe",
+        "CMAKE_C_COMPILER": "${sourceDir}/.deps/Qt/Tools/mingw1310_64/bin/gcc.exe",
+        "CMAKE_PREFIX_PATH": "${sourceDir}/.deps/Qt/6.8.3/mingw_64"
+      },
+      "environment": {
+        "PATH": "${sourceDir}/.deps/Qt/Tools/mingw1310_64/bin;${sourceDir}/.deps/Qt/6.8.3/mingw_64/bin;$penv{PATH}"
+      }
+    },
+    {
+      "name": "mingw-release",
+      "displayName": "MinGW Qt 6.8 Release",
+      "inherits": "mingw-debug",
+      "binaryDir": "${sourceDir}/build/mingw-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "mingw-debug", "configurePreset": "mingw-debug" },
+    { "name": "mingw-release", "configurePreset": "mingw-release" }
+  ],
+  "testPresets": [
+    {
+      "name": "mingw-debug",
+      "configurePreset": "mingw-debug",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
