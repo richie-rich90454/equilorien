@@ -1,0 +1,3 @@
+add_executable(equilorien_application_tests main.cpp)
+target_link_libraries(equilorien_application_tests PRIVATE equilorien_application equilorien_test_support)
+add_test(NAME application COMMAND equilorien_application_tests)
