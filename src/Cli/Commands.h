@@ -1,0 +1,21 @@
+#pragma once
+
+#include <ostream>
+#include <string>
+#include <vector>
+
+namespace equilorien::cli {
+
+void printUsage(std::ostream& out);
+
+int runValidateDatabase(const std::vector<std::string>& args);
+int runEvaluateScenario(const std::vector<std::string>& args);
+int runValidatePlan(const std::vector<std::string>& args);
+int runBenchmark(const std::vector<std::string>& args);
+int runInspectProfile(const std::vector<std::string>& args);
+int runListPresets(const std::vector<std::string>& args);
+int runCreateDatabase(const std::vector<std::string>& args);
+int runImportIcs(const std::vector<std::string>& args);
+int runExportIcs(const std::vector<std::string>& args);
+
+} // namespace equilorien::cli
