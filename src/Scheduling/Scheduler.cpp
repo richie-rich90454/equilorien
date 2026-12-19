@@ -1,0 +1,626 @@
+#include "Scheduling/Scheduler.h"
+
+#include <algorithm>
+#include <chrono>
+#include <cstddef>
+#include <functional>
+#include <map>
+#include <optional>
+#include <queue>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace equilorien::scheduling {
+
+namespace {
+
+using core::Duration;
+
+Instant later(Instant a, Instant b)
+{
+    return a < b ? b : a;
+}
+
+Instant earlier(Instant a, Instant b)
+{
+    return a < b ? a : b;
+}
+
+double minutesBetween(Instant from, Instant to)
+{
+    return static_cast<double>(std::chrono::duration_cast<std::chrono::seconds>(to - from).count()) / 60.0;
+}
+
+struct PlacementContext {
+    explicit PlacementContext(const SchedulingInput& schedulingInput) : input(schedulingInput) {}
+
+    const SchedulingInput& input;
+    TimeWindowSet free;
+    TimeWindowSet hardProtected;
+    std::map<std::string, std::vector<Interval>> participantBusy;
+    std::map<std::string, std::vector<Interval>> resourceBusy;
+    std::map<std::string, TimeWindowSet> resourceAvailability;
+    std::map<std::string, const Resource*> resources;
+};
+
+// Chooses the next session length: at most the maximum, and never leaves a
+// remainder smaller than the minimum unless that remainder is the whole work.
+Duration chooseSessionLength(const Activity& activity, Duration remaining)
+{
+    if (activity.contiguousOnly || activity.maxSessionLength.isZero()
+        || activity.maxSessionLength >= remaining) {
+        return remaining;
+    }
+    Duration length = activity.maxSessionLength;
+    const Duration leftover = remaining - length;
+    if (leftover > Duration::zero() && leftover < activity.minSessionLength
+        && remaining > activity.minSessionLength) {
+        length = remaining - activity.minSessionLength;
+    }
+    return length > Duration::zero() ? length : remaining;
+}
+
+std::optional<Interval> findSlot(PlacementContext& context,
+                                const Activity& activity,
+                                Duration length,
+                                Instant notBefore,
+                                Instant notAfter)
+{
+    if (length <= Duration::zero()) {
+        return Interval(notBefore, notBefore);
+    }
+    const Duration before = activity.setupBuffer + activity.travelBuffer;
+    const Duration after = activity.transitionBuffer;
+
+    for (const auto& window : context.free.intervals()) {
+        Instant start = later(window.begin(), notBefore);
+        while (true) {
+            if (start + length.value() > window.end() || start + length.value() > notAfter) {
+                break;
+            }
+            const Interval candidate(start, start + length.value());
+            const Interval reserved(start - before.value(), start + length.value() + after.value());
+
+            std::optional<Interval> blocker;
+            for (const auto& participant : activity.participantIds) {
+                const auto it = context.participantBusy.find(participant);
+                if (it == context.participantBusy.end()) {
+                    continue;
+                }
+                for (const auto& busy : it->second) {
+                    if (busy.overlaps(reserved)) {
+                        blocker = busy;
+                        break;
+                    }
+                }
+                if (blocker) {
+                    break;
+                }
+            }
+            if (!blocker) {
+                for (const auto& protectedWindow : context.hardProtected.intervals()) {
+                    if (protectedWindow.overlaps(reserved)) {
+                        blocker = protectedWindow;
+                        break;
+                    }
+                }
+            }
+            if (blocker) {
+                const Instant next = blocker->end() + before.value();
+                if (next <= start) {
+                    break;
+                }
+                start = next;
+                continue;
+            }
+
+            bool retry = false;
+            Instant retryAt = start;
+            for (const auto& resourceId : activity.requiredResourceIds) {
+                const auto resourceIt = context.resources.find(resourceId);
+                if (resourceIt == context.resources.end()) {
+                    continue;
+                }
+                const Resource& resource = *resourceIt->second;
+
+                const auto availabilityIt = context.resourceAvailability.find(resourceId);
+                if (availabilityIt != context.resourceAvailability.end()
+                    && !availabilityIt->second.contains(candidate)) {
+                    const auto fit = availabilityIt->second.earliestFit(length, start);
+                    if (!fit) {
+                        retry = true;
+                        retryAt = window.end();
+                        break;
+                    }
+                    if (*fit > start) {
+                        retry = true;
+                        retryAt = *fit;
+                    }
+                }
+
+                int overlapping = 0;
+                Instant blockerEnd = start;
+                const auto busyIt = context.resourceBusy.find(resourceId);
+                if (busyIt != context.resourceBusy.end()) {
+                    for (const auto& busy : busyIt->second) {
+                        if (busy.overlaps(candidate)) {
+                            ++overlapping;
+                            blockerEnd = later(blockerEnd, busy.end());
+                        }
+                    }
+                }
+                if (overlapping >= resource.capacity) {
+                    retry = true;
+                    retryAt = later(retryAt, blockerEnd);
+                }
+            }
+            if (retry) {
+                if (retryAt <= start) {
+                    break;
+                }
+                start = retryAt;
+                continue;
+            }
+            return candidate;
+        }
+    }
+    return std::nullopt;
+}
+
+// A proof that the activity cannot fit even in an otherwise empty schedule.
+bool provenInfeasible(const TimeWindowSet& free,
+                      const Activity& activity,
+                      Duration remaining,
+                      Instant earliest,
+                      Instant horizonEnd)
+{
+    if (remaining <= Duration::zero()) {
+        return false;
+    }
+    const Instant limit = earlier(activity.deadline.value_or(horizonEnd), horizonEnd);
+    if (limit <= earliest) {
+        return true;
+    }
+    const TimeWindowSet window = free.clippedTo(Interval(earliest, limit));
+    if (activity.contiguousOnly) {
+        Duration longest;
+        for (const auto& interval : window.intervals()) {
+            longest = interval.duration() > longest ? interval.duration() : longest;
+        }
+        return longest < remaining;
+    }
+    return window.totalDuration() < remaining;
+}
+
+} // namespace
+
+core::Result<std::vector<std::string>> topologicalOrder(
+    const std::vector<Activity>& activities,
+    const std::vector<ActivityDependency>& dependencies)
+{
+    const std::size_t count = activities.size();
+    std::map<std::string, std::size_t> index;
+    for (std::size_t i = 0; i < count; ++i) {
+        if (!index.emplace(activities[i].id, i).second) {
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   "duplicate activity id '" + activities[i].id + "'",
+                                   "scheduling");
+        }
+    }
+
+    std::vector<std::size_t> indegree(count, 0);
+    std::vector<std::vector<std::size_t>> adjacency(count);
+    for (const auto& dependency : dependencies) {
+        const auto from = index.find(dependency.prerequisiteId);
+        const auto to = index.find(dependency.dependentId);
+        if (from == index.end() || to == index.end()) {
+            const std::string& missing =
+                from == index.end() ? dependency.prerequisiteId : dependency.dependentId;
+            return core::makeError(core::ErrorCode::NotFound,
+                                   "dependency references unknown activity '" + missing + "'",
+                                   "scheduling");
+        }
+        adjacency[from->second].push_back(to->second);
+        ++indegree[to->second];
+    }
+
+    std::priority_queue<std::size_t, std::vector<std::size_t>, std::greater<>> ready;
+    for (std::size_t i = 0; i < count; ++i) {
+        if (indegree[i] == 0) {
+            ready.push(i);
+        }
+    }
+
+    std::vector<std::string> order;
+    order.reserve(count);
+    while (!ready.empty()) {
+        const std::size_t current = ready.top();
+        ready.pop();
+        order.push_back(activities[current].id);
+        for (const std::size_t next : adjacency[current]) {
+            if (--indegree[next] == 0) {
+                ready.push(next);
+            }
+        }
+    }
+    if (order.size() != count) {
+        return core::makeError(core::ErrorCode::Conflict,
+                               "dependency cycle detected among activities",
+                               "scheduling");
+    }
+    return order;
+}
+
+TimeWindowSet freeWindows(const SchedulingInput& input)
+{
+    TimeWindowSet availability({input.horizon});
+    if (!input.availabilityWindows.empty()) {
+        availability = TimeWindowSet(input.availabilityWindows).clippedTo(input.horizon);
+    }
+
+    std::vector<Interval> busy;
+    busy.reserve(input.fixedEvents.size() + input.lockedEntries.size() + input.protectedWindows.size());
+    for (const auto& event : input.fixedEvents) {
+        busy.push_back(event.interval);
+    }
+    for (const auto& locked : input.lockedEntries) {
+        busy.push_back(locked.interval);
+    }
+    for (const auto& protectedWindow : input.protectedWindows) {
+        if (protectedWindow.hard) {
+            busy.push_back(protectedWindow.interval);
+        }
+    }
+    return computeFreeWindows(availability, busy, input.minimumWindowLength);
+}
+
+core::Result<Plan> buildSchedule(const SchedulingInput& input)
+{
+    if (input.horizon.isUnbounded() || input.horizon.isEmpty()) {
+        return core::makeError(core::ErrorCode::InvalidArgument, "scheduling horizon must be a bounded interval", "scheduling");
+    }
+
+    for (const auto& constraint : input.constraints) {
+        if (constraint.strength != ConstraintStrength::Hard
+            || constraint.behavior != UnsatisfiedBehavior::Reject) {
+            continue;
+        }
+        if (constraint.kind == ConstraintKind::Custom
+            || constraint.kind == ConstraintKind::ParticipantAvailability) {
+            return core::makeError(core::ErrorCode::Unsupported,
+                                   std::string("hard constraint '") + constraint.id + "' of kind '"
+                                       + toString(constraint.kind)
+                                       + "' cannot be enforced by the constructive scheduler",
+                                   "scheduling");
+        }
+    }
+
+    auto order = topologicalOrder(input.activities, input.dependencies);
+    if (!order) {
+        return order.error();
+    }
+
+    PlacementContext context(input);
+    context.free = freeWindows(input);
+    for (const auto& protectedWindow : input.protectedWindows) {
+        if (protectedWindow.hard) {
+            context.hardProtected.add(protectedWindow.interval);
+        }
+    }
+    for (const auto& resource : input.resources) {
+        if (!context.resources.emplace(resource.id, &resource).second) {
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   "duplicate resource id '" + resource.id + "'",
+                                   "scheduling");
+        }
+        if (!resource.availability.empty()) {
+            context.resourceAvailability.emplace(resource.id, TimeWindowSet(resource.availability));
+        }
+    }
+
+    std::map<std::string, const Activity*> activities;
+    for (const auto& activity : input.activities) {
+        activities.emplace(activity.id, &activity);
+        for (const auto& resourceId : activity.requiredResourceIds) {
+            if (context.resources.find(resourceId) == context.resources.end()) {
+                return core::makeError(core::ErrorCode::NotFound,
+                                       "activity '" + activity.id + "' requires unknown resource '"
+                                           + resourceId + "'",
+                                       "scheduling");
+            }
+        }
+    }
+
+    for (const auto& event : input.fixedEvents) {
+        for (const auto& participant : event.participantIds) {
+            context.participantBusy[participant].push_back(event.interval);
+        }
+    }
+    for (const auto& locked : input.lockedEntries) {
+        for (const auto& participant : locked.participantIds) {
+            context.participantBusy[participant].push_back(locked.interval);
+        }
+        for (const auto& resourceId : locked.resourceIds) {
+            context.resourceBusy[resourceId].push_back(locked.interval);
+        }
+    }
+
+    std::map<std::string, Duration> lockedEffort;
+    std::map<std::string, Instant> activityEnd;
+    std::map<std::string, Instant> activityStart;
+    for (const auto& locked : input.lockedEntries) {
+        if (locked.activityId.empty()) {
+            continue;
+        }
+        lockedEffort[locked.activityId] += locked.interval.duration();
+        activityEnd[locked.activityId] = later(activityEnd[locked.activityId], locked.interval.end());
+        const auto startIt = activityStart.find(locked.activityId);
+        if (startIt == activityStart.end()) {
+            activityStart[locked.activityId] = locked.interval.begin();
+        } else {
+            startIt->second = earlier(startIt->second, locked.interval.begin());
+        }
+    }
+
+    Plan plan;
+    std::set<std::string> incomplete;
+    std::map<std::string, Duration> remainingAfter;
+
+    for (const auto& activityId : order.value()) {
+        const Activity& activity = *activities.at(activityId);
+
+        Duration remaining = activity.remainingEffort;
+        const auto lockedIt = lockedEffort.find(activityId);
+        if (lockedIt != lockedEffort.end()) {
+            remaining = remaining - lockedIt->second;
+        }
+        if (remaining.isNegative()) {
+            remaining = Duration::zero();
+        }
+
+        bool blockedByPrerequisite = false;
+        Instant earliestBound = activity.earliestStart.value_or(input.horizon.begin());
+        std::string blockingPrerequisite;
+        for (const auto& dependency : input.dependencies) {
+            if (dependency.dependentId != activityId) {
+                continue;
+            }
+            const auto endIt = activityEnd.find(dependency.prerequisiteId);
+            const bool scheduled = endIt != activityEnd.end()
+                || remainingAfter[dependency.prerequisiteId] <= Duration::zero();
+            if (dependency.hard && incomplete.count(dependency.prerequisiteId) != 0) {
+                blockedByPrerequisite = true;
+                blockingPrerequisite = dependency.prerequisiteId;
+                break;
+            }
+            if (!dependency.hard || !scheduled) {
+                continue;
+            }
+            Instant bound = input.horizon.begin();
+            if (dependency.kind == DependencyKind::FinishToStart) {
+                bound = endIt != activityEnd.end() ? endIt->second : input.horizon.begin();
+            } else {
+                const auto startIt = activityStart.find(dependency.prerequisiteId);
+                bound = startIt != activityStart.end() ? startIt->second : input.horizon.begin();
+            }
+            earliestBound = later(earliestBound, bound + dependency.minimumLag.value());
+        }
+
+        if (blockedByPrerequisite) {
+            incomplete.insert(activityId);
+            remainingAfter[activityId] = remaining;
+            plan.unallocated.push_back(UnallocatedActivity{
+                activityId, remaining, "hard prerequisite '" + blockingPrerequisite + "' incomplete"});
+            continue;
+        }
+
+        const Instant notAfter = earlier(activity.deadline.value_or(input.horizon.end()), input.horizon.end());
+        std::size_t sessionIndex = 0;
+        while (remaining > Duration::zero()) {
+            Duration length = chooseSessionLength(activity, remaining);
+            auto slot = findSlot(context, activity, length, earliestBound, notAfter);
+            if (!slot && !activity.contiguousOnly) {
+                const Duration fallback = std::min(remaining, activity.minSessionLength);
+                if (fallback > Duration::zero() && fallback < length) {
+                    length = fallback;
+                    slot = findSlot(context, activity, length, earliestBound, notAfter);
+                }
+            }
+            if (!slot) {
+                break;
+            }
+
+            PlanSession session;
+            session.id = activity.id + "#" + std::to_string(sessionIndex++);
+            session.activityId = activity.id;
+            session.interval = *slot;
+            session.resourceIds = activity.requiredResourceIds;
+            session.participantIds = activity.participantIds;
+            session.effort = slot->duration();
+            plan.sessions.push_back(session);
+
+            const Duration before = activity.setupBuffer + activity.travelBuffer;
+            const Interval reserved(slot->begin() - before.value(), slot->end() + activity.transitionBuffer.value());
+            for (const auto& participant : activity.participantIds) {
+                context.participantBusy[participant].push_back(reserved);
+            }
+            for (const auto& resourceId : activity.requiredResourceIds) {
+                context.resourceBusy[resourceId].push_back(*slot);
+            }
+
+            activityEnd[activity.id] = later(activityEnd[activity.id], slot->end());
+            const auto startIt = activityStart.find(activity.id);
+            if (startIt == activityStart.end()) {
+                activityStart[activity.id] = slot->begin();
+            } else {
+                startIt->second = earlier(startIt->second, slot->begin());
+            }
+
+            remaining -= session.effort;
+            earliestBound = later(earliestBound, slot->end());
+            if (activity.contiguousOnly) {
+                break;
+            }
+        }
+
+        remainingAfter[activity.id] = remaining;
+        if (remaining > Duration::zero()) {
+            incomplete.insert(activityId);
+            std::string reason = "no feasible window";
+            if (activity.deadline && *activity.deadline <= earliestBound) {
+                reason = "deadline before earliest start";
+            }
+            plan.unallocated.push_back(UnallocatedActivity{activityId, remaining, reason});
+        }
+    }
+
+    bool anyProven = false;
+    bool anyUnallocated = false;
+    for (const auto& unallocated : plan.unallocated) {
+        anyUnallocated = true;
+        const Activity& activity = *activities.at(unallocated.activityId);
+        Instant earliest = activity.earliestStart.value_or(input.horizon.begin());
+        if (provenInfeasible(context.free, activity, unallocated.remaining, earliest, input.horizon.end())) {
+            anyProven = true;
+        }
+    }
+
+    if (!anyUnallocated) {
+        plan.status = core::SolverStatus::FeasibleHeuristic;
+    } else {
+        plan.status = anyProven ? core::SolverStatus::Infeasible : core::SolverStatus::NoFeasibleWithinLimit;
+    }
+    plan.softCost = evaluatePlanCost(input, plan);
+    return plan;
+}
+
+double evaluatePlanCost(const SchedulingInput& input, const Plan& plan)
+{
+    double cost = 0.0;
+
+    const auto activityById = [&input](const std::string& id) -> const Activity* {
+        for (const auto& activity : input.activities) {
+            if (activity.id == id) {
+                return &activity;
+            }
+        }
+        return nullptr;
+    };
+    const auto protectedById = [&input](const std::string& id) -> const ProtectedWindow* {
+        for (const auto& window : input.protectedWindows) {
+            if (window.id == id) {
+                return &window;
+            }
+        }
+        return nullptr;
+    };
+    const auto lastEnd = [&input, &plan](const std::string& activityId) -> std::optional<Instant> {
+        std::optional<Instant> end;
+        for (const auto& session : plan.sessions) {
+            if (session.activityId == activityId && (!end || session.interval.end() > *end)) {
+                end = session.interval.end();
+            }
+        }
+        for (const auto& locked : input.lockedEntries) {
+            if (locked.activityId == activityId && (!end || locked.interval.end() > *end)) {
+                end = locked.interval.end();
+            }
+        }
+        return end;
+    };
+
+    for (const auto& constraint : input.constraints) {
+        if (constraint.strength != ConstraintStrength::Soft) {
+            continue;
+        }
+        const double penalty = constraint.penalty > 0.0 ? constraint.penalty : 1.0;
+        switch (constraint.kind) {
+        case ConstraintKind::Deadline: {
+            for (const auto& entity : constraint.affectedEntityIds) {
+                const Activity* activity = activityById(entity);
+                if (!activity || !activity->deadline) {
+                    continue;
+                }
+                const auto end = lastEnd(entity);
+                if (end && *end > *activity->deadline) {
+                    cost += minutesBetween(*activity->deadline, *end) * penalty;
+                }
+            }
+            break;
+        }
+        case ConstraintKind::ProtectedTime: {
+            for (const auto& entity : constraint.affectedEntityIds) {
+                const ProtectedWindow* window = protectedById(entity);
+                if (!window) {
+                    continue;
+                }
+                for (const auto& session : plan.sessions) {
+                    if (const auto overlap = session.interval.intersection(window->interval)) {
+                        cost += static_cast<double>(overlap->duration().seconds()) / 60.0 * penalty;
+                    }
+                }
+            }
+            break;
+        }
+        case ConstraintKind::MaxSessionLength: {
+            double maxMinutes = 0.0;
+            const auto parameter = constraint.parameters.find("maxMinutes");
+            if (parameter != constraint.parameters.end()) {
+                try {
+                    maxMinutes = std::stod(parameter->second);
+                } catch (...) {
+                    maxMinutes = 0.0;
+                }
+            }
+            for (const auto& entity : constraint.affectedEntityIds) {
+                const Activity* activity = activityById(entity);
+                if (!activity) {
+                    continue;
+                }
+                if (maxMinutes <= 0.0) {
+                    maxMinutes = activity->maxSessionLength.minutes();
+                }
+                if (maxMinutes <= 0.0) {
+                    continue;
+                }
+                for (const auto& session : plan.sessions) {
+                    if (session.activityId != entity) {
+                        continue;
+                    }
+                    const double excess = session.effort.minutes() - maxMinutes;
+                    if (excess > 0.0) {
+                        cost += excess * penalty;
+                    }
+                }
+            }
+            break;
+        }
+        case ConstraintKind::Custom: {
+            const auto start = constraint.parameters.find("windowStartEpochSeconds");
+            const auto end = constraint.parameters.find("windowEndEpochSeconds");
+            if (start == constraint.parameters.end() || end == constraint.parameters.end()) {
+                break;
+            }
+            try {
+                const Interval window(Instant(std::chrono::seconds(std::stoll(start->second))),
+                                      Instant(std::chrono::seconds(std::stoll(end->second))));
+                for (const auto& session : plan.sessions) {
+                    if (const auto overlap = session.interval.intersection(window)) {
+                        cost += static_cast<double>(overlap->duration().seconds()) / 60.0 * penalty;
+                    }
+                }
+            } catch (...) {
+                break;
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+    return cost;
+}
+
+} // namespace equilorien::scheduling
