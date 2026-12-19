@@ -1,0 +1,15 @@
+# Built when the desktop module is configured standalone, or when the root
+# project adds this directory after src/Desktop (equilorien_ui then exists).
+if(TARGET equilorien_ui)
+    find_package(Qt6 QUIET COMPONENTS Test)
+    if(Qt6_FOUND)
+        add_executable(desktop_smoke tst_desktop_smoke.cpp)
+        target_link_libraries(desktop_smoke PRIVATE equilorien_ui Qt6::Test)
+        set_target_properties(desktop_smoke PROPERTIES
+            AUTOMOC ON
+            CXX_STANDARD 20
+            CXX_STANDARD_REQUIRED ON
+        )
+        add_test(NAME desktop_smoke COMMAND desktop_smoke -platform offscreen)
+    endif()
+endif()
