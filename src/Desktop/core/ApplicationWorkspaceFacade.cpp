@@ -1,0 +1,1051 @@
+#include "core/ApplicationWorkspaceFacade.h"
+
+#include "Academics/Grading.h"
+#include "Application/Workspace.h"
+#include "Coordination/Ingestion.h"
+#include "Core/Time.h"
+#include "Insights/CalibrationProposal.h"
+#include "Persistence/Database.h"
+#include "Responsibilities/Responsibility.h"
+
+#include <QByteArray>
+#include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
+#include <QFileInfo>
+#include <QTime>
+#include <QTimeZone>
+
+#include <algorithm>
+#include <chrono>
+#include <map>
+#include <utility>
+
+namespace equilorien::desktop {
+
+namespace {
+
+using responsibilities::LifecycleState;
+
+QString translated(const char *text)
+{
+    // Same context as the responsibilities page so filter values match exactly.
+    return QCoreApplication::translate("ResponsibilitiesPage", text);
+}
+
+core::Instant instantAtEndOfDay(const QDate &date)
+{
+    const QDateTime dateTime(date, QTime(23, 59, 0));
+    return core::Instant(std::chrono::seconds(dateTime.toSecsSinceEpoch()));
+}
+
+core::Instant instantAtStartOfDay(const QDate &date)
+{
+    const QDateTime dateTime(date, QTime(0, 0, 0));
+    return core::Instant(std::chrono::seconds(dateTime.toSecsSinceEpoch()));
+}
+
+QDate dateOf(const std::optional<core::Instant> &instant)
+{
+    if (!instant) {
+        return {};
+    }
+    return QDateTime::fromSecsSinceEpoch(instant->time_since_epoch().count()).date();
+}
+
+// The responsibilities page currently exposes four status labels. Domain
+// states are mapped onto them without claiming more precision than the UI has.
+QString displayStatus(LifecycleState state)
+{
+    switch (state) {
+    case LifecycleState::Inbox:
+    case LifecycleState::Active:
+    case LifecycleState::Planned:
+        return translated("Not started");
+    case LifecycleState::InProgress:
+    case LifecycleState::Paused:
+    case LifecycleState::AwaitingOther:
+    case LifecycleState::Submitted:
+    case LifecycleState::AwaitingEvaluation:
+        return translated("In progress");
+    case LifecycleState::Blocked:
+        return translated("Blocked");
+    case LifecycleState::Completed:
+    case LifecycleState::Cancelled:
+    case LifecycleState::Expired:
+    case LifecycleState::Archived:
+        return translated("Done");
+    }
+    return translated("Not started");
+}
+
+LifecycleState domainStatus(const QString &text)
+{
+    if (text == translated("Not started")) {
+        return LifecycleState::Inbox;
+    }
+    if (text == translated("In progress")) {
+        return LifecycleState::InProgress;
+    }
+    if (text == translated("Blocked")) {
+        return LifecycleState::Blocked;
+    }
+    if (text == translated("Done")) {
+        return LifecycleState::Completed;
+    }
+    return LifecycleState::Inbox;
+}
+
+QString errorText(const core::Error &error)
+{
+    return QString::fromStdString(error.describe());
+}
+
+int minutesBetween(const core::Instant &from, const core::Instant &to)
+{
+    const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(to - from).count();
+    return static_cast<int>(std::max<std::int64_t>(0, seconds / 60));
+}
+
+core::Instant nowInstant()
+{
+    return core::Instant(std::chrono::duration_cast<std::chrono::seconds>(
+        std::chrono::system_clock::now().time_since_epoch()));
+}
+
+core::LocalDate localDateOf(const QDate &date)
+{
+    return core::LocalDate{date.year(), date.month(), date.day()};
+}
+
+QString text(const std::string &value)
+{
+    return QString::fromStdString(value);
+}
+
+// Bridges the platform time-zone database to the domain converter using Qt.
+class QtTimeZoneConverter final : public core::TimeZoneConverter {
+public:
+    std::optional<core::Instant> toInstant(const core::ZonedDateTime &local) const override
+    {
+        const QTimeZone zone(QByteArray::fromStdString(local.timeZoneId));
+        if (!zone.isValid()) {
+            return std::nullopt;
+        }
+        const QDateTime dateTime(
+            QDate(local.date.year, local.date.month, local.date.day),
+            QTime(local.time.hour, local.time.minute, local.time.second),
+            zone);
+        if (!dateTime.isValid()) {
+            return std::nullopt;
+        }
+        return core::Instant(std::chrono::seconds(dateTime.toSecsSinceEpoch()));
+    }
+
+    core::ZonedDateTime toLocal(core::Instant instant, const std::string &timeZoneId) const override
+    {
+        QTimeZone zone(QByteArray::fromStdString(timeZoneId));
+        if (!zone.isValid()) {
+            zone = QTimeZone::UTC;
+        }
+        const QDateTime dateTime = QDateTime::fromSecsSinceEpoch(instant.time_since_epoch().count(), zone);
+        return core::ZonedDateTime{
+            core::LocalDate{dateTime.date().year(), dateTime.date().month(), dateTime.date().day()},
+            core::LocalTime{dateTime.time().hour(), dateTime.time().minute(), dateTime.time().second()},
+            timeZoneId};
+    }
+
+    bool isValidZone(const std::string &timeZoneId) const override
+    {
+        return QTimeZone(QByteArray::fromStdString(timeZoneId)).isValid();
+    }
+};
+
+insights::ProposalState proposalStateFrom(const std::string &status)
+{
+    using insights::ProposalState;
+    if (status == "accepted") {
+        return ProposalState::Accepted;
+    }
+    if (status == "rejected") {
+        return ProposalState::Rejected;
+    }
+    if (status == "modified") {
+        return ProposalState::Modified;
+    }
+    if (status == "reset") {
+        return ProposalState::Reset;
+    }
+    // "proposed" and "submitted" are the same open state.
+    return ProposalState::Submitted;
+}
+
+double proposalMultiplierFrom(const std::string &payload)
+{
+    bool ok = false;
+    const double value = QString::fromStdString(payload).trimmed().toDouble(&ok);
+    return ok && value > 0.0 ? value : 1.0;
+}
+
+// Applies the Insights proposal state machine and stores the resulting state.
+QString transitionCalibration(
+    application::Workspace &workspace,
+    const QString &id,
+    const char *action,
+    double multiplier = 0.0)
+{
+    const auto loaded = workspace.calibrationProposal(id.toStdString());
+    if (!loaded) {
+        return errorText(loaded.error());
+    }
+    if (!loaded.value()) {
+        return QObject::tr("The calibration proposal no longer exists.");
+    }
+    persistence::CalibrationProposalRecord record = loaded.value().value();
+
+    insights::CalibrationProposal proposal;
+    proposal.id = record.id;
+    proposal.targetModel = record.calibrationModelId;
+    proposal.rationale = record.rationale;
+    proposal.suggestedMultiplier = proposalMultiplierFrom(record.payload);
+    proposal.state = proposalStateFrom(record.status);
+
+    const core::Instant at = nowInstant();
+    const std::string name(action);
+    core::Result<insights::CalibrationProposal> transitioned = insights::resetProposal(proposal, at);
+    if (name == "accept") {
+        transitioned = insights::acceptProposal(proposal, at);
+    } else if (name == "reject") {
+        transitioned = insights::rejectProposal(proposal, at);
+    } else if (name == "modify") {
+        transitioned = insights::modifyProposal(proposal, multiplier, at);
+    } else if (name == "reset") {
+        transitioned = insights::resetProposal(proposal, at);
+    } else {
+        return QObject::tr("Unknown calibration action.");
+    }
+    if (!transitioned) {
+        return errorText(transitioned.error());
+    }
+
+    record.status = insights::toString(transitioned.value().state);
+    if (transitioned.value().modifiedMultiplier) {
+        record.payload = QString::number(*transitioned.value().modifiedMultiplier, 'g', 12).toStdString();
+    }
+    const auto stored = workspace.updateCalibrationProposal(record);
+    if (!stored) {
+        return errorText(stored.error());
+    }
+    return {};
+}
+
+} // namespace
+
+ApplicationWorkspaceFacade::ApplicationWorkspaceFacade() = default;
+ApplicationWorkspaceFacade::~ApplicationWorkspaceFacade() = default;
+
+QString ApplicationWorkspaceFacade::openOrCreate(const QString &path)
+{
+    if (path.trimmed().isEmpty()) {
+        return QObject::tr("No database path was given.");
+    }
+    auto opened = QFileInfo::exists(path)
+        ? application::Workspace::open(path.toStdString())
+        : application::Workspace::createNew(path.toStdString());
+    if (!opened) {
+        return errorText(opened.error());
+    }
+    m_workspace = opened.take();
+    m_activeSessionId.clear();
+    m_activeSessionStartedAt = QDateTime();
+    // Recover a session left open by an earlier run instead of pretending none exists.
+    if (auto open = m_workspace->openActualSession(); open && open.value()) {
+        m_activeSessionId = QString::fromStdString(open.value()->id);
+        m_activeSessionStartedAt = QDateTime::fromSecsSinceEpoch(open.value()->startedAt.time_since_epoch().count());
+    }
+    return {};
+}
+
+bool ApplicationWorkspaceFacade::hasWorkspace() const
+{
+    return m_workspace != nullptr;
+}
+
+WorkspaceStatus ApplicationWorkspaceFacade::status() const
+{
+    WorkspaceStatus result;
+    if (!m_workspace) {
+        return result;
+    }
+    result.isOpen = true;
+    result.location = QString::fromStdString(m_workspace->info().path);
+    result.name = QFileInfo(result.location).completeBaseName();
+    return result;
+}
+
+bool ApplicationWorkspaceFacade::canEdit() const
+{
+    return m_workspace != nullptr && !m_workspace->readOnly();
+}
+
+QList<ScheduleEntry> ApplicationWorkspaceFacade::schedule(const QDate &from, const QDate &to) const
+{
+    QList<ScheduleEntry> entries;
+    if (!m_workspace || !from.isValid() || !to.isValid() || from > to) {
+        return entries;
+    }
+    const auto events = m_workspace->listEvents(instantAtStartOfDay(from), instantAtStartOfDay(to.addDays(1)));
+    if (!events) {
+        return entries;
+    }
+    for (const auto &event : events.value()) {
+        const QDateTime startsAt = QDateTime::fromSecsSinceEpoch(event.startsAt.time_since_epoch().count());
+        ScheduleEntry entry;
+        entry.id = QString::fromStdString(event.id);
+        entry.title = QString::fromStdString(event.title);
+        entry.date = startsAt.date();
+        entry.start = event.allDay ? QTime() : startsAt.time();
+        entry.durationMinutes = minutesBetween(event.startsAt, event.endsAt);
+        entry.kind = event.allDay ? QStringLiteral("all-day") : QStringLiteral("event");
+        entries.push_back(entry);
+    }
+
+    const core::Instant begin = instantAtStartOfDay(from);
+    const core::Instant end = instantAtStartOfDay(to.addDays(1));
+    std::map<std::string, std::string> responsibilityTitles;
+    if (const auto responsibilities = m_workspace->listResponsibilities(10000); responsibilities) {
+        for (const auto &responsibility : responsibilities.value()) {
+            responsibilityTitles[responsibility.id.value()] = responsibility.title;
+        }
+    }
+    auto titleOf = [&responsibilityTitles](const std::string &id) {
+        const auto found = responsibilityTitles.find(id);
+        return found == responsibilityTitles.end() ? QString::fromStdString(id)
+                                                    : QString::fromStdString(found->second);
+    };
+
+    if (const auto planned = m_workspace->listPlannedSessions(begin, end); planned) {
+        for (const auto &session : planned.value()) {
+            const QDateTime startsAt = QDateTime::fromSecsSinceEpoch(session.startsAt.time_since_epoch().count());
+            ScheduleEntry entry;
+            entry.id = QString::fromStdString(session.id);
+            entry.title = titleOf(session.responsibilityId);
+            entry.date = startsAt.date();
+            entry.start = startsAt.time();
+            entry.durationMinutes = session.plannedMinutes > 0
+                ? static_cast<int>(session.plannedMinutes)
+                : minutesBetween(session.startsAt, session.endsAt);
+            entry.kind = QStringLiteral("planned session");
+            entries.push_back(entry);
+        }
+    }
+    if (const auto actual = m_workspace->listActualSessions(begin, end); actual) {
+        for (const auto &session : actual.value()) {
+            const QDateTime startedAt = QDateTime::fromSecsSinceEpoch(session.startedAt.time_since_epoch().count());
+            ScheduleEntry entry;
+            entry.id = QString::fromStdString(session.id);
+            entry.title = titleOf(session.responsibilityId);
+            entry.date = startedAt.date();
+            entry.start = startedAt.time();
+            entry.durationMinutes = static_cast<int>(session.minutes);
+            entry.kind = QStringLiteral("actual session");
+            entries.push_back(entry);
+        }
+    }
+    return entries;
+}
+
+QList<ResponsibilitySummary> ApplicationWorkspaceFacade::responsibilities() const
+{
+    QList<ResponsibilitySummary> summaries;
+    if (!m_workspace) {
+        return summaries;
+    }
+    const auto listed = m_workspace->listResponsibilities();
+    if (!listed) {
+        return summaries;
+    }
+    for (const auto &responsibility : listed.value()) {
+        ResponsibilitySummary summary;
+        summary.id = QString::fromStdString(responsibility.id.value());
+        summary.title = QString::fromStdString(responsibility.title);
+        summary.category = QString::fromStdString(responsibility.categoryId);
+        summary.status = displayStatus(responsibility.status);
+        summary.dueDate = dateOf(responsibility.deadline);
+        const auto metrics = m_workspace->recordedMetrics(responsibility.id.value());
+        if (metrics) {
+            summary.importance = metrics.value().importance.value_or(0.0);
+            summary.urgency = metrics.value().urgency.value_or(0.0);
+        }
+        summaries.push_back(summary);
+    }
+    return summaries;
+}
+
+QList<CourseSummary> ApplicationWorkspaceFacade::courses() const
+{
+    QList<CourseSummary> summaries;
+    if (!m_workspace) {
+        return summaries;
+    }
+    const auto listed = m_workspace->listCourses();
+    if (!listed) {
+        return summaries;
+    }
+    for (const auto &course : listed.value()) {
+        CourseSummary summary;
+        summary.id = QString::fromStdString(course.id);
+        summary.code = QString::fromStdString(course.code);
+        summary.title = QString::fromStdString(course.title);
+        summary.hasProjection = false;
+        summary.hasGoal = false;
+
+        // A grade is only shown when the grading engine has enough recorded
+        // results to evaluate the course; otherwise it stays unavailable.
+        const auto grades = m_workspace->listGradeRecords(course.id);
+        if (grades && !grades.value().empty()) {
+            academics::CourseGradebook book;
+            book.courseId = academics::CourseId{course.id};
+            book.policy.kind = academics::GradingKind::TotalPoints;
+            book.policy.entryAggregation = academics::EntryAggregation::TotalPoints;
+            for (const auto &grade : grades.value()) {
+                academics::GradeEntry entry;
+                entry.assessmentId = academics::AssessmentId{grade.assessmentId.value_or(grade.id)};
+                entry.title = grade.letterGrade.empty() ? grade.id : grade.letterGrade;
+                entry.score = grade.pointsEarned;
+                entry.maxScore = grade.pointsPossible > 0.0 ? grade.pointsPossible : 100.0;
+                entry.weight = core::Weight(grade.pointsPossible > 0.0 ? grade.pointsPossible : 1.0);
+                entry.status = grade.exempt ? academics::ScoreStatus::Exempt
+                                            : academics::ScoreStatus::Graded;
+                book.entries.push_back(entry);
+            }
+            if (const auto evaluation = academics::evaluateGradebook(book); evaluation) {
+                const auto &result = evaluation.value();
+                if (result.current.available()) {
+                    summary.hasCurrentGrade = true;
+                    summary.currentPercent = *result.current.value();
+                }
+                if (result.projected.available()) {
+                    summary.hasProjection = true;
+                    summary.projectedPercent = *result.projected.value();
+                }
+            }
+        }
+        summaries.push_back(summary);
+    }
+    return summaries;
+}
+
+QList<DecisionSummary> ApplicationWorkspaceFacade::decisions() const
+{
+    QList<DecisionSummary> summaries;
+    if (!m_workspace) {
+        return summaries;
+    }
+    const auto runs = m_workspace->listDecisionRuns();
+    if (!runs) {
+        return summaries;
+    }
+    for (const auto &run : runs.value()) {
+        DecisionSummary summary;
+        summary.id = QString::fromStdString(run.id);
+        summary.title = QString::fromStdString(run.question);
+        summary.status = QString::fromStdString(run.status);
+        if (const auto results = m_workspace->listDecisionResults(run.id); results) {
+            summary.alternativeCount = static_cast<int>(results.value().size());
+        }
+        summaries.push_back(summary);
+    }
+    return summaries;
+}
+
+QList<ScenarioSummary> ApplicationWorkspaceFacade::scenarios() const
+{
+    QList<ScenarioSummary> summaries;
+    if (!m_workspace) {
+        return summaries;
+    }
+    const auto listed = m_workspace->listScenarios();
+    if (!listed) {
+        return summaries;
+    }
+    for (const auto &record : listed.value()) {
+        ScenarioSummary summary;
+        summary.id = text(record.id);
+        summary.name = text(record.name);
+        summary.status = text(record.status);
+        if (const auto changes = m_workspace->listScenarioChanges(record.id); changes) {
+            summary.changeCount = static_cast<int>(changes.value().size());
+        }
+        summaries.push_back(summary);
+    }
+    return summaries;
+}
+
+QList<CoordinationSummary> ApplicationWorkspaceFacade::coordination() const
+{
+    QList<CoordinationSummary> summaries;
+    if (!m_workspace) {
+        return summaries;
+    }
+    const auto participants = m_workspace->listParticipants();
+    if (!participants) {
+        return summaries;
+    }
+    const core::Instant from(std::chrono::seconds(0));
+    const core::Instant to = nowInstant() + std::chrono::hours(24 * 365 * 10);
+    const auto availability = m_workspace->listAvailability(from, to);
+    for (const auto &participant : participants.value()) {
+        int windows = 0;
+        if (availability) {
+            for (const auto &record : availability.value()) {
+                if (record.participantId == participant.id) {
+                    ++windows;
+                }
+            }
+        }
+        CoordinationSummary summary;
+        summary.id = text(participant.id);
+        summary.title = text(participant.name);
+        summary.timeZone = text(participant.timeZone);
+        summary.availabilityWindows = windows;
+        summary.detail = windows == 1
+            ? QObject::tr("1 availability window")
+            : QObject::tr("%1 availability windows").arg(windows);
+        summaries.push_back(summary);
+    }
+    return summaries;
+}
+
+QList<InsightSummary> ApplicationWorkspaceFacade::insights() const
+{
+    QList<InsightSummary> summaries;
+    if (!m_workspace) {
+        return summaries;
+    }
+    const auto proposals = m_workspace->listCalibrationProposals();
+    if (!proposals) {
+        return summaries;
+    }
+    for (const auto &record : proposals.value()) {
+        InsightSummary summary;
+        summary.id = text(record.id);
+        summary.title = text(record.calibrationModelId);
+        summary.kind = QStringLiteral("calibration");
+        summary.state = text(record.status);
+        const double multiplier = proposalMultiplierFrom(record.payload);
+        summary.detail = record.rationale.empty()
+            ? QObject::tr("Suggested multiplier %1").arg(multiplier)
+            : text(record.rationale);
+        summaries.push_back(summary);
+    }
+    return summaries;
+}
+
+QList<AssessmentSummary> ApplicationWorkspaceFacade::assessments() const
+{
+    QList<AssessmentSummary> summaries;
+    if (!m_workspace) {
+        return summaries;
+    }
+    const auto courses = m_workspace->listCourses();
+    if (!courses) {
+        return summaries;
+    }
+    for (const auto &course : courses.value()) {
+        const auto listed = m_workspace->listAssessments(course.id);
+        if (!listed) {
+            continue;
+        }
+        for (const auto &record : listed.value()) {
+            AssessmentSummary summary;
+            summary.id = text(record.id);
+            summary.courseId = text(record.courseId);
+            summary.courseCode = text(course.code);
+            summary.title = text(record.title);
+            summary.kind = text(record.kind);
+            summary.dueDate = dateOf(record.dueAt);
+            summary.status = text(record.status);
+            summary.hasRecordedScore = record.recordedScore.has_value();
+            summary.recordedScore = record.recordedScore.value_or(0.0);
+            summaries.push_back(summary);
+        }
+    }
+    return summaries;
+}
+
+QString ApplicationWorkspaceFacade::createResponsibility(
+    const QString &title,
+    const QString &category,
+    const QString &status,
+    const QDate &dueDate,
+    const QString &notes,
+    int importance,
+    int urgency,
+    int estimatedMinutes)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    responsibilities::Responsibility responsibility;
+    responsibility.title = title.trimmed().toStdString();
+    if (responsibility.title.empty()) {
+        return QObject::tr("A title is required.");
+    }
+    responsibility.categoryId = category.toStdString();
+    responsibility.status = domainStatus(status);
+    if (dueDate.isValid()) {
+        responsibility.deadline = instantAtEndOfDay(dueDate);
+        responsibility.deadlineType = responsibilities::DeadlineType::Hard;
+    }
+    responsibility.notes = notes.toStdString();
+
+    const auto added = m_workspace->addResponsibility(std::move(responsibility));
+    if (!added) {
+        return errorText(added.error());
+    }
+    const std::string id = added.value().id.value();
+    if (importance > 0) {
+        const auto stored = m_workspace->setRecordedMetric(id, "importance", importance, "ordinal");
+        if (!stored) {
+            return errorText(stored.error());
+        }
+    }
+    if (urgency > 0) {
+        const auto stored = m_workspace->setRecordedMetric(id, "urgency", urgency, "ordinal");
+        if (!stored) {
+            return errorText(stored.error());
+        }
+    }
+    if (estimatedMinutes > 0) {
+        const auto stored = m_workspace->setRecordedMetric(id, "estimated_effort", estimatedMinutes, "minutes");
+        if (!stored) {
+            return errorText(stored.error());
+        }
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::updateResponsibility(
+    const QString &id,
+    const QString &status,
+    const QString &category)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto listed = m_workspace->listResponsibilities(10000);
+    if (!listed) {
+        return errorText(listed.error());
+    }
+    const std::string wanted = id.toStdString();
+    const auto found = std::find_if(
+        listed.value().begin(),
+        listed.value().end(),
+        [&wanted](const responsibilities::Responsibility &responsibility) {
+            return responsibility.id.value() == wanted;
+        });
+    if (found == listed.value().end()) {
+        return QObject::tr("The responsibility no longer exists.");
+    }
+    responsibilities::Responsibility updated = *found;
+    if (!status.isEmpty()) {
+        updated.status = domainStatus(status);
+    }
+    if (!category.isEmpty()) {
+        updated.categoryId = category.toStdString();
+    }
+    const auto stored = m_workspace->updateResponsibility(updated);
+    if (!stored) {
+        return errorText(stored.error());
+    }
+    return {};
+}
+
+QList<ScenarioChangeView> ApplicationWorkspaceFacade::scenarioChanges(const QString &scenarioId) const
+{
+    QList<ScenarioChangeView> changes;
+    if (!m_workspace) {
+        return changes;
+    }
+    const auto listed = m_workspace->listScenarioChanges(scenarioId.toStdString());
+    if (!listed) {
+        return changes;
+    }
+    for (const auto &record : listed.value()) {
+        ScenarioChangeView view;
+        view.entityKind = text(record.entityKind);
+        view.entityId = text(record.entityId);
+        view.field = text(record.fieldName);
+        view.oldValue = record.oldValue ? text(*record.oldValue) : QString();
+        view.newValue = record.newValue ? text(*record.newValue) : QString();
+        changes.push_back(view);
+    }
+    return changes;
+}
+
+QString ApplicationWorkspaceFacade::createScenario(const QString &name)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (name.trimmed().isEmpty()) {
+        return QObject::tr("A scenario needs a name.");
+    }
+    const auto created = m_workspace->createScenario(name.trimmed().toStdString());
+    if (!created) {
+        return errorText(created.error());
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::duplicateScenario(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto copy = m_workspace->duplicateScenario(id.toStdString());
+    if (!copy) {
+        return errorText(copy.error());
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::renameScenario(const QString &id, const QString &name)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (name.trimmed().isEmpty()) {
+        return QObject::tr("A scenario needs a name.");
+    }
+    const auto renamed = m_workspace->renameScenario(id.toStdString(), name.trimmed().toStdString());
+    if (!renamed) {
+        return errorText(renamed.error());
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::discardScenario(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto discarded = m_workspace->discardScenario(id.toStdString());
+    if (!discarded) {
+        return errorText(discarded.error());
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::validateScenarioApply(const QString &id, QList<ScenarioChangeView> *changes)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto plan = m_workspace->validateScenarioApply(id.toStdString());
+    if (!plan) {
+        return errorText(plan.error());
+    }
+    if (changes != nullptr) {
+        changes->clear();
+        for (const auto &record : plan.value().changes) {
+            ScenarioChangeView view;
+            view.entityKind = text(record.entityKind);
+            view.entityId = text(record.entityId);
+            view.field = text(record.fieldName);
+            view.oldValue = record.oldValue ? text(*record.oldValue) : QString();
+            view.newValue = record.newValue ? text(*record.newValue) : QString();
+            changes->push_back(view);
+        }
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::applyScenario(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto applied = m_workspace->applyScenario(id.toStdString());
+    if (!applied) {
+        return errorText(applied.error());
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::addParticipant(const QString &name, const QString &timeZone)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (name.trimmed().isEmpty()) {
+        return QObject::tr("A participant needs a name.");
+    }
+    const auto added = m_workspace->addParticipant(
+        name.trimmed().toStdString(), timeZone.trimmed().toStdString());
+    if (!added) {
+        return errorText(added.error());
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::importAvailabilityFromText(const QString &participantId, const QString &textValue)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (textValue.trimmed().isEmpty()) {
+        return QObject::tr("Paste some availability text first.");
+    }
+    const auto participants = m_workspace->listParticipants();
+    if (!participants) {
+        return errorText(participants.error());
+    }
+    const std::string wanted = participantId.toStdString();
+    const auto found = std::find_if(
+        participants.value().begin(),
+        participants.value().end(),
+        [&wanted](const persistence::ParticipantRecord &participant) { return participant.id == wanted; });
+    if (found == participants.value().end()) {
+        return QObject::tr("The participant no longer exists.");
+    }
+
+    const QDate today = QDate::currentDate();
+    const QDate monday = today.addDays(1 - today.dayOfWeek());
+    const QtTimeZoneConverter converter;
+    const auto parsed = coordination::parsePastedAvailability(
+        textValue.toStdString(), localDateOf(monday));
+    const auto entries = coordination::toAvailabilityEntries(
+        parsed.intervals, converter, found->timeZone);
+    if (entries.empty()) {
+        return QObject::tr("No availability could be read from that text.");
+    }
+    for (const auto &entry : entries) {
+        persistence::ParticipantAvailabilityRecord record;
+        record.participantId = found->id;
+        record.startsAt = entry.interval.begin();
+        record.endsAt = entry.interval.end();
+        record.status = coordination::toString(entry.state);
+        record.source = "pasted-message";
+        record.privacy = "private";
+        const auto stored = m_workspace->addAvailability(record);
+        if (!stored) {
+            return errorText(stored.error());
+        }
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::acceptCalibration(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    return transitionCalibration(*m_workspace, id, "accept");
+}
+
+QString ApplicationWorkspaceFacade::rejectCalibration(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    return transitionCalibration(*m_workspace, id, "reject");
+}
+
+QString ApplicationWorkspaceFacade::resetCalibration(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    return transitionCalibration(*m_workspace, id, "reset");
+}
+
+QString ApplicationWorkspaceFacade::modifyCalibration(const QString &id, double multiplier)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    return transitionCalibration(*m_workspace, id, "modify", multiplier);
+}
+
+QString ApplicationWorkspaceFacade::openWorkspace(const QString &path)
+{
+    return openOrCreate(path);
+}
+
+QList<WorkspaceFacade::BackupEntry> ApplicationWorkspaceFacade::backups() const
+{
+    QList<BackupEntry> entries;
+    if (!m_workspace) {
+        return entries;
+    }
+    const QFileInfo database(QString::fromStdString(m_workspace->info().path));
+    const QDir directory(database.absolutePath() + QStringLiteral("/backups"));
+    if (!directory.exists()) {
+        return entries;
+    }
+    const QFileInfoList files = directory.entryInfoList(
+        {QStringLiteral("*.db")}, QDir::Files, QDir::Name | QDir::Reversed);
+    for (const QFileInfo &file : files) {
+        entries.push_back(BackupEntry{file.absoluteFilePath(), file.lastModified().date(), file.size()});
+    }
+    return entries;
+}
+
+QString ApplicationWorkspaceFacade::createBackup()
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const QFileInfo database(QString::fromStdString(m_workspace->info().path));
+    const QString directory = database.absolutePath() + QStringLiteral("/backups");
+    if (!QDir().mkpath(directory)) {
+        return QObject::tr("The backup directory could not be created.");
+    }
+    const QString stamp = QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd-HHmmss"));
+    QString target = directory + QLatin1Char('/') + database.completeBaseName() + QLatin1Char('-') + stamp
+        + QStringLiteral(".db");
+    int suffix = 1;
+    while (QFileInfo::exists(target)) {
+        target = directory + QLatin1Char('/') + database.completeBaseName() + QLatin1Char('-') + stamp
+            + QStringLiteral("-%1.db").arg(suffix++);
+    }
+    const auto status =
+        persistence::backupDatabase(database.absoluteFilePath().toStdString(), target.toStdString());
+    if (!status) {
+        return errorText(status.error());
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::restoreBackupTo(const QString &backupPath, const QString &targetPath)
+{
+    if (backupPath.isEmpty() || targetPath.isEmpty()) {
+        return QObject::tr("A backup and a target location are required.");
+    }
+    const auto status =
+        persistence::restoreToNewLocation(backupPath.toStdString(), targetPath.toStdString());
+    if (!status) {
+        return errorText(status.error());
+    }
+    return {};
+}
+
+bool ApplicationWorkspaceFacade::hasActiveSession() const
+{
+    return !m_activeSessionId.isEmpty();
+}
+
+QDateTime ApplicationWorkspaceFacade::activeSessionStartedAt() const
+{
+    return m_activeSessionStartedAt;
+}
+
+QString ApplicationWorkspaceFacade::startSession(const QString &entryId)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (!m_activeSessionId.isEmpty()) {
+        return QObject::tr("A session is already running.");
+    }
+    const core::Instant startedAt(
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()));
+
+    std::string responsibilityId = entryId.toStdString();
+    std::optional<std::string> plannedSessionId;
+    auto planned = m_workspace->plannedSession(entryId.toStdString());
+    if (!planned) {
+        return errorText(planned.error());
+    }
+    if (planned.value()) {
+        plannedSessionId = planned.value()->id;
+        responsibilityId = planned.value()->responsibilityId;
+    } else {
+        auto listed = m_workspace->listResponsibilities(10000);
+        if (!listed) {
+            return errorText(listed.error());
+        }
+        const std::string wanted = entryId.toStdString();
+        const bool exists = std::any_of(
+            listed.value().begin(),
+            listed.value().end(),
+            [&wanted](const responsibilities::Responsibility &responsibility) {
+                return responsibility.id.value() == wanted;
+            });
+        if (!exists) {
+            return QObject::tr("This entry is not a responsibility or a planned session.");
+        }
+    }
+
+    auto started = m_workspace->startActualSession(responsibilityId, plannedSessionId, startedAt);
+    if (!started) {
+        return errorText(started.error());
+    }
+    m_activeSessionId = QString::fromStdString(started.value().id);
+    m_activeSessionStartedAt = QDateTime::currentDateTime();
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::finishActiveSession(double progressFraction)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_activeSessionId.isEmpty()) {
+        return QObject::tr("No session is running.");
+    }
+    const core::Instant endedAt(
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()));
+    const auto status = m_workspace->finishActualSession(
+        m_activeSessionId.toStdString(), endedAt, progressFraction, "completed");
+    if (!status) {
+        return errorText(status.error());
+    }
+    m_activeSessionId.clear();
+    m_activeSessionStartedAt = QDateTime();
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::deferEntry(const QString &entryId)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const QString key =
+        QStringLiteral("today/deferred/") + QDate::currentDate().toString(Qt::ISODate);
+    auto existing = m_workspace->preference(key.toStdString(), "");
+    if (!existing) {
+        return errorText(existing.error());
+    }
+    QStringList ids =
+        QString::fromStdString(existing.value()).split(QLatin1Char(','), Qt::SkipEmptyParts);
+    if (!ids.contains(entryId)) {
+        ids << entryId;
+    }
+    const auto status = m_workspace->setPreference(key.toStdString(), ids.join(QLatin1Char(',')).toStdString());
+    if (!status) {
+        return errorText(status.error());
+    }
+    return {};
+}
+
+QStringList ApplicationWorkspaceFacade::deferredEntries(const QDate &date) const
+{
+    QStringList result;
+    if (!m_workspace || !date.isValid()) {
+        return result;
+    }
+    const QString key = QStringLiteral("today/deferred/") + date.toString(Qt::ISODate);
+    auto existing = m_workspace->preference(key.toStdString(), "");
+    if (!existing) {
+        return result;
+    }
+    return QString::fromStdString(existing.value()).split(QLatin1Char(','), Qt::SkipEmptyParts);
+}
+
+} // namespace equilorien::desktop
