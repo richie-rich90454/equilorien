@@ -1,0 +1,11 @@
+{
+  "format": "equilorien-plan",
+  "schemaVersion": 1,
+  "units": "minutes",
+  "timeZone": "UTC",
+  "items": [
+    { "id": "chemistry", "title": "Chemistry preparation", "startsAt": "2026-12-19T16:00:00Z", "duration": 45 },
+    { "id": "history", "title": "History essay", "startsAt": "2026-12-19T17:00:00Z", "duration": 35 },
+    { "id": "registration", "title": "Club registration", "startsAt": "2026-12-19T17:40:00Z", "duration": 5 }
+  ]
+}

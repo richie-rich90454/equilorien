@@ -1,0 +1,7 @@
+{
+  "format": "equilorien-profile",
+  "schemaVersion": 1,
+  "units": "minutes",
+  "displayName": "Student planning profile",
+  "preferences": { "presetId": "academic.major-assessment" }
+}

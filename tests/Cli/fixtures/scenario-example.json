@@ -1,0 +1,15 @@
+{
+  "format": "equilorien-scenario",
+  "schemaVersion": 1,
+  "units": "minutes",
+  "name": "Evening study allocation",
+  "assumptions": {
+    "budgetMinutes": 150,
+    "candidates": [
+      { "id": "chemistry", "maxMinutes": 90, "blocks": [0.72, 0.54, 0.45, 0.36, 0.27, 0.18] },
+      { "id": "calculus", "maxMinutes": 45, "blocks": [0.24, 0.12, 0.06] },
+      { "id": "english", "maxMinutes": 30, "blocks": [0.48, 0.16] },
+      { "id": "history", "maxMinutes": 120, "blocks": [0.60, 0.60, 0.40, 0.40, 0.30, 0.20, 0.10, 0.10] }
+    ]
+  }
+}
