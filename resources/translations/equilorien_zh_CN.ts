@@ -1,0 +1,2523 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TS version="2.1" language="zh_CN">
+<context>
+    <name>AvailabilityGrid</name>
+    <message>
+        <location filename="../../src/Desktop/widgets/AvailabilityGrid.cpp" line="25" />
+        <source>Availability heatmap</source>
+        <translation>可用时间热力图</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/AvailabilityGrid.cpp" line="118" />
+        <source>No availability data. Participant time windows appear here once a workspace provides them.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/AvailabilityGrid.cpp" line="124" />
+        <source>Lighter is less available, stronger is more available.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>CurveChart</name>
+    <message>
+        <location filename="../../src/Desktop/widgets/CurveChart.cpp" line="32" />
+        <source>Chart</source>
+        <translation>图表</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/CurveChart.cpp" line="107" />
+        <source>No data to display</source>
+        <translation>没有可显示的数据</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="198" />
+        <source>The calibration proposal no longer exists.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="219" />
+        <source>Unknown calibration action.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="244" />
+        <source>No database path was given.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="500" />
+        <source>1 availability window</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="501" />
+        <source>%1 availability windows</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="525" />
+        <source>Suggested multiplier %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="575" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="625" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="680" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="695" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="707" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="722" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="734" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="758" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="770" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="786" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="833" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="841" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="849" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="881" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="67" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="72" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="147" />
+        <source>No workspace is open.</source>
+        <translation>尚未打开工作区。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="578" />
+        <source>The workspace is open read-only.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="583" />
+        <source>A title is required.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="639" />
+        <source>The responsibility no longer exists.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="683" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="710" />
+        <source>A scenario needs a name.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="773" />
+        <source>A participant needs a name.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="789" />
+        <source>Paste some availability text first.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="801" />
+        <source>The participant no longer exists.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="812" />
+        <source>No availability could be read from that text.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="886" />
+        <source>The backup directory could not be created.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="907" />
+        <source>A backup and a target location are required.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/main.cpp" line="53" />
+        <location filename="../../src/Desktop/main.cpp" line="66" />
+        <source>Portable mode</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/main.cpp" line="54" />
+        <source>The application folder is read-only, so settings cannot be stored there.
+Do you want to choose a writable settings directory?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/main.cpp" line="58" />
+        <source>Choose a settings directory</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/main.cpp" line="67" />
+        <source>No directory selected. Settings use the standard user configuration for this run.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/main.cpp" line="114" />
+        <source>Open or create an Equilorien workspace</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/main.cpp" line="116" />
+        <source>Equilorien databases (*.db);;All files (*)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/main.cpp" line="123" />
+        <source>Workspace</source>
+        <translation>工作区</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="82" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="87" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="92" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="97" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="102" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="107" />
+        <source>Scenarios are not available without a workspace.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="112" />
+        <source>Participants are not available without a workspace.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="117" />
+        <source>Availability import is not available without a workspace.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="122" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="127" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="132" />
+        <source>Calibration is not available without a workspace.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="137" />
+        <source>Opening a workspace requires the application backend.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="152" />
+        <source>Restoring requires the application backend.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>ResponsibilitiesPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="62" />
+        <source>due %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="73" />
+        <source>category %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="84" />
+        <source>priority %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="134" />
+        <source>Not started</source>
+        <translation>未开始</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="135" />
+        <source>In progress</source>
+        <translation>进行中</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="136" />
+        <source>Blocked</source>
+        <translation>受阻</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="137" />
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+</context>
+<context>
+    <name>TodayPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="64" />
+        <source>All day</source>
+        <translation>全天</translation>
+    </message>
+</context>
+<context>
+    <name>WeekGridWidget</name>
+    <message>
+        <location filename="../../src/Desktop/widgets/WeekGridWidget.cpp" line="27" />
+        <source>Today %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/WeekGridWidget.cpp" line="40" />
+        <source>Calendar time grid</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/WeekGridWidget.cpp" line="41" />
+        <source>Use the arrow keys to move between days and times.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/WeekGridWidget.cpp" line="270" />
+        <source>now</source>
+        <translation>现在</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/WeekGridWidget.cpp" line="274" />
+        <source>No scheduled entries in this period.</source>
+        <translation>此时间段内没有已安排的条目。</translation>
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::AcademicsPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="48" />
+        <source>Academics</source>
+        <translation>学业</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="49" />
+        <source>Courses, recorded results, projections and goals.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="51" />
+        <source>Recorded results are facts. Projections, sensitivity and simulations are estimates and are labeled separately.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="55" />
+        <source>Courses</source>
+        <translation>课程</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="56" />
+        <source>Grading</source>
+        <translation>评分</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="57" />
+        <source>Assessments</source>
+        <translation>考核</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="58" />
+        <source>Sensitivity</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="59" />
+        <source>Simulator</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="60" />
+        <source>Preparation</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="75" />
+        <source>Projected grade</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="76" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="83" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="137" />
+        <source>Goal</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="77" />
+        <source>Recorded average</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="83" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="171" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
+        <source>Course</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="83" />
+        <source>Title</source>
+        <translation>标题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="83" />
+        <source>Projected</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="83" />
+        <source>Current</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="84" />
+        <source>No courses loaded. Open a workspace to load your courses.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="96" />
+        <source>Grading categories</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="97" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
+        <source>Category</source>
+        <translation>类别</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="97" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="173" />
+        <source>Weight</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="97" />
+        <source>Recorded</source>
+        <translation>已记录</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="97" />
+        <source>Dropped</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="98" />
+        <source>No grading categories loaded.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="102" />
+        <source>Recorded results</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="103" />
+        <source>These values are recorded facts, not projections.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="119" />
+        <source>Assessment</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
+        <source>Score</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="119" />
+        <source>Date</source>
+        <translation>日期</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="105" />
+        <source>No recorded results yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="118" />
+        <source>Upcoming assessments come from the workspace schedule. Nothing is inferred.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="119" />
+        <source>Time</source>
+        <translation>时间</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="119" />
+        <source>Duration</source>
+        <translation>时长</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="120" />
+        <source>No upcoming assessments in the next 90 days.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="132" />
+        <source>Grade sensitivity</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="133" />
+        <source>Shows how much a result would have to change to move the projected grade. This is a model-based estimate.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="136" />
+        <source>Current projection</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="138" />
+        <source>Buffer to goal</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="140" />
+        <source>Sensitivity needs recorded results and a grading policy from the workspace.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="154" />
+        <source>Simulator - nothing entered here changes recorded grades or the real plan.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="157" />
+        <source>What-if grade</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="168" />
+        <source>Calculate</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="170" />
+        <source>A grading policy from the workspace is required.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="172" />
+        <source>Hypothetical score</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="175" />
+        <source>Simulated grade</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="190" />
+        <source>Preparation allocation</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="191" />
+        <source>Allocation is a model-based suggestion. Recorded preparation time stays separate.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
+        <source>Estimated need</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
+        <source>Allocated</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
+        <source>Unallocated</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="193" />
+        <source>No preparation estimates yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="220" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="221" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="263" />
+        <source>No courses loaded.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="222" />
+        <source>No results loaded.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="224" />
+        <source>Projections exist for %1 of %2 courses; see the table.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="225" />
+        <source>Goals exist for %1 of %2 courses; see the table.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="227" />
+        <source>%1 of %2 courses</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="228" />
+        <source>Courses with a recorded grade.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="230" />
+        <source>No recorded results loaded.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>All day</source>
+        <translation>全天</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="262" />
+        <source>Enter a score and weight once a grading policy is available.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::CalendarPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="34" />
+        <source>Calendar</source>
+        <translation>日历</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="40" />
+        <source>Previous period</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="41" />
+        <source>Today</source>
+        <translation>今天</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="43" />
+        <source>Next period</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="45" />
+        <source>Calendar view</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="46" />
+        <source>Day</source>
+        <translation>日</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="47" />
+        <source>Week</source>
+        <translation>周</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="48" />
+        <source>Month</source>
+        <translation>月</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="49" />
+        <source>Agenda</source>
+        <translation>日程</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <source>Date</source>
+        <translation>日期</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <source>Time</source>
+        <translation>时间</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <source>Title</source>
+        <translation>标题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <source>Kind</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <source>Duration</source>
+        <translation>时长</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="84" />
+        <source>No scheduled entries in this period.</source>
+        <translation>此时间段内没有已安排的条目。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="227" />
+        <source>No scheduled entries</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="229" />
+        <source>1 scheduled entry</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="231" />
+        <source>%1 scheduled entries</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="243" />
+        <source>Open a workspace to see scheduled entries.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="245" />
+        <source>No scheduled entries in this month.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="247" />
+        <source>1 scheduled entry in this month.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="249" />
+        <source>%1 scheduled entries in this month.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="267" />
+        <source>All day</source>
+        <translation>全天</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="269" />
+        <source>Unspecified</source>
+        <translation>未指定</translation>
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::CommandPalette</name>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="78" />
+        <source>Command palette</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="87" />
+        <source>Search commands...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="93" />
+        <source>Commands</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::CoordinationPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="52" />
+        <source>Coordination</source>
+        <translation>协调</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="53" />
+        <source>Shared availability, meetings, group allocation and tutor matching.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="55" />
+        <source>Coordination uses recorded availability and explicit allocations. Empty panels mean no data, not a guess.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="60" />
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="109" />
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="114" />
+        <source>Add participant</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="62" />
+        <source>Import availability text</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="73" />
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="109" />
+        <source>Name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="73" />
+        <source>Role</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="73" />
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="114" />
+        <source>Time zone</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="73" />
+        <source>Availability windows</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="74" />
+        <source>No participants yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="75" />
+        <source>Participants</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="78" />
+        <source>Darker cells mean more shared availability. Unknown cells stay neutral.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="79" />
+        <source>Availability</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
+        <source>Option</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
+        <source>Time</source>
+        <translation>时间</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
+        <source>Attendees</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
+        <source>Conflicts</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="82" />
+        <source>No meeting options yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="83" />
+        <source>Meetings</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="85" />
+        <source>Group</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="85" />
+        <source>Member</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="85" />
+        <source>Responsibility</source>
+        <translation>责任事项</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="85" />
+        <source>Allocated time</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="86" />
+        <source>No group allocations yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="87" />
+        <source>Allocation</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
+        <source>Tutor</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
+        <source>Student</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
+        <source>Subject</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
+        <source>Match basis</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="90" />
+        <source>No tutor matches yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="91" />
+        <source>Tutor matching</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="190" />
+        <source>Open a workspace to see fairness notes.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
+        <source>Fairness</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="128" />
+        <source>Select a participant first.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="135" />
+        <source>Import availability</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="136" />
+        <source>Paste availability, for example "Monday: 16:00-18:00 available".</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="167" />
+        <source>%1 - %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="193" />
+        <source>No fairness notes yet. They appear once participants and allocations exist.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="195" />
+        <source>Coordination notes from the workspace are listed below. Allocation fairness is a model-based estimate.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::DecisionsPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="44" />
+        <source>Decisions</source>
+        <translation>决策</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="45" />
+        <source>Compare responsibilities and see what each extra unit of effort buys.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="47" />
+        <source>Factual values come from recorded data. Curves, sensitivity and confidence are model-based estimates and say so.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="50" />
+        <source>Comparison</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
+        <source>Responsibility</source>
+        <translation>责任事项</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
+        <source>Urgency</source>
+        <translation>紧急度</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
+        <source>Importance</source>
+        <translation>重要度</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
+        <source>Due</source>
+        <translation>截止</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
+        <source>Basis</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="52" />
+        <source>No responsibilities to compare. Open a workspace to load them.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="59" />
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="62" />
+        <source>Marginal benefit</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="60" />
+        <source>Model-based estimate. The benefit of the next unit of effort on each responsibility.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="62" />
+        <source>Effort</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="63" />
+        <source>Model-based estimate</source>
+        <translation>基于模型的估计</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="64" />
+        <source>No marginal-benefit data. It appears when alternatives and effort estimates exist.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="71" />
+        <source>Alternatives</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
+        <source>Alternative</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
+        <source>Expected benefit</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
+        <source>Cost</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
+        <source>Confidence</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="73" />
+        <source>No alternatives yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="77" />
+        <source>Sensitivity notes</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="78" />
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="121" />
+        <source>Open a workspace to analyze sensitivity.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="82" />
+        <source>Missing information</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="104" />
+        <source>Recorded</source>
+        <translation>已记录</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="120" />
+        <source>No workspace is open.</source>
+        <translation>尚未打开工作区。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="124" />
+        <source>No responsibilities to compare.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="127" />
+        <source>No saved decision alternatives.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="129" />
+        <source>Cost estimates and preferences are required before a marginal-benefit curve can be computed.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="131" />
+        <source>Add responsibilities before comparing decisions.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="132" />
+        <source>No sensitivity analysis has been produced yet. It needs alternatives, cost estimates and preferences.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::InsightsPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="24" />
+        <source>Insights</source>
+        <translation>洞察</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="25" />
+        <source>How accurate your estimates are, and what the model would change.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="27" />
+        <source>Duration accuracy is calculated from recorded sessions. Calibration proposals and the workload chart are model-based estimates.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="32" />
+        <source>Duration accuracy</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="33" />
+        <source>Calibration</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="34" />
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="65" />
+        <source>Workload</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="40" />
+        <source>Calibration proposals</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="41" />
+        <source>Accepting a proposal changes future estimates. Recorded history is never rewritten.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="42" />
+        <source>Proposal</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="42" />
+        <source>Detail</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="42" />
+        <source>Kind</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="42" />
+        <source>State</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
+        <source>No calibration proposals.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="49" />
+        <source>Accept</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="50" />
+        <source>Reject</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="51" />
+        <source>Modify</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="52" />
+        <source>Reset</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="66" />
+        <source>Estimated effort per day across the visible plan.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="69" />
+        <source>Day</source>
+        <translation>日</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="69" />
+        <source>Estimated minutes</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="70" />
+        <source>Model-based estimate</source>
+        <translation>基于模型的估计</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="71" />
+        <source>No workload data. It appears when the plan has estimated durations.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="85" />
+        <source>Proposal updated.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="94" />
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="148" />
+        <source>Modifying a calibration multiplier is not available yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="110" />
+        <source>Unspecified</source>
+        <translation>未指定</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="111" />
+        <source>Unknown</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="118" />
+        <source>Needs recorded sessions.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="119" />
+        <source>Needs recorded sessions and estimates.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="120" />
+        <source>Needs a plan with estimated durations.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="145" />
+        <source>Requires a selected proposal and an open workspace adapter.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::MainWindow</name>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="260" />
+        <source>&amp;Workspace</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="261" />
+        <source>Open or create workspace...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="265" />
+        <source>Quit</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="293" />
+        <source>Personal planning</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="302" />
+        <source>Workspaces</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="303" />
+        <source>Today</source>
+        <translation>今天</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="303" />
+        <source>Calendar</source>
+        <translation>日历</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="303" />
+        <source>Responsibilities</source>
+        <translation>责任事项</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="303" />
+        <source>Decisions</source>
+        <translation>决策</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="304" />
+        <source>Academics</source>
+        <translation>学业</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="304" />
+        <source>Scenarios</source>
+        <translation>情景</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="304" />
+        <source>Coordination</source>
+        <translation>协调</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="304" />
+        <source>Insights</source>
+        <translation>洞察</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="305" />
+        <source>Settings</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="325" />
+        <source>Desktop shell %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="366" />
+        <source>Show Equilorien</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="368" />
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="421" />
+        <source>Quit Equilorien</source>
+        <translation>退出 Equilorien</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="417" />
+        <source>Go to %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="419" />
+        <source>Toggle light or dark theme</source>
+        <translation>切换浅色或深色主题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="420" />
+        <source>Refresh current workspace</source>
+        <translation>刷新当前工作区</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="455" />
+        <source>Workspace open</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="456" />
+        <source>No workspace open</source>
+        <translation>未打开工作区</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="459" />
+        <source>A workspace provides your responsibilities, courses and plan.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="496" />
+        <source>Starting soon</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="497" />
+        <source>%1 at %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="513" />
+        <source>Open or create an Equilorien workspace</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="515" />
+        <source>Equilorien databases (*.db);;All files (*)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/MainWindow.cpp" line="521" />
+        <source>Workspace</source>
+        <translation>工作区</translation>
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::ResponsibilitiesPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="151" />
+        <source>Responsibilities</source>
+        <translation>责任事项</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="152" />
+        <source>Everything you are responsible for, in one place.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="153" />
+        <source>New responsibility</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="155" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="399" />
+        <source>Bulk edit</source>
+        <translation>批量编辑</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="164" />
+        <source>Search responsibilities</source>
+        <translation>搜索责任事项</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="167" />
+        <source>Category filter</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="169" />
+        <source>Status filter</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="171" />
+        <source>Sort order</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="172" />
+        <source>Due date</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="173" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="205" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="520" />
+        <source>Title</source>
+        <translation>标题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="174" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="205" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="521" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="636" />
+        <source>Category</source>
+        <translation>类别</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="175" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="556" />
+        <source>Importance</source>
+        <translation>重要度</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="177" />
+        <source>View mode</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="178" />
+        <source>List</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="179" />
+        <source>Table</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="180" />
+        <source>Tree</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="191" />
+        <source>Quick capture: write a title, then #category due:2026-02-01 !high</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="192" />
+        <source>Quick capture</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="193" />
+        <source>Capture</source>
+        <translation>记录</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="195" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="307" />
+        <source>Capture requires an open workspace adapter.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="205" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="522" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="635" />
+        <source>Status</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="523" />
+        <source>Due</source>
+        <translation>截止</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="557" />
+        <source>Urgency</source>
+        <translation>紧急度</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="284" />
+        <source>Uncategorized</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="286" />
+        <source>Not started</source>
+        <translation>未开始</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="306" />
+        <source>Capture the parsed responsibility.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="332" />
+        <source>All categories</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="341" />
+        <source>All statuses</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="399" />
+        <source>Bulk edit (%1)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="410" />
+        <source>No workspace is open. Responsibilities appear here when one is.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="412" />
+        <source>No responsibilities match the current filter.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="414" />
+        <source>No responsibilities yet. Use quick capture or the editor to add one.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="423" />
+        <source>Recognized fields appear here as you type. Try #academics due:2026-02-01 !high.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="430" />
+        <source>No structured fields recognized. The whole text is kept as the title.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="432" />
+        <source>Recognized: %1.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="435" />
+        <source>Add a title.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="437" />
+        <source>Title: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="440" />
+        <source>Priority is not part of the saved fields yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="463" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="607" />
+        <source>Responsibility added.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="469" />
+        <source>Responsibility editor</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="475" />
+        <source>No workspace is open. You can review the editor, but saving is unavailable.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="499" />
+        <source>What needs to be done?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="513" />
+        <source>Has due date</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="524" />
+        <source>Essential</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="551" />
+        <source>Not estimated</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="552" />
+        <source> min</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="554" />
+        <source>Context, constraints, or anything you do not want to forget.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="558" />
+        <source>Estimated effort</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="559" />
+        <source>Notes</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="560" />
+        <source>Recommended</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="565" />
+        <source>Comma-separated tags</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
+        <source>None</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
+        <source>Daily</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
+        <source>Weekly</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
+        <source>Monthly</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
+        <source>Use urgency and importance</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
+        <source>Low</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
+        <source>Medium</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
+        <source>High</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="570" />
+        <source>Tags</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="571" />
+        <source>Recurrence</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="572" />
+        <source>Priority override</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="573" />
+        <source>Advanced</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="577" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="646" />
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="578" />
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="615" />
+        <source>Bulk edit responsibilities</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="624" />
+        <source>%1 selected.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="628" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="634" />
+        <source>Leave unchanged</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="640" />
+        <source>Applying changes requires an open workspace adapter.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="647" />
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="679" />
+        <source>Updated %1 responsibilities.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="682" />
+        <source>%1 of %2 updates failed: %3</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::ScenariosPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="26" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="49" />
+        <source>Scenarios</source>
+        <translation>情景</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="27" />
+        <source>Explore alternatives without touching the real plan.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="29" />
+        <source>Scenarios are isolated from the real plan. Applying one is an explicit, confirmed action.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="34" />
+        <source>Create</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="36" />
+        <source>Duplicate</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="37" />
+        <source>Rename</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="38" />
+        <source>Compare</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="39" />
+        <source>Apply</source>
+        <translation>应用</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="40" />
+        <source>Discard</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="52" />
+        <source>No scenarios</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="53" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="214" />
+        <source>Open a workspace to create scenarios.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="65" />
+        <source>Baseline plan</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="69" />
+        <source>Selected scenario</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="77" />
+        <source>Side-by-side comparison</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
+        <source>Metric</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
+        <source>Baseline</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
+        <source>Scenario</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="79" />
+        <source>Select a scenario to compare.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
+        <source>Create scenario</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="126" />
+        <source>Name</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
+        <source>New scenario</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="126" />
+        <source>Rename scenario</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="151" />
+        <source>Apply scenario</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="152" />
+        <source>Apply %1 change(s) from "%2" to the real plan?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="161" />
+        <source>Scenario applied.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="169" />
+        <source>Discard scenario</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="169" />
+        <source>Discard "%1" and its changes?</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="198" />
+        <source>Status: %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="266" />
+        <source>%1 %2: %3</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="269" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="270" />
+        <source>(none)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="277" />
+        <source>This scenario has no stored changes.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="278" />
+        <source>%1 change(s) compared with the baseline plan.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="210" />
+        <source>Open workspace</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="211" />
+        <source>No workspace open</source>
+        <translation>未打开工作区</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="213" />
+        <source>Create a scenario to explore an alternative plan.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="239" />
+        <source>Requires an open workspace adapter.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="244" />
+        <source>This scenario was already applied.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="246" />
+        <source>The selected scenario has no stored changes.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="255" />
+        <source>No scenario selected</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="257" />
+        <source>Select a scenario to compare it with the baseline plan.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="258" />
+        <source>Open a workspace to compare scenarios.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="283" />
+        <source>%1 is not connected to a workspace adapter in this build.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::SettingsPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="66" />
+        <source>Settings</source>
+        <translation>设置</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="67" />
+        <source>Appearance, language, workspace and behavior.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="70" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="90" />
+        <source>Appearance</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="71" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="168" />
+        <source>Workspace</source>
+        <translation>工作区</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="72" />
+        <source>Shortcuts</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="73" />
+        <source>Backups</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="74" />
+        <source>About</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="93" />
+        <source>Light</source>
+        <translation>浅色</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="94" />
+        <source>Dark</source>
+        <translation>深色</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="96" />
+        <source>Comfortable</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="97" />
+        <source>Compact</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="98" />
+        <source>Theme</source>
+        <translation>主题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="99" />
+        <source>Density</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="103" />
+        <source>Language</source>
+        <translation>语言</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="109" />
+        <source>Translations load from the translations folder next to the application. Missing catalogs fall back to English.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="135" />
+        <source>Language applied. Some open views keep their current text until they are reopened.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="136" />
+        <source>No translation catalog was found; English text is shown.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="149" />
+        <source>Workspace database</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="153" />
+        <source>Choose...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="180" />
+        <source>Location</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="160" />
+        <source>Open or create an Equilorien workspace</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="162" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="257" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="265" />
+        <source>Equilorien databases (*.db);;All files (*)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="183" />
+        <source>Portable mode keeps settings, logs, cache and backups beside the application. The database location remains yours to choose.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="187" />
+        <source>Window behavior</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="188" />
+        <source>Keep running in the system tray when the window is closed</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="192" />
+        <source>Quit from the tray menu exits completely. Closing the window quits unless the option above is enabled.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="193" />
+        <source>The system tray is not available on this desktop, so closing the window quits.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="213" />
+        <source>Shortcuts are fixed in this build. They work from anywhere in the main window.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="214" />
+        <source>Action</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="214" />
+        <source>Shortcut</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="215" />
+        <source>No shortcuts.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="216" />
+        <source>Open command palette</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="216" />
+        <source>Ctrl+K</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="217" />
+        <source>Switch workspace</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="217" />
+        <source>Ctrl+1 ... Ctrl+9</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="218" />
+        <source>Refresh current workspace</source>
+        <translation>刷新当前工作区</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="218" />
+        <source>F5</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="219" />
+        <source>Toggle light or dark theme</source>
+        <translation>切换浅色或深色主题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="219" />
+        <source>Ctrl+Shift+T</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="220" />
+        <source>Quit Equilorien</source>
+        <translation>退出 Equilorien</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="220" />
+        <source>Ctrl+Q</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="221" />
+        <source>Move in the calendar grid</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="221" />
+        <source>Arrow keys, Page Up, Page Down</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="222" />
+        <source>Jump to today in the calendar grid</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="222" />
+        <source>Home or T</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="234" />
+        <source>Backups are written next to the workspace database. Restoring a backup is an explicit action.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="235" />
+        <source>Back up now</source>
+        <translation>立即备份</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="237" />
+        <source>Restore to new location...</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="248" />
+        <source>Backup</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="255" />
+        <source>Choose a backup</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="263" />
+        <source>Restore to new location</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="271" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="273" />
+        <source>Restore</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="273" />
+        <source>The backup was restored to %1.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="324" />
+        <source>Write a consistent backup next to the database.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="325" />
+        <source>Open a workspace to create a backup.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
+        <source>File</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
+        <source>Created</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
+        <source>Size</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="278" />
+        <source>No backups yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="293" />
+        <source>Universal personal planning, decision optimization and resource allocation.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="294" />
+        <source>Version %1</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="297" />
+        <source>Qt %1 (built with %2). The desktop shell uses Qt 6 Widgets only.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="299" />
+        <source>No data is shown unless a workspace provides it.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="311" />
+        <source>%1 (not open)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="314" />
+        <source>No workspace open</source>
+        <translation>未打开工作区</translation>
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::TodayPage</name>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="84" />
+        <source>Today</source>
+        <translation>今天</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="87" />
+        <source>Refresh</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="95" />
+        <source>Now</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="96" />
+        <source>Next</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="97" />
+        <source>Usable time remaining</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="98" />
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="129" />
+        <source>Due soon</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="109" />
+        <source>Right now</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="110" />
+        <source>No schedule loaded.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="118" />
+        <source>Plan realism</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="119" />
+        <source>A simple load check against the time left today, not an optimizer result.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="123" />
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="224" />
+        <source>No plan to assess.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="140" />
+        <source>Recommended next action</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="144" />
+        <source>Start</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="146" />
+        <source>Defer</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="149" />
+        <source>Starting or deferring a session is not available yet.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="204" />
+        <source>Now: %1 (%2)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="206" />
+        <source>No current entry.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="207" />
+        <source>Nothing is scheduled right now.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="208" />
+        <source>Open a workspace to see what you are doing now.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="213" />
+        <source>Next: %1 at %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="215" />
+        <source>Nothing scheduled ahead.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="216" />
+        <source>Nothing else is scheduled in the next seven days.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="217" />
+        <source>Open a workspace to see what comes next.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="221" />
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="222" />
+        <source>Needs an open workspace.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="231" />
+        <source>No scheduled entries; assumes the rest of the day is free.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="232" />
+        <source>Remaining time today minus scheduled entries.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="241" />
+        <source>Within seven days.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="247" />
+        <source>No scheduled entries, so there is nothing to assess.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="249" />
+        <source>Overloaded: the remaining schedule is longer than the time left today.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="251" />
+        <source>Tight: most of the remaining time is scheduled.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="253" />
+        <source>Realistic: there is slack in the remaining day.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="258" />
+        <source>Start %1 at %2.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="261" />
+        <source>Nothing scheduled to recommend.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="262" />
+        <source>Open a workspace to receive a recommendation.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="275" />
+        <source>%1 - due today</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="276" />
+        <source>%1 - %2</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="282" />
+        <source>No responsibilities are due in the next seven days.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/TodayPage.cpp" line="283" />
+        <source>Open a workspace to see what is due.</source>
+        <translation type="unfinished" />
+    </message>
+</context>
+</TS>
