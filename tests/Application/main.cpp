@@ -1,6 +1,8 @@
 #include "TestHarness.h"
 
 #include "Application/AcademicPlanner.h"
+#include "Application/Counterfactual.h"
+#include "Application/PlanningPipeline.h"
 #include "Application/QuickCapture.h"
 #include "Application/UndoStack.h"
 #include "Application/Workspace.h"
@@ -22,8 +24,7 @@ class CounterCommand : public Command {
 public:
     CounterCommand(int& counter, int delta, bool undoable = true)
         : counter_(counter), delta_(delta), undoable_(undoable)
-    {
-    }
+    {}
 
     [[nodiscard]] std::string label() const override { return "change counter"; }
     [[nodiscard]] bool supportsUndo() const noexcept override { return undoable_; }
@@ -105,7 +106,8 @@ TEST(undo_depth_is_bounded)
 
 TEST(quick_capture_extracts_assessment_fields)
 {
-    const auto draft = parseQuickCapture("Chemistry major Thursday, approximately 90 min", core::LocalDate{2026, 12, 19});
+    const auto draft =
+        parseQuickCapture("Chemistry major Thursday, approximately 90 min", core::LocalDate{2026, 12, 19});
     EXPECT_EQ(draft.title, std::string("Chemistry"));
     EXPECT_EQ(draft.typeHint.value_or(""), std::string("major-assessment"));
     EXPECT_EQ(draft.date.value_or(core::LocalDate{}).toIsoString(), std::string("2026-12-24"));
@@ -161,7 +163,8 @@ TEST(quick_capture_parses_clock_time_with_meridiem)
 
 TEST(workspace_persists_responsibilities_and_preferences)
 {
-    const std::filesystem::path directory = std::filesystem::path("build") / ("workspace-test-" + core::generateUuidV4());
+    const std::filesystem::path directory =
+        std::filesystem::path("build") / ("workspace-test-" + core::generateUuidV4());
     std::filesystem::create_directories(directory);
     const std::string path = (directory / "workspace.db").string();
 
@@ -211,9 +214,8 @@ TEST(workspace_persists_responsibilities_and_preferences)
         event.endsAt = core::Instant(std::chrono::seconds(1'800'003'600));
         const auto storedEvent = workspace.addEvent(event);
         EXPECT_TRUE(storedEvent.hasValue());
-        const auto events = workspace.listEvents(
-            core::Instant(std::chrono::seconds(1'799'000'000)),
-            core::Instant(std::chrono::seconds(1'801'000'000)));
+        const auto events = workspace.listEvents(core::Instant(std::chrono::seconds(1'799'000'000)),
+                                                 core::Instant(std::chrono::seconds(1'801'000'000)));
         EXPECT_TRUE(events.hasValue());
         EXPECT_EQ(events.value().size(), std::size_t{1});
     }
@@ -241,7 +243,8 @@ TEST(workspace_persists_responsibilities_and_preferences)
 
 TEST(workspace_refuses_unrelated_sqlite_files)
 {
-    const std::filesystem::path directory = std::filesystem::path("build") / ("workspace-test-" + core::generateUuidV4());
+    const std::filesystem::path directory =
+        std::filesystem::path("build") / ("workspace-test-" + core::generateUuidV4());
     std::filesystem::create_directories(directory);
     const std::string path = (directory / "other.db").string();
     {
@@ -274,9 +277,8 @@ PreparationAssessment diminishingAssessment(const std::string& id, double weight
 
 const PreparationAllocation* allocationFor(const PreparationPlan& plan, const std::string& id)
 {
-    const auto found = std::find_if(plan.entries.begin(), plan.entries.end(), [&](const PreparationAllocation& entry) {
-        return entry.assessmentId == id;
-    });
+    const auto found = std::find_if(plan.entries.begin(), plan.entries.end(),
+                                    [&](const PreparationAllocation& entry) { return entry.assessmentId == id; });
     return found == plan.entries.end() ? nullptr : &*found;
 }
 
@@ -296,8 +298,8 @@ TEST(academic_preparation_allocates_by_course_impact)
     request.assessments = {chemistry, english};
     const PreparationPlan plan = planPreparation(request);
 
-    EXPECT_TRUE(plan.status == core::SolverStatus::ProvenOptimal
-                || plan.status == core::SolverStatus::FeasibleHeuristic);
+    EXPECT_TRUE(plan.status == core::SolverStatus::ProvenOptimal ||
+                plan.status == core::SolverStatus::FeasibleHeuristic);
     EXPECT_EQ(plan.entries.size(), std::size_t{2});
 
     core::Duration total{};
@@ -387,7 +389,224 @@ TEST(academic_preparation_is_deterministic)
     }
 }
 
-int main()
+namespace {
+
+PlanningPipelineRequest dayRequest(int availableMinutes, int horizonMinutes)
 {
-    return equilorien::testing::runAll();
+    PlanningPipelineRequest request;
+    request.preparation.availableTime = core::Duration::fromMinutes(availableMinutes);
+    const core::Instant start(std::chrono::seconds(1'800'000'000));
+    request.schedule.horizon =
+        core::Interval{start, start + std::chrono::seconds(static_cast<std::int64_t>(horizonMinutes) * 60)};
+    request.schedule.availabilityWindows = {request.schedule.horizon};
+    return request;
 }
+
+core::Duration allocatedTotal(const PreparationPlan& allocation)
+{
+    core::Duration total{};
+    for (const auto& entry : allocation.entries) {
+        total += entry.allocated;
+    }
+    return total;
+}
+
+core::Duration scheduledTotal(const scheduling::Plan& plan)
+{
+    core::Duration total{};
+    for (const auto& session : plan.sessions) {
+        total += session.effort;
+    }
+    return total;
+}
+
+} // namespace
+
+TEST(planning_pipeline_places_and_validates_the_allocation)
+{
+    PlanningPipelineRequest request = dayRequest(60, 8 * 60);
+    request.preparation.assessments = {
+        diminishingAssessment("chemistry", 18.0, 40.0, 120),
+        diminishingAssessment("english", 8.0, 20.0, 30),
+    };
+
+    const PlanningPipelineResult result = runPlanningPipeline(request);
+    EXPECT_TRUE(result.status == core::SolverStatus::FeasibleHeuristic);
+    EXPECT_TRUE(result.executable);
+    EXPECT_TRUE(result.remaining.empty());
+    EXPECT_FALSE(result.schedule.sessions.empty());
+    EXPECT_FALSE(result.validation.hasErrors());
+    EXPECT_EQ(scheduledTotal(result.schedule).seconds(), allocatedTotal(result.allocation).seconds());
+    EXPECT_FALSE(result.inputSnapshotHash.empty());
+    EXPECT_EQ(result.modelVersion, std::string(kPlanningModelVersion));
+    EXPECT_FALSE(result.evidence.evidence.empty());
+}
+
+TEST(planning_pipeline_reports_unplaced_work_honestly)
+{
+    PlanningPipelineRequest request = dayRequest(120, 45);
+    request.preparation.assessments = {
+        diminishingAssessment("a", 18.0, 40.0, 120),
+        diminishingAssessment("b", 18.0, 40.0, 120),
+    };
+
+    const PlanningPipelineResult result = runPlanningPipeline(request);
+    EXPECT_FALSE(result.remaining.empty());
+    EXPECT_TRUE(result.status == core::SolverStatus::NoFeasibleWithinLimit ||
+                result.status == core::SolverStatus::Infeasible);
+    EXPECT_TRUE(scheduledTotal(result.schedule) <= allocatedTotal(result.allocation));
+}
+
+TEST(planning_pipeline_revises_within_the_iteration_budget)
+{
+    PlanningPipelineRequest request = dayRequest(120, 30);
+    request.preparation.assessments = {
+        diminishingAssessment("a", 18.0, 40.0, 120),
+        diminishingAssessment("b", 18.0, 40.0, 120),
+    };
+    request.maxRevisionIterations = 3;
+    const PlanningPipelineResult revised = runPlanningPipeline(request);
+    EXPECT_TRUE(revised.revisions >= 1);
+
+    request.maxRevisionIterations = 0;
+    const PlanningPipelineResult unrevised = runPlanningPipeline(request);
+    EXPECT_EQ(unrevised.revisions, 0);
+    EXPECT_TRUE(allocatedTotal(revised.allocation) <= allocatedTotal(unrevised.allocation));
+}
+
+TEST(planning_pipeline_rejects_an_unbounded_horizon)
+{
+    PlanningPipelineRequest request;
+    request.preparation.availableTime = core::Duration::fromMinutes(30);
+    request.preparation.assessments = {diminishingAssessment("a", 18.0, 40.0, 60)};
+
+    const PlanningPipelineResult result = runPlanningPipeline(request);
+    EXPECT_TRUE(result.status == core::SolverStatus::InvalidInput);
+    EXPECT_FALSE(result.executable);
+}
+
+TEST(planning_pipeline_is_deterministic)
+{
+    PlanningPipelineRequest request = dayRequest(75, 6 * 60);
+    request.preparation.assessments = {
+        diminishingAssessment("a", 18.0, 40.0, 120),
+        diminishingAssessment("b", 8.0, 30.0, 120),
+        diminishingAssessment("c", 20.0, 55.0, 120),
+    };
+
+    const PlanningPipelineResult first = runPlanningPipeline(request);
+    const PlanningPipelineResult second = runPlanningPipeline(request);
+    EXPECT_EQ(first.inputSnapshotHash, second.inputSnapshotHash);
+    EXPECT_EQ(first.schedule.sessions.size(), second.schedule.sessions.size());
+    for (std::size_t i = 0; i < first.schedule.sessions.size(); ++i) {
+        EXPECT_EQ(first.schedule.sessions[i].interval.begin(), second.schedule.sessions[i].interval.begin());
+        EXPECT_EQ(first.schedule.sessions[i].interval.end(), second.schedule.sessions[i].interval.end());
+    }
+}
+
+TEST(counterfactual_additional_time_is_reported)
+{
+    PlanningPipelineRequest request = dayRequest(30, 8 * 60);
+    request.preparation.assessments = {diminishingAssessment("chemistry", 18.0, 40.0, 120)};
+
+    CounterfactualQuery query;
+    query.operation = CounterfactualOperation::AdditionalTime;
+    query.subject = "chemistry";
+    query.amount = core::Duration::fromMinutes(15);
+    const CounterfactualOutcome outcome = analyzeCounterfactual(request, query);
+    EXPECT_TRUE(outcome.answered);
+    EXPECT_TRUE(outcome.feasible);
+    EXPECT_TRUE(outcome.objectiveDelta >= -1e-12);
+    EXPECT_FALSE(outcome.evidence.empty());
+}
+
+TEST(counterfactual_postponement_without_deadline_changes_nothing)
+{
+    PlanningPipelineRequest request = dayRequest(30, 8 * 60);
+    request.preparation.assessments = {diminishingAssessment("chemistry", 18.0, 40.0, 120)};
+
+    CounterfactualQuery query;
+    query.operation = CounterfactualOperation::PostponementLoss;
+    query.subject = "chemistry";
+    query.amount = core::Duration::fromMinutes(60);
+    const CounterfactualOutcome outcome = analyzeCounterfactual(request, query);
+    EXPECT_TRUE(outcome.answered);
+    EXPECT_NEAR(outcome.objectiveDelta, 0.0, 1e-12);
+    EXPECT_TRUE(outcome.conclusion.find("no declared hard deadline") != std::string::npos);
+}
+
+TEST(counterfactual_minimum_time_resolves_a_capacity_conflict)
+{
+    PlanningPipelineRequest request = dayRequest(60, 30);
+    request.preparation.assessments = {diminishingAssessment("chemistry", 18.0, 40.0, 60)};
+
+    CounterfactualQuery query;
+    query.operation = CounterfactualOperation::MinimumTimeToResolveConflict;
+    const CounterfactualOutcome outcome = analyzeCounterfactual(request, query);
+    EXPECT_TRUE(outcome.answered);
+    EXPECT_TRUE(outcome.feasible);
+    EXPECT_TRUE(outcome.amount.minutes() > 0.0);
+}
+
+TEST(counterfactual_most_influential_prefers_the_stronger_subject)
+{
+    PlanningPipelineRequest request = dayRequest(30, 8 * 60);
+    request.preparation.assessments = {
+        diminishingAssessment("dominant", 50.0, 20.0, 120),
+        diminishingAssessment("marginal", 1.0, 500.0, 120),
+    };
+
+    CounterfactualQuery query;
+    query.operation = CounterfactualOperation::MostInfluentialResponsibility;
+    const CounterfactualOutcome outcome = analyzeCounterfactual(request, query);
+    EXPECT_TRUE(outcome.answered);
+    EXPECT_EQ(outcome.subject, std::string("dominant"));
+}
+
+TEST(counterfactual_target_respects_a_protected_window)
+{
+    PlanningPipelineRequest request = dayRequest(120, 8 * 60);
+    request.preparation.assessments = {diminishingAssessment("chemistry", 18.0, 40.0, 120)};
+    const core::Instant start = request.schedule.horizon.begin();
+    request.schedule.protectedWindows = {scheduling::ProtectedWindow{
+        "dinner", core::Interval{start + std::chrono::hours(2), start + std::chrono::hours(4)}, "family", true}};
+
+    CounterfactualQuery query;
+    query.operation = CounterfactualOperation::TargetWithoutProtectedWindow;
+    query.protectedWindowId = "dinner";
+    query.targetObjective = 0.0;
+    const CounterfactualOutcome reachable = analyzeCounterfactual(request, query);
+    EXPECT_TRUE(reachable.answered);
+    EXPECT_TRUE(reachable.feasible);
+
+    query.targetObjective = 1e9;
+    const CounterfactualOutcome unreachable = analyzeCounterfactual(request, query);
+    EXPECT_TRUE(unreachable.answered);
+    EXPECT_FALSE(unreachable.feasible);
+
+    query.protectedWindowId = "missing";
+    const CounterfactualOutcome unknown = analyzeCounterfactual(request, query);
+    EXPECT_FALSE(unknown.answered);
+}
+
+TEST(counterfactual_unavoidable_workload_uses_deadlines)
+{
+    PlanningPipelineRequest request = dayRequest(60, 8 * 60);
+    request.preparation.assessments = {
+        diminishingAssessment("chemistry", 18.0, 40.0, 60),
+        diminishingAssessment("history", 18.0, 40.0, 60),
+    };
+
+    CounterfactualQuery query;
+    query.operation = CounterfactualOperation::UnavoidableWorkload;
+    const CounterfactualOutcome optional = analyzeCounterfactual(request, query);
+    EXPECT_TRUE(optional.answered);
+    EXPECT_NEAR(optional.amount.minutes(), 0.0, 1e-9);
+
+    request.deadlines["chemistry"] = request.schedule.horizon.begin() + std::chrono::hours(4);
+    const CounterfactualOutcome forced = analyzeCounterfactual(request, query);
+    EXPECT_TRUE(forced.answered);
+    EXPECT_NEAR(forced.amount.minutes(), 60.0, 1e-9);
+}
+
+int main() { return equilorien::testing::runAll(); }

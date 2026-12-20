@@ -2,6 +2,10 @@ add_library(equilorien_application STATIC
     AcademicPlanner.cpp
     AcademicPlanner.h
     Command.h
+    Counterfactual.cpp
+    Counterfactual.h
+    PlanningPipeline.cpp
+    PlanningPipeline.h
     QuickCapture.cpp
     QuickCapture.h
     StateRevision.h
@@ -16,7 +20,9 @@ target_link_libraries(equilorien_application PUBLIC
     equilorien_core
     equilorien_academics
     equilorien_allocation
+    equilorien_explanations
     equilorien_persistence
     equilorien_responsibilities
+    equilorien_scheduling
 )
 target_compile_features(equilorien_application PUBLIC cxx_std_20)
