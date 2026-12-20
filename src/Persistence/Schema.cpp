@@ -1043,4 +1043,37 @@ CREATE INDEX ix_responsibility_attachments_deleted ON responsibility_attachments
 )sql";
 }
 
+const char* schemaV4Sql()
+{
+    // Additive only. Migration 3 stays frozen. Follow-ups are operational
+    // obligations that outlive a single reminder: they carry an explicit state,
+    // an optional recurrence and the timestamps of every state transition so a
+    // restart can recover exactly what the user had already handled.
+    return R"sql(
+CREATE TABLE follow_ups (
+    id TEXT PRIMARY KEY,
+    responsibility_id TEXT NOT NULL REFERENCES responsibilities(id) ON DELETE CASCADE,
+    origin_reminder_id TEXT REFERENCES reminders(id) ON DELETE SET NULL,
+    title TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    due_at INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'pending'
+        CHECK (state IN ('pending', 'acknowledged', 'dismissed', 'completed')),
+    recurrence TEXT NOT NULL DEFAULT ''
+        CHECK (recurrence IN ('', 'daily', 'weekly', 'monthly')),
+    recurrence_interval INTEGER NOT NULL DEFAULT 1 CHECK (recurrence_interval > 0),
+    reminder_minutes INTEGER NOT NULL DEFAULT 0 CHECK (reminder_minutes >= 0),
+    acknowledged_at INTEGER,
+    dismissed_at INTEGER,
+    completed_at INTEGER,
+    rescheduled_from INTEGER,
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    revision INTEGER NOT NULL DEFAULT 1
+) STRICT;
+CREATE INDEX ix_follow_ups_due ON follow_ups (due_at) WHERE state IN ('pending', 'acknowledged');
+CREATE INDEX ix_follow_ups_responsibility ON follow_ups (responsibility_id, due_at);
+)sql";
+}
+
 } // namespace equilorien::persistence

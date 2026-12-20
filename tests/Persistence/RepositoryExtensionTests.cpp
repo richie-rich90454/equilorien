@@ -657,3 +657,102 @@ TEST(calendarEventUpdatePersistsExternalRevisionFields)
         EXPECT_EQ(reread.value()->externalLastModified, std::string("20260202T000000Z"));
     }
 }
+
+TEST(benefitModelRepositoryRoundTripsAndKeepsKeysUnique)
+{
+    Fixture fixture;
+    Connection& connection = fixture.connection();
+    BenefitModelRepository repository(connection);
+
+    BenefitModelRecord record;
+    record.modelKey = "preparation";
+    record.name = "Preparation benefit";
+    record.description = "linear then diminishing";
+    record.formula = "{\"kind\":\"preparation\",\"pointsPerHour\":12}";
+    auto inserted = repository.insert(record);
+    EXPECT_TRUE(inserted.hasValue());
+    if (!inserted.hasValue()) {
+        return;
+    }
+    EXPECT_FALSE(inserted.value().id.empty());
+
+    auto byKey = repository.findByKey("preparation");
+    EXPECT_TRUE(byKey.hasValue());
+    EXPECT_TRUE(byKey.value().has_value());
+    if (byKey.value().has_value()) {
+        EXPECT_EQ(byKey.value()->id, inserted.value().id);
+        EXPECT_EQ(byKey.value()->formula, record.formula);
+    }
+
+    // A second row with the same key is rejected by the unique index.
+    BenefitModelRecord duplicate;
+    duplicate.modelKey = "preparation";
+    duplicate.name = "Another";
+    EXPECT_FALSE(repository.insert(duplicate).hasValue());
+
+    BenefitModelRecord edited = inserted.value();
+    edited.name = "Preparation v2";
+    edited.formula = "{\"kind\":\"preparation\",\"pointsPerHour\":24}";
+    EXPECT_TRUE(repository.update(edited).ok());
+    auto listed = repository.list();
+    EXPECT_TRUE(listed.hasValue());
+    EXPECT_EQ(listed.value().size(), std::size_t{1});
+    if (listed.hasValue() && !listed.value().empty()) {
+        EXPECT_EQ(listed.value().front().name, std::string("Preparation v2"));
+    }
+
+    EXPECT_TRUE(repository.remove(inserted.value().id).ok());
+    EXPECT_FALSE(repository.remove(inserted.value().id).ok());
+}
+
+TEST(followUpRepositoryTracksStateAndRejectsStaleUpdates)
+{
+    Fixture fixture;
+    Connection& connection = fixture.connection();
+    const std::string responsibilityId = insertResponsibility(connection);
+    FollowUpRepository repository(connection);
+
+    FollowUpRecord record;
+    record.responsibilityId = responsibilityId;
+    record.title = "Ask for the signed form";
+    record.dueAt = at(1'800'000'000);
+    record.recurrence = "weekly";
+    auto inserted = repository.insert(record);
+    EXPECT_TRUE(inserted.hasValue());
+    if (!inserted.hasValue()) {
+        return;
+    }
+    EXPECT_EQ(inserted.value().state, std::string("pending"));
+    EXPECT_EQ(inserted.value().revision, std::int64_t{1});
+
+    auto open = repository.listOpen();
+    EXPECT_TRUE(open.hasValue());
+    EXPECT_EQ(open.value().size(), std::size_t{1});
+
+    FollowUpRecord acknowledged = inserted.value();
+    acknowledged.state = "acknowledged";
+    acknowledged.acknowledgedAt = at(1'800'000'100);
+    EXPECT_TRUE(repository.update(acknowledged).ok());
+
+    // The stale snapshot is rejected instead of overwriting the newer state.
+    FollowUpRecord stale = inserted.value();
+    stale.state = "dismissed";
+    EXPECT_FALSE(repository.update(stale).ok());
+
+    auto reread = repository.get(inserted.value().id);
+    EXPECT_TRUE(reread.hasValue());
+    if (reread.hasValue() && reread.value().has_value()) {
+        EXPECT_EQ(reread.value()->state, std::string("acknowledged"));
+        EXPECT_TRUE(reread.value()->acknowledgedAt.has_value());
+        EXPECT_EQ(reread.value()->revision, std::int64_t{2});
+    }
+
+    // A follow-up needs an existing responsibility.
+    FollowUpRecord orphan;
+    orphan.responsibilityId = "00000000-0000-4000-8000-000000000000";
+    orphan.dueAt = at(1'800'000'000);
+    EXPECT_FALSE(repository.insert(orphan).hasValue());
+
+    EXPECT_TRUE(repository.remove(inserted.value().id).ok());
+    EXPECT_FALSE(repository.remove(inserted.value().id).ok());
+}

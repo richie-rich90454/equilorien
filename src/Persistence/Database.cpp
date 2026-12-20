@@ -101,6 +101,7 @@ const std::vector<MigrationStep>& schemaMigrations()
         MigrationStep{0, 1, "initial schema", schemaV1Sql()},
         MigrationStep{1, 2, "repository detail columns", schemaV2Sql()},
         MigrationStep{2, 3, "external calendar identity and attachment detail", schemaV3Sql()},
+        MigrationStep{3, 4, "follow-up tracking", schemaV4Sql()},
     };
     return steps;
 }

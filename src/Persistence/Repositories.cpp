@@ -3066,4 +3066,381 @@ core::Status CalibrationProposalRepository::remove(const std::string& id)
     return core::Status{};
 }
 
+// ---------------------------------------------------------------------------
+// BenefitModelRepository
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kBenefitModelColumns =
+    "id, model_key, name, description, formula, created_at, updated_at";
+
+BenefitModelRecord readBenefitModel(const Statement& statement)
+{
+    BenefitModelRecord record;
+    record.id = statement.columnText(0);
+    record.modelKey = statement.columnText(1);
+    record.name = statement.columnText(2);
+    record.description = statement.columnText(3);
+    record.formula = statement.columnText(4);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(5));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(6));
+    return record;
+}
+
+} // namespace
+
+core::Result<BenefitModelRecord> BenefitModelRepository::insert(BenefitModelRecord record)
+{
+    if (record.id.empty()) {
+        record.id = core::generateUuidV4();
+    }
+    if (core::Status valid = validateUuid(record.id, "benefit_models"); !valid) {
+        return valid.error();
+    }
+    if (record.modelKey.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "a benefit model needs a key", "benefit_models");
+    }
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "a benefit model needs a name", "benefit_models");
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+
+    auto statement = connection_->prepare(
+        "INSERT INTO benefit_models(id, model_key, name, description, formula, created_at, updated_at) "
+        "VALUES(?, ?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.modelKey)(record.name)(record.description)(record.formula)
+        (toEpochSeconds(record.createdAt))(toEpochSeconds(record.updatedAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Result<std::optional<BenefitModelRecord>> BenefitModelRepository::get(const std::string& id) const
+{
+    auto statement =
+        connection_->prepare(std::string("SELECT ") + kBenefitModelColumns + " FROM benefit_models WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<BenefitModelRecord>{};
+    }
+    return std::optional<BenefitModelRecord>{readBenefitModel(statement.value())};
+}
+
+core::Result<std::optional<BenefitModelRecord>> BenefitModelRepository::findByKey(const std::string& modelKey) const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kBenefitModelColumns
+                                          + " FROM benefit_models WHERE model_key = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, modelKey); !bound) {
+        return bound.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<BenefitModelRecord>{};
+    }
+    return std::optional<BenefitModelRecord>{readBenefitModel(statement.value())};
+}
+
+core::Result<std::vector<BenefitModelRecord>> BenefitModelRepository::list() const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kBenefitModelColumns
+                                          + " FROM benefit_models ORDER BY created_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    std::vector<BenefitModelRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readBenefitModel(statement.value()));
+    }
+    return records;
+}
+
+core::Status BenefitModelRepository::update(BenefitModelRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "a benefit model needs a name", "benefit_models");
+    }
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "UPDATE benefit_models SET model_key = ?, name = ?, description = ?, formula = ?, updated_at = ? "
+        "WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.modelKey)(record.name)(record.description)(record.formula)
+        (toEpochSeconds(record.updatedAt))(record.id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (connection_->changes() == 0) {
+        return core::makeError(core::ErrorCode::NotFound, "no such benefit model", record.id);
+    }
+    return core::Status{};
+}
+
+core::Status BenefitModelRepository::remove(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM benefit_models WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (connection_->changes() == 0) {
+        return core::makeError(core::ErrorCode::NotFound, "no such benefit model", id);
+    }
+    return core::Status{};
+}
+
+// ---------------------------------------------------------------------------
+// FollowUpRepository
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kFollowUpColumns =
+    "id, responsibility_id, origin_reminder_id, title, notes, due_at, state, recurrence, "
+    "recurrence_interval, reminder_minutes, acknowledged_at, dismissed_at, completed_at, "
+    "rescheduled_from, created_at, updated_at, revision";
+
+FollowUpRecord readFollowUp(const Statement& statement)
+{
+    FollowUpRecord record;
+    record.id = statement.columnText(0);
+    record.responsibilityId = statement.columnText(1);
+    record.originReminderId = statement.columnTextOptional(2);
+    record.title = statement.columnText(3);
+    record.notes = statement.columnText(4);
+    record.dueAt = fromEpochSeconds(statement.columnInt64(5));
+    record.state = statement.columnText(6);
+    record.recurrence = statement.columnText(7);
+    record.recurrenceInterval = statement.columnInt64(8);
+    record.reminderMinutes = statement.columnInt64(9);
+    record.acknowledgedAt = optionalInstant(
+        statement.columnIsNull(10) ? std::optional<std::int64_t>{} : std::optional<std::int64_t>{statement.columnInt64(10)});
+    record.dismissedAt = optionalInstant(
+        statement.columnIsNull(11) ? std::optional<std::int64_t>{} : std::optional<std::int64_t>{statement.columnInt64(11)});
+    record.completedAt = optionalInstant(
+        statement.columnIsNull(12) ? std::optional<std::int64_t>{} : std::optional<std::int64_t>{statement.columnInt64(12)});
+    record.rescheduledFrom = optionalInstant(
+        statement.columnIsNull(13) ? std::optional<std::int64_t>{} : std::optional<std::int64_t>{statement.columnInt64(13)});
+    record.createdAt = fromEpochSeconds(statement.columnInt64(14));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(15));
+    record.revision = statement.columnInt64(16);
+    return record;
+}
+
+} // namespace
+
+core::Result<FollowUpRecord> FollowUpRepository::insert(FollowUpRecord record)
+{
+    if (record.id.empty()) {
+        record.id = core::generateUuidV4();
+    }
+    if (core::Status valid = validateUuid(record.id, "follow_ups"); !valid) {
+        return valid.error();
+    }
+    if (record.responsibilityId.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "a follow-up needs a responsibility", "follow_ups");
+    }
+    if (record.recurrenceInterval <= 0) {
+        return core::makeError(core::ErrorCode::Validation, "recurrence interval must be positive",
+                               "follow_ups");
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+    record.revision = 1;
+
+    auto statement = connection_->prepare(
+        "INSERT INTO follow_ups(id, responsibility_id, origin_reminder_id, title, notes, due_at, state, "
+        "recurrence, recurrence_interval, reminder_minutes, acknowledged_at, dismissed_at, completed_at, "
+        "rescheduled_from, created_at, updated_at, revision) "
+        "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.responsibilityId)(record.originReminderId)(record.title)(record.notes)
+        (toEpochSeconds(record.dueAt))(record.state)(record.recurrence)(record.recurrenceInterval)
+        (record.reminderMinutes)(optionalSeconds(record.acknowledgedAt))(optionalSeconds(record.dismissedAt))
+        (optionalSeconds(record.completedAt))(optionalSeconds(record.rescheduledFrom))
+        (toEpochSeconds(record.createdAt))(toEpochSeconds(record.updatedAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Result<std::optional<FollowUpRecord>> FollowUpRepository::get(const std::string& id) const
+{
+    auto statement =
+        connection_->prepare(std::string("SELECT ") + kFollowUpColumns + " FROM follow_ups WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<FollowUpRecord>{};
+    }
+    return std::optional<FollowUpRecord>{readFollowUp(statement.value())};
+}
+
+core::Result<std::vector<FollowUpRecord>> FollowUpRepository::listInRange(core::Instant from,
+                                                                         core::Instant to) const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kFollowUpColumns
+                                          + " FROM follow_ups WHERE due_at >= ? AND due_at < ? "
+                                            "ORDER BY due_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, toEpochSeconds(from)); !bound) {
+        return bound.error();
+    }
+    if (core::Status bound = statement.value().bind(2, toEpochSeconds(to)); !bound) {
+        return bound.error();
+    }
+    std::vector<FollowUpRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readFollowUp(statement.value()));
+    }
+    return records;
+}
+
+core::Result<std::vector<FollowUpRecord>> FollowUpRepository::listOpen() const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kFollowUpColumns
+                                          + " FROM follow_ups WHERE state IN ('pending', 'acknowledged') "
+                                            "ORDER BY due_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    std::vector<FollowUpRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readFollowUp(statement.value()));
+    }
+    return records;
+}
+
+core::Status FollowUpRepository::update(FollowUpRecord record)
+{
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "UPDATE follow_ups SET title = ?, notes = ?, due_at = ?, state = ?, recurrence = ?, "
+        "recurrence_interval = ?, reminder_minutes = ?, acknowledged_at = ?, dismissed_at = ?, "
+        "completed_at = ?, rescheduled_from = ?, updated_at = ?, revision = revision + 1 "
+        "WHERE id = ? AND revision = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.title)(record.notes)(toEpochSeconds(record.dueAt))(record.state)(record.recurrence)
+        (record.recurrenceInterval)(record.reminderMinutes)(optionalSeconds(record.acknowledgedAt))
+        (optionalSeconds(record.dismissedAt))(optionalSeconds(record.completedAt))
+        (optionalSeconds(record.rescheduledFrom))(toEpochSeconds(record.updatedAt))(record.id)
+        (record.revision);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (connection_->changes() == 0) {
+        auto existing = get(record.id);
+        if (!existing) {
+            return existing.error();
+        }
+        if (!existing.value()) {
+            return core::makeError(core::ErrorCode::NotFound, "no such follow-up", record.id);
+        }
+        return core::makeError(core::ErrorCode::Conflict,
+                               "record changed since it was read (stale revision)", record.id);
+    }
+    return core::Status{};
+}
+
+core::Status FollowUpRepository::remove(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM follow_ups WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (connection_->changes() == 0) {
+        return core::makeError(core::ErrorCode::NotFound, "no such follow-up", id);
+    }
+    return core::Status{};
+}
+
 } // namespace equilorien::persistence

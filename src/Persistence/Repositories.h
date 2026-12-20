@@ -260,6 +260,41 @@ private:
     Connection* connection_;
 };
 
+// --- models -----------------------------------------------------------------
+class BenefitModelRepository {
+public:
+    explicit BenefitModelRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<BenefitModelRecord> insert(BenefitModelRecord record);
+    core::Result<std::optional<BenefitModelRecord>> get(const std::string& id) const;
+    core::Result<std::optional<BenefitModelRecord>> findByKey(const std::string& modelKey) const;
+    core::Result<std::vector<BenefitModelRecord>> list() const;
+    core::Status update(BenefitModelRecord record);
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+// --- follow-ups -------------------------------------------------------------
+class FollowUpRepository {
+public:
+    explicit FollowUpRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<FollowUpRecord> insert(FollowUpRecord record);
+    core::Result<std::optional<FollowUpRecord>> get(const std::string& id) const;
+    // Half-open [from, to) on due_at.
+    core::Result<std::vector<FollowUpRecord>> listInRange(core::Instant from, core::Instant to) const;
+    // Pending and acknowledged follow-ups, earliest due first.
+    core::Result<std::vector<FollowUpRecord>> listOpen() const;
+    // Optimistic: fails with Conflict on a stale revision and bumps it.
+    core::Status update(FollowUpRecord record);
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
 // --- calibration ------------------------------------------------------------
 class DurationObservationRepository {
 public:

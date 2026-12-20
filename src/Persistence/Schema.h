@@ -15,4 +15,9 @@ namespace equilorien::persistence {
 // imports and attachment storage detail. Purely additive.
 [[nodiscard]] const char* schemaV3Sql();
 
+// SQL for schema version 4: follow-up tracking with recurrence and explicit
+// acknowledgement/dismissal/completion states. Additive: no existing table
+// changes.
+[[nodiscard]] const char* schemaV4Sql();
+
 } // namespace equilorien::persistence

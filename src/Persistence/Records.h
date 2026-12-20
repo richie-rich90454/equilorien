@@ -307,6 +307,44 @@ struct CalibrationProposalRecord {
     std::int64_t revision{1};
 };
 
+// --- models -----------------------------------------------------------------
+// A named benefit model. `formula` is opaque canonical text owned by the
+// caller that evaluates it; storage never interprets it and never invents
+// parameters. `modelKey` is a stable unique key, `name` is the display name.
+struct BenefitModelRecord {
+    std::string id;
+    std::string modelKey;
+    std::string name;
+    std::string description;
+    std::string formula;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+// --- follow-ups -------------------------------------------------------------
+// An operational follow-up with an explicit state and optional recurrence.
+// `state` is one of pending, acknowledged, dismissed, completed. Transition
+// timestamps are null until the transition happened.
+struct FollowUpRecord {
+    std::string id;
+    std::string responsibilityId;
+    std::optional<std::string> originReminderId;
+    std::string title;
+    std::string notes;
+    core::Instant dueAt{};
+    std::string state{"pending"};
+    std::string recurrence;
+    std::int64_t recurrenceInterval{1};
+    std::int64_t reminderMinutes{0};
+    std::optional<core::Instant> acknowledgedAt;
+    std::optional<core::Instant> dismissedAt;
+    std::optional<core::Instant> completedAt;
+    std::optional<core::Instant> rescheduledFrom;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::int64_t revision{1};
+};
+
 // A paged listing result.
 template <typename T>
 struct Page {
