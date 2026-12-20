@@ -1,4 +1,5 @@
 add_executable(equilorien_platform_tests
+    LogSinkTests.cpp
     PathSafetyTests.cpp
     PortableModeTests.cpp
     ServicesTests.cpp

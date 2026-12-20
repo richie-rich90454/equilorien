@@ -1,4 +1,6 @@
 add_library(equilorien_platform STATIC
+    LogSink.cpp
+    LogSink.h
     Paths.cpp
     Paths.h
     PortableMode.cpp

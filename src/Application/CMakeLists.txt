@@ -4,10 +4,18 @@ add_library(equilorien_application STATIC
     Command.h
     Counterfactual.cpp
     Counterfactual.h
+    DemoWorkspace.cpp
+    DemoWorkspace.h
+    JobRunner.cpp
+    JobRunner.h
+    PlanRevision.cpp
+    PlanRevision.h
     PlanningPipeline.cpp
     PlanningPipeline.h
     QuickCapture.cpp
     QuickCapture.h
+    RecurrenceSeries.cpp
+    RecurrenceSeries.h
     StateRevision.h
     UndoStack.cpp
     UndoStack.h
