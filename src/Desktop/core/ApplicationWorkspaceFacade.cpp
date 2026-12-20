@@ -6,8 +6,14 @@
 #include "Application/FollowUps.h"
 #include "Application/RecurrenceSeries.h"
 #include "Application/Workspace.h"
+#include "Coordination/ClubGroups.h"
+#include "Coordination/Fairness.h"
 #include "Coordination/Ingestion.h"
 #include "Coordination/Meeting.h"
+#include "Coordination/Participant.h"
+#include "Coordination/Reconciliation.h"
+#include "Coordination/Rooms.h"
+#include "Coordination/Tutoring.h"
 #include "Coordination/World.h"
 #include "Core/Log.h"
 #include "Core/Time.h"
@@ -3227,6 +3233,1227 @@ QString ApplicationWorkspaceFacade::redo()
     }
     m_historyRevision = m_workspace->revision().value();
     return {};
+}
+
+// ---------------------------------------------------------------------------
+// Coordination workflows
+// ---------------------------------------------------------------------------
+namespace {
+
+// Everything the coordination engines need, read once from the workspace.
+struct CoordinationSnapshot {
+    coordination::CoordinationWorld world;
+    std::map<std::string, std::string> names;
+    std::map<std::string, std::string> timeZones;
+    std::map<std::string, persistence::ParticipantPreferenceRecord> preferences;
+    coordination::TutoringHistory history;
+    std::vector<persistence::TutoringAssignmentRecord> assignments;
+    std::vector<persistence::ResourceRecord> resources;
+    std::vector<persistence::ResourceBookingRecord> bookings;
+    std::vector<persistence::ParticipantCommitmentRecord> commitments;
+    std::vector<persistence::CoordinationGroupRecord> groups;
+};
+
+core::Instant instantOf(const QDateTime& value)
+{
+    return core::Instant(std::chrono::seconds(value.toSecsSinceEpoch()));
+}
+
+std::vector<std::string> splitList(const std::string& value)
+{
+    std::vector<std::string> items;
+    const QStringList parts = QString::fromStdString(value).split(QLatin1Char(','), Qt::SkipEmptyParts);
+    for (const QString& part : parts) {
+        const std::string trimmed = part.trimmed().toStdString();
+        if (!trimmed.empty()) {
+            items.push_back(trimmed);
+        }
+    }
+    return items;
+}
+
+std::optional<core::LocalDate> parseIsoDate(const std::string& value)
+{
+    const QDate date = QDate::fromString(QString::fromStdString(value), Qt::ISODate);
+    if (!date.isValid()) {
+        return std::nullopt;
+    }
+    return core::LocalDate{date.year(), date.month(), date.day()};
+}
+
+core::LocalTime localTimeOfMinute(int minuteOfDay) { return core::LocalTime{minuteOfDay / 60, minuteOfDay % 60, 0}; }
+
+QString weekdayName(int weekday) { return QLocale().dayName(weekday, QLocale::ShortFormat); }
+
+QString participantName(const CoordinationSnapshot& snapshot, const coordination::ParticipantId& id)
+{
+    const auto found = snapshot.names.find(id.value());
+    return found == snapshot.names.end() ? text(id.value()) : text(found->second);
+}
+
+// Reads participants, availability, profiles, history and resources. Any read
+// failure stops the workflow instead of producing a partial world.
+bool loadCoordinationSnapshot(application::Workspace& workspace, core::Instant begin, core::Instant end,
+                              CoordinationSnapshot& snapshot, QString& error)
+{
+    auto participants = workspace.listParticipants();
+    if (!participants) {
+        error = errorText(participants.error());
+        return false;
+    }
+    auto availability = workspace.listAvailability(begin, end);
+    if (!availability) {
+        error = errorText(availability.error());
+        return false;
+    }
+    auto skills = workspace.listParticipantSkills();
+    if (!skills) {
+        error = errorText(skills.error());
+        return false;
+    }
+    auto preferences = workspace.listParticipantPreferences();
+    if (!preferences) {
+        error = errorText(preferences.error());
+        return false;
+    }
+    auto commitments = workspace.listCommitments();
+    if (!commitments) {
+        error = errorText(commitments.error());
+        return false;
+    }
+    auto assignments = workspace.listTutoringAssignments();
+    if (!assignments) {
+        error = errorText(assignments.error());
+        return false;
+    }
+    auto resources = workspace.listResources();
+    if (!resources) {
+        error = errorText(resources.error());
+        return false;
+    }
+    auto resourceAvailability = workspace.listResourceAvailability(begin, end);
+    if (!resourceAvailability) {
+        error = errorText(resourceAvailability.error());
+        return false;
+    }
+    auto bookings = workspace.listResourceBookings(begin, end);
+    if (!bookings) {
+        error = errorText(bookings.error());
+        return false;
+    }
+    auto groups = workspace.listCoordinationGroups();
+    if (!groups) {
+        error = errorText(groups.error());
+        return false;
+    }
+
+    snapshot.world.now = nowInstant();
+    snapshot.commitments = commitments.value();
+    snapshot.resources = resources.value();
+    snapshot.bookings = bookings.value();
+    snapshot.assignments = assignments.value();
+    snapshot.groups = groups.value();
+    for (const auto& preference : preferences.value()) {
+        snapshot.preferences[preference.participantId] = preference;
+    }
+
+    std::map<std::string, std::vector<std::string>> skillsByParticipant;
+    for (const auto& skill : skills.value()) {
+        skillsByParticipant[skill.participantId].push_back(skill.skill);
+    }
+
+    for (const auto& record : participants.value()) {
+        coordination::Participant participant;
+        participant.id = coordination::participantId(record.id);
+        participant.displayName = record.name;
+        participant.timeZoneId = record.timeZone;
+        participant.availabilityConfirmation = coordination::AvailabilityConfirmation::Confirmed;
+        if (const auto found = skillsByParticipant.find(record.id); found != skillsByParticipant.end()) {
+            participant.skills = found->second;
+        }
+        auto roles = workspace.listParticipantRoles(record.id);
+        if (!roles) {
+            error = errorText(roles.error());
+            return false;
+        }
+        for (const auto& role : roles.value()) {
+            participant.roles.push_back(role.name);
+        }
+        for (const auto& commitment : snapshot.commitments) {
+            if (commitment.participantId != record.id) {
+                continue;
+            }
+            coordination::RecurringCommitment recurring;
+            recurring.id = commitment.id;
+            recurring.description = commitment.description;
+            recurring.window.weekday = commitment.weekday;
+            recurring.window.begin = localTimeOfMinute(commitment.startMinute);
+            recurring.window.end = localTimeOfMinute(commitment.endMinute);
+            recurring.negotiable = commitment.negotiable;
+            recurring.approvedToMove = commitment.approvedToMove;
+            if (const auto until = parseIsoDate(commitment.untilDate)) {
+                recurring.until = *until;
+            }
+            participant.commitments.push_back(std::move(recurring));
+        }
+        snapshot.names[record.id] = record.name;
+        snapshot.timeZones[record.id] = record.timeZone;
+        snapshot.world.participants.push_back(std::move(participant));
+    }
+
+    // One submission per participant, assembled from the stored windows.
+    std::map<std::string, std::size_t> submissionFor;
+    for (const auto& record : availability.value()) {
+        if (!snapshot.names.contains(record.participantId)) {
+            continue;
+        }
+        auto index = submissionFor.find(record.participantId);
+        if (index == submissionFor.end()) {
+            coordination::AvailabilitySubmission submission;
+            submission.id = "stored:" + record.participantId;
+            submission.participant = coordination::participantId(record.participantId);
+            submission.rangeBegin = localDateOf(dateTimeOf(begin).date());
+            submission.rangeEnd = localDateOf(dateTimeOf(end).date());
+            submission.source = coordination::AvailabilitySource::ManualEntry;
+            submission.confirmed = true;
+            submission.timeZoneId = snapshot.timeZones[record.participantId];
+            snapshot.world.submissions.push_back(std::move(submission));
+            index = submissionFor.emplace(record.participantId, snapshot.world.submissions.size() - 1).first;
+        }
+        coordination::AvailabilityEntry entry;
+        entry.interval = core::Interval(record.startsAt, record.endsAt);
+        entry.state =
+            coordination::parseAvailabilityState(record.status).value_or(coordination::AvailabilityState::Unknown);
+        snapshot.world.submissions[index->second].entries.push_back(std::move(entry));
+    }
+
+    // Factual history: applied sessions count as load, cancelled ones as
+    // cancellations. The latest applied tutor per student is the continuity hint.
+    for (const auto& assignment : snapshot.assignments) {
+        const auto tutor = coordination::participantId(assignment.tutorId);
+        const auto student = coordination::participantId(assignment.studentId);
+        if (assignment.state == "applied") {
+            ++snapshot.history.sessionsAssignedByTutor[tutor];
+            snapshot.history.previousTutorByStudent[student] = tutor;
+        } else if (assignment.state == "canceled") {
+            ++snapshot.history.cancellationsByPair[{tutor, student}];
+        }
+    }
+
+    std::map<std::string, std::vector<core::Interval>> availabilityByResource;
+    for (const auto& window : resourceAvailability.value()) {
+        availabilityByResource[window.resourceId].push_back(core::Interval(window.startsAt, window.endsAt));
+    }
+    for (const auto& record : snapshot.resources) {
+        coordination::Room room;
+        room.id = coordination::roomId(record.id);
+        room.name = record.name;
+        room.capacity = record.capacity;
+        room.location = record.location;
+        room.setupTime = core::Duration::fromMinutes(record.setupMinutes);
+        room.features = splitList(record.features);
+        if (const auto found = availabilityByResource.find(record.id); found != availabilityByResource.end()) {
+            room.availabilityWindows = found->second;
+        }
+        snapshot.world.rooms.push_back(std::move(room));
+    }
+    for (const auto& booking : snapshot.bookings) {
+        snapshot.world.bookings.push_back(
+            coordination::ResourceBooking{coordination::roomId(booking.resourceId),
+                                          core::Interval(booking.startsAt, booking.endsAt), booking.purpose});
+    }
+    return true;
+}
+
+QString joinNames(const CoordinationSnapshot& snapshot, const std::vector<coordination::ParticipantId>& ids)
+{
+    QStringList names;
+    for (const auto& id : ids) {
+        names << participantName(snapshot, id);
+    }
+    return names.join(QStringLiteral(", "));
+}
+
+QString describeMatch(const CoordinationSnapshot& snapshot, const coordination::TutoringAssignment& assignment)
+{
+    return QObject::tr("%1 with %2 at %3 (%4 min, score %5)")
+        .arg(participantName(snapshot, assignment.tutor), participantName(snapshot, assignment.student),
+             QLocale().toString(dateTimeOf(assignment.interval.begin()), QLocale::ShortFormat))
+        .arg(static_cast<int>(assignment.duration.minutes()))
+        .arg(assignment.score, 0, 'f', 2);
+}
+
+} // namespace
+
+QList<ParticipantProfileView> ApplicationWorkspaceFacade::participantProfiles() const
+{
+    QList<ParticipantProfileView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    const auto participants = m_workspace->listParticipants();
+    if (!participants) {
+        return views;
+    }
+    const auto skills = m_workspace->listParticipantSkills();
+    const auto preferences = m_workspace->listParticipantPreferences();
+    for (const auto& participant : participants.value()) {
+        ParticipantProfileView view;
+        view.id = text(participant.id);
+        view.name = text(participant.name);
+        view.timeZone = text(participant.timeZone);
+
+        QStringList skillsText;
+        if (skills) {
+            for (const auto& skill : skills.value()) {
+                if (skill.participantId == participant.id) {
+                    skillsText << QStringLiteral("%1 (%2)").arg(text(skill.skill)).arg(skill.level);
+                }
+            }
+        }
+        view.skills = skillsText.join(QStringLiteral(", "));
+
+        auto roles = m_workspace->listParticipantRoles(participant.id);
+        if (roles) {
+            QStringList roleNames;
+            for (const auto& role : roles.value()) {
+                roleNames << text(role.name);
+            }
+            view.roles = roleNames.join(QStringLiteral(", "));
+        }
+
+        auto commitments = m_workspace->listCommitments(participant.id);
+        if (commitments) {
+            QStringList lines;
+            for (const auto& commitment : commitments.value()) {
+                lines << QObject::tr("%1 %2-%3 %4%5")
+                             .arg(weekdayName(commitment.weekday),
+                                  QString::number(commitment.startMinute / 60).rightJustified(2, QLatin1Char('0')) +
+                                      QLatin1Char(':') +
+                                      QString::number(commitment.startMinute % 60).rightJustified(2, QLatin1Char('0')),
+                                  QString::number(commitment.endMinute / 60).rightJustified(2, QLatin1Char('0')) +
+                                      QLatin1Char(':') +
+                                      QString::number(commitment.endMinute % 60).rightJustified(2, QLatin1Char('0')),
+                                  text(commitment.description),
+                                  commitment.negotiable ? QObject::tr(" (negotiable)") : QString());
+            }
+            view.commitments = lines.join(QStringLiteral("; "));
+        }
+
+        if (preferences) {
+            for (const auto& preference : preferences.value()) {
+                if (preference.participantId != participant.id) {
+                    continue;
+                }
+                view.hasPreference = true;
+                view.maxWeeklySessions = preference.maxWeeklySessions;
+                view.preferredSubject = text(preference.preferredSubject);
+                view.interests = text(preference.interests);
+            }
+        }
+        views.push_back(std::move(view));
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::addParticipantSkill(const QString& participantId, const QString& skill, int level)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    const auto stored =
+        m_workspace->addParticipantSkill(participantId.toStdString(), skill.trimmed().toStdString(), level);
+    return stored ? QString() : errorText(stored.error());
+}
+
+QString ApplicationWorkspaceFacade::addParticipantRole(const QString& participantId, const QString& role)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    const auto stored = m_workspace->addParticipantRole(participantId.toStdString(), role.trimmed().toStdString());
+    return stored ? QString() : errorText(stored.error());
+}
+
+QString ApplicationWorkspaceFacade::addParticipantCommitment(const QString& participantId, const QString& description,
+                                                             int weekday, const QTime& begin, const QTime& end,
+                                                             bool negotiable)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    if (!begin.isValid() || !end.isValid() || end <= begin) {
+        return QObject::tr("The commitment must end after it starts.");
+    }
+    if (weekday < 1 || weekday > 7) {
+        return QObject::tr("Choose a weekday.");
+    }
+    persistence::ParticipantCommitmentRecord record;
+    record.participantId = participantId.toStdString();
+    record.description = description.trimmed().toStdString();
+    record.weekday = weekday;
+    record.startMinute = begin.hour() * 60 + begin.minute();
+    record.endMinute = end.hour() * 60 + end.minute();
+    record.negotiable = negotiable;
+    const auto stored = m_workspace->addCommitment(std::move(record));
+    return stored ? QString() : errorText(stored.error());
+}
+
+QString ApplicationWorkspaceFacade::setTutoringPreference(const QString& participantId, int maxWeeklySessions,
+                                                          const QString& preferredSubject, const QString& interests)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    persistence::ParticipantPreferenceRecord record;
+    record.participantId = participantId.toStdString();
+    record.maxWeeklySessions = maxWeeklySessions;
+    record.preferredSubject = preferredSubject.trimmed().toStdString();
+    record.interests = interests.trimmed().toStdString();
+    const auto stored = m_workspace->setParticipantPreference(std::move(record));
+    return stored ? QString() : errorText(stored.error());
+}
+
+QList<StudentRequestView> ApplicationWorkspaceFacade::studentRequests() const
+{
+    QList<StudentRequestView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    const auto requests = m_workspace->listStudentRequests();
+    if (!requests) {
+        return views;
+    }
+    std::map<std::string, std::string> names;
+    if (const auto participants = m_workspace->listParticipants(); participants) {
+        for (const auto& participant : participants.value()) {
+            names[participant.id] = participant.name;
+        }
+    }
+    for (const auto& record : requests.value()) {
+        StudentRequestView view;
+        view.id = text(record.id);
+        view.studentId = text(record.studentId);
+        const auto found = names.find(record.studentId);
+        view.studentName = found == names.end() ? view.studentId : text(found->second);
+        view.subject = text(record.subject);
+        view.preferredMinutes = record.preferredMinutes;
+        view.minimumMinutes = record.minimumMinutes;
+        view.status = text(record.status);
+        views.push_back(std::move(view));
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::addStudentRequest(const QString& studentId, const QString& subject,
+                                                      int preferredMinutes, int minimumMinutes)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    persistence::StudentRequestRecord record;
+    record.studentId = studentId.toStdString();
+    record.subject = subject.trimmed().toStdString();
+    record.preferredMinutes = preferredMinutes;
+    record.minimumMinutes = minimumMinutes;
+    const auto stored = m_workspace->addStudentRequest(std::move(record));
+    return stored ? QString() : errorText(stored.error());
+}
+
+QString ApplicationWorkspaceFacade::removeStudentRequest(const QString& id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    const auto removed = m_workspace->removeStudentRequest(id.toStdString());
+    return removed ? QString() : errorText(removed.error());
+}
+
+TutoringAllocationView ApplicationWorkspaceFacade::planTutoring(const QDate& from, const QDate& to,
+                                                                int granularityMinutes) const
+{
+    TutoringAllocationView view;
+    if (!m_workspace) {
+        view.explanation = QObject::tr("No workspace is open.");
+        return view;
+    }
+    if (!from.isValid() || !to.isValid() || from > to || granularityMinutes <= 0) {
+        view.explanation = QObject::tr("Choose a valid date range and a positive granularity.");
+        return view;
+    }
+    const core::Instant begin = instantAtStartOfDay(from);
+    const core::Instant end = instantAtStartOfDay(to.addDays(1));
+    CoordinationSnapshot snapshot;
+    QString error;
+    if (!loadCoordinationSnapshot(*m_workspace, begin, end, snapshot, error)) {
+        view.explanation = error;
+        return view;
+    }
+
+    auto requests = m_workspace->listStudentRequests();
+    if (!requests) {
+        view.explanation = errorText(requests.error());
+        return view;
+    }
+
+    coordination::TutoringRequest request;
+    request.planningWindow = core::Interval(begin, end);
+    request.granularity = std::chrono::minutes{granularityMinutes};
+    std::set<std::string> requestingStudents;
+    for (const auto& record : requests.value()) {
+        if (record.status != "open") {
+            continue;
+        }
+        requestingStudents.insert(record.studentId);
+        coordination::StudentRequest student;
+        student.id = coordination::participantId(record.studentId);
+        student.subject = record.subject;
+        student.preferredDuration = core::Duration::fromMinutes(record.preferredMinutes);
+        student.minimumDuration = core::Duration::fromMinutes(record.minimumMinutes);
+        request.students.push_back(std::move(student));
+    }
+    for (const auto& participant : snapshot.world.participants) {
+        if (participant.skills.empty()) {
+            continue;
+        }
+        // A participant with an open request is a student in this run; matching
+        // them to themselves would be meaningless.
+        if (requestingStudents.count(participant.id.value()) != 0) {
+            continue;
+        }
+        coordination::TutorProfile tutor;
+        tutor.id = participant.id;
+        tutor.subjects = participant.skills;
+        const auto preference = snapshot.preferences.find(participant.id.value());
+        if (preference != snapshot.preferences.end()) {
+            tutor.maxWeeklySessions = preference->second.maxWeeklySessions;
+        }
+        request.tutors.push_back(std::move(tutor));
+    }
+
+    if (request.students.empty()) {
+        view.explanation = QObject::tr("No open student request. Add one in the tutoring panel first.");
+        return view;
+    }
+    if (request.tutors.empty()) {
+        view.explanation = QObject::tr("No tutor has a recorded subject skill yet.");
+        return view;
+    }
+
+    const QtTimeZoneConverter converter;
+    const coordination::TutoringPlan plan =
+        coordination::allocateTutoring(request, snapshot.world, snapshot.history, converter);
+    view.status = text(core::toString(plan.status));
+    view.matchingOptimal = plan.matchingOptimal;
+    view.matchingCost = plan.matchingCost;
+    view.bound = text(plan.bound);
+    view.available = !plan.assignments.empty();
+
+    for (const auto& assignment : plan.assignments) {
+        TutoringMatchView match;
+        match.tutorId = text(assignment.tutor.value());
+        match.studentId = text(assignment.student.value());
+        match.tutorName = participantName(snapshot, assignment.tutor);
+        match.studentName = participantName(snapshot, assignment.student);
+        match.subject = text(assignment.subject);
+        match.start = dateTimeOf(assignment.interval.begin());
+        match.minutes = static_cast<int>(assignment.duration.minutes());
+        match.score = assignment.score;
+        QStringList reasons;
+        for (const auto& reason : assignment.reasons) {
+            reasons << text(reason);
+        }
+        match.reasons = reasons.join(QStringLiteral("; "));
+        for (const auto& alternative : assignment.alternatives) {
+            match.alternatives << describeMatch(snapshot, alternative);
+        }
+        view.matches.push_back(std::move(match));
+    }
+    for (const auto& explanation : plan.unassignedExplanations) {
+        view.unassigned << text(explanation);
+    }
+    view.explanation =
+        QObject::tr("%1 matched, %2 unmatched. %3")
+            .arg(view.matches.size())
+            .arg(view.unassigned.size())
+            .arg(plan.matchingOptimal ? QObject::tr("The min-cost matching reached an exact optimum for its model; "
+                                                    "the timetable model is still a relaxation.")
+                                      : QObject::tr("The matching did not prove optimality."));
+    return view;
+}
+
+QString ApplicationWorkspaceFacade::applyTutoringMatch(const TutoringMatchView& match)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    if (match.tutorId.isEmpty() || match.studentId.isEmpty() || !match.start.isValid() || match.minutes <= 0) {
+        return QObject::tr("The chosen match is incomplete.");
+    }
+    const core::Instant start = instantAt(match.start.date(), match.start.time());
+    const core::Instant end = start + std::chrono::minutes(match.minutes);
+
+    CoordinationSnapshot snapshot;
+    QString error;
+    if (!loadCoordinationSnapshot(*m_workspace, start, end, snapshot, error)) {
+        return error;
+    }
+
+    persistence::TutoringAssignmentRecord assignment;
+    assignment.tutorId = match.tutorId.toStdString();
+    assignment.studentId = match.studentId.toStdString();
+    assignment.subject = match.subject.toStdString();
+    assignment.startsAt = start;
+    assignment.endsAt = end;
+    assignment.minutes = match.minutes;
+    assignment.score = match.score;
+    assignment.rationale = match.reasons.toStdString();
+    if (auto requests = m_workspace->listStudentRequests(); requests) {
+        for (const auto& request : requests.value()) {
+            if (request.studentId == assignment.studentId && request.status == "open" &&
+                request.subject == assignment.subject) {
+                assignment.requestId = request.id;
+                break;
+            }
+        }
+    }
+
+    std::vector<persistence::FairnessObservationRecord> observations;
+    const QtTimeZoneConverter converter;
+    const core::Interval interval(start, end);
+    for (const auto& id :
+         {coordination::participantId(assignment.tutorId), coordination::participantId(assignment.studentId)}) {
+        const coordination::AvailabilityState state = snapshot.world.availabilityOf(id, interval, converter);
+        if (state == coordination::AvailabilityState::Unknown) {
+            continue; // nothing was declared; never invent a burden
+        }
+        persistence::FairnessObservationRecord observation;
+        observation.participantId = id.value();
+        observation.metricKey = "declared_burden";
+        observation.metricValue = coordination::declaredStateBurden(state);
+        observation.observedAt = start;
+        observations.push_back(std::move(observation));
+    }
+
+    const auto stored = m_workspace->applyTutoringAssignment(std::move(assignment), std::move(observations));
+    return stored ? QString() : errorText(stored.error());
+}
+
+QList<TutoringAssignmentView> ApplicationWorkspaceFacade::tutoringAssignments() const
+{
+    QList<TutoringAssignmentView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    const auto assignments = m_workspace->listTutoringAssignments();
+    if (!assignments) {
+        return views;
+    }
+    std::map<std::string, std::string> names;
+    if (const auto participants = m_workspace->listParticipants(); participants) {
+        for (const auto& participant : participants.value()) {
+            names[participant.id] = participant.name;
+        }
+    }
+    for (const auto& record : assignments.value()) {
+        TutoringAssignmentView view;
+        view.id = text(record.id);
+        view.tutorId = text(record.tutorId);
+        view.studentId = text(record.studentId);
+        const auto tutor = names.find(record.tutorId);
+        const auto student = names.find(record.studentId);
+        view.tutorName = tutor == names.end() ? view.tutorId : text(tutor->second);
+        view.studentName = student == names.end() ? view.studentId : text(student->second);
+        view.subject = text(record.subject);
+        view.start = dateTimeOf(record.startsAt);
+        view.minutes = record.minutes;
+        view.state = text(record.state);
+        view.rationale = text(record.rationale);
+        views.push_back(std::move(view));
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::cancelTutoringAssignment(const QString& id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    const auto canceled = m_workspace->cancelTutoringAssignment(id.toStdString());
+    return canceled ? QString() : errorText(canceled.error());
+}
+
+TutoringAllocationView ApplicationWorkspaceFacade::tutoringRescheduleOptions(const QString& id, const QDate& from,
+                                                                             const QDate& to) const
+{
+    TutoringAllocationView view;
+    if (!m_workspace) {
+        view.explanation = QObject::tr("No workspace is open.");
+        return view;
+    }
+    if (!from.isValid() || !to.isValid() || from > to) {
+        view.explanation = QObject::tr("Choose a valid date range.");
+        return view;
+    }
+    const auto assignments = m_workspace->listTutoringAssignments();
+    if (!assignments) {
+        view.explanation = errorText(assignments.error());
+        return view;
+    }
+    std::optional<persistence::TutoringAssignmentRecord> source;
+    for (const auto& record : assignments.value()) {
+        if (record.id == id.toStdString()) {
+            source = record;
+            break;
+        }
+    }
+    if (!source) {
+        view.explanation = QObject::tr("The tutoring assignment no longer exists.");
+        return view;
+    }
+
+    const core::Instant begin = instantAtStartOfDay(from);
+    const core::Instant end = instantAtStartOfDay(to.addDays(1));
+    CoordinationSnapshot snapshot;
+    QString error;
+    if (!loadCoordinationSnapshot(*m_workspace, begin, end, snapshot, error)) {
+        view.explanation = error;
+        return view;
+    }
+
+    coordination::TutoringAssignment canceled;
+    canceled.tutor = coordination::participantId(source->tutorId);
+    canceled.student = coordination::participantId(source->studentId);
+    canceled.subject = source->subject;
+    canceled.interval = core::Interval(source->startsAt, source->endsAt);
+    canceled.duration = core::Duration::fromMinutes(source->minutes);
+
+    const QtTimeZoneConverter converter;
+    const coordination::TutoringReschedulePlan plan =
+        coordination::rescheduleTutoringSession(canceled, snapshot.world, core::Interval(begin, end), snapshot.history,
+                                                converter, core::Duration::fromMinutes(30), std::chrono::minutes{15});
+    view.status = text(core::toString(plan.status));
+    view.explanation = text(plan.explanation);
+    view.available = !plan.options.empty();
+    for (const auto& option : plan.options) {
+        TutoringMatchView match;
+        match.tutorId = text(option.tutor.value());
+        match.studentId = text(option.student.value());
+        match.tutorName = participantName(snapshot, option.tutor);
+        match.studentName = participantName(snapshot, option.student);
+        match.subject = text(option.subject);
+        match.start = dateTimeOf(option.interval.begin());
+        match.minutes = static_cast<int>(option.duration.minutes());
+        match.score = option.score;
+        QStringList reasons;
+        for (const auto& reason : option.reasons) {
+            reasons << text(reason);
+        }
+        match.reasons = reasons.join(QStringLiteral("; "));
+        view.matches.push_back(std::move(match));
+    }
+    return view;
+}
+
+QString ApplicationWorkspaceFacade::reassignTutoring(const QString& sourceAssignmentId, const QDateTime& start,
+                                                     int minutes)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    if (!start.isValid() || minutes <= 0) {
+        return QObject::tr("Choose a valid start time and duration.");
+    }
+    const core::Instant begins = instantAt(start.date(), start.time());
+    const core::Instant ends = begins + std::chrono::minutes(minutes);
+    const auto stored = m_workspace->reassignTutoringSession(
+        sourceAssignmentId.toStdString(), begins, ends, minutes,
+        "Reassigned after cancellation; the earlier cancellation stays in the history.");
+    return stored ? QString() : errorText(stored.error());
+}
+
+ClubAllocationView ApplicationWorkspaceFacade::planClubGroups(int minSize, int preferredSize, int maxSize,
+                                                              bool leaderRequired, bool requireSharedAvailability,
+                                                              const QString& leaderSkills, const QDate& from,
+                                                              const QDate& to) const
+{
+    ClubAllocationView view;
+    if (!m_workspace) {
+        return view;
+    }
+    if (!from.isValid() || !to.isValid() || from > to) {
+        view.warnings << QObject::tr("Choose a valid date range.");
+        return view;
+    }
+    const core::Instant begin = instantAtStartOfDay(from);
+    const core::Instant end = instantAtStartOfDay(to.addDays(1));
+    CoordinationSnapshot snapshot;
+    QString error;
+    if (!loadCoordinationSnapshot(*m_workspace, begin, end, snapshot, error)) {
+        view.warnings << error;
+        return view;
+    }
+
+    std::vector<coordination::ClubMemberProfile> members;
+    for (const auto& participant : snapshot.world.participants) {
+        coordination::ClubMemberProfile profile;
+        profile.id = participant.id;
+        profile.skills = participant.skills;
+        if (const auto preference = snapshot.preferences.find(participant.id.value());
+            preference != snapshot.preferences.end()) {
+            profile.interests = splitList(preference->second.interests);
+        }
+        members.push_back(std::move(profile));
+    }
+    if (members.empty()) {
+        view.warnings << QObject::tr("Add participants before forming groups.");
+        return view;
+    }
+
+    coordination::ClubRules rules;
+    rules.minSize = std::max(1, minSize);
+    rules.maxSize = std::max(rules.minSize, maxSize);
+    rules.preferredSize = std::clamp(preferredSize, rules.minSize, rules.maxSize);
+    rules.leaderRequired = leaderRequired;
+    rules.requireSharedAvailability = requireSharedAvailability;
+    for (const auto& skill : splitList(leaderSkills.toStdString())) {
+        rules.leaderSkills.push_back(skill);
+    }
+
+    std::vector<coordination::ExistingClubGroup> existing;
+    for (const auto& group : snapshot.groups) {
+        coordination::ExistingClubGroup clubGroup;
+        clubGroup.id = coordination::groupId(group.id);
+        for (const auto& member : group.memberIds) {
+            clubGroup.members.push_back(coordination::participantId(member));
+        }
+        if (group.leaderId) {
+            clubGroup.leader = coordination::participantId(*group.leaderId);
+        }
+        existing.push_back(std::move(clubGroup));
+    }
+
+    const QtTimeZoneConverter converter;
+    const coordination::ClubAllocation allocation = coordination::allocateClubGroups(
+        rules, members, existing, snapshot.world, core::Interval(begin, end), converter);
+    for (const auto& warning : allocation.warnings) {
+        view.warnings << text(warning);
+    }
+    for (const auto& group : allocation.groups) {
+        ClubGroupProposalView proposal;
+        for (const auto& member : group.members) {
+            proposal.memberIds << text(member.value());
+        }
+        proposal.members = joinNames(snapshot, group.members);
+        if (group.leader) {
+            proposal.leaderId = text(group.leader->value());
+            proposal.leader = participantName(snapshot, *group.leader);
+        }
+        proposal.preserved = group.preserved;
+        QStringList explanations;
+        for (const auto& explanation : group.explanations) {
+            explanations << text(explanation);
+        }
+        proposal.explanation = explanations.join(QStringLiteral("; "));
+        view.groups.push_back(std::move(proposal));
+    }
+    for (const auto& id : allocation.unassigned) {
+        view.unassigned << participantName(snapshot, id);
+    }
+    view.available = !view.groups.isEmpty();
+    return view;
+}
+
+QString ApplicationWorkspaceFacade::applyClubGroups(const QList<ClubGroupProposalView>& groups)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    std::vector<persistence::CoordinationGroupRecord> records;
+    int index = 1;
+    for (const auto& group : groups) {
+        if (group.memberIds.isEmpty()) {
+            continue;
+        }
+        persistence::CoordinationGroupRecord record;
+        record.name = QObject::tr("Group %1").arg(index++).toStdString();
+        record.description = group.explanation.toStdString();
+        if (!group.leaderId.isEmpty()) {
+            record.leaderId = group.leaderId.toStdString();
+        }
+        for (const auto& member : group.memberIds) {
+            record.memberIds.push_back(member.toStdString());
+        }
+        records.push_back(std::move(record));
+    }
+    const auto replaced = m_workspace->replaceCoordinationGroups(records);
+    return replaced ? QString() : errorText(replaced.error());
+}
+
+QList<ResourceSummary> ApplicationWorkspaceFacade::resources() const
+{
+    QList<ResourceSummary> views;
+    if (!m_workspace) {
+        return views;
+    }
+    const auto resources = m_workspace->listResources();
+    if (!resources) {
+        return views;
+    }
+    const core::Instant from(std::chrono::seconds(0));
+    const core::Instant to = nowInstant() + std::chrono::hours(24 * 365 * 10);
+    const auto availability = m_workspace->listResourceAvailability(from, to);
+    const auto bookings = m_workspace->listResourceBookings(from, to);
+    for (const auto& record : resources.value()) {
+        ResourceSummary view;
+        view.id = text(record.id);
+        view.name = text(record.name);
+        view.kind = text(record.kind);
+        view.capacity = record.capacity;
+        view.location = text(record.location);
+        view.features = text(record.features);
+        view.setupMinutes = record.setupMinutes;
+        if (availability) {
+            for (const auto& window : availability.value()) {
+                if (window.resourceId == record.id) {
+                    ++view.availabilityWindows;
+                }
+            }
+        }
+        if (bookings) {
+            for (const auto& booking : bookings.value()) {
+                if (booking.resourceId == record.id) {
+                    ++view.bookings;
+                }
+            }
+        }
+        views.push_back(std::move(view));
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::addResource(const QString& name, const QString& kind, int capacity,
+                                                const QString& location, const QString& features, int setupMinutes)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    persistence::ResourceRecord record;
+    record.name = name.trimmed().toStdString();
+    record.kind = kind.trimmed().isEmpty() ? "room" : kind.trimmed().toStdString();
+    record.capacity = capacity;
+    record.location = location.trimmed().toStdString();
+    record.features = features.trimmed().toStdString();
+    record.setupMinutes = setupMinutes;
+    const auto stored = m_workspace->addResource(std::move(record));
+    return stored ? QString() : errorText(stored.error());
+}
+
+QString ApplicationWorkspaceFacade::addResourceAvailability(const QString& resourceId, const QDateTime& from,
+                                                            const QDateTime& to)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    if (!from.isValid() || !to.isValid() || to <= from) {
+        return QObject::tr("The availability window must end after it starts.");
+    }
+    persistence::ResourceAvailabilityRecord record;
+    record.resourceId = resourceId.toStdString();
+    record.startsAt = instantOf(from);
+    record.endsAt = instantOf(to);
+    const auto stored = m_workspace->addResourceAvailability(std::move(record));
+    return stored ? QString() : errorText(stored.error());
+}
+
+RoomAllocationView ApplicationWorkspaceFacade::planRooms(const QList<RoomRequestInput>& requests) const
+{
+    RoomAllocationView view;
+    if (!m_workspace) {
+        view.explanation = QObject::tr("No workspace is open.");
+        return view;
+    }
+    if (requests.isEmpty()) {
+        view.explanation = QObject::tr("Add at least one room request.");
+        return view;
+    }
+    core::Instant begin = requests.front().start.isValid()
+                              ? instantAt(requests.front().start.date(), requests.front().start.time())
+                              : nowInstant();
+    core::Instant end = begin;
+    for (const auto& request : requests) {
+        if (!request.start.isValid() || request.minutes <= 0) {
+            view.explanation = QObject::tr("Every request needs a start time and a positive duration.");
+            return view;
+        }
+        const core::Instant start = instantAt(request.start.date(), request.start.time());
+        begin = std::min(begin, start);
+        end = std::max(end, start + std::chrono::minutes(request.minutes));
+    }
+    CoordinationSnapshot snapshot;
+    QString error;
+    if (!loadCoordinationSnapshot(*m_workspace, begin, end, snapshot, error)) {
+        view.explanation = error;
+        return view;
+    }
+    if (snapshot.world.rooms.empty()) {
+        view.explanation = QObject::tr("No room or resource has been recorded yet.");
+        return view;
+    }
+
+    std::vector<coordination::RoomRequest> roomRequests;
+    for (const auto& request : requests) {
+        coordination::RoomRequest roomRequest;
+        const core::Instant start = instantAt(request.start.date(), request.start.time());
+        roomRequest.interval = core::Interval(start, start + std::chrono::minutes(request.minutes));
+        roomRequest.attendees = request.attendees;
+        if (!request.location.trimmed().isEmpty()) {
+            roomRequest.location = request.location.trimmed().toStdString();
+        }
+        for (const auto& feature : request.features) {
+            roomRequest.requiredFeatures.push_back(feature.trimmed().toStdString());
+        }
+        roomRequests.push_back(std::move(roomRequest));
+    }
+
+    const coordination::RoomAllocation allocation =
+        coordination::assignRoomsGlobally(roomRequests, snapshot.world.rooms, snapshot.world.bookings);
+    view.status = text(core::toString(allocation.status));
+    view.available = !allocation.assignments.empty();
+    for (std::size_t index = 0; index < allocation.assignments.size(); ++index) {
+        const auto& assignment = allocation.assignments[index];
+        if (assignment.room.value().empty()) {
+            continue;
+        }
+        RoomOptionView option;
+        option.resourceId = text(assignment.room.value());
+        for (const auto& room : snapshot.world.rooms) {
+            if (room.id == assignment.room) {
+                option.resourceName = text(room.name);
+            }
+        }
+        option.start = dateTimeOf(assignment.reservedInterval.begin());
+        option.minutes = minutesBetween(assignment.reservedInterval.begin(), assignment.reservedInterval.end());
+        QStringList reasons;
+        for (const auto& reason : assignment.reasons) {
+            reasons << text(reason);
+        }
+        option.reasons = reasons.join(QStringLiteral("; "));
+        view.options.push_back(std::move(option));
+    }
+    for (const std::size_t index : allocation.unassigned) {
+        if (index < static_cast<std::size_t>(requests.size())) {
+            view.unassigned << QObject::tr("Request %1 at %2")
+                                   .arg(static_cast<int>(index) + 1)
+                                   .arg(QLocale().toString(requests.at(static_cast<int>(index)).start,
+                                                           QLocale::ShortFormat));
+        }
+    }
+    for (const auto& conflict : coordination::detectRoomConflicts(snapshot.world.bookings)) {
+        view.conflicts << text(conflict.explanation);
+    }
+    view.explanation =
+        QObject::tr("%1 of %2 requests assigned. Cost %3. %4")
+            .arg(view.options.size())
+            .arg(requests.size())
+            .arg(allocation.cost)
+            .arg(allocation.matchingOptimal ? QObject::tr("Per-component matching is optimal; the decomposition is a "
+                                                          "heuristic for the full problem.")
+                                            : QObject::tr("Matching optimality was not proven."));
+    if (!allocation.bound.empty()) {
+        view.explanation += QLatin1Char(' ') + text(allocation.bound);
+    }
+    return view;
+}
+
+QString ApplicationWorkspaceFacade::bookRooms(const QList<RoomOptionView>& options)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    std::vector<persistence::ResourceBookingRecord> bookings;
+    for (const auto& option : options) {
+        if (option.resourceId.isEmpty() || !option.start.isValid() || option.minutes <= 0) {
+            continue;
+        }
+        persistence::ResourceBookingRecord record;
+        record.resourceId = option.resourceId.toStdString();
+        record.startsAt = instantAt(option.start.date(), option.start.time());
+        record.endsAt = record.startsAt + std::chrono::minutes(option.minutes);
+        record.purpose = "Coordination allocation";
+        bookings.push_back(std::move(record));
+    }
+    if (bookings.empty()) {
+        return QObject::tr("No room assignment was selected.");
+    }
+    const auto stored = m_workspace->addResourceBookings(std::move(bookings));
+    return stored ? QString() : errorText(stored.error());
+}
+
+QStringList ApplicationWorkspaceFacade::coordinationConflicts() const
+{
+    QStringList conflicts;
+    if (!m_workspace) {
+        return conflicts;
+    }
+    const core::Instant from(std::chrono::seconds(0));
+    const core::Instant to = nowInstant() + std::chrono::hours(24 * 365 * 10);
+    const auto participants = m_workspace->listParticipants();
+    if (!participants) {
+        return conflicts;
+    }
+    std::map<std::string, std::string> names;
+    std::map<std::string, std::string> timeZones;
+    for (const auto& participant : participants.value()) {
+        names[participant.id] = participant.name;
+        timeZones[participant.id] = participant.timeZone;
+    }
+
+    if (const auto bookings = m_workspace->listResourceBookings(from, to); bookings) {
+        std::map<std::string, std::string> resourceNames;
+        if (const auto resources = m_workspace->listResources(); resources) {
+            for (const auto& resource : resources.value()) {
+                resourceNames[resource.id] = resource.name;
+            }
+        }
+        std::vector<coordination::ResourceBooking> domainBookings;
+        for (const auto& booking : bookings.value()) {
+            domainBookings.push_back(coordination::ResourceBooking{coordination::roomId(booking.resourceId),
+                                                                   core::Interval(booking.startsAt, booking.endsAt),
+                                                                   booking.purpose});
+        }
+        for (const auto& conflict : coordination::detectRoomConflicts(domainBookings)) {
+            const auto found = resourceNames.find(conflict.room.value());
+            conflicts << QObject::tr("Room conflict: %1")
+                             .arg(found == resourceNames.end() ? text(conflict.room.value()) : text(found->second));
+        }
+    }
+
+    if (const auto assignments = m_workspace->listTutoringAssignments(); assignments) {
+        std::vector<persistence::TutoringAssignmentRecord> applied;
+        for (const auto& assignment : assignments.value()) {
+            if (assignment.state == "applied") {
+                applied.push_back(assignment);
+            }
+        }
+        for (std::size_t i = 0; i < applied.size(); ++i) {
+            for (std::size_t j = i + 1; j < applied.size(); ++j) {
+                const core::Interval left(applied[i].startsAt, applied[i].endsAt);
+                const core::Interval right(applied[j].startsAt, applied[j].endsAt);
+                if (!left.overlaps(right)) {
+                    continue;
+                }
+                if (applied[i].tutorId == applied[j].tutorId || applied[i].studentId == applied[j].studentId) {
+                    conflicts << QObject::tr("Tutoring conflict: %1 is booked twice at %2")
+                                     .arg(text(names[applied[i].tutorId == applied[j].tutorId ? applied[i].tutorId
+                                                                                              : applied[i].studentId]))
+                                     .arg(QLocale().toString(dateTimeOf(left.begin()), QLocale::ShortFormat));
+                }
+            }
+        }
+    }
+
+    if (const auto commitments = m_workspace->listCommitments(); commitments) {
+        std::map<std::string, std::vector<persistence::ParticipantCommitmentRecord>> byParticipant;
+        for (const auto& commitment : commitments.value()) {
+            byParticipant[commitment.participantId].push_back(commitment);
+        }
+        for (const auto& [participantId, list] : byParticipant) {
+            for (std::size_t i = 0; i < list.size(); ++i) {
+                for (std::size_t j = i + 1; j < list.size(); ++j) {
+                    if (list[i].weekday == list[j].weekday && list[i].startMinute < list[j].endMinute &&
+                        list[j].startMinute < list[i].endMinute) {
+                        conflicts << QObject::tr("Commitment conflict for %1 on %2")
+                                         .arg(text(names[participantId]), weekdayName(list[i].weekday));
+                    }
+                }
+            }
+        }
+    }
+    return conflicts;
+}
+
+QList<CoordinationSummary> ApplicationWorkspaceFacade::coordinationFairness() const
+{
+    QList<CoordinationSummary> summaries;
+    if (!m_workspace) {
+        return summaries;
+    }
+    const auto observations = m_workspace->listFairnessObservations();
+    if (!observations || observations.value().empty()) {
+        return summaries;
+    }
+    std::map<std::string, std::string> names;
+    if (const auto participants = m_workspace->listParticipants(); participants) {
+        for (const auto& participant : participants.value()) {
+            names[participant.id] = participant.name;
+        }
+    }
+    struct Totals {
+        double value{0.0};
+        int count{0};
+    };
+    std::map<std::string, std::map<std::string, Totals>> accumulated;
+    for (const auto& observation : observations.value()) {
+        Totals& total = accumulated[observation.participantId][observation.metricKey];
+        total.value += observation.metricValue;
+        ++total.count;
+    }
+    for (const auto& [participantId, metrics] : accumulated) {
+        CoordinationSummary summary;
+        summary.id = text(participantId);
+        const auto found = names.find(participantId);
+        summary.title = found == names.end() ? text(participantId) : text(found->second);
+        QStringList details;
+        for (const auto& [metric, total] : metrics) {
+            details << QObject::tr("%1: %2 over %3 observation(s)")
+                           .arg(text(metric))
+                           .arg(total.value, 0, 'f', 1)
+                           .arg(total.count);
+        }
+        summary.detail = details.join(QStringLiteral("; "));
+        summaries.push_back(std::move(summary));
+    }
+    return summaries;
 }
 
 } // namespace equilorien::desktop

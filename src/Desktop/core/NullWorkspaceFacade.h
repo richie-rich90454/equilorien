@@ -40,6 +40,36 @@ public:
     MeetingPlanView planMeeting(const QStringList &participantIds, int durationMinutes,
                                 const QDate &from, const QDate &to, int minimumQuorum,
                                 const QString &mode) const override;
+    QList<ParticipantProfileView> participantProfiles() const override;
+    QString addParticipantSkill(const QString& participantId, const QString& skill, int level) override;
+    QString addParticipantRole(const QString& participantId, const QString& role) override;
+    QString addParticipantCommitment(const QString& participantId, const QString& description, int weekday,
+                                     const QTime& begin, const QTime& end, bool negotiable) override;
+    QString setTutoringPreference(const QString& participantId, int maxWeeklySessions, const QString& preferredSubject,
+                                  const QString& interests) override;
+    QList<StudentRequestView> studentRequests() const override;
+    QString addStudentRequest(const QString& studentId, const QString& subject, int preferredMinutes,
+                              int minimumMinutes) override;
+    QString removeStudentRequest(const QString& id) override;
+    TutoringAllocationView planTutoring(const QDate& from, const QDate& to, int granularityMinutes) const override;
+    QString applyTutoringMatch(const TutoringMatchView& match) override;
+    QList<TutoringAssignmentView> tutoringAssignments() const override;
+    QString cancelTutoringAssignment(const QString& id) override;
+    TutoringAllocationView tutoringRescheduleOptions(const QString& id, const QDate& from,
+                                                     const QDate& to) const override;
+    QString reassignTutoring(const QString& sourceAssignmentId, const QDateTime& start, int minutes) override;
+    ClubAllocationView planClubGroups(int minSize, int preferredSize, int maxSize, bool leaderRequired,
+                                      bool requireSharedAvailability, const QString& leaderSkills, const QDate& from,
+                                      const QDate& to) const override;
+    QString applyClubGroups(const QList<ClubGroupProposalView>& groups) override;
+    QList<ResourceSummary> resources() const override;
+    QString addResource(const QString& name, const QString& kind, int capacity, const QString& location,
+                        const QString& features, int setupMinutes) override;
+    QString addResourceAvailability(const QString& resourceId, const QDateTime& from, const QDateTime& to) override;
+    RoomAllocationView planRooms(const QList<RoomRequestInput>& requests) const override;
+    QString bookRooms(const QList<RoomOptionView>& options) override;
+    QStringList coordinationConflicts() const override;
+    QList<CoordinationSummary> coordinationFairness() const override;
     QString acceptCalibration(const QString &id) override;
     QString rejectCalibration(const QString &id) override;
     QString modifyCalibration(const QString &id, double multiplier) override;

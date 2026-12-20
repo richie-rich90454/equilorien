@@ -45,6 +45,16 @@ QString createResponsibility(ApplicationWorkspaceFacade &facade, const QString &
     return {};
 }
 
+QString participantId(WorkspaceFacade& facade, const QString& name)
+{
+    for (const CoordinationSummary& summary : facade.coordination()) {
+        if (summary.title == name) {
+            return summary.id;
+        }
+    }
+    return {};
+}
+
 } // namespace
 
 class DesktopFeaturesTest : public QObject {
@@ -70,6 +80,9 @@ private slots:
     void recurrenceExceptionEditing();
     void shortcutsAreConfigurable();
     void localizationDeclaresLayoutDirection();
+    void coordinationTutoringWorkflow();
+    void coordinationClubAndRoomWorkflow();
+    void coordinationUnknownDataStaysHonest();
 };
 
 void DesktopFeaturesTest::initTestCase()
@@ -1050,6 +1063,155 @@ void DesktopFeaturesTest::localizationDeclaresLayoutDirection()
     QVERIFY(LocalizationManager::isRightToLeft(QStringLiteral("fa_IR")));
     QCOMPARE(LocalizationManager::layoutDirection(QStringLiteral("ar")), Qt::RightToLeft);
     QCOMPARE(LocalizationManager::layoutDirection(QStringLiteral("en")), Qt::LeftToRight);
+}
+
+void DesktopFeaturesTest::coordinationTutoringWorkflow()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("tutoring.db"))).isEmpty());
+
+    QVERIFY2(facade.addParticipant(QStringLiteral("Tina"), QStringLiteral("UTC")).isEmpty(), "tutor");
+    QVERIFY2(facade.addParticipant(QStringLiteral("Sam"), QStringLiteral("UTC")).isEmpty(), "student");
+    const QString tutor = participantId(facade, QStringLiteral("Tina"));
+    const QString student = participantId(facade, QStringLiteral("Sam"));
+    QVERIFY(!tutor.isEmpty());
+    QVERIFY(!student.isEmpty());
+
+    QVERIFY2(facade.addParticipantSkill(tutor, QStringLiteral("math"), 4).isEmpty(), "skill");
+    QVERIFY2(facade.addParticipantRole(tutor, QStringLiteral("tutor")).isEmpty(), "role");
+    QVERIFY2(
+        facade.addParticipantCommitment(tutor, QStringLiteral("Club"), 1, QTime(16, 0), QTime(18, 0), false).isEmpty(),
+        "commitment");
+    QVERIFY2(facade.setTutoringPreference(tutor, 2, QStringLiteral("math"), QStringLiteral("robotics")).isEmpty(),
+             "preference");
+
+    QVERIFY2(facade.importAvailabilityFromText(tutor, QStringLiteral("Monday: 10:00-12:00 available")).isEmpty(),
+             "tutor availability");
+    QVERIFY2(facade.importAvailabilityFromText(student, QStringLiteral("Monday: 10:00-12:00 available")).isEmpty(),
+             "student availability");
+    QVERIFY2(facade.addStudentRequest(student, QStringLiteral("math"), 60, 30).isEmpty(), "request");
+
+    const QDate today = QDate::currentDate();
+    const QDate monday = today.addDays(1 - today.dayOfWeek());
+    const TutoringAllocationView plan = facade.planTutoring(monday, monday.addDays(6), 30);
+    QVERIFY2(plan.available, qPrintable(plan.explanation));
+    QVERIFY(!plan.matches.isEmpty());
+    QVERIFY(!plan.status.isEmpty());
+    const TutoringMatchView match = plan.matches.front();
+    QVERIFY(!match.reasons.isEmpty());
+    QVERIFY2(facade.applyTutoringMatch(match).isEmpty(), "apply match");
+
+    QList<TutoringAssignmentView> assignments = facade.tutoringAssignments();
+    QCOMPARE(assignments.size(), 1);
+    QCOMPARE(assignments.front().state, QStringLiteral("applied"));
+    QCOMPARE(facade.studentRequests().front().status, QStringLiteral("scheduled"));
+    QVERIFY2(!facade.coordinationFairness().isEmpty(), "declared burden recorded");
+
+    QVERIFY2(facade.cancelTutoringAssignment(assignments.front().id).isEmpty(), "cancel");
+    const QString sourceId = assignments.front().id;
+    QCOMPARE(facade.tutoringAssignments().front().state, QStringLiteral("canceled"));
+    QCOMPARE(facade.studentRequests().front().status, QStringLiteral("open"));
+
+    const TutoringAllocationView options = facade.tutoringRescheduleOptions(sourceId, monday, monday.addDays(6));
+    QVERIFY2(options.available, qPrintable(options.explanation));
+    QVERIFY(!options.matches.isEmpty());
+    const TutoringMatchView option = options.matches.front();
+    QVERIFY2(facade.reassignTutoring(sourceId, option.start, option.minutes).isEmpty(), "reassign");
+    QCOMPARE(facade.tutoringAssignments().size(), 2);
+}
+
+void DesktopFeaturesTest::coordinationClubAndRoomWorkflow()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("groups.db"))).isEmpty());
+
+    QVERIFY2(facade.addParticipant(QStringLiteral("Ada"), QStringLiteral("UTC")).isEmpty(), "Ada");
+    QVERIFY2(facade.addParticipant(QStringLiteral("Bob"), QStringLiteral("UTC")).isEmpty(), "Bob");
+    const QString ada = participantId(facade, QStringLiteral("Ada"));
+    const QString bob = participantId(facade, QStringLiteral("Bob"));
+    QVERIFY(!ada.isEmpty());
+    QVERIFY(!bob.isEmpty());
+    QVERIFY2(facade.addParticipantSkill(ada, QStringLiteral("math"), 3).isEmpty(), "Ada math");
+    QVERIFY2(facade.addParticipantSkill(ada, QStringLiteral("leadership"), 3).isEmpty(), "Ada leadership");
+    QVERIFY2(facade.addParticipantSkill(bob, QStringLiteral("math"), 2).isEmpty(), "Bob math");
+    QVERIFY2(facade.setTutoringPreference(ada, 2, QString(), QStringLiteral("robotics")).isEmpty(), "Ada interests");
+    QVERIFY2(facade.setTutoringPreference(bob, 2, QString(), QStringLiteral("robotics")).isEmpty(), "Bob interests");
+    QVERIFY2(facade.importAvailabilityFromText(ada, QStringLiteral("Monday: 16:00-18:00 available")).isEmpty(),
+             "Ada availability");
+    QVERIFY2(facade.importAvailabilityFromText(bob, QStringLiteral("Monday: 16:00-18:00 available")).isEmpty(),
+             "Bob availability");
+
+    const QDate today = QDate::currentDate();
+    const QDate monday = today.addDays(1 - today.dayOfWeek());
+    ClubAllocationView groups =
+        facade.planClubGroups(2, 2, 2, true, true, QStringLiteral("leadership"), monday, monday.addDays(6));
+    QVERIFY2(groups.available, qPrintable(groups.warnings.join(QStringLiteral("; "))));
+    QCOMPARE(groups.groups.size(), 1);
+    QVERIFY2(facade.applyClubGroups(groups.groups).isEmpty(), "apply groups");
+
+    // Existing groups are preserved input on the next run.
+    const ClubAllocationView again =
+        facade.planClubGroups(2, 2, 2, true, true, QStringLiteral("leadership"), monday, monday.addDays(6));
+    QVERIFY(again.available);
+    bool preserved = false;
+    for (const ClubGroupProposalView& group : again.groups) {
+        preserved = preserved || group.preserved;
+    }
+    QVERIFY(preserved);
+
+    QVERIFY2(facade
+                 .addResource(QStringLiteral("Room A"), QStringLiteral("room"), 10, QStringLiteral("Main"),
+                              QStringLiteral("projector"), 0)
+                 .isEmpty(),
+             "resource");
+    QCOMPARE(facade.resources().size(), 1);
+    const QString resourceId = facade.resources().front().id;
+    QVERIFY2(facade.addResourceAvailability(resourceId, QDateTime(monday, QTime(8, 0)), QDateTime(monday, QTime(18, 0)))
+                 .isEmpty(),
+             "resource availability");
+
+    RoomRequestInput request;
+    request.start = QDateTime(monday, QTime(10, 0));
+    request.minutes = 60;
+    request.attendees = 5;
+    request.features << QStringLiteral("projector");
+    const RoomAllocationView rooms = facade.planRooms(QList<RoomRequestInput>{request});
+    QVERIFY2(rooms.available, qPrintable(rooms.explanation));
+    QCOMPARE(rooms.options.size(), 1);
+    QVERIFY(rooms.conflicts.isEmpty());
+    QVERIFY2(facade.bookRooms(rooms.options).isEmpty(), "book");
+
+    // Booking the same slot twice is a real stored conflict the detector reports.
+    QVERIFY2(facade.bookRooms(rooms.options).isEmpty(), "second book");
+    QVERIFY(!facade.coordinationConflicts().filter(QStringLiteral("Room conflict")).isEmpty());
+}
+
+void DesktopFeaturesTest::coordinationUnknownDataStaysHonest()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("empty.db"))).isEmpty());
+
+    const QDate today = QDate::currentDate();
+    const QDate monday = today.addDays(1 - today.dayOfWeek());
+    const TutoringAllocationView tutoring = facade.planTutoring(monday, monday.addDays(6), 30);
+    QVERIFY(!tutoring.available);
+    QVERIFY(tutoring.matches.isEmpty());
+    QVERIFY(!tutoring.explanation.isEmpty());
+
+    const RoomAllocationView rooms = facade.planRooms(QList<RoomRequestInput>{});
+    QVERIFY(!rooms.available);
+    QVERIFY(rooms.options.isEmpty());
+    QVERIFY(!rooms.explanation.isEmpty());
+
+    QVERIFY(facade.coordinationFairness().isEmpty());
+    QVERIFY(facade.participantProfiles().isEmpty());
+    QVERIFY(facade.coordinationConflicts().isEmpty());
 }
 
 QTEST_MAIN(DesktopFeaturesTest)

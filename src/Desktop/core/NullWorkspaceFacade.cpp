@@ -125,6 +125,111 @@ MeetingPlanView NullWorkspaceFacade::planMeeting(const QStringList &, int, const
     return plan;
 }
 
+QList<ParticipantProfileView> NullWorkspaceFacade::participantProfiles() const { return {}; }
+
+QString NullWorkspaceFacade::addParticipantSkill(const QString&, const QString&, int)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QString NullWorkspaceFacade::addParticipantRole(const QString&, const QString&)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QString NullWorkspaceFacade::addParticipantCommitment(const QString&, const QString&, int, const QTime&, const QTime&,
+                                                      bool)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QString NullWorkspaceFacade::setTutoringPreference(const QString&, int, const QString&, const QString&)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QList<StudentRequestView> NullWorkspaceFacade::studentRequests() const { return {}; }
+
+QString NullWorkspaceFacade::addStudentRequest(const QString&, const QString&, int, int)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QString NullWorkspaceFacade::removeStudentRequest(const QString&)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+TutoringAllocationView NullWorkspaceFacade::planTutoring(const QDate&, const QDate&, int) const
+{
+    TutoringAllocationView view;
+    view.explanation = QObject::tr("Coordination is not available without a workspace.");
+    return view;
+}
+
+QString NullWorkspaceFacade::applyTutoringMatch(const TutoringMatchView&)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QList<TutoringAssignmentView> NullWorkspaceFacade::tutoringAssignments() const { return {}; }
+
+QString NullWorkspaceFacade::cancelTutoringAssignment(const QString&)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+TutoringAllocationView NullWorkspaceFacade::tutoringRescheduleOptions(const QString&, const QDate&, const QDate&) const
+{
+    TutoringAllocationView view;
+    view.explanation = QObject::tr("Coordination is not available without a workspace.");
+    return view;
+}
+
+QString NullWorkspaceFacade::reassignTutoring(const QString&, const QDateTime&, int)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+ClubAllocationView NullWorkspaceFacade::planClubGroups(int, int, int, bool, bool, const QString&, const QDate&,
+                                                       const QDate&) const
+{
+    return {};
+}
+
+QString NullWorkspaceFacade::applyClubGroups(const QList<ClubGroupProposalView>&)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QList<ResourceSummary> NullWorkspaceFacade::resources() const { return {}; }
+
+QString NullWorkspaceFacade::addResource(const QString&, const QString&, int, const QString&, const QString&, int)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QString NullWorkspaceFacade::addResourceAvailability(const QString&, const QDateTime&, const QDateTime&)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+RoomAllocationView NullWorkspaceFacade::planRooms(const QList<RoomRequestInput>&) const
+{
+    RoomAllocationView view;
+    view.explanation = QObject::tr("Coordination is not available without a workspace.");
+    return view;
+}
+
+QString NullWorkspaceFacade::bookRooms(const QList<RoomOptionView>&)
+{
+    return QObject::tr("Coordination is not available without a workspace.");
+}
+
+QStringList NullWorkspaceFacade::coordinationConflicts() const { return {}; }
+
+QList<CoordinationSummary> NullWorkspaceFacade::coordinationFairness() const { return {}; }
+
 QString NullWorkspaceFacade::acceptCalibration(const QString &)
 {
     return QObject::tr("Calibration is not available without a workspace.");

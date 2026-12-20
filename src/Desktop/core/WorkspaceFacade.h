@@ -273,6 +273,124 @@ struct MeetingPlanView {
     QList<MeetingOptionView> alternatives;
 };
 
+// --- coordination profiles and allocation -----------------------------------
+// A participant's declared coordination profile. Every field is stored data;
+// empty strings mean "not declared", never a default guess.
+struct ParticipantProfileView {
+    QString id;
+    QString name;
+    QString timeZone;
+    QString roles;
+    QString skills;
+    QString commitments;
+    bool hasPreference = false;
+    int maxWeeklySessions = 0;
+    QString preferredSubject;
+    QString interests;
+};
+
+struct StudentRequestView {
+    QString id;
+    QString studentId;
+    QString studentName;
+    QString subject;
+    int preferredMinutes = 0;
+    int minimumMinutes = 0;
+    QString status;
+};
+
+struct TutoringMatchView {
+    QString tutorId;
+    QString tutorName;
+    QString studentId;
+    QString studentName;
+    QString subject;
+    QDateTime start;
+    int minutes = 0;
+    double score = 0.0;
+    QString reasons;
+    QStringList alternatives;
+};
+
+// A tutoring optimization result. `status` is the solver status; `bound`
+// explains what the min-cost model proves and what it only relaxes.
+struct TutoringAllocationView {
+    bool available = false;
+    QString status;
+    QString explanation;
+    bool matchingOptimal = false;
+    long long matchingCost = 0;
+    QString bound;
+    QList<TutoringMatchView> matches;
+    QStringList unassigned;
+};
+
+struct TutoringAssignmentView {
+    QString id;
+    QString tutorId;
+    QString studentId;
+    QString tutorName;
+    QString studentName;
+    QString subject;
+    QDateTime start;
+    int minutes = 0;
+    QString state;
+    QString rationale;
+};
+
+struct ClubGroupProposalView {
+    QStringList memberIds;
+    QString members;
+    QString leaderId;
+    QString leader;
+    bool preserved = false;
+    QString explanation;
+};
+
+struct ClubAllocationView {
+    bool available = false;
+    QStringList warnings;
+    QList<ClubGroupProposalView> groups;
+    QStringList unassigned;
+};
+
+struct RoomRequestInput {
+    QDateTime start;
+    int minutes = 60;
+    int attendees = 1;
+    QStringList features;
+    QString location;
+};
+
+struct RoomOptionView {
+    QString resourceId;
+    QString resourceName;
+    QDateTime start;
+    int minutes = 0;
+    QString reasons;
+};
+
+struct RoomAllocationView {
+    bool available = false;
+    QString status;
+    QString explanation;
+    QList<RoomOptionView> options;
+    QStringList unassigned;
+    QStringList conflicts;
+};
+
+struct ResourceSummary {
+    QString id;
+    QString name;
+    QString kind;
+    int capacity = 0;
+    QString location;
+    QString features;
+    int setupMinutes = 0;
+    int availabilityWindows = 0;
+    int bookings = 0;
+};
+
 class WorkspaceFacade {
 public:
     virtual ~WorkspaceFacade() = default;
@@ -329,6 +447,57 @@ public:
     virtual MeetingPlanView planMeeting(const QStringList &participantIds, int durationMinutes,
                                         const QDate &from, const QDate &to, int minimumQuorum,
                                         const QString &mode) const = 0;
+
+    // --- coordination profiles ---------------------------------------------
+    virtual QList<ParticipantProfileView> participantProfiles() const = 0;
+    virtual QString addParticipantSkill(const QString& participantId, const QString& skill, int level) = 0;
+    virtual QString addParticipantRole(const QString& participantId, const QString& role) = 0;
+    virtual QString addParticipantCommitment(const QString& participantId, const QString& description, int weekday,
+                                             const QTime& begin, const QTime& end, bool negotiable) = 0;
+    virtual QString setTutoringPreference(const QString& participantId, int maxWeeklySessions,
+                                          const QString& preferredSubject, const QString& interests) = 0;
+    virtual QList<StudentRequestView> studentRequests() const = 0;
+    virtual QString addStudentRequest(const QString& studentId, const QString& subject, int preferredMinutes,
+                                      int minimumMinutes) = 0;
+    virtual QString removeStudentRequest(const QString& id) = 0;
+
+    // --- tutoring allocation -----------------------------------------------
+    // Builds the tutoring model from stored profiles, requests and availability,
+    // runs the min-cost matching engine and reports every explanation field.
+    virtual TutoringAllocationView planTutoring(const QDate& from, const QDate& to, int granularityMinutes) const = 0;
+    // Stores the chosen match, marks its request scheduled and records the
+    // declared burdens. Empty on success.
+    virtual QString applyTutoringMatch(const TutoringMatchView& match) = 0;
+    virtual QList<TutoringAssignmentView> tutoringAssignments() const = 0;
+    virtual QString cancelTutoringAssignment(const QString& id) = 0;
+    // Re-optimizes a cancelled (or applied) session for the same pair.
+    virtual TutoringAllocationView tutoringRescheduleOptions(const QString& id, const QDate& from,
+                                                             const QDate& to) const = 0;
+    // Stores a new assignment for the pair, keeping the cancellation history.
+    virtual QString reassignTutoring(const QString& sourceAssignmentId, const QDateTime& start, int minutes) = 0;
+
+    // --- club groups -------------------------------------------------------
+    virtual ClubAllocationView planClubGroups(int minSize, int preferredSize, int maxSize, bool leaderRequired,
+                                              bool requireSharedAvailability, const QString& leaderSkills,
+                                              const QDate& from, const QDate& to) const = 0;
+    // Replaces the stored groups with the chosen allocation, in one transaction.
+    virtual QString applyClubGroups(const QList<ClubGroupProposalView>& groups) = 0;
+
+    // --- rooms and shared resources ---------------------------------------
+    virtual QList<ResourceSummary> resources() const = 0;
+    virtual QString addResource(const QString& name, const QString& kind, int capacity, const QString& location,
+                                const QString& features, int setupMinutes) = 0;
+    virtual QString addResourceAvailability(const QString& resourceId, const QDateTime& from, const QDateTime& to) = 0;
+    virtual RoomAllocationView planRooms(const QList<RoomRequestInput>& requests) const = 0;
+    // Books every chosen room option in one transaction.
+    virtual QString bookRooms(const QList<RoomOptionView>& options) = 0;
+
+    // --- honesty checks ----------------------------------------------------
+    // Stored conflicts: overlapping room bookings, double-booked tutoring
+    // assignments and commitments that overlap each other.
+    virtual QStringList coordinationConflicts() const = 0;
+    // Accumulated declared burden per participant from stored observations.
+    virtual QList<CoordinationSummary> coordinationFairness() const = 0;
 
     // --- insights ----------------------------------------------------------
     virtual QString acceptCalibration(const QString &id) = 0;
