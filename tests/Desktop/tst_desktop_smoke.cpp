@@ -328,6 +328,20 @@ void DesktopSmokeTest::coordinationImportsAvailabilityText()
 
         participants = facade.coordination();
         QCOMPARE(participants.front().availabilityWindows, 2);
+
+        const QVector<QVector<int>> heatmap = facade.availabilityHeatmap(QDate::currentDate());
+        QCOMPARE(heatmap.size(), 7);
+        QCOMPARE(heatmap.front().size(), 24);
+        int knownCells = 0;
+        for (const auto &row : heatmap) {
+            for (int value : row) {
+                QVERIFY(value >= -1 && value <= 100);
+                if (value >= 0) {
+                    ++knownCells;
+                }
+            }
+        }
+        QVERIFY(knownCells > 0);
     }
     {
         // Reopen: the imported windows are persisted, not just in memory.

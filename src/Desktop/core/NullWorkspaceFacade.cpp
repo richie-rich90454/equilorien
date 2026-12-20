@@ -187,4 +187,9 @@ QStringList NullWorkspaceFacade::deferredEntries(const QDate &) const
     return {};
 }
 
+QVector<QVector<int>> NullWorkspaceFacade::availabilityHeatmap(const QDate &) const
+{
+    return {};
+}
+
 } // namespace equilorien::desktop

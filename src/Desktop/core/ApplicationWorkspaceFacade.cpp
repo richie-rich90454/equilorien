@@ -13,6 +13,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QSet>
 #include <QTime>
 #include <QTimeZone>
 
@@ -1046,6 +1047,64 @@ QStringList ApplicationWorkspaceFacade::deferredEntries(const QDate &date) const
         return result;
     }
     return QString::fromStdString(existing.value()).split(QLatin1Char(','), Qt::SkipEmptyParts);
+}
+
+QVector<QVector<int>> ApplicationWorkspaceFacade::availabilityHeatmap(const QDate &weekStart) const
+{
+    QVector<QVector<int>> values;
+    if (!m_workspace || !weekStart.isValid()) {
+        return values;
+    }
+    const QDate monday = weekStart.addDays(1 - weekStart.dayOfWeek());
+    const QDateTime from(monday, QTime(0, 0));
+    const QDateTime to(monday.addDays(7), QTime(0, 0));
+
+    auto participants = m_workspace->listParticipants();
+    if (!participants) {
+        return values;
+    }
+    if (participants.value().empty()) {
+        return values;
+    }
+    auto records = m_workspace->listAvailability(
+        core::Instant(std::chrono::seconds(from.toSecsSinceEpoch())),
+        core::Instant(std::chrono::seconds(to.toSecsSinceEpoch())));
+    if (!records) {
+        return values;
+    }
+
+    values.resize(7);
+    for (int day = 0; day < 7; ++day) {
+        values[day].resize(24);
+        for (int hour = 0; hour < 24; ++hour) {
+            const qint64 cellBegin = QDateTime(monday.addDays(day), QTime(hour, 0)).toSecsSinceEpoch();
+            const qint64 cellEnd = cellBegin + 3600;
+            QSet<QString> known;
+            QSet<QString> available;
+            for (const auto &record : records.value()) {
+                const qint64 begin = record.startsAt.time_since_epoch().count();
+                const qint64 end = record.endsAt.time_since_epoch().count();
+                if (end <= cellBegin || begin >= cellEnd) {
+                    continue;
+                }
+                const QString participant = QString::fromStdString(record.participantId);
+                if (record.status != QLatin1String("unknown")) {
+                    known.insert(participant);
+                }
+                if (record.status == QLatin1String("available")
+                    || record.status == QLatin1String("preferred")
+                    || record.status == QLatin1String("inconvenient")
+                    || record.status == QLatin1String("tentative")) {
+                    available.insert(participant);
+                }
+            }
+            values[day][hour] = known.isEmpty()
+                ? -1
+                : qRound(100.0 * static_cast<double>(available.size())
+                         / static_cast<double>(known.size()));
+        }
+    }
+    return values;
 }
 
 } // namespace equilorien::desktop

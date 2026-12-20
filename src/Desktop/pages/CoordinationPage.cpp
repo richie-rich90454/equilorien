@@ -232,7 +232,7 @@ void CoordinationPage::refresh()
         m_fairness->setText(tr("Coordination notes from the workspace are listed below. Allocation fairness is a model-based estimate."));
     }
 
-    m_availability->clear();
+    m_availability->setAvailability(m_facade->availabilityHeatmap(QDate::currentDate()));
 }
 
 } // namespace equilorien::desktop

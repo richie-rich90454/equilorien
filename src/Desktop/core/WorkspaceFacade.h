@@ -6,6 +6,7 @@
 #include <QString>
 #include <QStringList>
 #include <QTime>
+#include <QVector>
 
 namespace equilorien::desktop {
 
@@ -189,6 +190,11 @@ public:
     // Postpones an entry for the rest of the day without changing the plan.
     virtual QString deferEntry(const QString &entryId) = 0;
     virtual QStringList deferredEntries(const QDate &date) const = 0;
+
+    // Seven rows (Monday..Sunday) by 24 hour columns. Each cell is 0..100
+    // shared availability among participants with recorded data, or -1 when
+    // nothing is known for that cell.
+    virtual QVector<QVector<int>> availabilityHeatmap(const QDate &weekStart) const = 0;
 };
 
 } // namespace equilorien::desktop

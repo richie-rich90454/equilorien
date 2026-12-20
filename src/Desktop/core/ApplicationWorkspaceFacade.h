@@ -68,6 +68,7 @@ public:
     QString finishActiveSession(double progressFraction = 0.0) override;
     QString deferEntry(const QString &entryId) override;
     QStringList deferredEntries(const QDate &date) const override;
+    QVector<QVector<int>> availabilityHeatmap(const QDate &weekStart) const override;
 
 private:
     std::unique_ptr<application::Workspace> m_workspace;
