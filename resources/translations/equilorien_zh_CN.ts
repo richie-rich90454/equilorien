@@ -1252,23 +1252,23 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="72" />
         <source>No workload data. It appears when the plan has estimated durations.</source>
-        <translation type="unfinished" />
+        <translation>没有工作量数据。计划有预计时长后会显示。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="86" />
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="108" />
         <source>Proposal updated.</source>
-        <translation type="unfinished" />
+        <translation>建议已更新。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="102" />
         <source>Modify calibration</source>
-        <translation type="unfinished" />
+        <translation>修改校准</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="102" />
         <source>Multiplier</source>
-        <translation type="unfinished" />
+        <translation>倍数</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="124" />
@@ -1278,27 +1278,27 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="125" />
         <source>Unknown</source>
-        <translation type="unfinished" />
+        <translation>未知</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="132" />
         <source>Needs recorded sessions.</source>
-        <translation type="unfinished" />
+        <translation>需要已记录会话。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="133" />
         <source>Needs recorded sessions and estimates.</source>
-        <translation type="unfinished" />
+        <translation>需要已记录会话和估计值。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="134" />
         <source>Needs a plan with estimated durations.</source>
-        <translation type="unfinished" />
+        <translation>需要有预计时长的计划。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="159" />
         <source>Requires a selected proposal and an open workspace adapter.</source>
-        <translation type="unfinished" />
+        <translation>需要选中的建议和已打开的工作区适配器。</translation>
     </message>
 </context>
 <context>
@@ -1306,27 +1306,27 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="260" />
         <source>&amp;Workspace</source>
-        <translation type="unfinished" />
+        <translation>&amp;工作区</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="261" />
         <source>Open or create workspace...</source>
-        <translation type="unfinished" />
+        <translation>打开或创建工作区...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="265" />
         <source>Quit</source>
-        <translation type="unfinished" />
+        <translation>退出</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="293" />
         <source>Personal planning</source>
-        <translation type="unfinished" />
+        <translation>个人规划</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="302" />
         <source>Workspaces</source>
-        <translation type="unfinished" />
+        <translation>工作区</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="303" />
@@ -1376,12 +1376,12 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="325" />
         <source>Desktop shell %1</source>
-        <translation type="unfinished" />
+        <translation>桌面外壳 %1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="366" />
         <source>Show Equilorien</source>
-        <translation type="unfinished" />
+        <translation>显示 Equilorien</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="368" />
@@ -1392,7 +1392,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="417" />
         <source>Go to %1</source>
-        <translation type="unfinished" />
+        <translation>前往 %1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="419" />
@@ -1407,7 +1407,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="455" />
         <source>Workspace open</source>
-        <translation type="unfinished" />
+        <translation>工作区已打开</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="456" />
@@ -1417,17 +1417,17 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="459" />
         <source>A workspace provides your responsibilities, courses and plan.</source>
-        <translation type="unfinished" />
+        <translation>工作区提供你的责任事项、课程和计划。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="496" />
         <source>Starting soon</source>
-        <translation type="unfinished" />
+        <translation>即将开始</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="497" />
         <source>%1 at %2</source>
-        <translation type="unfinished" />
+        <translation>%1，%2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="513" />
@@ -1455,12 +1455,12 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="152" />
         <source>Everything you are responsible for, in one place.</source>
-        <translation type="unfinished" />
+        <translation>你所负责的一切，集中在一处。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="153" />
         <source>New responsibility</source>
-        <translation type="unfinished" />
+        <translation>新建责任事项</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="155" />
@@ -1476,22 +1476,22 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="167" />
         <source>Category filter</source>
-        <translation type="unfinished" />
+        <translation>类别筛选</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="169" />
         <source>Status filter</source>
-        <translation type="unfinished" />
+        <translation>状态筛选</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="171" />
         <source>Sort order</source>
-        <translation type="unfinished" />
+        <translation>排序方式</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="172" />
         <source>Due date</source>
-        <translation type="unfinished" />
+        <translation>截止日期</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="173" />
@@ -1518,32 +1518,32 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="177" />
         <source>View mode</source>
-        <translation type="unfinished" />
+        <translation>视图模式</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="178" />
         <source>List</source>
-        <translation type="unfinished" />
+        <translation>列表</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="179" />
         <source>Table</source>
-        <translation type="unfinished" />
+        <translation>表格</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="180" />
         <source>Tree</source>
-        <translation type="unfinished" />
+        <translation>树形</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="191" />
         <source>Quick capture: write a title, then #category due:2026-02-01 !high</source>
-        <translation type="unfinished" />
+        <translation>快速记录：输入标题，然后 #类别 due:2026-02-01 !high</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="192" />
         <source>Quick capture</source>
-        <translation type="unfinished" />
+        <translation>快速记录</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="193" />
@@ -1554,14 +1554,14 @@ Do you want to choose a writable settings directory?</source>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="195" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="307" />
         <source>Capture requires an open workspace adapter.</source>
-        <translation type="unfinished" />
+        <translation>记录需要已打开的工作区适配器。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="205" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="522" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="635" />
         <source>Status</source>
-        <translation type="unfinished" />
+        <translation>状态</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
@@ -1578,7 +1578,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="284" />
         <source>Uncategorized</source>
-        <translation type="unfinished" />
+        <translation>未分类</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="286" />
@@ -1588,123 +1588,123 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="306" />
         <source>Capture the parsed responsibility.</source>
-        <translation type="unfinished" />
+        <translation>保存解析出的责任事项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="332" />
         <source>All categories</source>
-        <translation type="unfinished" />
+        <translation>所有类别</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="341" />
         <source>All statuses</source>
-        <translation type="unfinished" />
+        <translation>所有状态</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="399" />
         <source>Bulk edit (%1)</source>
-        <translation type="unfinished" />
+        <translation>批量编辑（%1）</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="410" />
         <source>No workspace is open. Responsibilities appear here when one is.</source>
-        <translation type="unfinished" />
+        <translation>未打开工作区。打开后责任事项会显示在这里。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="412" />
         <source>No responsibilities match the current filter.</source>
-        <translation type="unfinished" />
+        <translation>没有责任事项符合当前筛选。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="414" />
         <source>No responsibilities yet. Use quick capture or the editor to add one.</source>
-        <translation type="unfinished" />
+        <translation>尚无责任事项。使用快速记录或编辑器添加。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="423" />
         <source>Recognized fields appear here as you type. Try #academics due:2026-02-01 !high.</source>
-        <translation type="unfinished" />
+        <translation>输入时会显示识别出的字段。试试 #academics due:2026-02-01 !high。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="430" />
         <source>No structured fields recognized. The whole text is kept as the title.</source>
-        <translation type="unfinished" />
+        <translation>未识别出结构化字段。整段文本将作为标题保留。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="432" />
         <source>Recognized: %1.</source>
-        <translation type="unfinished" />
+        <translation>已识别：%1。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="435" />
         <source>Add a title.</source>
-        <translation type="unfinished" />
+        <translation>请添加标题。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="437" />
         <source>Title: %1</source>
-        <translation type="unfinished" />
+        <translation>标题：%1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="440" />
         <source>Priority is not part of the saved fields yet.</source>
-        <translation type="unfinished" />
+        <translation>优先级尚未纳入保存的字段。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="463" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="607" />
         <source>Responsibility added.</source>
-        <translation type="unfinished" />
+        <translation>责任事项已添加。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="469" />
         <source>Responsibility editor</source>
-        <translation type="unfinished" />
+        <translation>责任事项编辑器</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="475" />
         <source>No workspace is open. You can review the editor, but saving is unavailable.</source>
-        <translation type="unfinished" />
+        <translation>未打开工作区。你可以查看编辑器，但无法保存。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="499" />
         <source>What needs to be done?</source>
-        <translation type="unfinished" />
+        <translation>需要完成什么？</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="513" />
         <source>Has due date</source>
-        <translation type="unfinished" />
+        <translation>有截止日期</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="524" />
         <source>Essential</source>
-        <translation type="unfinished" />
+        <translation>必要</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="551" />
         <source>Not estimated</source>
-        <translation type="unfinished" />
+        <translation>未估计</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="552" />
         <source> min</source>
-        <translation type="unfinished" />
+        <translation> 分钟</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="554" />
         <source>Context, constraints, or anything you do not want to forget.</source>
-        <translation type="unfinished" />
+        <translation>背景、限制或任何不想忘记的内容。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="558" />
         <source>Estimated effort</source>
-        <translation type="unfinished" />
+        <translation>预计投入</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="559" />
         <source>Notes</source>
-        <translation type="unfinished" />
+        <translation>备注</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="560" />

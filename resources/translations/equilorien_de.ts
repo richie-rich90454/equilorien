@@ -1252,23 +1252,23 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="72" />
         <source>No workload data. It appears when the plan has estimated durations.</source>
-        <translation type="unfinished" />
+        <translation>Keine Auslastungsdaten. Sie erscheinen, wenn der Plan geschätzte Dauern hat.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="86" />
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="108" />
         <source>Proposal updated.</source>
-        <translation type="unfinished" />
+        <translation>Vorschlag aktualisiert.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="102" />
         <source>Modify calibration</source>
-        <translation type="unfinished" />
+        <translation>Kalibrierung ändern</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="102" />
         <source>Multiplier</source>
-        <translation type="unfinished" />
+        <translation>Multiplikator</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="124" />
@@ -1278,27 +1278,27 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="125" />
         <source>Unknown</source>
-        <translation type="unfinished" />
+        <translation>Unbekannt</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="132" />
         <source>Needs recorded sessions.</source>
-        <translation type="unfinished" />
+        <translation>Benötigt erfasste Sitzungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="133" />
         <source>Needs recorded sessions and estimates.</source>
-        <translation type="unfinished" />
+        <translation>Benötigt erfasste Sitzungen und Schätzungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="134" />
         <source>Needs a plan with estimated durations.</source>
-        <translation type="unfinished" />
+        <translation>Benötigt einen Plan mit geschätzten Dauern.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="159" />
         <source>Requires a selected proposal and an open workspace adapter.</source>
-        <translation type="unfinished" />
+        <translation>Erfordert einen ausgewählten Vorschlag und einen geöffneten Arbeitsbereich-Adapter.</translation>
     </message>
 </context>
 <context>
@@ -1306,27 +1306,27 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="260" />
         <source>&amp;Workspace</source>
-        <translation type="unfinished" />
+        <translation>&amp;Arbeitsbereich</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="261" />
         <source>Open or create workspace...</source>
-        <translation type="unfinished" />
+        <translation>Arbeitsbereich öffnen oder erstellen...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="265" />
         <source>Quit</source>
-        <translation type="unfinished" />
+        <translation>Beenden</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="293" />
         <source>Personal planning</source>
-        <translation type="unfinished" />
+        <translation>Persönliche Planung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="302" />
         <source>Workspaces</source>
-        <translation type="unfinished" />
+        <translation>Arbeitsbereiche</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="303" />
@@ -1376,12 +1376,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="325" />
         <source>Desktop shell %1</source>
-        <translation type="unfinished" />
+        <translation>Desktop-Oberfläche %1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="366" />
         <source>Show Equilorien</source>
-        <translation type="unfinished" />
+        <translation>Equilorien anzeigen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="368" />
@@ -1392,7 +1392,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="417" />
         <source>Go to %1</source>
-        <translation type="unfinished" />
+        <translation>Zu %1 wechseln</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="419" />
@@ -1407,7 +1407,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="455" />
         <source>Workspace open</source>
-        <translation type="unfinished" />
+        <translation>Arbeitsbereich geöffnet</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="456" />
@@ -1417,17 +1417,17 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="459" />
         <source>A workspace provides your responsibilities, courses and plan.</source>
-        <translation type="unfinished" />
+        <translation>Ein Arbeitsbereich liefert Ihre Verantwortlichkeiten, Kurse und Ihren Plan.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="496" />
         <source>Starting soon</source>
-        <translation type="unfinished" />
+        <translation>Beginnt bald</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="497" />
         <source>%1 at %2</source>
-        <translation type="unfinished" />
+        <translation>%1 um %2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="513" />
@@ -1455,12 +1455,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="152" />
         <source>Everything you are responsible for, in one place.</source>
-        <translation type="unfinished" />
+        <translation>Alles, wofür Sie verantwortlich sind, an einem Ort.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="153" />
         <source>New responsibility</source>
-        <translation type="unfinished" />
+        <translation>Neue Verantwortlichkeit</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="155" />
@@ -1476,22 +1476,22 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="167" />
         <source>Category filter</source>
-        <translation type="unfinished" />
+        <translation>Kategoriefilter</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="169" />
         <source>Status filter</source>
-        <translation type="unfinished" />
+        <translation>Statusfilter</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="171" />
         <source>Sort order</source>
-        <translation type="unfinished" />
+        <translation>Sortierreihenfolge</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="172" />
         <source>Due date</source>
-        <translation type="unfinished" />
+        <translation>Fälligkeitsdatum</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="173" />
@@ -1518,32 +1518,32 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="177" />
         <source>View mode</source>
-        <translation type="unfinished" />
+        <translation>Ansichtsmodus</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="178" />
         <source>List</source>
-        <translation type="unfinished" />
+        <translation>Liste</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="179" />
         <source>Table</source>
-        <translation type="unfinished" />
+        <translation>Tabelle</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="180" />
         <source>Tree</source>
-        <translation type="unfinished" />
+        <translation>Baum</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="191" />
         <source>Quick capture: write a title, then #category due:2026-02-01 !high</source>
-        <translation type="unfinished" />
+        <translation>Schnellerfassung: Titel schreiben, dann #kategorie due:2026-02-01 !high</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="192" />
         <source>Quick capture</source>
-        <translation type="unfinished" />
+        <translation>Schnellerfassung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="193" />
@@ -1554,14 +1554,14 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="195" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="307" />
         <source>Capture requires an open workspace adapter.</source>
-        <translation type="unfinished" />
+        <translation>Die Erfassung erfordert einen geöffneten Arbeitsbereich-Adapter.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="205" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="522" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="635" />
         <source>Status</source>
-        <translation type="unfinished" />
+        <translation>Status</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
@@ -1578,7 +1578,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="284" />
         <source>Uncategorized</source>
-        <translation type="unfinished" />
+        <translation>Ohne Kategorie</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="286" />
@@ -1588,123 +1588,123 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="306" />
         <source>Capture the parsed responsibility.</source>
-        <translation type="unfinished" />
+        <translation>Die erfasste Verantwortlichkeit speichern.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="332" />
         <source>All categories</source>
-        <translation type="unfinished" />
+        <translation>Alle Kategorien</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="341" />
         <source>All statuses</source>
-        <translation type="unfinished" />
+        <translation>Alle Status</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="399" />
         <source>Bulk edit (%1)</source>
-        <translation type="unfinished" />
+        <translation>Massenbearbeitung (%1)</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="410" />
         <source>No workspace is open. Responsibilities appear here when one is.</source>
-        <translation type="unfinished" />
+        <translation>Kein Arbeitsbereich geöffnet. Verantwortlichkeiten erscheinen hier, sobald einer geöffnet ist.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="412" />
         <source>No responsibilities match the current filter.</source>
-        <translation type="unfinished" />
+        <translation>Keine Verantwortlichkeiten entsprechen dem aktuellen Filter.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="414" />
         <source>No responsibilities yet. Use quick capture or the editor to add one.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Verantwortlichkeiten. Fügen Sie eine über die Schnellerfassung oder den Editor hinzu.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="423" />
         <source>Recognized fields appear here as you type. Try #academics due:2026-02-01 !high.</source>
-        <translation type="unfinished" />
+        <translation>Erkannte Felder erscheinen hier während der Eingabe. Versuchen Sie #academics due:2026-02-01 !high.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="430" />
         <source>No structured fields recognized. The whole text is kept as the title.</source>
-        <translation type="unfinished" />
+        <translation>Keine strukturierten Felder erkannt. Der gesamte Text bleibt als Titel erhalten.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="432" />
         <source>Recognized: %1.</source>
-        <translation type="unfinished" />
+        <translation>Erkannt: %1.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="435" />
         <source>Add a title.</source>
-        <translation type="unfinished" />
+        <translation>Fügen Sie einen Titel hinzu.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="437" />
         <source>Title: %1</source>
-        <translation type="unfinished" />
+        <translation>Titel: %1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="440" />
         <source>Priority is not part of the saved fields yet.</source>
-        <translation type="unfinished" />
+        <translation>Die Priorität ist noch nicht Teil der gespeicherten Felder.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="463" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="607" />
         <source>Responsibility added.</source>
-        <translation type="unfinished" />
+        <translation>Verantwortlichkeit hinzugefügt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="469" />
         <source>Responsibility editor</source>
-        <translation type="unfinished" />
+        <translation>Verantwortlichkeits-Editor</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="475" />
         <source>No workspace is open. You can review the editor, but saving is unavailable.</source>
-        <translation type="unfinished" />
+        <translation>Kein Arbeitsbereich geöffnet. Sie können den Editor ansehen, aber Speichern ist nicht verfügbar.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="499" />
         <source>What needs to be done?</source>
-        <translation type="unfinished" />
+        <translation>Was muss erledigt werden?</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="513" />
         <source>Has due date</source>
-        <translation type="unfinished" />
+        <translation>Hat Fälligkeitsdatum</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="524" />
         <source>Essential</source>
-        <translation type="unfinished" />
+        <translation>Wesentlich</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="551" />
         <source>Not estimated</source>
-        <translation type="unfinished" />
+        <translation>Nicht geschätzt</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="552" />
         <source> min</source>
-        <translation type="unfinished" />
+        <translation> min</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="554" />
         <source>Context, constraints, or anything you do not want to forget.</source>
-        <translation type="unfinished" />
+        <translation>Kontext, Einschränkungen oder alles, was Sie nicht vergessen möchten.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="558" />
         <source>Estimated effort</source>
-        <translation type="unfinished" />
+        <translation>Geschätzter Aufwand</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="559" />
         <source>Notes</source>
-        <translation type="unfinished" />
+        <translation>Notizen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="560" />
