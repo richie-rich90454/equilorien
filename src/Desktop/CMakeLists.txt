@@ -17,23 +17,15 @@ endif()
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 qt_standard_project_setup()
 
-# Qt 6.8's macOS package lists the legacy AGL framework in Qt6::Gui's link
-# interface, but current macOS SDKs no longer ship it. Qt Widgets does not use
-# it, so remove it from the interface when present.
-if(APPLE AND TARGET Qt6::Gui)
-    get_target_property(_qt_gui_libraries Qt6::Gui INTERFACE_LINK_LIBRARIES)
-    if(_qt_gui_libraries)
-        set(_filtered)
-        foreach(_item IN LISTS _qt_gui_libraries)
-            if(_item STREQUAL "AGL")
-                list(POP_BACK _filtered)
-            elseif(_item MATCHES "^-framework AGL$")
-                # dropped entirely
-            else()
-                list(APPEND _filtered "${_item}")
-            endif()
-        endforeach()
-        set_target_properties(Qt6::Gui PROPERTIES INTERFACE_LINK_LIBRARIES "${_filtered}")
+# Qt 6.8's FindWrapOpenGL falls back to linking the legacy AGL framework when
+# the SDK does not provide it, but current macOS SDKs no longer ship AGL and Qt
+# Widgets does not use it. Remove it from the wrapper's link interface.
+if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
+    get_target_property(_wrap_opengl_libraries WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+    if(_wrap_opengl_libraries)
+        list(REMOVE_ITEM _wrap_opengl_libraries "-framework AGL" "AGL")
+        set_target_properties(WrapOpenGL::WrapOpenGL
+            PROPERTIES INTERFACE_LINK_LIBRARIES "${_wrap_opengl_libraries}")
     endif()
 endif()
 
