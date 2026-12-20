@@ -20,4 +20,10 @@ namespace equilorien::persistence {
 // changes.
 [[nodiscard]] const char* schemaV4Sql();
 
+// SQL for schema version 5: coordination profiles (recurring commitments,
+// tutoring preferences, student requests, assignment history, resources with
+// bookings and group leaders). Additive: no existing table, column or
+// constraint is changed or removed.
+[[nodiscard]] const char* schemaV5Sql();
+
 } // namespace equilorien::persistence

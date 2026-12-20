@@ -295,6 +295,223 @@ private:
     Connection* connection_;
 };
 
+// --- coordination profiles -------------------------------------------------
+class ParticipantRoleRepository {
+public:
+    explicit ParticipantRoleRepository(Connection& connection) : connection_(&connection) {}
+
+    // Finds the role by name or creates it; assignment is idempotent.
+    core::Result<ParticipantRoleRecord> ensure(const std::string& name, const std::string& description = {});
+    core::Result<std::vector<ParticipantRoleRecord>> list() const;
+    core::Result<std::vector<ParticipantRoleRecord>> listForParticipant(const std::string& participantId) const;
+    core::Status assign(const std::string& participantId, const std::string& roleId);
+    core::Status unassign(const std::string& participantId, const std::string& roleId);
+
+private:
+    Connection* connection_;
+};
+
+class ParticipantSkillRepository {
+public:
+    explicit ParticipantSkillRepository(Connection& connection) : connection_(&connection) {}
+
+    // Upsert keyed by (participant_id, skill): the declared level is replaced.
+    core::Result<ParticipantSkillRecord> upsert(ParticipantSkillRecord record);
+    core::Result<std::vector<ParticipantSkillRecord>> listForParticipant(const std::string& participantId) const;
+    core::Result<std::vector<ParticipantSkillRecord>> listAll() const;
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+class ParticipantCommitmentRepository {
+public:
+    explicit ParticipantCommitmentRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<ParticipantCommitmentRecord> insert(ParticipantCommitmentRecord record);
+    core::Result<std::optional<ParticipantCommitmentRecord>> get(const std::string& id) const;
+    core::Result<std::vector<ParticipantCommitmentRecord>> listForParticipant(
+        const std::string& participantId) const;
+    core::Result<std::vector<ParticipantCommitmentRecord>> listAll() const;
+    core::Status update(ParticipantCommitmentRecord record);
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+class ParticipantPreferenceRepository {
+public:
+    explicit ParticipantPreferenceRepository(Connection& connection) : connection_(&connection) {}
+
+    // Upsert keyed by participant_id.
+    core::Result<ParticipantPreferenceRecord> upsert(ParticipantPreferenceRecord record);
+    core::Result<std::optional<ParticipantPreferenceRecord>> get(const std::string& participantId) const;
+    core::Result<std::vector<ParticipantPreferenceRecord>> list() const;
+    core::Status remove(const std::string& participantId);
+
+private:
+    Connection* connection_;
+};
+
+class StudentRequestRepository {
+public:
+    explicit StudentRequestRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<StudentRequestRecord> insert(StudentRequestRecord record);
+    core::Result<std::optional<StudentRequestRecord>> get(const std::string& id) const;
+    core::Result<std::vector<StudentRequestRecord>> listAll() const;
+    core::Result<std::vector<StudentRequestRecord>> listOpen() const;
+    core::Result<std::optional<StudentRequestRecord>> findOpenForStudent(const std::string& studentId) const;
+    core::Status update(StudentRequestRecord record);
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+class TutoringAssignmentRepository {
+public:
+    explicit TutoringAssignmentRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<TutoringAssignmentRecord> insert(TutoringAssignmentRecord record);
+    core::Result<std::optional<TutoringAssignmentRecord>> get(const std::string& id) const;
+    core::Result<std::vector<TutoringAssignmentRecord>> listAll() const;
+    core::Result<std::vector<TutoringAssignmentRecord>> listByState(const std::string& state) const;
+    core::Result<std::vector<TutoringAssignmentRecord>> listForPair(const std::string& tutorId,
+                                                                    const std::string& studentId) const;
+    core::Status update(TutoringAssignmentRecord record);
+
+private:
+    Connection* connection_;
+};
+
+// --- resources --------------------------------------------------------------
+class ResourceRepository {
+public:
+    explicit ResourceRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<ResourceRecord> insert(ResourceRecord record);
+    core::Result<std::optional<ResourceRecord>> get(const std::string& id) const;
+    core::Result<std::vector<ResourceRecord>> list() const;
+    core::Status update(ResourceRecord record);
+    core::Status archive(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+class ResourceAvailabilityRepository {
+public:
+    explicit ResourceAvailabilityRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<ResourceAvailabilityRecord> insert(ResourceAvailabilityRecord record);
+    core::Result<std::vector<ResourceAvailabilityRecord>> listOverlapping(core::Instant from,
+                                                                         core::Instant to) const;
+    core::Result<std::vector<ResourceAvailabilityRecord>> listForResource(const std::string& resourceId) const;
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+class ResourceBookingRepository {
+public:
+    explicit ResourceBookingRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<ResourceBookingRecord> insert(ResourceBookingRecord record);
+    core::Result<std::vector<ResourceBookingRecord>> listOverlapping(core::Instant from, core::Instant to) const;
+    core::Result<std::vector<ResourceBookingRecord>> listForResource(const std::string& resourceId) const;
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+// --- fairness ---------------------------------------------------------------
+class FairnessObservationRepository {
+public:
+    explicit FairnessObservationRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<FairnessObservationRecord> insert(FairnessObservationRecord record);
+    core::Result<std::vector<FairnessObservationRecord>> listAll() const;
+    core::Result<std::vector<FairnessObservationRecord>> listForParticipant(
+        const std::string& participantId) const;
+
+private:
+    Connection* connection_;
+};
+
+// --- coordination groups ----------------------------------------------------
+class CoordinationGroupRepository {
+public:
+    explicit CoordinationGroupRepository(Connection& connection) : connection_(&connection) {}
+
+    // Writes all groups and their members in one transaction. An empty list
+    // still succeeds; existing groups are replaced only when `replace` is true.
+    core::Status replaceAll(const std::vector<CoordinationGroupRecord>& groups);
+    core::Result<std::vector<CoordinationGroupRecord>> list() const;
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+// --- coordination requests --------------------------------------------------
+// A meeting/coordination request with its per-participant responses,
+// requirements and confirmed assignments.
+class CoordinationRequestRepository {
+public:
+    explicit CoordinationRequestRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<CoordinationRequestRecord> insert(CoordinationRequestRecord record);
+    core::Result<std::optional<CoordinationRequestRecord>> get(const std::string& id) const;
+    core::Result<std::vector<CoordinationRequestRecord>> list() const;
+    core::Status update(CoordinationRequestRecord record);
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+class CoordinationResponseRepository {
+public:
+    explicit CoordinationResponseRepository(Connection& connection) : connection_(&connection) {}
+
+    // Upsert keyed by (request_id, participant_id).
+    core::Result<CoordinationResponseRecord> upsert(CoordinationResponseRecord record);
+    core::Result<std::vector<CoordinationResponseRecord>> listForRequest(const std::string& requestId) const;
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+class MeetingRequirementRepository {
+public:
+    explicit MeetingRequirementRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<MeetingRequirementRecord> insert(MeetingRequirementRecord record);
+    core::Result<std::vector<MeetingRequirementRecord>> listForRequest(const std::string& requestId) const;
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+class ParticipantAssignmentRepository {
+public:
+    explicit ParticipantAssignmentRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<ParticipantAssignmentRecord> insert(ParticipantAssignmentRecord record);
+    core::Result<std::vector<ParticipantAssignmentRecord>> listForRequest(const std::string& requestId) const;
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
 // --- calibration ------------------------------------------------------------
 class DurationObservationRepository {
 public:

@@ -12,7 +12,7 @@ namespace equilorien::persistence {
 
 // Stable identity written into PRAGMA application_id. 'EQLR' in ASCII.
 inline constexpr std::uint32_t kApplicationId = 0x45514C52u;
-inline constexpr int kCurrentSchemaVersion = 4;
+inline constexpr int kCurrentSchemaVersion = 5;
 
 // What a file on disk actually is. Never initialize or overwrite a database
 // merely because it ends in .db: unrelated files are reported, not adopted.

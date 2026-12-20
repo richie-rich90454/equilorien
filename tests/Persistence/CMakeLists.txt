@@ -7,6 +7,7 @@ add_executable(equilorien_persistence_tests
     BackupTests.cpp
     RepositoryTests.cpp
     RepositoryExtensionTests.cpp
+    CoordinationTests.cpp
     AttachmentTests.cpp
 )
 

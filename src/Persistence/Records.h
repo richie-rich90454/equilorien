@@ -345,6 +345,163 @@ struct FollowUpRecord {
     std::int64_t revision{1};
 };
 
+// --- coordination profiles --------------------------------------------------
+struct ParticipantSkillRecord {
+    std::string id;
+    std::string participantId;
+    std::string skill;
+    int level{1}; // 1..5, the participant's own declared proficiency
+    core::Instant createdAt{};
+};
+
+struct ParticipantRoleRecord {
+    std::string id;
+    std::string name;
+    std::string description;
+};
+
+// A recurring weekly obligation in the participant's local wall clock.
+struct ParticipantCommitmentRecord {
+    std::string id;
+    std::string participantId;
+    std::string description;
+    int weekday{1}; // ISO 1..7
+    int startMinute{0};
+    int endMinute{0};
+    std::string untilDate{"9999-12-31"};
+    bool negotiable{false};
+    bool approvedToMove{false};
+    core::Instant createdAt{};
+};
+
+struct ParticipantPreferenceRecord {
+    std::string participantId;
+    int maxWeeklySessions{4};
+    std::string preferredSubject;
+    std::string interests; // comma-separated declared interests
+    core::Instant updatedAt{};
+};
+
+struct StudentRequestRecord {
+    std::string id;
+    std::string studentId;
+    std::string subject;
+    int preferredMinutes{60};
+    int minimumMinutes{30};
+    std::string status{"open"}; // open, scheduled, canceled, completed
+    std::string notes;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct TutoringAssignmentRecord {
+    std::string id;
+    std::string tutorId;
+    std::string studentId;
+    std::optional<std::string> requestId;
+    std::string subject;
+    core::Instant startsAt{};
+    core::Instant endsAt{};
+    int minutes{0};
+    double score{0.0};
+    std::string state{"applied"}; // applied, canceled, completed
+    std::string rationale;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+// --- resources --------------------------------------------------------------
+struct ResourceRecord {
+    std::string id;
+    std::string name;
+    std::string kind{"room"};
+    int capacity{1};
+    std::string location;
+    std::string features; // comma-separated declared features
+    int setupMinutes{0};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> archivedAt{};
+};
+
+struct ResourceAvailabilityRecord {
+    std::string id;
+    std::string resourceId;
+    core::Instant startsAt{};
+    core::Instant endsAt{};
+    core::Instant createdAt{};
+};
+
+struct ResourceBookingRecord {
+    std::string id;
+    std::string resourceId;
+    core::Instant startsAt{};
+    core::Instant endsAt{};
+    std::string purpose;
+    core::Instant createdAt{};
+};
+
+// One declared burden measurement per participant. `metricKey` names what was
+// measured; the value is a real number in that metric's own unit.
+struct FairnessObservationRecord {
+    std::string id;
+    std::optional<std::string> groupId;
+    std::string participantId;
+    std::string metricKey;
+    double metricValue{0.0};
+    core::Instant observedAt{};
+    core::Instant createdAt{};
+};
+
+// A saved club/coordination group with its members and optional leader.
+struct CoordinationGroupRecord {
+    std::string id;
+    std::string name;
+    std::string description;
+    std::optional<std::string> leaderId;
+    std::vector<std::string> memberIds;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+// --- coordination requests --------------------------------------------------
+struct CoordinationRequestRecord {
+    std::string id;
+    std::string title;
+    std::string description;
+    std::optional<std::string> requestedBy;
+    std::optional<core::Instant> startsAt;
+    std::optional<core::Instant> endsAt;
+    std::string status{"open"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct CoordinationResponseRecord {
+    std::string id;
+    std::string requestId;
+    std::string participantId;
+    std::string response{"pending"}; // pending, accepted, declined, tentative
+    std::optional<core::Instant> respondedAt;
+    std::string message;
+};
+
+struct MeetingRequirementRecord {
+    std::string id;
+    std::string requestId;
+    std::string requirementKind;
+    std::string value;
+    core::Instant createdAt{};
+};
+
+struct ParticipantAssignmentRecord {
+    std::string id;
+    std::string requestId;
+    std::string participantId;
+    std::optional<std::string> roleId;
+    core::Instant assignedAt{};
+};
+
 // A paged listing result.
 template <typename T>
 struct Page {

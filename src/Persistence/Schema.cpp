@@ -1076,4 +1076,86 @@ CREATE INDEX ix_follow_ups_responsibility ON follow_ups (responsibility_id, due_
 )sql";
 }
 
+const char* schemaV5Sql()
+{
+    // Additive only. Migration 4 stays frozen. These tables back the
+    // coordination workflows: participant profiles, tutoring requests and
+    // history, resources and their bookings, and the fairness ledger.
+    return R"sql(
+CREATE TABLE participant_commitments (
+    id TEXT PRIMARY KEY,
+    participant_id TEXT NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
+    description TEXT NOT NULL DEFAULT '',
+    weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7),
+    start_minute INTEGER NOT NULL CHECK (start_minute BETWEEN 0 AND 1439),
+    end_minute INTEGER NOT NULL CHECK (end_minute BETWEEN 1 AND 1440),
+    until_date TEXT NOT NULL DEFAULT '9999-12-31',
+    negotiable INTEGER NOT NULL DEFAULT 0 CHECK (negotiable IN (0, 1)),
+    approved_to_move INTEGER NOT NULL DEFAULT 0 CHECK (approved_to_move IN (0, 1)),
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    CHECK (end_minute > start_minute)
+) STRICT;
+CREATE INDEX ix_participant_commitments_participant ON participant_commitments (participant_id, weekday);
+
+CREATE TABLE participant_preferences (
+    participant_id TEXT PRIMARY KEY REFERENCES participants(id) ON DELETE CASCADE,
+    max_weekly_sessions INTEGER NOT NULL DEFAULT 4 CHECK (max_weekly_sessions >= 0),
+    preferred_subject TEXT NOT NULL DEFAULT '',
+    interests TEXT NOT NULL DEFAULT '',
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch())
+) STRICT;
+
+CREATE TABLE student_requests (
+    id TEXT PRIMARY KEY,
+    student_id TEXT NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
+    subject TEXT NOT NULL CHECK (length(subject) > 0),
+    preferred_minutes INTEGER NOT NULL DEFAULT 60 CHECK (preferred_minutes > 0),
+    minimum_minutes INTEGER NOT NULL DEFAULT 30 CHECK (minimum_minutes > 0),
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'scheduled', 'canceled', 'completed')),
+    notes TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    CHECK (minimum_minutes <= preferred_minutes)
+) STRICT;
+CREATE INDEX ix_student_requests_student ON student_requests (student_id, status);
+CREATE UNIQUE INDEX ux_student_requests_one_open ON student_requests (student_id) WHERE status = 'open';
+
+CREATE TABLE tutoring_assignments (
+    id TEXT PRIMARY KEY,
+    tutor_id TEXT NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
+    student_id TEXT NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
+    request_id TEXT REFERENCES student_requests(id) ON DELETE SET NULL,
+    subject TEXT NOT NULL DEFAULT '',
+    starts_at INTEGER NOT NULL,
+    ends_at INTEGER NOT NULL,
+    minutes INTEGER NOT NULL CHECK (minutes > 0),
+    score REAL NOT NULL DEFAULT 0,
+    state TEXT NOT NULL DEFAULT 'applied' CHECK (state IN ('applied', 'canceled', 'completed')),
+    rationale TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    CHECK (ends_at > starts_at)
+) STRICT;
+CREATE INDEX ix_tutoring_assignments_pair ON tutoring_assignments (tutor_id, student_id, starts_at);
+CREATE INDEX ix_tutoring_assignments_state ON tutoring_assignments (state, starts_at);
+
+ALTER TABLE resources ADD COLUMN location TEXT NOT NULL DEFAULT '';
+ALTER TABLE resources ADD COLUMN features TEXT NOT NULL DEFAULT '';
+ALTER TABLE resources ADD COLUMN setup_minutes INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE resource_bookings (
+    id TEXT PRIMARY KEY,
+    resource_id TEXT NOT NULL REFERENCES resources(id) ON DELETE CASCADE,
+    starts_at INTEGER NOT NULL,
+    ends_at INTEGER NOT NULL,
+    purpose TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    CHECK (ends_at > starts_at)
+) STRICT;
+CREATE INDEX ix_resource_bookings_window ON resource_bookings (resource_id, starts_at, ends_at);
+
+ALTER TABLE coordination_groups ADD COLUMN leader_id TEXT REFERENCES participants(id) ON DELETE SET NULL;
+)sql";
+}
+
 } // namespace equilorien::persistence
