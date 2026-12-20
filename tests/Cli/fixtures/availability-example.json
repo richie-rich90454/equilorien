@@ -1,0 +1,12 @@
+{
+  "format": "equilorien-availability",
+  "schemaVersion": 1,
+  "units": "minutes",
+  "timeZone": "UTC",
+  "from": "2026-12-19",
+  "to": "2026-12-25",
+  "windows": [
+    { "date": "2026-12-19", "start": "16:00", "end": "18:00" },
+    { "date": "2026-12-20", "start": "09:00", "end": "12:00", "recurrence": "weekly" }
+  ]
+}

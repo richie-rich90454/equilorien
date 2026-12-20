@@ -1,0 +1,78 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The modules covered by the format and static-analysis gates.
+  CORE_PATHS: src/Core src/Allocation src/Scheduling src/Application src/Cli
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install clang-format
+        run: pip install clang-format==22.1.8
+      - name: Collect changed C++ sources
+        id: changed
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git rev-parse HEAD~1 2>/dev/null || true)
+          fi
+          if [ -z "$base" ]; then
+            echo "No base commit available; checking every core source."
+            git ls-files $CORE_PATHS | grep -E '\.(h|cpp)$' > changed.txt || true
+          else
+            git diff --name-only --diff-filter=ACMR "$base" HEAD -- $CORE_PATHS \
+              | grep -E '\.(h|cpp)$' > changed.txt || true
+          fi
+          cat changed.txt
+          echo "count=$(wc -l < changed.txt)" >> "$GITHUB_OUTPUT"
+      - name: clang-format --dry-run --Werror
+        if: steps.changed.outputs.count != '0'
+        run: xargs -r clang-format --dry-run --Werror < changed.txt
+
+  tidy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install clang-tidy and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-tidy ninja-build
+      - name: Configure (no Qt needed)
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DEQUILORIEN_BUILD_DESKTOP=OFF
+          -DEQUILORIEN_BUILD_TESTS=OFF
+      - name: Collect changed C++ sources
+        id: changed
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git rev-parse HEAD~1 2>/dev/null || true)
+          fi
+          if [ -z "$base" ]; then
+            git ls-files $CORE_PATHS | grep -E '\.cpp$' > changed.txt || true
+          else
+            git diff --name-only --diff-filter=ACMR "$base" HEAD -- $CORE_PATHS \
+              | grep -E '\.cpp$' > changed.txt || true
+          fi
+          cat changed.txt
+          echo "count=$(wc -l < changed.txt)" >> "$GITHUB_OUTPUT"
+      - name: clang-tidy
+        if: steps.changed.outputs.count != '0'
+        run: xargs -r clang-tidy -p build < changed.txt

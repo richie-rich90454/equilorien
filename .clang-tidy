@@ -1,0 +1,28 @@
+---
+# Focused static analysis: the checks are limited to defects and measured waste,
+# not to stylistic preferences that the codebase does not follow.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-branch-clone,
+  -bugprone-exception-escape,
+  performance-*,
+  -performance-enum-size,
+  -performance-inefficient-vector-operation,
+  modernize-use-nullptr,
+  modernize-use-override,
+  readability-container-size-empty,
+  readability-redundant-string-cstr,
+  readability-redundant-smartptr-get
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*[\\/]src[\\/].*\.h'
+FormatStyle: file
+UseColor: false
+CheckOptions:
+  - key: bugprone-argument-comment.StrictMode
+    value: '0'
+  - key: performance-unnecessary-value-param.AllowedTypes
+    value: 'JsonValue;Duration;Instant;Interval'

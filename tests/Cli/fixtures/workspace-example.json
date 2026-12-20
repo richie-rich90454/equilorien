@@ -1,0 +1,9 @@
+{
+  "format": "equilorien-workspace",
+  "schemaVersion": 1,
+  "units": "minutes",
+  "timeZone": "UTC",
+  "name": "Personal workspace",
+  "modules": ["responsibilities", "calendar", "scenarios", "academics"],
+  "settings": { "theme": "dark", "weekStartsOn": "monday" }
+}

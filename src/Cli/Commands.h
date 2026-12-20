@@ -17,5 +17,8 @@ int runListPresets(const std::vector<std::string>& args);
 int runCreateDatabase(const std::vector<std::string>& args);
 int runImportIcs(const std::vector<std::string>& args);
 int runExportIcs(const std::vector<std::string>& args);
+int runPrepareTransfer(const std::vector<std::string>& args);
+int runExportDocument(const std::vector<std::string>& args);
+int runImportDocument(const std::vector<std::string>& args);
 
 } // namespace equilorien::cli

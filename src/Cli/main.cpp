@@ -47,6 +47,15 @@ int main(int argc, char** argv)
     if (command == "export-ics") {
         return equilorien::cli::runExportIcs(rest);
     }
+    if (command == "prepare-transfer") {
+        return equilorien::cli::runPrepareTransfer(rest);
+    }
+    if (command == "export-document") {
+        return equilorien::cli::runExportDocument(rest);
+    }
+    if (command == "import-document") {
+        return equilorien::cli::runImportDocument(rest);
+    }
 
     std::cerr << "error: unknown command '" << command << "'\n";
     equilorien::cli::printUsage(std::cerr);
