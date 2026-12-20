@@ -21,7 +21,7 @@
 <context>
     <name>CalendarPage</name>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="38" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="44" />
         <source>All day</source>
         <translation>Ganztägig</translation>
     </message>
@@ -42,323 +42,411 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="381" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="133" />
+        <source>This entry has no recurrence series.</source>
+        <translation>Dieser Eintrag hat keine Wiederholungsserie.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="446" />
         <source>The calibration proposal no longer exists.</source>
         <translation>Der Kalibrierungsvorschlag existiert nicht mehr.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="404" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="469" />
         <source>Unknown calibration action.</source>
         <translation>Unbekannte Kalibrierungsaktion.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="429" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="524" />
+        <source>No dated events were found in that file.</source>
+        <translation>In dieser Datei wurden keine datierten Termine gefunden.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="571" />
+        <source>The CSV needs a title and a start date column.</source>
+        <translation>Die CSV benötigt eine Titel- und eine Startdatum-Spalte.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="614" />
+        <source>No rows with a start date were imported.</source>
+        <translation>Es wurden keine Zeilen mit Startdatum importiert.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="628" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="687" />
         <source>No database path was given.</source>
         <translation>Es wurde kein Datenbankpfad angegeben.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="695" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="955" />
         <source>1 availability window</source>
         <translation>1 Verfügbarkeitsfenster</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="696" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="956" />
         <source>%1 availability windows</source>
         <translation>%1 Verfügbarkeitsfenster</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="720" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="980" />
         <source>Suggested multiplier %1</source>
         <translation>Vorgeschlagener Multiplikator %1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="770" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="820" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="875" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="890" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="902" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="917" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="929" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="953" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="965" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="981" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1028" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1036" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1044" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1052" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1084" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1133" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1179" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1199" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1362" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1380" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1418" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1453" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1491" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1529" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1555" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1572" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1634" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1649" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1667" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1692" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1717" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1766" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1845" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1926" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1943" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1952" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2069" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2078" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1030" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1080" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1135" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1150" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1162" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1177" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1189" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1213" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1225" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1241" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1288" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1296" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1304" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1312" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1329" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1366" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1403" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1458" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1504" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1524" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1687" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1705" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1750" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1792" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1830" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1875" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1908" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1925" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1954" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2012" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2038" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2113" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2127" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2140" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2189" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2204" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2222" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2247" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2272" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2321" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2400" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2481" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2498" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2507" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2609" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2657" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2671" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="67" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="72" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="152" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="172" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="182" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="207" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="212" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="217" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="167" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="187" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="197" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="222" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="227" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="232" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="237" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="242" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="247" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="252" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="257" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="267" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="277" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="293" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="305" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="351" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="356" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="306" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="311" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="316" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="326" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="336" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="352" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="364" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="410" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="415" />
         <source>No workspace is open.</source>
         <translation>Es ist kein Arbeitsbereich geöffnet.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="773" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1033" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1332" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2041" />
         <source>The workspace is open read-only.</source>
         <translation>Der Arbeitsbereich ist schreibgeschützt geöffnet.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="778" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1038" />
         <source>A title is required.</source>
         <translation>Ein Titel ist erforderlich.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="834" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1094" />
         <source>The responsibility no longer exists.</source>
         <translation>Die Verantwortlichkeit existiert nicht mehr.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="878" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="905" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1138" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1165" />
         <source>A scenario needs a name.</source>
         <translation>Ein Szenario benötigt einen Namen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="968" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1228" />
         <source>A participant needs a name.</source>
         <translation>Eine teilnehmende Person benötigt einen Namen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="984" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1244" />
         <source>Paste some availability text first.</source>
         <translation>Fügen Sie zuerst Verfügbarkeitstext ein.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="996" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1256" />
         <source>The participant no longer exists.</source>
         <translation>Die teilnehmende Person existiert nicht mehr.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1007" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1267" />
         <source>No availability could be read from that text.</source>
         <translation>Aus diesem Text konnte keine Verfügbarkeit gelesen werden.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1089" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1326" />
+        <source>Importing is not available in this build.</source>
+        <translation>Der Import ist in diesem Build nicht verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1336" />
+        <source>The file could not be read.</source>
+        <translation>Die Datei konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1347" />
+        <source>Only .ics and .csv files can be imported.</source>
+        <translation>Nur .ics- und .csv-Dateien können importiert werden.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1408" />
         <source>The backup directory could not be created.</source>
         <translation>Das Sicherungsverzeichnis konnte nicht erstellt werden.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1110" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1432" />
         <source>A backup and a target location are required.</source>
         <translation>Eine Sicherung und ein Zielort sind erforderlich.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1136" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1461" />
         <source>A session is already running.</source>
         <translation>Es läuft bereits eine Sitzung.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1163" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1488" />
         <source>This entry is not a responsibility or a planned session.</source>
         <translation>Dieser Eintrag ist keine Verantwortlichkeit und keine geplante Sitzung.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1182" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1365" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="177" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="202" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1507" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1690" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="192" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="217" />
         <source>No session is running.</source>
         <translation>Es läuft keine Sitzung.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1383" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1708" />
         <source>Enter a positive number of minutes.</source>
         <translation>Geben Sie eine positive Anzahl Minuten ein.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1392" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1407" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1430" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1442" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1717" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1735" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1762" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1777" />
         <source>This entry is locked. Unlock it before changing its duration.</source>
         <translation>Dieser Eintrag ist gesperrt. Entsperren Sie ihn, bevor Sie die Dauer ändern.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1404" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1439" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1514" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1546" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1732" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1774" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1856" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1895" />
         <source>This entry is no longer in the workspace.</source>
         <translation>Dieser Eintrag ist nicht mehr im Arbeitsbereich.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1421" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1753" />
         <source>The duration must be positive.</source>
         <translation>Die Dauer muss positiv sein.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1460" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1799" />
         <source>Only a planned session can be split.</source>
         <translation>Nur eine geplante Sitzung kann geteilt werden.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1464" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1803" />
         <source>This entry is locked. Unlock it before splitting it.</source>
         <translation>Dieser Eintrag ist gesperrt. Entsperren Sie ihn, bevor Sie ihn teilen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1469" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1808" />
         <source>The first part must be shorter than the whole session.</source>
         <translation>Der erste Teil muss kürzer als die gesamte Sitzung sein.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1494" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1833" />
         <source>Choose a valid date and start time.</source>
         <translation>Wählen Sie ein gültiges Datum und eine gültige Startzeit.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1504" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1517" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1843" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1859" />
         <source>This entry is locked. Unlock it before moving it.</source>
         <translation>Dieser Eintrag ist gesperrt. Entsperren Sie ihn, bevor Sie ihn verschieben.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1558" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1911" />
         <source>An event needs a title, a date, a start time and a positive duration.</source>
         <translation>Ein Termin benötigt einen Titel, ein Datum, eine Startzeit und eine positive Dauer.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1575" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1928" />
         <source>The recorded duration cannot be negative.</source>
         <translation>Die erfasste Dauer darf nicht negativ sein.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1582" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1935" />
         <source>The recorded session no longer exists.</source>
         <translation>Die erfasste Sitzung existiert nicht mehr.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1586" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1939" />
         <source>Finish the running session before editing its recorded duration.</source>
         <translation>Beenden Sie die laufende Sitzung, bevor Sie ihre erfasste Dauer bearbeiten.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1624" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1958" />
+        <source>Enter a positive overrun.</source>
+        <translation>Geben Sie eine positive Überschreitung ein.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1967" />
+        <source>Only a planned session can be revised.</source>
+        <translation>Nur eine geplante Sitzung kann überarbeitet werden.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2000" />
+        <source>%1 session(s) would move, %2 would be added.</source>
+        <translation>%1 Sitzung(en) würden verschoben, %2 hinzugefügt.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2003" />
+        <source>%1 entries moved, %2 minutes in total.</source>
+        <translation>%1 Einträge verschoben, %2 Minuten insgesamt.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2015" />
+        <source>Request a revised plan first.</source>
+        <translation>Fordern Sie zuerst einen überarbeiteten Plan an.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2044" />
+        <source>Choose an entry, a date, a time and a positive duration.</source>
+        <translation>Wählen Sie einen Eintrag, ein Datum, eine Zeit und eine positive Dauer.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2116" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2143" />
+        <source>Choose an occurrence.</source>
+        <translation>Wählen Sie ein Vorkommen.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2130" />
+        <source>Choose the occurrence and its new date.</source>
+        <translation>Wählen Sie das Vorkommen und sein neues Datum.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2179" />
         <source>Calendar event</source>
         <translation>Kalendertermin</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1637" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2192" />
         <source>Choose a responsibility and a reminder time.</source>
         <translation>Wählen Sie eine Verantwortlichkeit und eine Erinnerungszeit.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1652" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2207" />
         <source>Enter a positive snooze time.</source>
         <translation>Geben Sie eine positive Snooze-Zeit ein.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1656" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1671" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2211" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2226" />
         <source>The reminder no longer exists.</source>
         <translation>Die Erinnerung existiert nicht mehr.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1770" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2325" />
         <source>Enter a positive weight.</source>
         <translation>Geben Sie eine positive Gewichtung ein.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1775" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2330" />
         <source>No grading policy is stored for this course.</source>
         <translation>Für diesen Kurs ist keine Bewertungsrichtlinie gespeichert.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1787" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2342" />
         <source>Hypothetical result</source>
         <translation>Hypothetisches Ergebnis</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1804" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2359" />
         <source>The stored policy cannot evaluate this result yet.</source>
         <translation>Die gespeicherte Richtlinie kann dieses Ergebnis noch nicht auswerten.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1808" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2363" />
         <source>Recalculated by the grading engine with %1 recorded entries; recorded grades were not changed.</source>
         <translation>Von der Bewertungs-Engine mit %1 erfassten Einträgen neu berechnet; erfasste Noten wurden nicht geändert.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1933" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2488" />
         <source>Select a stored change first.</source>
         <translation>Wählen Sie zuerst eine gespeicherte Änderung aus.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1955" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2510" />
         <source>Choose a file to export to.</source>
         <translation>Wählen Sie eine Datei zum Exportieren.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1971" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2526" />
         <source>The scenario no longer exists.</source>
         <translation>Das Szenario existiert nicht mehr.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1979" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2534" />
         <source>Equilorien scenario report
 </source>
         <translation>Equilorien-Szenariobericht
 </translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1980" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2535" />
         <source>Scenario: %1
 </source>
         <translation>Szenario: %1
 </translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1981" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2536" />
         <source>Status: %1
 </source>
         <translation>Status: %1
 </translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1982" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2537" />
         <source>Changes: %1
 
 </source>
@@ -367,51 +455,53 @@
 </translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1990" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1991" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2545" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2546" />
         <source>(none)</source>
         <translation>(keine)</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1996" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2551" />
         <source>Could not write %1.</source>
         <translation>%1 konnte nicht geschrieben werden.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/main.cpp" line="53" />
-        <location filename="../../src/Desktop/main.cpp" line="66" />
+        <location filename="../../src/Desktop/main.cpp" line="57" />
+        <location filename="../../src/Desktop/main.cpp" line="70" />
         <source>Portable mode</source>
         <translation>Portabler Modus</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/main.cpp" line="54" />
+        <location filename="../../src/Desktop/main.cpp" line="58" />
         <source>The application folder is read-only, so settings cannot be stored there.
 Do you want to choose a writable settings directory?</source>
         <translation>Der Anwendungsordner ist schreibgeschützt, daher können Einstellungen nicht dort gespeichert werden.
 Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/main.cpp" line="58" />
+        <location filename="../../src/Desktop/main.cpp" line="62" />
         <source>Choose a settings directory</source>
         <translation>Einstellungsverzeichnis auswählen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/main.cpp" line="67" />
+        <location filename="../../src/Desktop/main.cpp" line="71" />
         <source>No directory selected. Settings use the standard user configuration for this run.</source>
         <translation>Kein Verzeichnis ausgewählt. Die Einstellungen verwenden für diesen Lauf die Standardbenutzerkonfiguration.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/main.cpp" line="114" />
+        <location filename="../../src/Desktop/main.cpp" line="173" />
         <source>Open or create an Equilorien workspace</source>
         <translation>Equilorien-Arbeitsbereich öffnen oder erstellen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/main.cpp" line="116" />
+        <location filename="../../src/Desktop/main.cpp" line="175" />
         <source>Equilorien databases (*.db);;All files (*)</source>
         <translation>Equilorien-Datenbanken (*.db);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/main.cpp" line="123" />
+        <location filename="../../src/Desktop/main.cpp" line="133" />
+        <location filename="../../src/Desktop/main.cpp" line="166" />
+        <location filename="../../src/Desktop/main.cpp" line="188" />
         <source>Workspace</source>
         <translation>Arbeitsbereich</translation>
     </message>
@@ -422,9 +512,9 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="97" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="102" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="107" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="311" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="316" />
-        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="321" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="370" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="375" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="380" />
         <source>Scenarios are not available without a workspace.</source>
         <translation>Szenarien sind ohne Arbeitsbereich nicht verfügbar.</translation>
     </message>
@@ -448,13 +538,38 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     </message>
     <message>
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="142" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="147" />
         <source>Opening a workspace requires the application backend.</source>
         <translation>Das Öffnen eines Arbeitsbereichs erfordert das Anwendungs-Backend.</translation>
     </message>
     <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="152" />
+        <source>Importing requires the application backend.</source>
+        <translation>Der Import erfordert das Anwendungs-Backend.</translation>
+    </message>
+    <message>
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="157" />
+        <source>The demonstration workspace requires the application backend.</source>
+        <translation>Der Demonstrationsarbeitsbereich erfordert das Anwendungs-Backend.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="172" />
         <source>Restoring requires the application backend.</source>
         <translation>Das Wiederherstellen erfordert das Anwendungs-Backend.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="258" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="264" />
+        <source>A revised plan requires an open workspace.</source>
+        <translation>Ein überarbeiteter Plan erfordert einen geöffneten Arbeitsbereich.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="275" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="286" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="291" />
+        <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="296" />
+        <source>Recurrence requires an open workspace.</source>
+        <translation>Wiederholungen erfordern einen geöffneten Arbeitsbereich.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="77" />
@@ -472,12 +587,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <translation>Abgelehnt</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="31" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="32" />
         <source>Date</source>
         <translation>Datum</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="32" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="33" />
         <source>Start</source>
         <translation>Beginn</translation>
     </message>
@@ -506,6 +621,32 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <location filename="../../src/Desktop/widgets/WindowsOcr.cpp" line="165" />
         <source>Windows OCR is only available on Windows.</source>
         <translation>Windows-OCR ist nur unter Windows verfügbar.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="23" />
+        <source>A database already exists at that location. Open it instead.</source>
+        <translation>An diesem Ort existiert bereits eine Datenbank. Öffnen Sie sie stattdessen.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="31" />
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="39" />
+        <source>No database exists at that location.</source>
+        <translation>An diesem Ort existiert keine Datenbank.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="47" />
+        <source>Importing needs an existing workspace database.</source>
+        <translation>Der Import benötigt eine vorhandene Arbeitsbereich-Datenbank.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="51" />
+        <source>Choose the file to import.</source>
+        <translation>Wählen Sie die zu importierende Datei.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="65" />
+        <source>Choose a database location first.</source>
+        <translation>Wählen Sie zuerst einen Datenbankspeicherort.</translation>
     </message>
 </context>
 <context>
@@ -1026,373 +1167,482 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
 <context>
     <name>equilorien::desktop::CalendarPage</name>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="74" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="99" />
         <source>Calendar</source>
         <translation>Kalender</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="76" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="101" />
         <source>Previous period</source>
         <translation>Vorheriger Zeitraum</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="77" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="102" />
         <source>Today</source>
         <translation>Heute</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="79" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="104" />
         <source>Next period</source>
         <translation>Nächster Zeitraum</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="81" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="106" />
         <source>Calendar view</source>
         <translation>Kalenderansicht</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="82" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="160" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="107" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="191" />
         <source>Day</source>
         <translation>Tag</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="82" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="107" />
         <source>Week</source>
         <translation>Woche</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="82" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="107" />
         <source>Two days</source>
         <translation>Zwei Tage</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="82" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="107" />
         <source>Three days</source>
         <translation>Drei Tage</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="82" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="107" />
         <source>Workweek</source>
         <translation>Arbeitswoche</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="133" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="108" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="158" />
         <source>Month</source>
         <translation>Monat</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="108" />
         <source>Agenda</source>
         <translation>Agenda</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="108" />
         <source>Year</source>
         <translation>Jahr</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="108" />
         <source>Timeline</source>
         <translation>Zeitachse</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="83" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="108" />
         <source>Workload</source>
         <translation>Auslastung</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="84" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="109" />
         <source>Academic calendar</source>
         <translation>Akademischer Kalender</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="84" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="109" />
         <source>Multi-person availability</source>
         <translation>Verfügbarkeit mehrerer Personen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="94" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="96" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="119" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="121" />
         <source>Search scheduled entries</source>
         <translation>Geplante Einträge durchsuchen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="98" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="123" />
         <source>Filter scheduled entries by kind</source>
         <translation>Geplante Einträge nach Art filtern</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="99" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="124" />
         <source>All entries</source>
         <translation>Alle Einträge</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="100" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="125" />
         <source>Calendar events</source>
         <translation>Kalendertermine</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="101" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="126" />
         <source>Planned sessions</source>
         <translation>Geplante Sitzungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="102" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="127" />
         <source>Recorded sessions</source>
         <translation>Erfasste Sitzungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="133" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="160" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="158" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="191" />
         <source>Entries</source>
         <translation>Einträge</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="133" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="158" />
         <source>Scheduled time</source>
         <translation>Geplante Zeit</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="134" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="159" />
         <source>No scheduled entries in this year.</source>
         <translation>Keine geplanten Einträge in diesem Jahr.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="141" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="149" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="166" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="174" />
         <source>Date</source>
         <translation>Datum</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="141" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="149" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="166" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="174" />
         <source>Time</source>
         <translation>Zeit</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="141" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="149" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="166" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="174" />
         <source>Title</source>
         <translation>Titel</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="141" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="149" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="166" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="174" />
         <source>Kind</source>
         <translation>Art</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="141" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="149" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="166" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="174" />
         <source>Duration</source>
         <translation>Dauer</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="141" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="149" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="166" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="174" />
         <source>Conflict</source>
         <translation>Konflikt</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="142" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="150" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="167" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="175" />
         <source>No scheduled entries in this period.</source>
         <translation>Keine geplanten Einträge in diesem Zeitraum.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="151" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="614" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="619" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="176" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="646" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="653" />
         <source>Lock entry</source>
         <translation>Eintrag sperren</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="160" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="178" />
+        <source>Occurrences...</source>
+        <translation>Vorkommen...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="191" />
         <source>Planned</source>
         <translation>Geplant</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="160" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="191" />
         <source>Recorded</source>
         <translation>Erfasst</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="161" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="192" />
         <source>No workload in this period.</source>
         <translation>Keine Auslastung in diesem Zeitraum.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="168" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="199" />
         <source>Course</source>
         <translation>Kurs</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="168" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="199" />
         <source>Assessment</source>
         <translation>Leistungsnachweis</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="168" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="199" />
         <source>Due</source>
         <translation>Fällig</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="168" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="199" />
         <source>Status</source>
         <translation>Status</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="168" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="199" />
         <source>Recorded score</source>
         <translation>Erfasste Punktzahl</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="169" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="200" />
         <source>No assessments are stored in this workspace.</source>
         <translation>In diesem Arbeitsbereich sind keine Leistungsnachweise gespeichert.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="418" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="450" />
         <source>No scheduled entries</source>
         <translation>Keine geplanten Einträge</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="419" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="451" />
         <source>1 scheduled entry</source>
         <translation>1 geplanter Eintrag</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="419" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="451" />
         <source>%1 scheduled entries</source>
         <translation>%1 geplante Einträge</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="422" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="454" />
         <source>No overlaps</source>
         <translation>Keine Überschneidungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="423" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="455" />
         <source>1 entry overlaps another</source>
         <translation>1 Eintrag überschneidet sich mit einem anderen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="423" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="455" />
         <source>%1 entries overlap others</source>
         <translation>%1 Einträge überschneiden sich mit anderen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="461" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="493" />
         <source>Open a workspace to see scheduled entries.</source>
         <translation>Öffnen Sie einen Arbeitsbereich, um geplante Einträge zu sehen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="463" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="495" />
         <source>No scheduled entries in this month.</source>
         <translation>Keine geplanten Einträge in diesem Monat.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="465" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="497" />
         <source>1 scheduled entry in this month.</source>
         <translation>1 geplanter Eintrag in diesem Monat.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="467" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="499" />
         <source>%1 scheduled entries in this month.</source>
         <translation>%1 geplante Einträge in diesem Monat.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="485" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="517" />
         <source>All day</source>
         <translation>Ganztägig</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="487" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="514" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="519" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="546" />
         <source>Unspecified</source>
         <translation>Nicht angegeben</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="489" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="516" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="521" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="548" />
         <source>Overlap</source>
         <translation>Überschneidung</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="489" />
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="516" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="521" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="548" />
         <source>None</source>
         <translation>Keine</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="615" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="647" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="649" />
         <source>Select an entry in the agenda or timeline.</source>
         <translation>Wählen Sie einen Eintrag in der Agenda oder Zeitachse aus.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="619" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="653" />
         <source>Unlock entry</source>
         <translation>Eintrag entsperren</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="622" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="656" />
         <source>Locked entries cannot be moved, resized or edited.</source>
         <translation>Gesperrte Einträge können nicht verschoben, in der Größe geändert oder bearbeitet werden.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="623" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="657" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="661" />
         <source>Requires an open, writable workspace.</source>
         <translation>Erfordert einen geöffneten, beschreibbaren Arbeitsbereich.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="640" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="660" />
+        <source>Exclude or move single occurrences of this entry.</source>
+        <translation>Einzelne Vorkommen dieses Eintrags ausschließen oder verschieben.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="678" />
         <source>Entry unlocked.</source>
         <translation>Eintrag entsperrt.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="640" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="678" />
         <source>Entry locked.</source>
         <translation>Eintrag gesperrt.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="649" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="686" />
+        <source>Open the agenda or timeline view to edit occurrences.</source>
+        <translation>Öffnen Sie die Agenda- oder Zeitachsenansicht, um Vorkommen zu bearbeiten.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="705" />
+        <source>Recurrence of %1</source>
+        <translation>Wiederholung von %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="722" />
+        <source> (excluded)</source>
+        <translation> (ausgeschlossen)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="724" />
+        <source> -&gt; %1 (moved)</source>
+        <translation> -&gt; %1 (verschoben)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="737" />
+        <source>This entry has no recurrence series yet.</source>
+        <translation>Dieser Eintrag hat noch keine Wiederholungsserie.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="740" />
+        <source>Daily</source>
+        <translation>Täglich</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="740" />
+        <source>Weekly</source>
+        <translation>Wöchentlich</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="740" />
+        <source>Monthly</source>
+        <translation>Monatlich</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="740" />
+        <source>Yearly</source>
+        <translation>Jährlich</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="744" />
+        <source>Repeats</source>
+        <translation>Wiederholt sich</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="745" />
+        <source>Every</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="747" />
+        <source>Create series</source>
+        <translation>Serie erstellen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="758" />
+        <source>Series created. Reopen this dialog to edit occurrences.</source>
+        <translation>Serie erstellt. Öffnen Sie diesen Dialog erneut, um Vorkommen zu bearbeiten.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="762" />
+        <source>Select an occurrence, then exclude it, move it or restore it.</source>
+        <translation>Wählen Sie ein Vorkommen, dann schließen Sie es aus, verschieben oder stellen Sie es wieder her.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="764" />
+        <source>Exclude</source>
+        <translation>Ausschließen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="765" />
+        <source>Move...</source>
+        <translation>Verschieben...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="766" />
+        <source>Restore</source>
+        <translation>Wiederherstellen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="775" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="784" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="797" />
+        <source>Select an occurrence first.</source>
+        <translation>Wählen Sie zuerst ein Vorkommen.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="788" />
+        <source>Move occurrence</source>
+        <translation>Vorkommen verschieben</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="818" />
         <source>Open the agenda or timeline view to copy entries.</source>
         <translation>Öffnen Sie die Agenda- oder Zeitachsenansicht, um Einträge zu kopieren.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="663" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="832" />
         <source>Select one or more entries to copy.</source>
         <translation>Wählen Sie einen oder mehrere Einträge zum Kopieren aus.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="664" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="833" />
         <source>Copied 1 entry.</source>
         <translation>1 Eintrag kopiert.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="664" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="833" />
         <source>Copied %1 entries.</source>
         <translation>%1 Einträge kopiert.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="670" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="839" />
         <source>Nothing has been copied yet.</source>
         <translation>Es wurde noch nichts kopiert.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="674" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="843" />
         <source>Pasting requires an open, writable workspace.</source>
         <translation>Das Einfügen erfordert einen geöffneten, beschreibbaren Arbeitsbereich.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="690" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="859" />
         <source>Pasted 1 entry.</source>
         <translation>1 Eintrag eingefügt.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="691" />
+        <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="860" />
         <source>Pasted %1 entries.</source>
         <translation>%1 Einträge eingefügt.</translation>
     </message>
@@ -1843,6 +2093,87 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <source>No sensitivity analysis has been produced yet. It needs alternatives, cost estimates and preferences.</source>
         <translation>Es wurde noch keine Sensitivitätsanalyse erstellt. Sie benötigt Alternativen, Kostenschätzungen und Präferenzen.</translation>
+    </message>
+</context>
+<context>
+    <name>equilorien::desktop::FirstLaunchDialog</name>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="73" />
+        <source>Welcome to Equilorien</source>
+        <translation>Willkommen bei Equilorien</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="76" />
+        <source>Equilorien keeps everything in a local database file. Choose how to begin; you can change this later.</source>
+        <translation>Equilorien speichert alles in einer lokalen Datenbankdatei. Wählen Sie, wie Sie beginnen möchten; Sie können dies später ändern.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="82" />
+        <source>Create a new database</source>
+        <translation>Neue Datenbank erstellen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="83" />
+        <source>Open an existing database</source>
+        <translation>Vorhandene Datenbank öffnen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="84" />
+        <source>Open a database read-only</source>
+        <translation>Datenbank schreibgeschützt öffnen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="85" />
+        <source>Import external data (ICS/CSV)</source>
+        <translation>Externe Daten importieren (ICS/CSV)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="86" />
+        <source>Explore a demonstration workspace</source>
+        <translation>Einen Demonstrationsarbeitsbereich erkunden</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="87" />
+        <source>Not now</source>
+        <translation>Jetzt nicht</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="108" />
+        <source>Open an Equilorien workspace</source>
+        <translation>Equilorien-Arbeitsbereich öffnen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="109" />
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="112" />
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="126" />
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="146" />
+        <source>Equilorien databases (*.db);;All files (*)</source>
+        <translation>Equilorien-Datenbanken (*.db);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="111" />
+        <source>Create an Equilorien workspace</source>
+        <translation>Equilorien-Arbeitsbereich erstellen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="125" />
+        <source>Open the Equilorien workspace to import into</source>
+        <translation>Equilorien-Arbeitsbereich zum Importieren öffnen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="131" />
+        <source>Choose calendar or table data to import</source>
+        <translation>Kalender- oder Tabellendaten zum Importieren wählen</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="132" />
+        <source>Calendar and table files (*.ics *.csv);;All files (*)</source>
+        <translation>Kalender- und Tabellendateien (*.ics *.csv);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/app/FirstLaunch.cpp" line="145" />
+        <source>Where should the demonstration workspace live?</source>
+        <translation>Wo soll der Demonstrationsarbeitsbereich liegen?</translation>
     </message>
 </context>
 <context>
@@ -3047,387 +3378,438 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
 <context>
     <name>equilorien::desktop::SessionPanel</name>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="60" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="61" />
         <source>Planned allocations</source>
         <translation>Geplante Zuweisungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="63" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="64" />
         <source>Planned sessions</source>
         <translation>Geplante Sitzungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="65" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="66" />
         <source>No planned sessions in the next seven days.</source>
         <translation>Keine geplanten Sitzungen in den nächsten sieben Tagen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="74" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="75" />
         <source>Recorded history</source>
         <translation>Erfasste Historie</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="77" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="78" />
         <source>Recorded sessions</source>
         <translation>Erfasste Sitzungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="79" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="80" />
         <source>No sessions have been recorded yet.</source>
         <translation>Es wurden noch keine Sitzungen erfasst.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="91" />
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="198" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="92" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="202" />
         <source>Start</source>
         <translation>Beginn</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="92" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="93" />
         <source>Pause</source>
         <translation>Pause</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="93" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="94" />
         <source>Extend</source>
         <translation>Verlängern</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="94" />
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="273" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="95" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="282" />
         <source>Edit duration</source>
         <translation>Dauer bearbeiten</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="95" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="96" />
         <source>Split remaining</source>
         <translation>Rest teilen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="96" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="97" />
         <source>Move</source>
         <translation>Verschieben</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="97" />
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="207" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="98" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="211" />
         <source>Lock</source>
         <translation>Sperren</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="98" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="99" />
         <source>Edit recorded</source>
         <translation>Erfasstes bearbeiten</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="143" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="100" />
+        <source>Request revised plan...</source>
+        <translation>Überarbeiteten Plan anfordern...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="147" />
         <source>recorded</source>
         <translation>erfasst</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="145" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="149" />
         <source>%1 - %2 (%3, %4% done)</source>
         <translation>%1 - %2 (%3, %4% erledigt)</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="151" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="155" />
         <source>Recorded session, outcome: %1</source>
         <translation>Erfasste Sitzung, Ergebnis: %1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="157" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="161" />
         <source>%1 - %2 (%3)%4</source>
         <translation>%1 - %2 (%3)%4</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="158" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="162" />
         <source> [locked]</source>
         <translation> [gesperrt]</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="163" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="167" />
         <source>This entry is locked against changes.</source>
         <translation>Dieser Eintrag ist gegen Änderungen gesperrt.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="164" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="168" />
         <source>Planned allocation.</source>
         <translation>Geplante Zuweisung.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="194" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="198" />
         <source>This entry is locked.</source>
         <translation>Dieser Eintrag ist gesperrt.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="195" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="199" />
         <source>Finish or pause the running session first.</source>
         <translation>Beenden oder pausieren Sie zuerst die laufende Sitzung.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="196" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="200" />
         <source>Select a planned session.</source>
         <translation>Wählen Sie eine geplante Sitzung aus.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="197" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="201" />
         <source>Start this planned session.</source>
         <translation>Diese geplante Sitzung starten.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="198" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="202" />
         <source>Resume</source>
         <translation>Fortsetzen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="201" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="205" />
         <source>Record the elapsed time and progress, then pause.</source>
         <translation>Erfassen Sie die verstrichene Zeit und den Fortschritt, dann pausieren.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="202" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="206" />
         <source>No session is running.</source>
         <translation>Es läuft keine Sitzung.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="207" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="211" />
         <source>Unlock</source>
         <translation>Entsperren</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="209" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="213" />
         <source>Unlock the entry before splitting it.</source>
         <translation>Entsperren Sie den Eintrag, bevor Sie ihn teilen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="210" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="214" />
         <source>Split the remaining work into a second planned entry.</source>
         <translation>Die restliche Arbeit in einen zweiten geplanten Eintrag aufteilen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="213" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="217" />
         <source>Correct the recorded duration or progress.</source>
         <translation>Die erfasste Dauer oder den Fortschritt korrigieren.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="214" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="218" />
         <source>Select a recorded session.</source>
         <translation>Wählen Sie eine erfasste Sitzung aus.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="216" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="222" />
+        <source>Select a planned session to revise around it.</source>
+        <translation>Wählen Sie eine geplante Sitzung, um sie zu überarbeiten.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="223" />
+        <source>Preview a repaired plan after this session needs more time.</source>
+        <translation>Eine Vorschau des reparierten Plans, wenn diese Sitzung mehr Zeit benötigt.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="225" />
         <source>Requires an open, writable workspace.</source>
         <translation>Erfordert einen geöffneten, beschreibbaren Arbeitsbereich.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="239" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="248" />
         <source>Pause session</source>
         <translation>Sitzung pausieren</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="239" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="248" />
         <source>Progress achieved (%)</source>
         <translation>Erreichter Fortschritt (%)</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="256" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="265" />
         <source>Extend session</source>
         <translation>Sitzung verlängern</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="256" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="265" />
         <source>Additional minutes</source>
         <translation>Zusätzliche Minuten</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="273" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="282" />
         <source>Planned minutes</source>
         <translation>Geplante Minuten</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="290" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="299" />
         <source>A session shorter than two minutes cannot be split.</source>
         <translation>Eine Sitzung unter zwei Minuten kann nicht geteilt werden.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="295" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="304" />
         <source>Split remaining work</source>
         <translation>Restliche Arbeit teilen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="295" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="304" />
         <source>Minutes in the first part</source>
         <translation>Minuten im ersten Teil</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="312" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="321" />
         <source>Move session</source>
         <translation>Sitzung verschieben</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="339" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="348" />
         <source>Recorded duration</source>
         <translation>Erfasste Dauer</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="339" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="348" />
         <source>Minutes</source>
         <translation>Minuten</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="344" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="353" />
         <source>Recorded progress</source>
         <translation>Erfasster Fortschritt</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="344" />
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="353" />
         <source>Progress (%)</source>
         <translation>Fortschritt (%)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="371" />
+        <source>Request a revised plan</source>
+        <translation>Überarbeiteten Plan anfordern</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="371" />
+        <source>Additional minutes this session needs</source>
+        <translation>Zusätzliche Minuten, die diese Sitzung benötigt</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="382" />
+        <source>Revised plan</source>
+        <translation>Überarbeiteter Plan</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="382" />
+        <source>No change is proposed: %1</source>
+        <translation>Keine Änderung vorgeschlagen: %1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="387" />
+        <source>Apply the revised plan?</source>
+        <translation>Den überarbeiteten Plan anwenden?</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/SessionPanel.cpp" line="388" />
+        <source>%1
+%2
+
+Nothing has been written yet. Apply this revision?</source>
+        <translation>%1
+%2
+
+Es wurde noch nichts geschrieben. Diese Überarbeitung anwenden?</translation>
     </message>
 </context>
 <context>
     <name>equilorien::desktop::SettingsPage</name>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="68" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="75" />
         <source>Settings</source>
         <translation>Einstellungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="69" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="76" />
         <source>Appearance, language, workspace and behavior.</source>
         <translation>Erscheinungsbild, Sprache, Arbeitsbereich und Verhalten.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="72" />
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="93" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="79" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="103" />
         <source>Appearance</source>
         <translation>Erscheinungsbild</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="73" />
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="171" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="80" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="181" />
         <source>Workspace</source>
         <translation>Arbeitsbereich</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="74" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="81" />
         <source>Shortcuts</source>
         <translation>Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="75" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="82" />
         <source>Reminders</source>
         <translation>Erinnerungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="76" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="83" />
         <source>Backups</source>
         <translation>Sicherungen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="77" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="87" />
         <source>About</source>
         <translation>Über</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="96" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="106" />
         <source>Light</source>
         <translation>Hell</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="97" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="107" />
         <source>Dark</source>
         <translation>Dunkel</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="99" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="109" />
         <source>Comfortable</source>
         <translation>Komfortabel</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="100" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="110" />
         <source>Compact</source>
         <translation>Kompakt</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="101" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="111" />
         <source>Theme</source>
         <translation>Thema</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="102" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="112" />
         <source>Density</source>
         <translation>Dichte</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="106" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="116" />
         <source>Language</source>
         <translation>Sprache</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="112" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="122" />
         <source>Translations load from the translations folder next to the application. Missing catalogs fall back to English.</source>
         <translation>Übersetzungen werden aus dem Ordner „translations“ neben der Anwendung geladen. Fehlende Kataloge fallen auf Englisch zurück.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="138" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="148" />
         <source>Language applied. Some open views keep their current text until they are reopened.</source>
         <translation>Sprache angewendet. Einige geöffnete Ansichten behalten ihren aktuellen Text, bis sie erneut geöffnet werden.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="139" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="149" />
         <source>No translation catalog was found; English text is shown.</source>
         <translation>Es wurde kein Übersetzungskatalog gefunden; englischer Text wird angezeigt.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="152" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="162" />
         <source>Workspace database</source>
         <translation>Arbeitsbereich-Datenbank</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="156" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="166" />
         <source>Choose...</source>
         <translation>Auswählen...</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="183" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="193" />
         <source>Location</source>
         <translation>Speicherort</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="163" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="173" />
         <source>Open or create an Equilorien workspace</source>
         <translation>Equilorien-Arbeitsbereich öffnen oder erstellen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="165" />
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="344" />
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="352" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="175" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="354" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="362" />
         <source>Equilorien databases (*.db);;All files (*)</source>
         <translation>Equilorien-Datenbanken (*.db);;Alle Dateien (*)</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="186" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="196" />
         <source>Portable mode keeps settings, logs, cache and backups beside the application. The database location remains yours to choose.</source>
         <translation>Der portable Modus hält Einstellungen, Protokolle, Cache und Sicherungen neben der Anwendung. Den Datenbankspeicherort wählen weiterhin Sie.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="190" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="200" />
         <source>Window behavior</source>
         <translation>Fensterverhalten</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="191" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="201" />
         <source>Keep running in the system tray when the window is closed</source>
         <translation>Beim Schließen des Fensters im Infobereich weiterlaufen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="195" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="205" />
         <source>Quit from the tray menu exits completely. Closing the window quits unless the option above is enabled.</source>
         <translation>„Beenden“ im Infobereich-Menü beendet die Anwendung vollständig. Das Schließen des Fensters beendet sie, sofern die obige Option nicht aktiviert ist.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="196" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="206" />
         <source>The system tray is not available on this desktop, so closing the window quits.</source>
         <translation>Der Infobereich ist auf diesem Desktop nicht verfügbar, daher beendet das Schließen des Fensters die Anwendung.</translation>
     </message>
@@ -3448,7 +3830,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <translation>Keine Tastenkürzel.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="224" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="234" />
         <source>Open command palette</source>
         <translation>Befehlspalette öffnen</translation>
     </message>
@@ -3465,7 +3847,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <translation>Ctrl+1 ... Ctrl+9</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="225" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="235" />
         <source>Refresh current workspace</source>
         <translation>Aktuellen Arbeitsbereich aktualisieren</translation>
     </message>
@@ -3474,7 +3856,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <translation>F5</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="226" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="236" />
         <source>Toggle light or dark theme</source>
         <translation>Helles oder dunkles Thema umschalten</translation>
     </message>
@@ -3483,7 +3865,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <translation>Ctrl+Shift+T</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="229" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="239" />
         <source>Quit Equilorien</source>
         <translation>Equilorien beenden</translation>
     </message>
@@ -3508,178 +3890,211 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <translation>Pos1 oder T</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="321" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="331" />
         <source>Backups are written next to the workspace database. Restoring a backup is an explicit action.</source>
         <translation>Sicherungen werden neben der Arbeitsbereich-Datenbank geschrieben. Das Wiederherstellen einer Sicherung ist eine ausdrückliche Aktion.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="322" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="332" />
         <source>Back up now</source>
         <translation>Jetzt sichern</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="324" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="334" />
         <source>Restore to new location...</source>
         <translation>An neuen Ort wiederherstellen...</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="335" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="345" />
         <source>Backup</source>
         <translation>Sicherung</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="342" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="352" />
         <source>Choose a backup</source>
         <translation>Sicherung auswählen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="350" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="360" />
         <source>Restore to new location</source>
         <translation>An neuen Ort wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="358" />
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="360" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="368" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="370" />
         <source>Restore</source>
         <translation>Wiederherstellen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="360" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="370" />
         <source>The backup was restored to %1.</source>
         <translation>Die Sicherung wurde nach %1 wiederhergestellt.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="412" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="473" />
         <source>Write a consistent backup next to the database.</source>
         <translation>Eine konsistente Sicherung neben der Datenbank schreiben.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="413" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="474" />
         <source>Open a workspace to create a backup.</source>
         <translation>Öffnen Sie einen Arbeitsbereich, um eine Sicherung zu erstellen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="364" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="374" />
         <source>File</source>
         <translation>Datei</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="216" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="85" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="400" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="418" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="422" />
+        <source>Diagnostics</source>
+        <translation>Diagnose</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="226" />
         <source>Shortcuts apply to the main window. Clear a shortcut field to disable it.</source>
         <translation>Tastenkürzel gelten für das Hauptfenster. Leeren Sie ein Feld, um das Kürzel zu deaktivieren.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="227" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="237" />
         <source>Undo</source>
         <translation>Rückgängig</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="228" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="238" />
         <source>Redo</source>
         <translation>Wiederholen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="237" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="247" />
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="256" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="266" />
         <source>Workspace navigation stays on Ctrl+1 ... Ctrl+9. Arrow keys move inside the calendar grid; Home or T jumps to today.</source>
         <translation>Die Arbeitsbereich-Navigation bleibt auf Ctrl+1 ... Ctrl+9. Pfeiltasten bewegen im Kalenderraster; Pos1 oder T springt zu heute.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="269" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="279" />
         <source>Quiet hours</source>
         <translation>Ruhezeiten</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="270" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="280" />
         <source>Do not deliver reminders during quiet hours</source>
         <translation>Während der Ruhezeiten keine Erinnerungen zustellen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="274" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="284" />
         <source>Quiet hours start</source>
         <translation>Ruhezeiten beginnen</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="275" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="285" />
         <source>Quiet hours end</source>
         <translation>Ruhezeiten enden</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="276" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="286" />
         <source>From</source>
         <translation>Von</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="278" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="288" />
         <source>to</source>
         <translation>bis</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="288" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="298" />
         <source>Reminders are in-app only. They stop when Equilorien exits; nothing runs in the background.</source>
         <translation>Erinnerungen sind nur innerhalb der Anwendung. Sie enden, wenn Equilorien beendet wird; im Hintergrund läuft nichts.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="291" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="301" />
         <source>Per-responsibility reminder preferences are available from the Reminders panel on the Today workspace.</source>
         <translation>Einstellungen je Verantwortlichkeit finden Sie im Erinnerungsbereich der Heute-Ansicht.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="300" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="310" />
         <source>Quiet hours are stored in this workspace.</source>
         <translation>Ruhezeiten werden in diesem Arbeitsbereich gespeichert.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="300" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="310" />
         <source>Quiet hours are off.</source>
         <translation>Ruhezeiten sind aus.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="364" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="374" />
         <source>Created</source>
         <translation>Erstellt</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="364" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="374" />
         <source>Size</source>
         <translation>Größe</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="365" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="375" />
         <source>No backups yet.</source>
         <translation>Noch keine Sicherungen.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="380" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="389" />
+        <source>The diagnostic report lists application, database, migration, solver and import events. Responsibility titles, calendar contents, contact data, grades and attachment paths are redacted before anything is written. Review the report before sharing it.</source>
+        <translation>Der Diagnosebericht führt Anwendungs-, Datenbank-, Migrations-, Löser- und Importereignisse auf. Verantwortlichkeitstitel, Kalenderinhalte, Kontaktdaten, Noten und Anhangspfade werden vor dem Schreiben unkenntlich gemacht. Prüfen Sie den Bericht, bevor Sie ihn teilen.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="394" />
+        <source>Review and export diagnostics...</source>
+        <translation>Diagnose prüfen und exportieren...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="411" />
+        <source>Export diagnostics</source>
+        <translation>Diagnose exportieren</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="412" />
+        <source>Text files (*.txt);;All files (*)</source>
+        <translation>Textdateien (*.txt);;Alle Dateien (*)</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="422" />
+        <source>The report was written to %1.</source>
+        <translation>Der Bericht wurde nach %1 geschrieben.</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="441" />
         <source>Universal personal planning, decision optimization and resource allocation.</source>
         <translation>Universelle persönliche Planung, Entscheidungsoptimierung und Ressourcenzuweisung.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="381" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="442" />
         <source>Version %1</source>
         <translation>Version %1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="384" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="445" />
         <source>Qt %1 (built with %2). The desktop shell uses Qt 6 Widgets only.</source>
         <translation>Qt %1 (gebaut mit %2). Die Desktop-Oberfläche verwendet nur Qt 6 Widgets.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="386" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="447" />
         <source>No data is shown unless a workspace provides it.</source>
         <translation>Es werden keine Daten angezeigt, wenn kein Arbeitsbereich sie liefert.</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="398" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="459" />
         <source>%1 (not open)</source>
         <translation>%1 (nicht geöffnet)</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="401" />
+        <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="462" />
         <source>No workspace open</source>
         <translation>Kein Arbeitsbereich geöffnet</translation>
     </message>
