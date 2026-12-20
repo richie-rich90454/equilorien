@@ -15,6 +15,8 @@
 
 #include <array>
 
+#include "widgets/WindowsOcr.h"
+
 namespace equilorien::desktop {
 
 namespace {
@@ -170,10 +172,20 @@ void TimetableImportDialog::loadImage()
     }
     const QString engine = QStandardPaths::findExecutable(QStringLiteral("tesseract"));
     if (engine.isEmpty()) {
+        if (WindowsOcr::isAvailable()) {
+            const WindowsOcrResult result = WindowsOcr::recognize(path);
+            if (!result.available) {
+                setStatus(result.error);
+                return;
+            }
+            m_text->setPlainText(result.text);
+            setStatus(tr("OCR text loaded from %1. Review it before recognizing.").arg(QFileInfo(path).fileName()));
+            return;
+        }
         QMessageBox::information(
             this,
             tr("OCR unavailable"),
-            tr("No local OCR engine (tesseract) was found. The image is never uploaded; "
+            tr("No local OCR engine was found. The image is never uploaded; "
                "paste the timetable text into the field instead."));
         return;
     }

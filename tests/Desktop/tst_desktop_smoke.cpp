@@ -17,6 +17,10 @@
 #ifdef EQUILORIEN_HAS_INTEROP
 #include "widgets/TimetableImportDialog.h"
 #endif
+#include "widgets/WindowsOcr.h"
+
+#include <QImage>
+#include <QPainter>
 
 using namespace equilorien::desktop;
 
@@ -30,6 +34,7 @@ private slots:
     void workspaceAdapterPersistsResponsibilities();
     void workspaceAdapterRecordsSessionsAndDeferrals();
     void timetableDialogStartsWithoutEngine();
+    void windowsOcrReadsGeneratedTimetable();
     void scenarioRoundTrip();
     void scenarioApplyCommitsValidatedChanges();
     void staleScenarioApplyReportsConflict();
@@ -181,6 +186,21 @@ void DesktopSmokeTest::timetableDialogStartsWithoutEngine()
 #else
     QSKIP("Desktop was built without the interoperability module");
 #endif
+}
+
+void DesktopSmokeTest::windowsOcrReadsGeneratedTimetable()
+{
+    if (!WindowsOcr::isAvailable()) {
+        QSKIP("Windows OCR is not available on this system");
+    }
+    const QString path = QFINDTESTDATA("fixtures/timetable.png");
+    QVERIFY2(!path.isEmpty(), "timetable fixture not found");
+
+    const WindowsOcrResult result = WindowsOcr::recognize(path);
+    QVERIFY2(result.available, qPrintable(result.error));
+    QVERIFY2(result.text.contains(QStringLiteral("Monday"), Qt::CaseInsensitive),
+             qPrintable(QStringLiteral("recognized: '%1'").arg(result.text)));
+    QVERIFY(result.text.contains(QStringLiteral("16:30")) || result.text.contains(QStringLiteral("16")));
 }
 
 void DesktopSmokeTest::scenarioRoundTrip()

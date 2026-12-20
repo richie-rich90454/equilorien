@@ -54,6 +54,8 @@ set(EQUILORIEN_DESKTOP_SOURCES
     widgets/CurveChart.h
     widgets/WeekGridWidget.cpp
     widgets/WeekGridWidget.h
+    widgets/WindowsOcr.cpp
+    widgets/WindowsOcr.h
 )
 
 # When the desktop module is part of the full project, connect it to the real
