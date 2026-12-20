@@ -5,6 +5,7 @@ add_executable(equilorien_corpus_tests
     SchedulingScenarios.cpp
     CoordinationScenarios.cpp
     DecisionScenarios.cpp
+    ProjectScenarios.cpp
     DataScenarios.cpp
 )
 

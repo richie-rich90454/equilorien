@@ -13,7 +13,8 @@ namespace {
 
 const std::vector<std::string>& knownFamilies()
 {
-    static const std::vector<std::string> families{"academics", "scheduling", "coordination", "decisions", "data"};
+    static const std::vector<std::string> families{"academics", "scheduling", "coordination", "decisions", "data",
+                                                   "projects"};
     return families;
 }
 
