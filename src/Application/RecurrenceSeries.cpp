@@ -103,20 +103,17 @@ std::string joinDates(const std::vector<core::LocalDate>& dates)
     return text;
 }
 
-std::string eventPreferenceKey(const std::string& eventId)
-{
-    return std::string(kPreferencePrefix) + eventId;
-}
+std::string eventPreferenceKey(const std::string& eventId) { return std::string(kPreferencePrefix) + eventId; }
 
 } // namespace
 
 std::string RecurrenceSeries::encode() const
 {
-    std::string text = std::string(kVersion) + ";event=" + eventId + ";start=" + seriesStart.toIsoString()
-        + ";length=" + std::to_string(static_cast<long long>(length.seconds()))
-        + ";freq=" + frequencyName(rule.frequency) + ";interval=" + std::to_string(rule.interval)
-        + ";time=" + formatTime(rule.timeOfDay) + ";tz=" + rule.timeZoneId
-        + ";count=" + std::to_string(rule.countLimit) + ";monthlyDay=" + std::to_string(rule.monthlyDay);
+    std::string text = std::string(kVersion) + ";event=" + eventId + ";start=" + seriesStart.toIsoString() +
+                       ";length=" + std::to_string(static_cast<long long>(length.seconds())) +
+                       ";freq=" + frequencyName(rule.frequency) + ";interval=" + std::to_string(rule.interval) +
+                       ";time=" + formatTime(rule.timeOfDay) + ";tz=" + rule.timeZoneId +
+                       ";count=" + std::to_string(rule.countLimit) + ";monthlyDay=" + std::to_string(rule.monthlyDay);
 
     text += ";weekdays=";
     for (std::size_t index = 0; index < rule.weekdays.size(); ++index) {
@@ -212,13 +209,12 @@ std::optional<RecurrenceSeries> RecurrenceSeries::decode(const std::string& text
     return series;
 }
 
-core::Result<std::vector<scheduling::RecurrenceOccurrence>>
-expandSeries(const RecurrenceSeries& series, const core::TimeZoneConverter& converter,
-             const scheduling::ExpansionLimits& limits)
+core::Result<std::vector<scheduling::RecurrenceOccurrence>> expandSeries(const RecurrenceSeries& series,
+                                                                         const core::TimeZoneConverter& converter,
+                                                                         const scheduling::ExpansionLimits& limits)
 {
     if (series.rule.timeZoneId.empty()) {
-        return core::Error{
-            core::ErrorCode::InvalidArgument, "the series has no time zone", "recurrence series"};
+        return core::Error{core::ErrorCode::InvalidArgument, "the series has no time zone", "recurrence series"};
     }
     return scheduling::expandRecurrence(series.rule, series.seriesStart, series.length, converter, limits);
 }
@@ -226,8 +222,8 @@ expandSeries(const RecurrenceSeries& series, const core::TimeZoneConverter& conv
 core::Status excludeOccurrence(RecurrenceSeries& series, core::LocalDate nominal)
 {
     series.rule.overrides.erase(nominal);
-    if (std::find(series.rule.exceptions.begin(), series.rule.exceptions.end(), nominal)
-        == series.rule.exceptions.end()) {
+    if (std::find(series.rule.exceptions.begin(), series.rule.exceptions.end(), nominal) ==
+        series.rule.exceptions.end()) {
         series.rule.exceptions.push_back(nominal);
     }
     return {};
@@ -235,14 +231,12 @@ core::Status excludeOccurrence(RecurrenceSeries& series, core::LocalDate nominal
 
 core::Status moveOccurrence(RecurrenceSeries& series, core::LocalDate nominal, core::LocalDate movedTo)
 {
-    series.rule.exceptions.erase(
-        std::remove(series.rule.exceptions.begin(), series.rule.exceptions.end(), nominal),
-        series.rule.exceptions.end());
+    series.rule.exceptions.erase(std::remove(series.rule.exceptions.begin(), series.rule.exceptions.end(), nominal),
+                                 series.rule.exceptions.end());
     for (const auto& [date, moved] : series.rule.overrides) {
         if (date != nominal && moved == movedTo) {
-            return core::Status{core::makeError(core::ErrorCode::Conflict,
-                                                "another occurrence is already moved to that date",
-                                                "recurrence series")};
+            return core::Status{core::makeError(
+                core::ErrorCode::Conflict, "another occurrence is already moved to that date", "recurrence series")};
         }
     }
     series.rule.overrides[nominal] = movedTo;
@@ -251,9 +245,8 @@ core::Status moveOccurrence(RecurrenceSeries& series, core::LocalDate nominal, c
 
 core::Status restoreOccurrence(RecurrenceSeries& series, core::LocalDate nominal)
 {
-    series.rule.exceptions.erase(
-        std::remove(series.rule.exceptions.begin(), series.rule.exceptions.end(), nominal),
-        series.rule.exceptions.end());
+    series.rule.exceptions.erase(std::remove(series.rule.exceptions.begin(), series.rule.exceptions.end(), nominal),
+                                 series.rule.exceptions.end());
     series.rule.overrides.erase(nominal);
     return {};
 }
@@ -261,14 +254,13 @@ core::Status restoreOccurrence(RecurrenceSeries& series, core::LocalDate nominal
 core::Status saveRecurrenceSeries(Workspace& workspace, const RecurrenceSeries& series)
 {
     if (workspace.readOnly()) {
-        return core::Status{core::makeError(core::ErrorCode::Conflict, "the workspace is read-only",
-                                            "recurrence series")};
+        return core::Status{
+            core::makeError(core::ErrorCode::Conflict, "the workspace is read-only", "recurrence series")};
     }
     return workspace.setPreference(eventPreferenceKey(series.eventId), series.encode());
 }
 
-core::Result<std::optional<RecurrenceSeries>> loadRecurrenceSeries(Workspace& workspace,
-                                                                   const std::string& eventId)
+core::Result<std::optional<RecurrenceSeries>> loadRecurrenceSeries(Workspace& workspace, const std::string& eventId)
 {
     const auto stored = workspace.preference(eventPreferenceKey(eventId), "");
     if (!stored) {
@@ -279,8 +271,7 @@ core::Result<std::optional<RecurrenceSeries>> loadRecurrenceSeries(Workspace& wo
     }
     auto series = RecurrenceSeries::decode(stored.value());
     if (!series) {
-        return core::Error{
-            core::ErrorCode::Validation, "the stored recurrence series is not readable", eventId};
+        return core::Error{core::ErrorCode::Validation, "the stored recurrence series is not readable", eventId};
     }
     return std::optional<RecurrenceSeries>{std::move(series)};
 }

@@ -13,8 +13,8 @@ namespace {
 
 core::Instant nowInstant()
 {
-    return core::Instant(std::chrono::duration_cast<std::chrono::seconds>(
-        std::chrono::system_clock::now().time_since_epoch()));
+    return core::Instant(
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()));
 }
 
 core::Result<int> failure(const core::Error& error, const char* step)
@@ -27,8 +27,7 @@ core::Result<int> failure(const core::Error& error, const char* step)
 core::Result<int> populateDemonstrationWorkspace(Workspace& workspace)
 {
     if (workspace.readOnly()) {
-        return core::Error{core::ErrorCode::Conflict, "the workspace is open read-only",
-                           "demonstration workspace"};
+        return core::Error{core::ErrorCode::Conflict, "the workspace is open read-only", "demonstration workspace"};
     }
 
     const core::Instant now = nowInstant();

@@ -47,7 +47,7 @@ struct PlanRevisionPreview {
 // Derives the current scheduling input from the workspace, applies the change
 // and repairs the plan (PLAN sections 65-67). Read-only.
 [[nodiscard]] core::Result<PlanRevisionPreview> previewPlanRevision(Workspace& workspace,
-                                                                   const PlanRevisionRequest& request);
+                                                                    const PlanRevisionRequest& request);
 
 // Applies a preview after re-checking its baseline revision. A preview computed
 // from an outdated state is a StaleResult and nothing is written. Sessions that

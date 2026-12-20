@@ -42,10 +42,7 @@ JobRunner::JobRunner(std::size_t workerCount)
     }
 }
 
-JobRunner::~JobRunner()
-{
-    shutdown();
-}
+JobRunner::~JobRunner() { shutdown(); }
 
 void JobRunner::shutdown()
 {

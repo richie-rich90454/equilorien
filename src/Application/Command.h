@@ -29,12 +29,10 @@ public:
 // class per operation.
 class LambdaCommand final : public Command {
 public:
-    LambdaCommand(std::string label, std::function<core::Status()> execute,
-                  std::function<core::Status()> undo, bool supportsUndo = true)
-        : label_(std::move(label)), execute_(std::move(execute)), undo_(std::move(undo)),
-          supportsUndo_(supportsUndo)
-    {
-    }
+    LambdaCommand(std::string label, std::function<core::Status()> execute, std::function<core::Status()> undo,
+                  bool supportsUndo = true)
+        : label_(std::move(label)), execute_(std::move(execute)), undo_(std::move(undo)), supportsUndo_(supportsUndo)
+    {}
 
     [[nodiscard]] std::string label() const override { return label_; }
 

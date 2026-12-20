@@ -28,9 +28,9 @@ std::string normalizedKey(const std::string& key)
 const std::vector<std::string>& sensitiveTokens()
 {
     static const std::vector<std::string> tokens{
-        "title",   "name",     "description", "summary",  "notes",     "contact", "email",
-        "phone",   "address",  "grade",       "score",    "points",    "attachment", "calendar",
-        "event",   "participant", "student",  "course",   "responsibility", "assessment", "location"};
+        "title", "name",        "description", "summary", "notes",          "contact",    "email",
+        "phone", "address",     "grade",       "score",   "points",         "attachment", "calendar",
+        "event", "participant", "student",     "course",  "responsibility", "assessment", "location"};
     return tokens;
 }
 

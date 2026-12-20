@@ -26,8 +26,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
-#include <functional>
 #include <fstream>
+#include <functional>
 #include <iomanip>
 #include <iostream>
 #include <map>
@@ -900,8 +900,8 @@ std::string externalIdentityKey(const std::string& uid, const std::string& recur
 // Resolves an ICS event to a stored interval. All-day values carry no instant
 // by design and are stored at UTC midnight; timed values without a resolvable
 // zone are rejected rather than silently reinterpreted.
-std::optional<std::pair<core::Instant, core::Instant>> eventInterval(
-    const interoperability::IcsEvent& event, bool& unresolved)
+std::optional<std::pair<core::Instant, core::Instant>> eventInterval(const interoperability::IcsEvent& event,
+                                                                     bool& unresolved)
 {
     unresolved = false;
     std::optional<core::Instant> start = event.start.instant;
@@ -924,8 +924,8 @@ std::optional<std::pair<core::Instant, core::Instant>> eventInterval(
     return std::pair{*start, *end};
 }
 
-void applyEvent(persistence::CalendarEventRecord& record, const interoperability::IcsEvent& event,
-                core::Instant start, core::Instant end, const std::string& source)
+void applyEvent(persistence::CalendarEventRecord& record, const interoperability::IcsEvent& event, core::Instant start,
+                core::Instant end, const std::string& source)
 {
     record.title = event.summary.empty() ? "(untitled event)" : event.summary;
     record.description = event.description;
@@ -1062,8 +1062,8 @@ int runImportIcs(const std::vector<std::string>& args)
                 if (!record.externalUid.empty()) {
                     continue;
                 }
-                if (record.title == (event.summary.empty() ? "(untitled event)" : event.summary)
-                    && record.startsAt == start && record.endsAt == end) {
+                if (record.title == (event.summary.empty() ? "(untitled event)" : event.summary) &&
+                    record.startsAt == start && record.endsAt == end) {
                     applyEvent(record, event, start, end, options.sourceName);
                     const auto result = repository.update(record);
                     if (!result) {
@@ -1084,8 +1084,8 @@ int runImportIcs(const std::vector<std::string>& args)
         if (event.uid.empty()) {
             bool duplicate = false;
             for (const auto& record : existingPage.value().items) {
-                if (record.title == (event.summary.empty() ? "(untitled event)" : event.summary)
-                    && record.startsAt == start && record.endsAt == end) {
+                if (record.title == (event.summary.empty() ? "(untitled event)" : event.summary) &&
+                    record.startsAt == start && record.endsAt == end) {
                     duplicate = true;
                     break;
                 }
@@ -1179,8 +1179,8 @@ int runExportIcs(const std::vector<std::string>& args)
         event.location = record.location;
         event.status = record.status;
         event.lastModified = record.externalLastModified;
-        event.dtstamp = record.externalDtstamp.empty() ? interoperability::formatIcsUtc(record.updatedAt)
-                                                       : record.externalDtstamp;
+        event.dtstamp =
+            record.externalDtstamp.empty() ? interoperability::formatIcsUtc(record.updatedAt) : record.externalDtstamp;
         event.source = record.externalSource;
         if (!record.externalRecurrenceId.empty()) {
             interoperability::IcsRecurrenceDate recurrenceId;
@@ -1290,9 +1290,9 @@ int runAttachmentsCheck(const std::vector<std::string>& args)
         document.set("moving_database_only_would_omit", value.movingDatabaseOnlyWouldOmit);
         interoperability::JsonValue entries = interoperability::JsonValue::array();
         for (const auto& entry : value.entries) {
-            const char* status = entry.status == persistence::AttachmentFileStatus::Present ? "present"
-                : entry.status == persistence::AttachmentFileStatus::Embedded        ? "embedded"
-                                                                                    : "missing";
+            const char* status = entry.status == persistence::AttachmentFileStatus::Present    ? "present"
+                                 : entry.status == persistence::AttachmentFileStatus::Embedded ? "embedded"
+                                                                                               : "missing";
             entries.push(interoperability::JsonValue::object()
                              .set("id", entry.attachmentId)
                              .set("responsibility", entry.responsibilityId)
@@ -1306,9 +1306,9 @@ int runAttachmentsCheck(const std::vector<std::string>& args)
         return value.ok() ? 0 : 1;
     }
     for (const auto& entry : value.entries) {
-        const char* status = entry.status == persistence::AttachmentFileStatus::Present ? "present"
-            : entry.status == persistence::AttachmentFileStatus::Embedded        ? "embedded"
-                                                                                : "missing";
+        const char* status = entry.status == persistence::AttachmentFileStatus::Present    ? "present"
+                             : entry.status == persistence::AttachmentFileStatus::Embedded ? "embedded"
+                                                                                           : "missing";
         std::cout << status << " " << entry.fileName << " ref=" << entry.reference;
         if (!entry.resolvedPath.empty()) {
             std::cout << " path=" << entry.resolvedPath;
@@ -1330,13 +1330,13 @@ int runAttachmentsRelocate(const std::vector<std::string>& args)
     const bool json = takeJsonFlag(rest);
     bool copy = false;
     rest.erase(std::remove_if(rest.begin(), rest.end(),
-                             [&copy](const std::string& value) {
-                                 if (value == "--copy") {
-                                     copy = true;
-                                     return true;
-                                 }
-                                 return false;
-                             }),
+                              [&copy](const std::string& value) {
+                                  if (value == "--copy") {
+                                      copy = true;
+                                      return true;
+                                  }
+                                  return false;
+                              }),
                rest.end());
     if (rest.size() != 3) {
         return usageError("attachments-relocate expects <database> <source-root> <destination-root> [--copy]");
@@ -1359,8 +1359,8 @@ int runAttachmentsRelocate(const std::vector<std::string>& args)
         return result.value().missing.empty() ? 0 : 1;
     }
     std::cout << (copy ? "copied=" : "moved=") << result.value().movedFiles
-              << " rewritten=" << result.value().rewrittenReferences
-              << " missing=" << result.value().missing.size() << "\n";
+              << " rewritten=" << result.value().rewrittenReferences << " missing=" << result.value().missing.size()
+              << "\n";
     for (const auto& reference : result.value().missing) {
         std::cerr << "warning: attachment file not found: " << reference << "\n";
     }
@@ -1388,8 +1388,7 @@ int runExportPackage(const std::vector<std::string>& args)
         return result.value().missingCount == 0 ? 0 : 1;
     }
     std::cout << "package=" << rest[1] << " database=" << result.value().databasePath
-              << " manifest=" << result.value().manifestPath
-              << " attachments=" << result.value().attachments.size()
+              << " manifest=" << result.value().manifestPath << " attachments=" << result.value().attachments.size()
               << " missing=" << result.value().missingCount << "\n";
     return result.value().missingCount == 0 ? 0 : 1;
 }
@@ -1449,9 +1448,10 @@ std::optional<core::Instant> parseIsoInstant(const std::string& text)
     std::size_t begin = 0;
     while (begin <= timeText.size() && part < 3) {
         const std::size_t colon = timeText.find(':', begin);
-        const std::string piece = timeText.substr(begin, colon == std::string::npos ? std::string::npos : colon - begin);
-        if (piece.size() != 2 || !std::isdigit(static_cast<unsigned char>(piece[0]))
-            || !std::isdigit(static_cast<unsigned char>(piece[1]))) {
+        const std::string piece =
+            timeText.substr(begin, colon == std::string::npos ? std::string::npos : colon - begin);
+        if (piece.size() != 2 || !std::isdigit(static_cast<unsigned char>(piece[0])) ||
+            !std::isdigit(static_cast<unsigned char>(piece[1]))) {
             return std::nullopt;
         }
         parts[part++] = (piece[0] - '0') * 10 + (piece[1] - '0');
@@ -1463,8 +1463,8 @@ std::optional<core::Instant> parseIsoInstant(const std::string& text)
     if (parts[0] > 23 || parts[1] > 59 || parts[2] > 59) {
         return std::nullopt;
     }
-    return core::Instant(std::chrono::seconds(
-        date->toEpochDays() * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2]));
+    return core::Instant(
+        std::chrono::seconds(date->toEpochDays() * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2]));
 }
 
 std::optional<double> parseDoubleText(const std::string& text)
@@ -1583,8 +1583,8 @@ void printRowIssues(const interoperability::CsvRecordPreview& preview)
     }
 }
 
-core::Result<std::vector<interoperability::CsvRecordFields>> existingCsvRecords(
-    persistence::Connection& connection, interoperability::CsvRecordKind kind)
+core::Result<std::vector<interoperability::CsvRecordFields>> existingCsvRecords(persistence::Connection& connection,
+                                                                                interoperability::CsvRecordKind kind)
 {
     std::vector<interoperability::CsvRecordFields> records;
     const core::Instant from(std::chrono::seconds(0));
@@ -1775,8 +1775,7 @@ int runImportCsv(const std::vector<std::string>& args)
         return 0;
     }
     std::cout << "kind=" << interoperability::toString(*kind) << " rows=" << value.totalDataRows
-              << " imported=" << imported << " skipped=" << skipped
-              << " duplicates=" << value.duplicateRows << "\n";
+              << " imported=" << imported << " skipped=" << skipped << " duplicates=" << value.duplicateRows << "\n";
     return 0;
 }
 
@@ -1831,10 +1830,8 @@ int runExportCsv(const std::vector<std::string>& args)
             return reportError(listed.error());
         }
         for (const auto& record : listed.value()) {
-            records.push_back({{"id", record.id},
-                               {"name", record.name},
-                               {"email", record.email},
-                               {"timeZone", record.timeZone}});
+            records.push_back(
+                {{"id", record.id}, {"name", record.name}, {"email", record.email}, {"timeZone", record.timeZone}});
         }
         break;
     }
@@ -1894,8 +1891,8 @@ int runExportCsv(const std::vector<std::string>& args)
         printJson(report);
         return 0;
     }
-    std::cout << "kind=" << interoperability::toString(*kind) << " records=" << records.size()
-              << " path=" << rest[2] << "\n";
+    std::cout << "kind=" << interoperability::toString(*kind) << " records=" << records.size() << " path=" << rest[2]
+              << "\n";
     return 0;
 }
 
@@ -1983,7 +1980,8 @@ PreferenceWriter preferenceWriter(persistence::PreferenceRepository& repository)
     };
 }
 
-core::Status storeDocumentPreferences(const std::string& prefix, const std::vector<std::pair<std::string, std::string>>& fields,
+core::Status storeDocumentPreferences(const std::string& prefix,
+                                      const std::vector<std::pair<std::string, std::string>>& fields,
                                       const PreferenceWriter& write)
 {
     for (const auto& field : fields) {
@@ -2007,7 +2005,8 @@ core::Status applyDocumentToWorkspace(const std::string& databasePath, const std
     }
     if (status.value().kind != persistence::DatabaseKind::CurrentEquilorien) {
         return core::makeError(core::ErrorCode::InvalidArgument,
-                               "not a current Equilorien database: " + std::string(persistence::toString(status.value().kind)),
+                               "not a current Equilorien database: " +
+                                   std::string(persistence::toString(status.value().kind)),
                                databasePath);
     }
     auto connection = persistence::Connection::open(databasePath, persistence::OpenMode::ReadWrite);
@@ -2031,14 +2030,14 @@ core::Status applyDocumentToWorkspace(const std::string& databasePath, const std
         for (const std::string& module : document.value().modules) {
             modules += (modules.empty() ? "" : ",") + module;
         }
-        if (core::Status stored = storeDocumentPreferences(
-                "interchange.workspace.",
-                {{"name", document.value().name},
-                 {"timeZone", document.value().timeZone},
-                 {"units", document.value().units},
-                 {"modules", modules},
-                 {"settings", interoperability::serializeJson(document.value().settings)}},
-                write);
+        if (core::Status stored =
+                storeDocumentPreferences("interchange.workspace.",
+                                         {{"name", document.value().name},
+                                          {"timeZone", document.value().timeZone},
+                                          {"units", document.value().units},
+                                          {"modules", modules},
+                                          {"settings", interoperability::serializeJson(document.value().settings)}},
+                                         write);
             !stored) {
             return stored;
         }
@@ -2071,14 +2070,13 @@ core::Status applyDocumentToWorkspace(const std::string& databasePath, const std
                                    "an availability document cannot be mapped without --participant <id>");
         }
         if (document.value().timeZone != "UTC") {
-            return core::makeError(
-                core::ErrorCode::Unsupported,
-                "time zone '" + document.value().timeZone
-                    + "' cannot be resolved without a time-zone database; only UTC is supported here");
+            return core::makeError(core::ErrorCode::Unsupported,
+                                   "time zone '" + document.value().timeZone +
+                                       "' cannot be resolved without a time-zone database; only UTC is supported here");
         }
         {
-            auto exists = connection.value().prepare(
-                "SELECT COUNT(*) FROM participants WHERE id = ? AND archived_at IS NULL");
+            auto exists =
+                connection.value().prepare("SELECT COUNT(*) FROM participants WHERE id = ? AND archived_at IS NULL");
             if (!exists) {
                 return exists.error();
             }
@@ -2099,9 +2097,9 @@ core::Status applyDocumentToWorkspace(const std::string& databasePath, const std
             const auto start = converter.toInstant(core::ZonedDateTime{window.date, window.start, "UTC"});
             const auto end = converter.toInstant(core::ZonedDateTime{window.date, window.end, "UTC"});
             if (!start || !end || *end <= *start) {
-                return core::makeError(core::ErrorCode::Validation,
-                                       "availability window on " + window.date.toIsoString()
-                                           + " has an invalid interval");
+                return core::makeError(core::ErrorCode::Validation, "availability window on " +
+                                                                        window.date.toIsoString() +
+                                                                        " has an invalid interval");
             }
             persistence::ParticipantAvailabilityRecord record;
             record.participantId = participantId;
@@ -2152,10 +2150,9 @@ core::Status applyDocumentToWorkspace(const std::string& databasePath, const std
             return document.error();
         }
         if (document.value().timeZone != "UTC") {
-            return core::makeError(
-                core::ErrorCode::Unsupported,
-                "time zone '" + document.value().timeZone
-                    + "' cannot be resolved without a time-zone database; only UTC is supported here");
+            return core::makeError(core::ErrorCode::Unsupported,
+                                   "time zone '" + document.value().timeZone +
+                                       "' cannot be resolved without a time-zone database; only UTC is supported here");
         }
         if (document.value().items.empty()) {
             return core::makeError(core::ErrorCode::Validation, "plan document has no items to map");
@@ -2167,9 +2164,8 @@ core::Status applyDocumentToWorkspace(const std::string& databasePath, const std
             if (!insertPlan) {
                 return insertPlan.error();
             }
-            const std::string name = document.value().scenarioId.empty()
-                ? "Imported plan"
-                : "Imported plan " + document.value().scenarioId;
+            const std::string name =
+                document.value().scenarioId.empty() ? "Imported plan" : "Imported plan " + document.value().scenarioId;
             if (core::Status bound = insertPlan.value().bind(1, planId); !bound) {
                 return bound;
             }
@@ -2184,8 +2180,8 @@ core::Status applyDocumentToWorkspace(const std::string& databasePath, const std
         for (const auto& item : document.value().items) {
             if (!item.startsAt) {
                 return core::makeError(core::ErrorCode::Validation,
-                                       "plan item '" + item.id
-                                           + "' has no scheduled time and cannot be mapped into a plan");
+                                       "plan item '" + item.id +
+                                           "' has no scheduled time and cannot be mapped into a plan");
             }
             {
                 auto exists = connection.value().prepare(
@@ -2200,9 +2196,8 @@ core::Status applyDocumentToWorkspace(const std::string& databasePath, const std
                     return row.error();
                 }
                 if (exists.value().columnInt64(0) == 0) {
-                    return core::makeError(
-                        core::ErrorCode::Validation,
-                        "plan item '" + item.id + "' does not reference an existing responsibility");
+                    return core::makeError(core::ErrorCode::Validation,
+                                           "plan item '" + item.id + "' does not reference an existing responsibility");
                 }
             }
             auto insertEntry = connection.value().prepare(

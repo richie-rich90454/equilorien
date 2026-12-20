@@ -93,9 +93,8 @@ core::Status applyIfCurrent(const JobResult<T>& result, StateRevision current, A
             core::makeError(core::ErrorCode::InvalidArgument, "the job has no completed result", "job runner")};
     }
     if (result.snapshot.revision != current) {
-        return core::Status{core::makeError(core::ErrorCode::StaleResult,
-                                           "the result was computed from an outdated workspace revision",
-                                           "job runner")};
+        return core::Status{core::makeError(
+            core::ErrorCode::StaleResult, "the result was computed from an outdated workspace revision", "job runner")};
     }
     return std::forward<Apply>(apply)(*result.value);
 }

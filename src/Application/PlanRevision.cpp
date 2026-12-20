@@ -15,14 +15,13 @@ namespace {
 
 core::Instant nowInstant()
 {
-    return core::Instant(std::chrono::duration_cast<std::chrono::seconds>(
-        std::chrono::system_clock::now().time_since_epoch()));
+    return core::Instant(
+        std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()));
 }
 
 std::int64_t minutesOf(const core::Interval& interval)
 {
-    const auto minutes =
-        std::chrono::duration_cast<std::chrono::minutes>(interval.end() - interval.begin()).count();
+    const auto minutes = std::chrono::duration_cast<std::chrono::minutes>(interval.end() - interval.begin()).count();
     return std::max<std::int64_t>(0, minutes);
 }
 
@@ -36,8 +35,7 @@ bool sameInterval(const core::Interval& left, const core::Interval& right)
 core::Result<PlanRevisionPreview> previewPlanRevision(Workspace& workspace, const PlanRevisionRequest& request)
 {
     const core::Instant now = nowInstant();
-    auto planned = workspace.listPlannedSessions(now - std::chrono::hours(24 * 30),
-                                                 now + std::chrono::hours(24 * 30));
+    auto planned = workspace.listPlannedSessions(now - std::chrono::hours(24 * 30), now + std::chrono::hours(24 * 30));
     if (!planned) {
         return planned.error();
     }
@@ -77,9 +75,10 @@ core::Result<PlanRevisionPreview> previewPlanRevision(Workspace& workspace, cons
         plannedSession.id = session.id;
         plannedSession.activityId = session.responsibilityId;
         plannedSession.interval = core::Interval{session.startsAt, session.endsAt};
-        plannedSession.effort = session.plannedMinutes > 0
-            ? core::Duration::fromMinutes(static_cast<double>(session.plannedMinutes))
-            : core::Duration::fromMinutes(static_cast<double>(minutesOf(plannedSession.interval)));
+        plannedSession.effort =
+            session.plannedMinutes > 0
+                ? core::Duration::fromMinutes(static_cast<double>(session.plannedMinutes))
+                : core::Duration::fromMinutes(static_cast<double>(minutesOf(plannedSession.interval)));
         incumbent.sessions.push_back(plannedSession);
         plannedEffort[session.responsibilityId] += plannedSession.effort;
         if (session.status == "locked") {
@@ -101,8 +100,7 @@ core::Result<PlanRevisionPreview> previewPlanRevision(Workspace& workspace, cons
             if (!metrics || !metrics.value().estimatedEffortMinutes) {
                 continue;
             }
-            const core::Duration estimate =
-                core::Duration::fromMinutes(*metrics.value().estimatedEffortMinutes);
+            const core::Duration estimate = core::Duration::fromMinutes(*metrics.value().estimatedEffortMinutes);
             const core::Duration remaining = estimate - plannedEffort[responsibility.id.value()];
             if (remaining.isNegative() || remaining.isZero()) {
                 continue;
@@ -156,12 +154,11 @@ core::Result<PlanRevisionPreview> previewPlanRevision(Workspace& workspace, cons
 core::Status applyPlanRevision(Workspace& workspace, const PlanRevisionPreview& preview)
 {
     if (workspace.revision() != preview.baseline) {
-        return core::Status{core::makeError(
-            core::ErrorCode::StaleResult, "the workspace changed since the revised plan was previewed")};
+        return core::Status{core::makeError(core::ErrorCode::StaleResult,
+                                            "the workspace changed since the revised plan was previewed")};
     }
     if (!preview.proposed) {
-        return core::Status{
-            core::makeError(core::ErrorCode::InvalidArgument, "there is no revised plan to apply")};
+        return core::Status{core::makeError(core::ErrorCode::InvalidArgument, "there is no revised plan to apply")};
     }
     if (preview.sessions.empty()) {
         return core::Status{core::makeError(core::ErrorCode::InvalidArgument, "the revised plan is empty")};
@@ -205,9 +202,8 @@ core::Status applyPlanRevision(Workspace& workspace, const PlanRevisionPreview& 
             }
             record.startsAt = proposed.interval.begin();
             record.endsAt = proposed.interval.end();
-            record.plannedMinutes =
-                proposed.effort.isZero() ? minutesOf(proposed.interval)
-                                         : static_cast<std::int64_t>(proposed.effort.minutes());
+            record.plannedMinutes = proposed.effort.isZero() ? minutesOf(proposed.interval)
+                                                             : static_cast<std::int64_t>(proposed.effort.minutes());
             const auto updated = workspace.updatePlannedSession(record);
             if (!updated) {
                 return updated;
@@ -217,9 +213,8 @@ core::Status applyPlanRevision(Workspace& workspace, const PlanRevisionPreview& 
             record.responsibilityId = proposed.activityId;
             record.startsAt = proposed.interval.begin();
             record.endsAt = proposed.interval.end();
-            record.plannedMinutes =
-                proposed.effort.isZero() ? minutesOf(proposed.interval)
-                                         : static_cast<std::int64_t>(proposed.effort.minutes());
+            record.plannedMinutes = proposed.effort.isZero() ? minutesOf(proposed.interval)
+                                                             : static_cast<std::int64_t>(proposed.effort.minutes());
             const auto added = workspace.addPlannedSession(record);
             if (!added) {
                 return added.error();
