@@ -6,6 +6,8 @@ add_library(equilorien_application STATIC
     Counterfactual.h
     DemoWorkspace.cpp
     DemoWorkspace.h
+    FollowUps.cpp
+    FollowUps.h
     JobRunner.cpp
     JobRunner.h
     PlanRevision.cpp

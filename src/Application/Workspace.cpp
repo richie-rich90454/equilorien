@@ -2,9 +2,11 @@
 
 #include "Core/Time.h"
 #include "Core/Uuid.h"
+#include "Application/FollowUps.h"
 #include "Persistence/Connection.h"
 #include "Persistence/Repositories.h"
 #include "Persistence/Statement.h"
+#include "Persistence/Transaction.h"
 
 #include <algorithm>
 #include <chrono>
@@ -641,6 +643,115 @@ core::Status Workspace::rebaseScenario(const std::string& id)
     return {};
 }
 
+core::Status Workspace::addScenarioChange(const std::string& scenarioId, const std::string& entityKind,
+                                          const std::string& entityId, const std::string& fieldName,
+                                          const std::string& newValue)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    if (entityId.empty() || fieldName.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "choose an entity and a field", scenarioId);
+    }
+
+    persistence::ScenarioRepository scenarios(*connection_);
+    auto scenario = scenarios.get(scenarioId);
+    if (!scenario) {
+        return scenario.error();
+    }
+    if (!scenario.value()) {
+        return core::makeError(core::ErrorCode::NotFound, "no such scenario", scenarioId);
+    }
+
+    std::string oldValue;
+    if (entityKind == "responsibility") {
+        if (fieldName != "status" && fieldName != "title" && fieldName != "category") {
+            return core::makeError(core::ErrorCode::Unsupported, "cannot record field '" + fieldName + "'",
+                                   entityId);
+        }
+        auto responsibilities = listResponsibilities(10000);
+        if (!responsibilities) {
+            return responsibilities.error();
+        }
+        const auto found = std::find_if(
+            responsibilities.value().begin(), responsibilities.value().end(),
+            [&entityId](const responsibilities::Responsibility& responsibility) {
+                return responsibility.id.value() == entityId;
+            });
+        if (found == responsibilities.value().end()) {
+            return core::makeError(core::ErrorCode::NotFound, "no such responsibility", entityId);
+        }
+        if (fieldName == "status") {
+            oldValue = responsibilities::toString(found->status);
+        } else if (fieldName == "title") {
+            oldValue = found->title;
+        } else {
+            oldValue = found->categoryId;
+        }
+    } else if (entityKind == "course") {
+        if (fieldName != "title" && fieldName != "status") {
+            return core::makeError(core::ErrorCode::Unsupported, "cannot record field '" + fieldName + "'",
+                                   entityId);
+        }
+        persistence::CourseRepository repository(*connection_);
+        auto course = repository.get(entityId);
+        if (!course) {
+            return course.error();
+        }
+        if (!course.value()) {
+            return core::makeError(core::ErrorCode::NotFound, "no such course", entityId);
+        }
+        oldValue = fieldName == "title" ? course.value()->title : course.value()->status;
+    } else if (entityKind == "assessment") {
+        if (fieldName != "title" && fieldName != "status") {
+            return core::makeError(core::ErrorCode::Unsupported, "cannot record field '" + fieldName + "'",
+                                   entityId);
+        }
+        persistence::AssessmentRepository repository(*connection_);
+        auto assessment = repository.get(entityId);
+        if (!assessment) {
+            return assessment.error();
+        }
+        if (!assessment.value()) {
+            return core::makeError(core::ErrorCode::NotFound, "no such assessment", entityId);
+        }
+        oldValue = fieldName == "title" ? assessment.value()->title : assessment.value()->status;
+    } else {
+        return core::makeError(core::ErrorCode::Unsupported, "cannot record a change to '" + entityKind + "'",
+                               entityId);
+    }
+
+    if (fieldName == "title" && newValue.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "a title must not be empty", entityId);
+    }
+
+    persistence::ScenarioChangeRepository repository(*connection_);
+    auto listed = repository.listForScenario(scenarioId);
+    if (!listed) {
+        return listed.error();
+    }
+    std::vector<persistence::ScenarioChangeRecord> changes = listed.take();
+    bool replaced = false;
+    for (auto& change : changes) {
+        if (change.entityKind == entityKind && change.entityId == entityId && change.fieldName == fieldName) {
+            change.newValue = newValue;
+            replaced = true;
+            break;
+        }
+    }
+    if (!replaced) {
+        persistence::ScenarioChangeRecord change;
+        change.scenarioId = scenarioId;
+        change.entityKind = entityKind;
+        change.entityId = entityId;
+        change.fieldName = fieldName;
+        change.oldValue = oldValue;
+        change.newValue = newValue;
+        changes.push_back(std::move(change));
+    }
+    return replaceScenarioChanges(scenarioId, std::move(changes));
+}
+
 core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(const std::string& id) const
 {
     persistence::ScenarioRepository scenarios(*connection_);
@@ -668,21 +779,78 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
         return responsibilities.error();
     }
     for (const auto& change : listed.value()) {
-        if (change.entityKind != "responsibility") {
+        const std::string value = change.newValue.value_or("");
+        std::string current;
+        bool hasCurrent = false;
+        if (change.entityKind == "responsibility") {
+            if (change.fieldName != "status" && change.fieldName != "title" && change.fieldName != "category") {
+                return core::makeError(core::ErrorCode::Unsupported,
+                                       "cannot apply field '" + change.fieldName + "'", change.entityId);
+            }
+            const auto found = std::find_if(
+                responsibilities.value().begin(), responsibilities.value().end(),
+                [&change](const responsibilities::Responsibility& responsibility) {
+                    return responsibility.id.value() == change.entityId;
+                });
+            if (found == responsibilities.value().end()) {
+                return core::makeError(core::ErrorCode::NotFound,
+                                       "the responsibility in this change no longer exists", change.entityId);
+            }
+            hasCurrent = true;
+            if (change.fieldName == "status") {
+                current = responsibilities::toString(found->status);
+            } else if (change.fieldName == "title") {
+                current = found->title;
+            } else {
+                current = found->categoryId;
+            }
+        } else if (change.entityKind == "course") {
+            if (change.fieldName != "title" && change.fieldName != "status") {
+                return core::makeError(core::ErrorCode::Unsupported,
+                                       "cannot apply field '" + change.fieldName + "'", change.entityId);
+            }
+            persistence::CourseRepository repository(*connection_);
+            auto course = repository.get(change.entityId);
+            if (!course) {
+                return course.error();
+            }
+            if (!course.value()) {
+                return core::makeError(core::ErrorCode::NotFound,
+                                       "the course in this change no longer exists", change.entityId);
+            }
+            hasCurrent = true;
+            current = change.fieldName == "title" ? course.value()->title : course.value()->status;
+        } else if (change.entityKind == "assessment") {
+            if (change.fieldName != "title" && change.fieldName != "status") {
+                return core::makeError(core::ErrorCode::Unsupported,
+                                       "cannot apply field '" + change.fieldName + "'", change.entityId);
+            }
+            persistence::AssessmentRepository repository(*connection_);
+            auto assessment = repository.get(change.entityId);
+            if (!assessment) {
+                return assessment.error();
+            }
+            if (!assessment.value()) {
+                return core::makeError(core::ErrorCode::NotFound,
+                                       "the assessment in this change no longer exists", change.entityId);
+            }
+            hasCurrent = true;
+            current = change.fieldName == "title" ? assessment.value()->title : assessment.value()->status;
+        } else {
             return core::makeError(core::ErrorCode::Unsupported, "cannot apply a change to '" + change.entityKind + "'",
                                    change.entityId);
         }
-        if (change.fieldName != "status" && change.fieldName != "title" && change.fieldName != "category") {
-            return core::makeError(core::ErrorCode::Unsupported, "cannot apply field '" + change.fieldName + "'",
+
+        // A stored old value is a promise about the state the scenario was
+        // built from. If it no longer matches, someone changed the entity
+        // meanwhile and the scenario must not silently overwrite that.
+        if (hasCurrent && change.oldValue && !change.oldValue->empty() && *change.oldValue != current) {
+            return core::makeError(core::ErrorCode::Conflict,
+                                   "the stored old value no longer matches the workspace; rebase the scenario",
                                    change.entityId);
         }
-        const bool exists = std::any_of(responsibilities.value().begin(), responsibilities.value().end(),
-                                        [&change](const responsibilities::Responsibility& responsibility) {
-                                            return responsibility.id.value() == change.entityId;
-                                        });
-        if (!exists) {
-            return core::makeError(core::ErrorCode::NotFound, "the responsibility in this change no longer exists",
-                                   change.entityId);
+        if (change.fieldName == "title" && value.empty()) {
+            return core::makeError(core::ErrorCode::Validation, "a title must not be empty", change.entityId);
         }
     }
     ScenarioApplyPlan plan;
@@ -703,44 +871,118 @@ core::Status Workspace::applyScenario(const std::string& id)
     if (!plan) {
         return core::Status{plan.error()};
     }
+
+    // Every change is applied in one transaction: either the whole validated
+    // scenario lands or nothing does. The in-memory revision is restored when
+    // the transaction rolls back.
+    auto transaction = persistence::Transaction::begin(*connection_);
+    if (!transaction) {
+        return transaction.error();
+    }
+    const StateRevision revisionBefore = revision_;
+
     for (const auto& change : plan.value().changes) {
-        auto responsibilities = listResponsibilities(10000);
-        if (!responsibilities) {
-            return core::Status{responsibilities.error()};
-        }
-        const auto found = std::find_if(responsibilities.value().begin(), responsibilities.value().end(),
-                                        [&change](const responsibilities::Responsibility& responsibility) {
-                                            return responsibility.id.value() == change.entityId;
-                                        });
-        if (found == responsibilities.value().end()) {
-            return core::Status{core::makeError(core::ErrorCode::NotFound,
-                                                "the responsibility in this change no longer exists", change.entityId)};
-        }
-        responsibilities::Responsibility updated = *found;
         const std::string value = change.newValue.value_or("");
-        if (change.fieldName == "status") {
-            const auto state = lifecycleFromString(value);
-            if (!state) {
-                return core::Status{core::makeError(core::ErrorCode::Validation,
-                                                    "unknown lifecycle state '" + value + "'", change.entityId)};
+        if (change.entityKind == "responsibility") {
+            auto responsibilities = listResponsibilities(10000);
+            if (!responsibilities) {
+                revision_ = revisionBefore;
+                return core::Status{responsibilities.error()};
             }
-            updated.status = *state;
-        } else if (change.fieldName == "title") {
-            if (value.empty()) {
-                return core::Status{
-                    core::makeError(core::ErrorCode::Validation, "a responsibility needs a title", change.entityId)};
+            const auto found = std::find_if(responsibilities.value().begin(), responsibilities.value().end(),
+                                            [&change](const responsibilities::Responsibility& responsibility) {
+                                                return responsibility.id.value() == change.entityId;
+                                            });
+            if (found == responsibilities.value().end()) {
+                revision_ = revisionBefore;
+                return core::Status{core::makeError(
+                    core::ErrorCode::NotFound, "the responsibility in this change no longer exists", change.entityId)};
             }
-            updated.title = value;
-        } else {
-            updated.categoryId = value;
-        }
-        if (const auto stored = updateResponsibility(updated); !stored) {
-            return stored;
+            responsibilities::Responsibility updated = *found;
+            if (change.fieldName == "status") {
+                const auto state = lifecycleFromString(value);
+                if (!state) {
+                    revision_ = revisionBefore;
+                    return core::Status{core::makeError(
+                        core::ErrorCode::Validation, "unknown lifecycle state '" + value + "'", change.entityId)};
+                }
+                updated.status = *state;
+            } else if (change.fieldName == "title") {
+                if (value.empty()) {
+                    revision_ = revisionBefore;
+                    return core::Status{core::makeError(
+                        core::ErrorCode::Validation, "a responsibility needs a title", change.entityId)};
+                }
+                updated.title = value;
+            } else {
+                updated.categoryId = value;
+            }
+            if (const auto stored = updateResponsibility(updated); !stored) {
+                revision_ = revisionBefore;
+                return stored;
+            }
+        } else if (change.entityKind == "course") {
+            persistence::CourseRepository repository(*connection_);
+            auto course = repository.get(change.entityId);
+            if (!course) {
+                revision_ = revisionBefore;
+                return course.error();
+            }
+            if (!course.value()) {
+                revision_ = revisionBefore;
+                return core::makeError(core::ErrorCode::NotFound,
+                                       "the course in this change no longer exists", change.entityId);
+            }
+            persistence::CourseRecord updated = course.value().value();
+            if (change.fieldName == "title") {
+                if (value.empty()) {
+                    revision_ = revisionBefore;
+                    return core::makeError(core::ErrorCode::Validation, "a course needs a title", change.entityId);
+                }
+                updated.title = value;
+            } else {
+                updated.status = value;
+            }
+            if (const auto stored = repository.update(updated); !stored) {
+                revision_ = revisionBefore;
+                return stored;
+            }
+            revision_ = revision_.next();
+        } else if (change.entityKind == "assessment") {
+            persistence::AssessmentRepository repository(*connection_);
+            auto assessment = repository.get(change.entityId);
+            if (!assessment) {
+                revision_ = revisionBefore;
+                return assessment.error();
+            }
+            if (!assessment.value()) {
+                revision_ = revisionBefore;
+                return core::makeError(core::ErrorCode::NotFound,
+                                       "the assessment in this change no longer exists", change.entityId);
+            }
+            persistence::AssessmentRecord updated = assessment.value().value();
+            if (change.fieldName == "title") {
+                if (value.empty()) {
+                    revision_ = revisionBefore;
+                    return core::makeError(core::ErrorCode::Validation, "an assessment needs a title",
+                                           change.entityId);
+                }
+                updated.title = value;
+            } else {
+                updated.status = value;
+            }
+            if (const auto stored = repository.update(updated); !stored) {
+                revision_ = revisionBefore;
+                return stored;
+            }
+            revision_ = revision_.next();
         }
     }
+
     persistence::ScenarioRepository scenarios(*connection_);
     auto scenario = scenarios.get(id);
     if (!scenario) {
+        revision_ = revisionBefore;
         return core::Status{scenario.error()};
     }
     if (scenario.value()) {
@@ -748,9 +990,14 @@ core::Status Workspace::applyScenario(const std::string& id)
         record.status = "applied";
         const auto stored = scenarios.update(record);
         if (!stored) {
+            revision_ = revisionBefore;
             return stored;
         }
         revision_ = revision_.next();
+    }
+    if (const auto committed = transaction.value().commit(); !committed) {
+        revision_ = revisionBefore;
+        return committed;
     }
     return {};
 }
@@ -854,6 +1101,59 @@ Workspace::listDecisionResults(const std::string& runId) const
 {
     persistence::DecisionResultRepository repository(*connection_);
     return repository.listByRun(runId);
+}
+
+// --- benefit models --------------------------------------------------------
+
+core::Result<std::vector<persistence::BenefitModelRecord>> Workspace::listBenefitModels() const
+{
+    persistence::BenefitModelRepository repository(*connection_);
+    return repository.list();
+}
+
+core::Result<std::optional<persistence::BenefitModelRecord>>
+Workspace::benefitModel(const std::string& id) const
+{
+    persistence::BenefitModelRepository repository(*connection_);
+    return repository.get(id);
+}
+
+core::Result<persistence::BenefitModelRecord>
+Workspace::saveBenefitModel(persistence::BenefitModelRecord record)
+{
+    persistence::BenefitModelRepository repository(*connection_);
+    if (record.id.empty()) {
+        if (const auto writable = requireWritable(); !writable) {
+            return writable.error();
+        }
+        auto inserted = repository.insert(std::move(record));
+        if (inserted) {
+            revision_ = revision_.next();
+        }
+        return inserted;
+    }
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    const auto updated = repository.update(record);
+    if (!updated) {
+        return updated.error();
+    }
+    revision_ = revision_.next();
+    return record;
+}
+
+core::Status Workspace::removeBenefitModel(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::BenefitModelRepository repository(*connection_);
+    const auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
 }
 
 // --- sessions --------------------------------------------------------------
@@ -1141,6 +1441,162 @@ core::Status Workspace::removeReminder(const std::string& id)
     }
     revision_ = revision_.next();
     return {};
+}
+
+// --- follow-ups ------------------------------------------------------------
+
+core::Result<std::vector<persistence::FollowUpRecord>> Workspace::listFollowUps(core::Instant from,
+                                                                               core::Instant to) const
+{
+    persistence::FollowUpRepository repository(*connection_);
+    return repository.listInRange(from, to);
+}
+
+core::Result<std::vector<persistence::FollowUpRecord>> Workspace::listOpenFollowUps() const
+{
+    persistence::FollowUpRepository repository(*connection_);
+    return repository.listOpen();
+}
+
+core::Result<persistence::FollowUpRecord> Workspace::addFollowUp(persistence::FollowUpRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    if (record.responsibilityId.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "a follow-up needs a responsibility");
+    }
+    if (record.dueAt.time_since_epoch().count() <= 0) {
+        return core::makeError(core::ErrorCode::Validation, "a follow-up needs a due time");
+    }
+    if (!isSupportedRecurrence(record.recurrence)) {
+        return core::makeError(core::ErrorCode::Validation,
+                               "unsupported recurrence '" + record.recurrence + "'");
+    }
+    persistence::FollowUpRepository repository(*connection_);
+    auto inserted = repository.insert(std::move(record));
+    if (inserted) {
+        revision_ = revision_.next();
+    }
+    return inserted;
+}
+
+core::Status Workspace::transitionFollowUp(const std::string& id, const std::string& state, core::Instant at)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    const auto target = followUpStateFrom(state);
+    if (!target) {
+        return core::makeError(core::ErrorCode::Validation, "unknown follow-up state '" + state + "'", id);
+    }
+    persistence::FollowUpRepository repository(*connection_);
+    auto existing = repository.get(id);
+    if (!existing) {
+        return existing.error();
+    }
+    if (!existing.value()) {
+        return core::makeError(core::ErrorCode::NotFound, "no such follow-up", id);
+    }
+    persistence::FollowUpRecord record = existing.value().value();
+    const FollowUpState current = followUpStateFrom(record.state).value_or(FollowUpState::Pending);
+    if (!canTransition(current, *target)) {
+        return core::makeError(core::ErrorCode::Validation,
+                               std::string("a follow-up cannot move from '") + toString(current) + "' to '"
+                                   + toString(*target) + "'",
+                               id);
+    }
+    if (current == *target) {
+        return core::Status{};
+    }
+
+    auto transaction = persistence::Transaction::begin(*connection_);
+    if (!transaction) {
+        return transaction.error();
+    }
+    record.state = toString(*target);
+    if (*target == FollowUpState::Acknowledged) {
+        record.acknowledgedAt = at;
+    } else if (*target == FollowUpState::Dismissed) {
+        record.dismissedAt = at;
+    } else if (*target == FollowUpState::Completed) {
+        record.completedAt = at;
+    } else if (*target == FollowUpState::Pending) {
+        record.dismissedAt.reset();
+        record.acknowledgedAt.reset();
+    }
+    if (const auto updated = repository.update(record); !updated) {
+        return updated;
+    }
+
+    if (*target == FollowUpState::Completed) {
+        const auto next = nextFollowUpOccurrence(record.dueAt, record.recurrence, static_cast<int>(record.recurrenceInterval));
+        if (next) {
+            persistence::FollowUpRecord occurrence = record;
+            occurrence.id.clear();
+            occurrence.dueAt = *next;
+            occurrence.state = toString(FollowUpState::Pending);
+            occurrence.acknowledgedAt.reset();
+            occurrence.dismissedAt.reset();
+            occurrence.completedAt.reset();
+            occurrence.rescheduledFrom.reset();
+            occurrence.revision = 1;
+            if (const auto stored = repository.insert(std::move(occurrence)); !stored) {
+                return stored.error();
+            }
+        }
+    }
+    if (const auto committed = transaction.value().commit(); !committed) {
+        return committed;
+    }
+    revision_ = revision_.next();
+    return {};
+}
+
+core::Status Workspace::rescheduleFollowUp(const std::string& id, core::Instant dueAt)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    if (dueAt.time_since_epoch().count() <= 0) {
+        return core::makeError(core::ErrorCode::Validation, "a follow-up needs a due time", id);
+    }
+    persistence::FollowUpRepository repository(*connection_);
+    auto existing = repository.get(id);
+    if (!existing) {
+        return existing.error();
+    }
+    if (!existing.value()) {
+        return core::makeError(core::ErrorCode::NotFound, "no such follow-up", id);
+    }
+    persistence::FollowUpRecord record = existing.value().value();
+    const FollowUpState current = followUpStateFrom(record.state).value_or(FollowUpState::Pending);
+    if (current == FollowUpState::Completed) {
+        return core::makeError(core::ErrorCode::Validation, "a completed follow-up cannot be rescheduled", id);
+    }
+    record.rescheduledFrom = record.dueAt;
+    record.dueAt = dueAt;
+    record.state = toString(FollowUpState::Pending);
+    record.acknowledgedAt.reset();
+    record.dismissedAt.reset();
+    const auto updated = repository.update(record);
+    if (updated) {
+        revision_ = revision_.next();
+    }
+    return updated;
+}
+
+core::Status Workspace::removeFollowUp(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::FollowUpRepository repository(*connection_);
+    const auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
 }
 
 // --- grading policy --------------------------------------------------------

@@ -79,6 +79,13 @@ public:
     listScenarioChanges(const std::string& scenarioId) const;
     [[nodiscard]] core::Status replaceScenarioChanges(const std::string& scenarioId,
                                                       std::vector<persistence::ScenarioChangeRecord> changes);
+    // Records one change relative to the current state. The old value is read
+    // here, never supplied by the caller, so a stale scenario cannot claim a
+    // baseline it never saw. An existing change for the same entity and field
+    // keeps its old value and gets the new one.
+    [[nodiscard]] core::Status addScenarioChange(const std::string& scenarioId, const std::string& entityKind,
+                                                 const std::string& entityId, const std::string& fieldName,
+                                                 const std::string& newValue);
 
     // A scenario validated against the current state. Committing it is a
     // separate, explicit step: validateScenarioApply never writes.
@@ -113,6 +120,16 @@ public:
     [[nodiscard]] core::Result<std::vector<persistence::DecisionRunRecord>> listDecisionRuns() const;
     [[nodiscard]] core::Result<std::vector<persistence::DecisionResultRecord>>
     listDecisionResults(const std::string& runId) const;
+
+    // --- benefit models ----------------------------------------------------
+    // A stored model is authoritative input: the desktop evaluates it, it is
+    // never replaced by a hard-coded default when it exists.
+    [[nodiscard]] core::Result<std::vector<persistence::BenefitModelRecord>> listBenefitModels() const;
+    [[nodiscard]] core::Result<std::optional<persistence::BenefitModelRecord>>
+    benefitModel(const std::string& id) const;
+    [[nodiscard]] core::Result<persistence::BenefitModelRecord>
+    saveBenefitModel(persistence::BenefitModelRecord record);
+    [[nodiscard]] core::Status removeBenefitModel(const std::string& id);
 
     // --- sessions ----------------------------------------------------------
     [[nodiscard]] core::Result<std::vector<persistence::PlannedSessionRecord>>
@@ -152,6 +169,18 @@ public:
     [[nodiscard]] core::Result<ReminderRecord> addReminder(ReminderRecord record);
     [[nodiscard]] core::Status updateReminder(const ReminderRecord& record);
     [[nodiscard]] core::Status removeReminder(const std::string& id);
+
+    // --- follow-ups --------------------------------------------------------
+    // A follow-up keeps an explicit state across restarts. Completing a
+    // recurring follow-up stores the next occurrence in the same transaction.
+    [[nodiscard]] core::Result<std::vector<persistence::FollowUpRecord>>
+    listFollowUps(core::Instant from, core::Instant to) const;
+    [[nodiscard]] core::Result<std::vector<persistence::FollowUpRecord>> listOpenFollowUps() const;
+    [[nodiscard]] core::Result<persistence::FollowUpRecord> addFollowUp(persistence::FollowUpRecord record);
+    [[nodiscard]] core::Status transitionFollowUp(const std::string& id, const std::string& state,
+                                                  core::Instant at);
+    [[nodiscard]] core::Status rescheduleFollowUp(const std::string& id, core::Instant dueAt);
+    [[nodiscard]] core::Status removeFollowUp(const std::string& id);
 
     // --- grading policy ----------------------------------------------------
     struct GradingCategoryInfo {
