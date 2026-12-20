@@ -1042,6 +1042,431 @@ core::Status Workspace::addAvailability(persistence::ParticipantAvailabilityReco
     return inserted ? core::Status{} : core::Status{inserted.error()};
 }
 
+// --- coordination profiles -------------------------------------------------
+
+core::Result<std::vector<persistence::ParticipantSkillRecord>>
+Workspace::listParticipantSkills(const std::string& participantId) const
+{
+    persistence::ParticipantSkillRepository repository(*connection_);
+    if (participantId.empty()) {
+        return repository.listAll();
+    }
+    return repository.listForParticipant(participantId);
+}
+
+core::Result<persistence::ParticipantSkillRecord> Workspace::addParticipantSkill(const std::string& participantId,
+                                                                                 const std::string& skill, int level)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    persistence::ParticipantSkillRepository repository(*connection_);
+    persistence::ParticipantSkillRecord record;
+    record.participantId = participantId;
+    record.skill = skill;
+    record.level = level;
+    auto stored = repository.upsert(std::move(record));
+    if (stored) {
+        revision_ = revision_.next();
+    }
+    return stored;
+}
+
+core::Result<std::vector<persistence::ParticipantRoleRecord>>
+Workspace::listParticipantRoles(const std::string& participantId) const
+{
+    persistence::ParticipantRoleRepository repository(*connection_);
+    return repository.listForParticipant(participantId);
+}
+
+core::Status Workspace::addParticipantRole(const std::string& participantId, const std::string& role)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::ParticipantRoleRepository repository(*connection_);
+    auto ensured = repository.ensure(role);
+    if (!ensured) {
+        return ensured.error();
+    }
+    auto assigned = repository.assign(participantId, ensured.value().id);
+    if (assigned) {
+        revision_ = revision_.next();
+    }
+    return assigned;
+}
+
+core::Result<persistence::ParticipantCommitmentRecord>
+Workspace::addCommitment(persistence::ParticipantCommitmentRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    persistence::ParticipantCommitmentRepository repository(*connection_);
+    auto stored = repository.insert(std::move(record));
+    if (stored) {
+        revision_ = revision_.next();
+    }
+    return stored;
+}
+
+core::Result<std::vector<persistence::ParticipantCommitmentRecord>>
+Workspace::listCommitments(const std::string& participantId) const
+{
+    persistence::ParticipantCommitmentRepository repository(*connection_);
+    if (participantId.empty()) {
+        return repository.listAll();
+    }
+    return repository.listForParticipant(participantId);
+}
+
+core::Status Workspace::removeCommitment(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::ParticipantCommitmentRepository repository(*connection_);
+    auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
+}
+
+core::Result<persistence::ParticipantPreferenceRecord>
+Workspace::setParticipantPreference(persistence::ParticipantPreferenceRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    persistence::ParticipantPreferenceRepository repository(*connection_);
+    auto stored = repository.upsert(std::move(record));
+    if (stored) {
+        revision_ = revision_.next();
+    }
+    return stored;
+}
+
+core::Result<std::vector<persistence::ParticipantPreferenceRecord>> Workspace::listParticipantPreferences() const
+{
+    persistence::ParticipantPreferenceRepository repository(*connection_);
+    return repository.list();
+}
+
+// --- tutoring requests and history -----------------------------------------
+
+core::Result<persistence::StudentRequestRecord> Workspace::addStudentRequest(persistence::StudentRequestRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    persistence::StudentRequestRepository repository(*connection_);
+    auto stored = repository.insert(std::move(record));
+    if (stored) {
+        revision_ = revision_.next();
+    }
+    return stored;
+}
+
+core::Result<std::vector<persistence::StudentRequestRecord>> Workspace::listStudentRequests() const
+{
+    persistence::StudentRequestRepository repository(*connection_);
+    return repository.listAll();
+}
+
+core::Status Workspace::updateStudentRequest(persistence::StudentRequestRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::StudentRequestRepository repository(*connection_);
+    auto updated = repository.update(std::move(record));
+    if (updated) {
+        revision_ = revision_.next();
+    }
+    return updated;
+}
+
+core::Status Workspace::removeStudentRequest(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::StudentRequestRepository repository(*connection_);
+    auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
+}
+
+core::Result<std::vector<persistence::TutoringAssignmentRecord>> Workspace::listTutoringAssignments() const
+{
+    persistence::TutoringAssignmentRepository repository(*connection_);
+    return repository.listAll();
+}
+
+core::Result<persistence::TutoringAssignmentRecord>
+Workspace::applyTutoringAssignment(persistence::TutoringAssignmentRecord assignment,
+                                   std::vector<persistence::FairnessObservationRecord> observations)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    auto transaction = persistence::Transaction::begin(*connection_, persistence::TransactionMode::Immediate);
+    if (!transaction) {
+        return transaction.error();
+    }
+    persistence::TutoringAssignmentRepository assignments(*connection_);
+    auto inserted = assignments.insert(std::move(assignment));
+    if (!inserted) {
+        return inserted.error();
+    }
+    if (inserted.value().requestId) {
+        persistence::StudentRequestRepository requests(*connection_);
+        auto request = requests.get(*inserted.value().requestId);
+        if (!request) {
+            return request.error();
+        }
+        if (request.value()) {
+            persistence::StudentRequestRecord updated = request.value().value();
+            updated.status = "scheduled";
+            if (auto status = requests.update(std::move(updated)); !status) {
+                return status.error();
+            }
+        }
+    }
+    persistence::FairnessObservationRepository fairness(*connection_);
+    for (auto& observation : observations) {
+        auto stored = fairness.insert(std::move(observation));
+        if (!stored) {
+            return stored.error();
+        }
+    }
+    if (auto committed = transaction.value().commit(); !committed) {
+        return committed.error();
+    }
+    revision_ = revision_.next();
+    return inserted;
+}
+
+core::Status Workspace::cancelTutoringAssignment(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    auto transaction = persistence::Transaction::begin(*connection_, persistence::TransactionMode::Immediate);
+    if (!transaction) {
+        return transaction.error();
+    }
+    persistence::TutoringAssignmentRepository assignments(*connection_);
+    auto existing = assignments.get(id);
+    if (!existing) {
+        return existing.error();
+    }
+    if (!existing.value()) {
+        return core::makeError(core::ErrorCode::NotFound, "no such tutoring assignment", id);
+    }
+    persistence::TutoringAssignmentRecord record = existing.value().value();
+    if (record.state == "canceled") {
+        return core::makeError(core::ErrorCode::Conflict, "the assignment is already canceled", id);
+    }
+    const std::optional<std::string> requestId = record.requestId;
+    record.state = "canceled";
+    if (auto updated = assignments.update(std::move(record)); !updated) {
+        return updated;
+    }
+    if (requestId) {
+        persistence::StudentRequestRepository requests(*connection_);
+        auto request = requests.get(*requestId);
+        if (!request) {
+            return request.error();
+        }
+        if (request.value() && request.value().value().status == "scheduled") {
+            persistence::StudentRequestRecord reopened = request.value().value();
+            auto open = requests.findOpenForStudent(reopened.studentId);
+            if (!open) {
+                return open.error();
+            }
+            // A newer open request supersedes this one; reopening it would
+            // violate the one-open-request rule.
+            reopened.status = open.value() ? "canceled" : "open";
+            if (auto status = requests.update(std::move(reopened)); !status) {
+                return status;
+            }
+        }
+    }
+    if (auto committed = transaction.value().commit(); !committed) {
+        return committed;
+    }
+    revision_ = revision_.next();
+    return core::Status{};
+}
+
+core::Result<persistence::TutoringAssignmentRecord>
+Workspace::reassignTutoringSession(const std::string& canceledId, core::Instant startsAt, core::Instant endsAt,
+                                   int minutes, const std::string& rationale)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    auto transaction = persistence::Transaction::begin(*connection_, persistence::TransactionMode::Immediate);
+    if (!transaction) {
+        return transaction.error();
+    }
+    persistence::TutoringAssignmentRepository assignments(*connection_);
+    auto existing = assignments.get(canceledId);
+    if (!existing) {
+        return existing.error();
+    }
+    if (!existing.value()) {
+        return core::makeError(core::ErrorCode::NotFound, "no such tutoring assignment", canceledId);
+    }
+    const persistence::TutoringAssignmentRecord previous = existing.value().value();
+    persistence::TutoringAssignmentRecord record;
+    record.tutorId = previous.tutorId;
+    record.studentId = previous.studentId;
+    record.requestId = previous.requestId;
+    {
+        // Prefer the student's current open request so a superseded request is
+        // not scheduled again.
+        persistence::StudentRequestRepository requests(*connection_);
+        auto open = requests.findOpenForStudent(previous.studentId);
+        if (!open) {
+            return open.error();
+        }
+        if (open.value()) {
+            record.requestId = open.value()->id;
+        }
+    }
+    record.subject = previous.subject;
+    record.startsAt = startsAt;
+    record.endsAt = endsAt;
+    record.minutes = minutes;
+    record.state = "applied";
+    record.rationale = rationale;
+    auto inserted = assignments.insert(std::move(record));
+    if (!inserted) {
+        return inserted.error();
+    }
+    if (inserted.value().requestId) {
+        persistence::StudentRequestRepository requests(*connection_);
+        auto request = requests.get(*inserted.value().requestId);
+        if (!request) {
+            return request.error();
+        }
+        if (request.value()) {
+            persistence::StudentRequestRecord updated = request.value().value();
+            updated.status = "scheduled";
+            if (auto status = requests.update(std::move(updated)); !status) {
+                return status.error();
+            }
+        }
+    }
+    if (auto committed = transaction.value().commit(); !committed) {
+        return committed.error();
+    }
+    revision_ = revision_.next();
+    return inserted;
+}
+
+core::Result<std::vector<persistence::FairnessObservationRecord>> Workspace::listFairnessObservations() const
+{
+    persistence::FairnessObservationRepository repository(*connection_);
+    return repository.listAll();
+}
+
+// --- coordination groups and resources -------------------------------------
+
+core::Status Workspace::replaceCoordinationGroups(const std::vector<persistence::CoordinationGroupRecord>& groups)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::CoordinationGroupRepository repository(*connection_);
+    auto replaced = repository.replaceAll(groups);
+    if (replaced) {
+        revision_ = revision_.next();
+    }
+    return replaced;
+}
+
+core::Result<std::vector<persistence::CoordinationGroupRecord>> Workspace::listCoordinationGroups() const
+{
+    persistence::CoordinationGroupRepository repository(*connection_);
+    return repository.list();
+}
+
+core::Result<persistence::ResourceRecord> Workspace::addResource(persistence::ResourceRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    persistence::ResourceRepository repository(*connection_);
+    auto stored = repository.insert(std::move(record));
+    if (stored) {
+        revision_ = revision_.next();
+    }
+    return stored;
+}
+
+core::Result<std::vector<persistence::ResourceRecord>> Workspace::listResources() const
+{
+    persistence::ResourceRepository repository(*connection_);
+    return repository.list();
+}
+
+core::Result<persistence::ResourceAvailabilityRecord>
+Workspace::addResourceAvailability(persistence::ResourceAvailabilityRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    persistence::ResourceAvailabilityRepository repository(*connection_);
+    auto stored = repository.insert(std::move(record));
+    if (stored) {
+        revision_ = revision_.next();
+    }
+    return stored;
+}
+
+core::Result<std::vector<persistence::ResourceAvailabilityRecord>>
+Workspace::listResourceAvailability(core::Instant from, core::Instant to) const
+{
+    persistence::ResourceAvailabilityRepository repository(*connection_);
+    return repository.listOverlapping(from, to);
+}
+
+core::Status Workspace::addResourceBookings(std::vector<persistence::ResourceBookingRecord> bookings)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    auto transaction = persistence::Transaction::begin(*connection_, persistence::TransactionMode::Immediate);
+    if (!transaction) {
+        return transaction.error();
+    }
+    persistence::ResourceBookingRepository repository(*connection_);
+    for (auto& booking : bookings) {
+        auto stored = repository.insert(std::move(booking));
+        if (!stored) {
+            return stored.error();
+        }
+    }
+    if (auto committed = transaction.value().commit(); !committed) {
+        return committed;
+    }
+    revision_ = revision_.next();
+    return core::Status{};
+}
+
+core::Result<std::vector<persistence::ResourceBookingRecord>> Workspace::listResourceBookings(core::Instant from,
+                                                                                              core::Instant to) const
+{
+    persistence::ResourceBookingRepository repository(*connection_);
+    return repository.listOverlapping(from, to);
+}
+
 // --- assessments and grade records -----------------------------------------
 
 core::Result<std::vector<persistence::AssessmentRecord>> Workspace::listAssessments(const std::string& courseId) const

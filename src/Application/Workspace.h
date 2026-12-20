@@ -108,6 +108,60 @@ public:
     listAvailability(core::Instant from, core::Instant to) const;
     [[nodiscard]] core::Status addAvailability(persistence::ParticipantAvailabilityRecord record);
 
+    // --- coordination profiles --------------------------------------------
+    // Empty participantId lists every participant's skills.
+    [[nodiscard]] core::Result<std::vector<persistence::ParticipantSkillRecord>>
+    listParticipantSkills(const std::string& participantId = {}) const;
+    [[nodiscard]] core::Result<persistence::ParticipantSkillRecord>
+    addParticipantSkill(const std::string& participantId, const std::string& skill, int level);
+    [[nodiscard]] core::Result<std::vector<persistence::ParticipantRoleRecord>>
+    listParticipantRoles(const std::string& participantId) const;
+    [[nodiscard]] core::Status addParticipantRole(const std::string& participantId, const std::string& role);
+    [[nodiscard]] core::Result<persistence::ParticipantCommitmentRecord>
+    addCommitment(persistence::ParticipantCommitmentRecord record);
+    [[nodiscard]] core::Result<std::vector<persistence::ParticipantCommitmentRecord>>
+    listCommitments(const std::string& participantId = {}) const;
+    [[nodiscard]] core::Status removeCommitment(const std::string& id);
+    [[nodiscard]] core::Result<persistence::ParticipantPreferenceRecord>
+    setParticipantPreference(persistence::ParticipantPreferenceRecord record);
+    [[nodiscard]] core::Result<std::vector<persistence::ParticipantPreferenceRecord>>
+    listParticipantPreferences() const;
+
+    // --- tutoring requests and history ------------------------------------
+    [[nodiscard]] core::Result<persistence::StudentRequestRecord>
+    addStudentRequest(persistence::StudentRequestRecord record);
+    [[nodiscard]] core::Result<std::vector<persistence::StudentRequestRecord>> listStudentRequests() const;
+    [[nodiscard]] core::Status updateStudentRequest(persistence::StudentRequestRecord record);
+    [[nodiscard]] core::Status removeStudentRequest(const std::string& id);
+    [[nodiscard]] core::Result<std::vector<persistence::TutoringAssignmentRecord>> listTutoringAssignments() const;
+    // Stores the assignment, marks its request scheduled and records the
+    // declared burdens in one transaction.
+    [[nodiscard]] core::Result<persistence::TutoringAssignmentRecord>
+    applyTutoringAssignment(persistence::TutoringAssignmentRecord assignment,
+                            std::vector<persistence::FairnessObservationRecord> observations);
+    // Cancels the assignment and reopens its request, in one transaction.
+    [[nodiscard]] core::Status cancelTutoringAssignment(const std::string& id);
+    // Records a new assignment for the cancelled session's pair and window,
+    // leaving the cancellation in the history.
+    [[nodiscard]] core::Result<persistence::TutoringAssignmentRecord>
+    reassignTutoringSession(const std::string& canceledId, core::Instant startsAt, core::Instant endsAt, int minutes,
+                            const std::string& rationale);
+    [[nodiscard]] core::Result<std::vector<persistence::FairnessObservationRecord>> listFairnessObservations() const;
+
+    // --- coordination groups and resources --------------------------------
+    [[nodiscard]] core::Status
+    replaceCoordinationGroups(const std::vector<persistence::CoordinationGroupRecord>& groups);
+    [[nodiscard]] core::Result<std::vector<persistence::CoordinationGroupRecord>> listCoordinationGroups() const;
+    [[nodiscard]] core::Result<persistence::ResourceRecord> addResource(persistence::ResourceRecord record);
+    [[nodiscard]] core::Result<std::vector<persistence::ResourceRecord>> listResources() const;
+    [[nodiscard]] core::Result<persistence::ResourceAvailabilityRecord>
+    addResourceAvailability(persistence::ResourceAvailabilityRecord record);
+    [[nodiscard]] core::Result<std::vector<persistence::ResourceAvailabilityRecord>>
+    listResourceAvailability(core::Instant from, core::Instant to) const;
+    [[nodiscard]] core::Status addResourceBookings(std::vector<persistence::ResourceBookingRecord> bookings);
+    [[nodiscard]] core::Result<std::vector<persistence::ResourceBookingRecord>>
+    listResourceBookings(core::Instant from, core::Instant to) const;
+
     // --- assessments and grade records -------------------------------------
     [[nodiscard]] core::Result<std::vector<persistence::AssessmentRecord>>
     listAssessments(const std::string& courseId) const;
