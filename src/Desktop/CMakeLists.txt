@@ -17,6 +17,26 @@ endif()
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 qt_standard_project_setup()
 
+# Qt 6.8's macOS package lists the legacy AGL framework in Qt6::Gui's link
+# interface, but current macOS SDKs no longer ship it. Qt Widgets does not use
+# it, so remove it from the interface when present.
+if(APPLE AND TARGET Qt6::Gui)
+    get_target_property(_qt_gui_libraries Qt6::Gui INTERFACE_LINK_LIBRARIES)
+    if(_qt_gui_libraries)
+        set(_filtered)
+        foreach(_item IN LISTS _qt_gui_libraries)
+            if(_item STREQUAL "AGL")
+                list(POP_BACK _filtered)
+            elseif(_item MATCHES "^-framework AGL$")
+                # dropped entirely
+            else()
+                list(APPEND _filtered "${_item}")
+            endif()
+        endforeach()
+        set_target_properties(Qt6::Gui PROPERTIES INTERFACE_LINK_LIBRARIES "${_filtered}")
+    endif()
+endif()
+
 set(EQUILORIEN_DESKTOP_SOURCES
     app/AppSettings.cpp    app/AppSettings.h
     app/LocalizationManager.cpp
