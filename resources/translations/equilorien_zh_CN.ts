@@ -1709,72 +1709,72 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="560" />
         <source>Recommended</source>
-        <translation type="unfinished" />
+        <translation>推荐</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="565" />
         <source>Comma-separated tags</source>
-        <translation type="unfinished" />
+        <translation>逗号分隔的标签</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
         <source>None</source>
-        <translation type="unfinished" />
+        <translation>无</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
         <source>Daily</source>
-        <translation type="unfinished" />
+        <translation>每天</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
         <source>Weekly</source>
-        <translation type="unfinished" />
+        <translation>每周</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
         <source>Monthly</source>
-        <translation type="unfinished" />
+        <translation>每月</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
         <source>Use urgency and importance</source>
-        <translation type="unfinished" />
+        <translation>使用紧急度和重要度</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
         <source>Low</source>
-        <translation type="unfinished" />
+        <translation>低</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
         <source>Medium</source>
-        <translation type="unfinished" />
+        <translation>中</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
         <source>High</source>
-        <translation type="unfinished" />
+        <translation>高</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="570" />
         <source>Tags</source>
-        <translation type="unfinished" />
+        <translation>标签</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="571" />
         <source>Recurrence</source>
-        <translation type="unfinished" />
+        <translation>重复</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="572" />
         <source>Priority override</source>
-        <translation type="unfinished" />
+        <translation>优先级覆盖</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="573" />
         <source>Advanced</source>
-        <translation type="unfinished" />
+        <translation>高级</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="577" />
@@ -1790,23 +1790,23 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="615" />
         <source>Bulk edit responsibilities</source>
-        <translation type="unfinished" />
+        <translation>批量编辑责任事项</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="624" />
         <source>%1 selected.</source>
-        <translation type="unfinished" />
+        <translation>已选择 %1 项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="628" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="634" />
         <source>Leave unchanged</source>
-        <translation type="unfinished" />
+        <translation>保持不变</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="640" />
         <source>Applying changes requires an open workspace adapter.</source>
-        <translation type="unfinished" />
+        <translation>应用更改需要已打开的工作区适配器。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="647" />
@@ -1816,12 +1816,12 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="679" />
         <source>Updated %1 responsibilities.</source>
-        <translation type="unfinished" />
+        <translation>已更新 %1 个责任事项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="682" />
         <source>%1 of %2 updates failed: %3</source>
-        <translation type="unfinished" />
+        <translation>%2 次更新中有 %1 次失败：%3</translation>
     </message>
 </context>
 <context>
@@ -1835,32 +1835,32 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="27" />
         <source>Explore alternatives without touching the real plan.</source>
-        <translation type="unfinished" />
+        <translation>在不影响真实计划的情况下探索备选方案。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="29" />
         <source>Scenarios are isolated from the real plan. Applying one is an explicit, confirmed action.</source>
-        <translation type="unfinished" />
+        <translation>情景与真实计划相互隔离。应用情景是明确且需确认的操作。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="34" />
         <source>Create</source>
-        <translation type="unfinished" />
+        <translation>创建</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="36" />
         <source>Duplicate</source>
-        <translation type="unfinished" />
+        <translation>复制</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="37" />
         <source>Rename</source>
-        <translation type="unfinished" />
+        <translation>重命名</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="38" />
         <source>Compare</source>
-        <translation type="unfinished" />
+        <translation>比较</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="39" />
@@ -1870,58 +1870,58 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="40" />
         <source>Discard</source>
-        <translation type="unfinished" />
+        <translation>舍弃</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="52" />
         <source>No scenarios</source>
-        <translation type="unfinished" />
+        <translation>没有情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="53" />
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="214" />
         <source>Open a workspace to create scenarios.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以创建情景。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="65" />
         <source>Baseline plan</source>
-        <translation type="unfinished" />
+        <translation>基准计划</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="69" />
         <source>Selected scenario</source>
-        <translation type="unfinished" />
+        <translation>所选情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="77" />
         <source>Side-by-side comparison</source>
-        <translation type="unfinished" />
+        <translation>并排比较</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
         <source>Metric</source>
-        <translation type="unfinished" />
+        <translation>指标</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
         <source>Baseline</source>
-        <translation type="unfinished" />
+        <translation>基准</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
         <source>Scenario</source>
-        <translation type="unfinished" />
+        <translation>情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="79" />
         <source>Select a scenario to compare.</source>
-        <translation type="unfinished" />
+        <translation>选择要比较的情景。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
         <source>Create scenario</source>
-        <translation type="unfinished" />
+        <translation>创建情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
@@ -1932,68 +1932,68 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
         <source>New scenario</source>
-        <translation type="unfinished" />
+        <translation>新情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="126" />
         <source>Rename scenario</source>
-        <translation type="unfinished" />
+        <translation>重命名情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="151" />
         <source>Apply scenario</source>
-        <translation type="unfinished" />
+        <translation>应用情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="152" />
         <source>Apply %1 change(s) from "%2" to the real plan?</source>
-        <translation type="unfinished" />
+        <translation>将“%2”中的 %1 项更改应用到真实计划？</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="161" />
         <source>Scenario applied.</source>
-        <translation type="unfinished" />
+        <translation>情景已应用。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="169" />
         <source>Discard scenario</source>
-        <translation type="unfinished" />
+        <translation>舍弃情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="169" />
         <source>Discard "%1" and its changes?</source>
-        <translation type="unfinished" />
+        <translation>舍弃“%1”及其更改？</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="198" />
         <source>Status: %1</source>
-        <translation type="unfinished" />
+        <translation>状态：%1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="266" />
         <source>%1 %2: %3</source>
-        <translation type="unfinished" />
+        <translation>%1 %2：%3</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="269" />
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="270" />
         <source>(none)</source>
-        <translation type="unfinished" />
+        <translation>（无）</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="277" />
         <source>This scenario has no stored changes.</source>
-        <translation type="unfinished" />
+        <translation>该情景没有已保存的更改。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="278" />
         <source>%1 change(s) compared with the baseline plan.</source>
-        <translation type="unfinished" />
+        <translation>与基准计划相比有 %1 项更改。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="210" />
         <source>Open workspace</source>
-        <translation type="unfinished" />
+        <translation>打开工作区</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="211" />
@@ -2003,42 +2003,42 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="213" />
         <source>Create a scenario to explore an alternative plan.</source>
-        <translation type="unfinished" />
+        <translation>创建情景以探索备选计划。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="239" />
         <source>Requires an open workspace adapter.</source>
-        <translation type="unfinished" />
+        <translation>需要已打开的工作区适配器。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="244" />
         <source>This scenario was already applied.</source>
-        <translation type="unfinished" />
+        <translation>该情景已应用。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="246" />
         <source>The selected scenario has no stored changes.</source>
-        <translation type="unfinished" />
+        <translation>所选情景没有已保存的更改。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="255" />
         <source>No scenario selected</source>
-        <translation type="unfinished" />
+        <translation>未选择情景</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="257" />
         <source>Select a scenario to compare it with the baseline plan.</source>
-        <translation type="unfinished" />
+        <translation>选择情景以与基准计划比较。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="258" />
         <source>Open a workspace to compare scenarios.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以比较情景。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="283" />
         <source>%1 is not connected to a workspace adapter in this build.</source>
-        <translation type="unfinished" />
+        <translation>在此构建中 %1 未连接到工作区适配器。</translation>
     </message>
 </context>
 <context>
@@ -2051,13 +2051,13 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="67" />
         <source>Appearance, language, workspace and behavior.</source>
-        <translation type="unfinished" />
+        <translation>外观、语言、工作区和行为。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="70" />
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="90" />
         <source>Appearance</source>
-        <translation type="unfinished" />
+        <translation>外观</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="71" />

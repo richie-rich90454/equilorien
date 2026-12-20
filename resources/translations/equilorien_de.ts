@@ -1709,72 +1709,72 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="560" />
         <source>Recommended</source>
-        <translation type="unfinished" />
+        <translation>Empfohlen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="565" />
         <source>Comma-separated tags</source>
-        <translation type="unfinished" />
+        <translation>Durch Kommas getrennte Schlagwörter</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
         <source>None</source>
-        <translation type="unfinished" />
+        <translation>Keine</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
         <source>Daily</source>
-        <translation type="unfinished" />
+        <translation>Täglich</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
         <source>Weekly</source>
-        <translation type="unfinished" />
+        <translation>Wöchentlich</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="567" />
         <source>Monthly</source>
-        <translation type="unfinished" />
+        <translation>Monatlich</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
         <source>Use urgency and importance</source>
-        <translation type="unfinished" />
+        <translation>Dringlichkeit und Wichtigkeit verwenden</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
         <source>Low</source>
-        <translation type="unfinished" />
+        <translation>Niedrig</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
         <source>Medium</source>
-        <translation type="unfinished" />
+        <translation>Mittel</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="569" />
         <source>High</source>
-        <translation type="unfinished" />
+        <translation>Hoch</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="570" />
         <source>Tags</source>
-        <translation type="unfinished" />
+        <translation>Schlagwörter</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="571" />
         <source>Recurrence</source>
-        <translation type="unfinished" />
+        <translation>Wiederholung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="572" />
         <source>Priority override</source>
-        <translation type="unfinished" />
+        <translation>Prioritätsüberschreibung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="573" />
         <source>Advanced</source>
-        <translation type="unfinished" />
+        <translation>Erweitert</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="577" />
@@ -1790,23 +1790,23 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="615" />
         <source>Bulk edit responsibilities</source>
-        <translation type="unfinished" />
+        <translation>Verantwortlichkeiten massenbearbeiten</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="624" />
         <source>%1 selected.</source>
-        <translation type="unfinished" />
+        <translation>%1 ausgewählt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="628" />
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="634" />
         <source>Leave unchanged</source>
-        <translation type="unfinished" />
+        <translation>Unverändert lassen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="640" />
         <source>Applying changes requires an open workspace adapter.</source>
-        <translation type="unfinished" />
+        <translation>Das Anwenden von Änderungen erfordert einen geöffneten Arbeitsbereich-Adapter.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="647" />
@@ -1816,12 +1816,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="679" />
         <source>Updated %1 responsibilities.</source>
-        <translation type="unfinished" />
+        <translation>%1 Verantwortlichkeiten aktualisiert.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="682" />
         <source>%1 of %2 updates failed: %3</source>
-        <translation type="unfinished" />
+        <translation>%1 von %2 Aktualisierungen fehlgeschlagen: %3</translation>
     </message>
 </context>
 <context>
@@ -1835,32 +1835,32 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="27" />
         <source>Explore alternatives without touching the real plan.</source>
-        <translation type="unfinished" />
+        <translation>Erkunden Sie Alternativen, ohne den echten Plan zu berühren.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="29" />
         <source>Scenarios are isolated from the real plan. Applying one is an explicit, confirmed action.</source>
-        <translation type="unfinished" />
+        <translation>Szenarien sind vom echten Plan isoliert. Das Anwenden ist eine ausdrückliche, bestätigte Aktion.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="34" />
         <source>Create</source>
-        <translation type="unfinished" />
+        <translation>Erstellen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="36" />
         <source>Duplicate</source>
-        <translation type="unfinished" />
+        <translation>Duplizieren</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="37" />
         <source>Rename</source>
-        <translation type="unfinished" />
+        <translation>Umbenennen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="38" />
         <source>Compare</source>
-        <translation type="unfinished" />
+        <translation>Vergleichen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="39" />
@@ -1870,58 +1870,58 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="40" />
         <source>Discard</source>
-        <translation type="unfinished" />
+        <translation>Verwerfen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="52" />
         <source>No scenarios</source>
-        <translation type="unfinished" />
+        <translation>Keine Szenarien</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="53" />
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="214" />
         <source>Open a workspace to create scenarios.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um Szenarien zu erstellen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="65" />
         <source>Baseline plan</source>
-        <translation type="unfinished" />
+        <translation>Basisplan</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="69" />
         <source>Selected scenario</source>
-        <translation type="unfinished" />
+        <translation>Ausgewähltes Szenario</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="77" />
         <source>Side-by-side comparison</source>
-        <translation type="unfinished" />
+        <translation>Direkter Vergleich</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
         <source>Metric</source>
-        <translation type="unfinished" />
+        <translation>Kennzahl</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
         <source>Baseline</source>
-        <translation type="unfinished" />
+        <translation>Basis</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="78" />
         <source>Scenario</source>
-        <translation type="unfinished" />
+        <translation>Szenario</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="79" />
         <source>Select a scenario to compare.</source>
-        <translation type="unfinished" />
+        <translation>Wählen Sie ein Szenario zum Vergleichen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
         <source>Create scenario</source>
-        <translation type="unfinished" />
+        <translation>Szenario erstellen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
@@ -1932,68 +1932,68 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
         <source>New scenario</source>
-        <translation type="unfinished" />
+        <translation>Neues Szenario</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="126" />
         <source>Rename scenario</source>
-        <translation type="unfinished" />
+        <translation>Szenario umbenennen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="151" />
         <source>Apply scenario</source>
-        <translation type="unfinished" />
+        <translation>Szenario anwenden</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="152" />
         <source>Apply %1 change(s) from "%2" to the real plan?</source>
-        <translation type="unfinished" />
+        <translation>%1 Änderung(en) aus „%2“ auf den echten Plan anwenden?</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="161" />
         <source>Scenario applied.</source>
-        <translation type="unfinished" />
+        <translation>Szenario angewendet.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="169" />
         <source>Discard scenario</source>
-        <translation type="unfinished" />
+        <translation>Szenario verwerfen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="169" />
         <source>Discard "%1" and its changes?</source>
-        <translation type="unfinished" />
+        <translation>„%1“ und seine Änderungen verwerfen?</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="198" />
         <source>Status: %1</source>
-        <translation type="unfinished" />
+        <translation>Status: %1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="266" />
         <source>%1 %2: %3</source>
-        <translation type="unfinished" />
+        <translation>%1 %2: %3</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="269" />
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="270" />
         <source>(none)</source>
-        <translation type="unfinished" />
+        <translation>(keine)</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="277" />
         <source>This scenario has no stored changes.</source>
-        <translation type="unfinished" />
+        <translation>Dieses Szenario hat keine gespeicherten Änderungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="278" />
         <source>%1 change(s) compared with the baseline plan.</source>
-        <translation type="unfinished" />
+        <translation>%1 Änderung(en) im Vergleich zum Basisplan.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="210" />
         <source>Open workspace</source>
-        <translation type="unfinished" />
+        <translation>Arbeitsbereich öffnen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="211" />
@@ -2003,42 +2003,42 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="213" />
         <source>Create a scenario to explore an alternative plan.</source>
-        <translation type="unfinished" />
+        <translation>Erstellen Sie ein Szenario, um einen alternativen Plan zu erkunden.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="239" />
         <source>Requires an open workspace adapter.</source>
-        <translation type="unfinished" />
+        <translation>Erfordert einen geöffneten Arbeitsbereich-Adapter.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="244" />
         <source>This scenario was already applied.</source>
-        <translation type="unfinished" />
+        <translation>Dieses Szenario wurde bereits angewendet.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="246" />
         <source>The selected scenario has no stored changes.</source>
-        <translation type="unfinished" />
+        <translation>Das ausgewählte Szenario hat keine gespeicherten Änderungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="255" />
         <source>No scenario selected</source>
-        <translation type="unfinished" />
+        <translation>Kein Szenario ausgewählt</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="257" />
         <source>Select a scenario to compare it with the baseline plan.</source>
-        <translation type="unfinished" />
+        <translation>Wählen Sie ein Szenario, um es mit dem Basisplan zu vergleichen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="258" />
         <source>Open a workspace to compare scenarios.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um Szenarien zu vergleichen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="283" />
         <source>%1 is not connected to a workspace adapter in this build.</source>
-        <translation type="unfinished" />
+        <translation>%1 ist in diesem Build nicht mit einem Arbeitsbereich-Adapter verbunden.</translation>
     </message>
 </context>
 <context>
@@ -2051,13 +2051,13 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="67" />
         <source>Appearance, language, workspace and behavior.</source>
-        <translation type="unfinished" />
+        <translation>Erscheinungsbild, Sprache, Arbeitsbereich und Verhalten.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="70" />
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="90" />
         <source>Appearance</source>
-        <translation type="unfinished" />
+        <translation>Erscheinungsbild</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="71" />
