@@ -26,6 +26,14 @@ public:
     QString databaseLocation() const;   // empty when never chosen
     void setDatabaseLocation(const QString &location);
 
+    // Whether the remembered workspace was opened read-only.
+    bool databaseReadOnly() const;
+    void setDatabaseReadOnly(bool readOnly);
+
+    // True once the first-launch choice was made (or a database was opened).
+    bool firstLaunchCompleted() const;
+    void setFirstLaunchCompleted(bool completed);
+
     // Keyboard shortcut overrides, stored per action id. An empty stored value
     // means the action has no shortcut.
     QString shortcut(const QString &action, const QString &fallback) const;

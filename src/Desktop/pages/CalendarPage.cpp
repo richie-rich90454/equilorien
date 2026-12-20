@@ -4,16 +4,22 @@
 #include <QAction>
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QDateEdit>
 #include <QDateTime>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
 #include <QHBoxLayout>
 #include <QItemSelectionModel>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QLocale>
 #include <QMap>
 #include <QPair>
 #include <QPushButton>
 #include <QSignalBlocker>
+#include <QSpinBox>
 #include <QStackedWidget>
 #include <QStandardItem>
 #include <QStandardItemModel>
@@ -42,6 +48,25 @@ QString timeRange(const ScheduleEntry &entry)
     }
     const QTime end = entry.start.addSecs(entry.durationMinutes * 60);
     return QStringLiteral("%1 - %2").arg(formatTime(entry.start), formatTime(end));
+}
+
+bool askDate(QWidget *parent, const QString &title, QDate *date)
+{
+    QDialog dialog(parent);
+    dialog.setWindowTitle(title);
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *edit = new QDateEdit(*date, &dialog);
+    edit->setCalendarPopup(true);
+    layout->addWidget(edit);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    layout->addWidget(buttons);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) {
+        return false;
+    }
+    *date = edit->date();
+    return true;
 }
 
 void appendRow(DataTable *table, const QStringList &values, const QString &id = QString(), bool locked = false)
@@ -150,8 +175,14 @@ CalendarPage::CalendarPage(WorkspaceFacade *facade, QWidget *parent)
                              tr("No scheduled entries in this period."), agendaPage);
     m_lockButton = new QPushButton(tr("Lock entry"), agendaPage);
     m_lockButton->setEnabled(false);
+    m_occurrenceButton = new QPushButton(tr("Occurrences..."), agendaPage);
+    m_occurrenceButton->setEnabled(false);
+    auto *agendaActions = new QHBoxLayout;
+    agendaActions->addWidget(m_lockButton);
+    agendaActions->addWidget(m_occurrenceButton);
+    agendaActions->addStretch(1);
     agendaLayout->addWidget(m_agenda);
-    agendaLayout->addWidget(m_lockButton);
+    agendaLayout->addLayout(agendaActions);
     m_views->addWidget(agendaPage);
 
     auto *workloadPage = new QWidget(m_views);
@@ -213,6 +244,7 @@ CalendarPage::CalendarPage(WorkspaceFacade *facade, QWidget *parent)
     connect(m_timeline->view()->selectionModel(), &QItemSelectionModel::selectionChanged,
             this, &CalendarPage::updateLockAction);
     connect(m_lockButton, &QPushButton::clicked, this, &CalendarPage::lockSelected);
+    connect(m_occurrenceButton, &QPushButton::clicked, this, &CalendarPage::editOccurrences);
 
     auto *copyAction = new QAction(this);
     copyAction->setShortcut(QKeySequence::Copy);
@@ -613,6 +645,8 @@ void CalendarPage::updateLockAction()
         m_lockButton->setEnabled(false);
         m_lockButton->setText(tr("Lock entry"));
         m_lockButton->setToolTip(tr("Select an entry in the agenda or timeline."));
+        m_occurrenceButton->setEnabled(false);
+        m_occurrenceButton->setToolTip(tr("Select an entry in the agenda or timeline."));
         return;
     }
     const bool locked = index.sibling(index.row(), 0).data(LockedRole).toBool();
@@ -620,6 +654,10 @@ void CalendarPage::updateLockAction()
     m_lockButton->setEnabled(m_facade->canEdit());
     m_lockButton->setToolTip(m_facade->canEdit()
         ? tr("Locked entries cannot be moved, resized or edited.")
+        : tr("Requires an open, writable workspace."));
+    m_occurrenceButton->setEnabled(m_facade->canEdit());
+    m_occurrenceButton->setToolTip(m_facade->canEdit()
+        ? tr("Exclude or move single occurrences of this entry.")
         : tr("Requires an open, writable workspace."));
 }
 
@@ -638,6 +676,137 @@ void CalendarPage::lockSelected()
     const bool locked = index.sibling(index.row(), 0).data(LockedRole).toBool();
     const QString error = m_facade->lockEntry(id, !locked);
     m_feedback->setText(error.isEmpty() ? (locked ? tr("Entry unlocked.") : tr("Entry locked.")) : error);
+    refresh();
+}
+
+void CalendarPage::editOccurrences()
+{
+    QTableView *view = currentView() == ViewKind::Timeline ? m_timeline->view() : m_agenda->view();
+    if (view == nullptr || view->selectionModel() == nullptr) {
+        m_feedback->setText(tr("Open the agenda or timeline view to edit occurrences."));
+        return;
+    }
+    const auto rows = view->selectionModel()->selectedRows();
+    if (rows.isEmpty()) {
+        return;
+    }
+    const QString id = rows.first().sibling(rows.first().row(), 0).data(IdRole).toString();
+    ScheduleEntry entry;
+    for (const ScheduleEntry &candidate : m_visible) {
+        if (candidate.id == id) {
+            entry = candidate;
+        }
+    }
+    if (entry.id.isEmpty()) {
+        return;
+    }
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Recurrence of %1").arg(entry.title));
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *hint = new QLabel(&dialog);
+    hint->setWordWrap(true);
+    layout->addWidget(hint);
+    auto *list = new QListWidget(&dialog);
+    layout->addWidget(list);
+
+    auto reload = [this, &entry, list] {
+        list->clear();
+        if (!m_facade->hasRecurrenceSeries(entry.id)) {
+            return;
+        }
+        for (const RecurrenceOccurrenceView &occurrence :
+             m_facade->recurrenceOccurrences(entry.id, entry.date.addDays(-30), entry.date.addDays(90))) {
+            QString text = occurrence.nominalDate;
+            if (occurrence.excluded) {
+                text += tr(" (excluded)");
+            } else if (occurrence.moved) {
+                text += tr(" -> %1 (moved)").arg(occurrence.actualDate);
+            }
+            auto *item = new QListWidgetItem(text, list);
+            item->setData(Qt::UserRole, occurrence.nominalDate);
+        }
+    };
+    auto selectedDate = [list]() -> QDate {
+        QListWidgetItem *item = list->currentItem();
+        return item == nullptr ? QDate()
+                               : QDate::fromString(item->data(Qt::UserRole).toString(), Qt::ISODate);
+    };
+
+    if (!m_facade->hasRecurrenceSeries(entry.id)) {
+        hint->setText(tr("This entry has no recurrence series yet."));
+        auto *form = new QFormLayout;
+        auto *frequency = new QComboBox(&dialog);
+        frequency->addItems({tr("Daily"), tr("Weekly"), tr("Monthly"), tr("Yearly")});
+        frequency->setCurrentIndex(1);
+        auto *interval = new QSpinBox(&dialog);
+        interval->setRange(1, 52);
+        form->addRow(tr("Repeats"), frequency);
+        form->addRow(tr("Every"), interval);
+        layout->addLayout(form);
+        auto *create = new QPushButton(tr("Create series"), &dialog);
+        layout->addWidget(create);
+        connect(create, &QPushButton::clicked, &dialog, [this, &entry, frequency, interval, hint, &reload] {
+            static const char *const names[] = {"daily", "weekly", "monthly", "yearly"};
+            const QString error = m_facade->createRecurrenceSeries(
+                entry.id,
+                entry.date,
+                entry.start.isValid() ? entry.start : QTime(0, 0),
+                std::max(5, entry.durationMinutes),
+                QString::fromLatin1(names[frequency->currentIndex()]),
+                interval->value());
+            hint->setText(error.isEmpty() ? tr("Series created. Reopen this dialog to edit occurrences.") : error);
+            reload();
+        });
+    } else {
+        hint->setText(tr("Select an occurrence, then exclude it, move it or restore it."));
+        auto *actions = new QHBoxLayout;
+        auto *exclude = new QPushButton(tr("Exclude"), &dialog);
+        auto *move = new QPushButton(tr("Move..."), &dialog);
+        auto *restore = new QPushButton(tr("Restore"), &dialog);
+        actions->addWidget(exclude);
+        actions->addWidget(move);
+        actions->addWidget(restore);
+        layout->addLayout(actions);
+
+        connect(exclude, &QPushButton::clicked, &dialog, [this, &entry, &selectedDate, hint, &reload] {
+            const QDate date = selectedDate();
+            if (!date.isValid()) {
+                hint->setText(tr("Select an occurrence first."));
+                return;
+            }
+            hint->setText(m_facade->excludeOccurrence(entry.id, date));
+            reload();
+        });
+        connect(move, &QPushButton::clicked, &dialog, [this, &entry, &selectedDate, hint, &reload, &dialog] {
+            const QDate date = selectedDate();
+            if (!date.isValid()) {
+                hint->setText(tr("Select an occurrence first."));
+                return;
+            }
+            QDate movedTo = date.addDays(1);
+            if (!askDate(&dialog, tr("Move occurrence"), &movedTo)) {
+                return;
+            }
+            hint->setText(m_facade->moveOccurrence(entry.id, date, movedTo));
+            reload();
+        });
+        connect(restore, &QPushButton::clicked, &dialog, [this, &entry, &selectedDate, hint, &reload] {
+            const QDate date = selectedDate();
+            if (!date.isValid()) {
+                hint->setText(tr("Select an occurrence first."));
+                return;
+            }
+            hint->setText(m_facade->restoreOccurrence(entry.id, date));
+            reload();
+        });
+        reload();
+    }
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+    dialog.exec();
     refresh();
 }
 

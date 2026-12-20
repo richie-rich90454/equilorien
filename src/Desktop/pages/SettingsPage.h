@@ -36,6 +36,9 @@ private:
     QWidget *buildShortcutsTab();
     QWidget *buildRemindersTab();
     QWidget *buildBackupsTab();
+#ifdef EQUILORIEN_HAS_BACKEND
+    QWidget *buildDiagnosticsTab();
+#endif
     QWidget *buildAboutTab();
     void syncAppearanceCombos();
     void syncQuietHours();

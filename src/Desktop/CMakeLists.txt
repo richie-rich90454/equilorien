@@ -31,6 +31,8 @@ qt_standard_project_setup()
 
 set(EQUILORIEN_DESKTOP_SOURCES
     app/AppSettings.cpp    app/AppSettings.h
+    app/FirstLaunch.cpp
+    app/FirstLaunch.h
     app/LocalizationManager.cpp
     app/LocalizationManager.h
     app/MainWindow.cpp

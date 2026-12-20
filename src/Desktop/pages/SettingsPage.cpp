@@ -4,6 +4,8 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCoreApplication>
+#include <QDialog>
+#include <QDialogButtonBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -14,6 +16,7 @@
 #include <QLineEdit>
 #include <QLocale>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QStandardItem>
@@ -26,6 +29,10 @@
 #include "app/AppSettings.h"
 #include "app/LocalizationManager.h"
 #include "app/ThemeManager.h"
+
+#ifdef EQUILORIEN_HAS_BACKEND
+#include "Core/Log.h"
+#endif
 
 namespace equilorien::desktop {
 namespace {
@@ -74,6 +81,9 @@ SettingsPage::SettingsPage(WorkspaceFacade *facade, ThemeManager *theme, AppSett
     tabs->addTab(buildShortcutsTab(), tr("Shortcuts"));
     tabs->addTab(buildRemindersTab(), tr("Reminders"));
     tabs->addTab(buildBackupsTab(), tr("Backups"));
+#ifdef EQUILORIEN_HAS_BACKEND
+    tabs->addTab(buildDiagnosticsTab(), tr("Diagnostics"));
+#endif
     tabs->addTab(buildAboutTab(), tr("About"));
     layout->addWidget(tabs, 1);
 
@@ -366,6 +376,57 @@ QWidget *SettingsPage::buildBackupsTab()
     layout->addWidget(m_backups, 1);
     return page;
 }
+
+#ifdef EQUILORIEN_HAS_BACKEND
+QWidget *SettingsPage::buildDiagnosticsTab()
+{
+    auto *page = new QWidget(this);
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(12);
+
+    layout->addWidget(note(
+        tr("The diagnostic report lists application, database, migration, solver and import events. "
+           "Responsibility titles, calendar contents, contact data, grades and attachment paths are "
+           "redacted before anything is written. Review the report before sharing it."),
+        page));
+
+    auto *review = new QPushButton(tr("Review and export diagnostics..."), page);
+    layout->addWidget(review);
+    layout->addStretch(1);
+
+    connect(review, &QPushButton::clicked, this, [this] {
+        QDialog dialog(this);
+        dialog.setWindowTitle(tr("Diagnostics"));
+        auto *dialogLayout = new QVBoxLayout(&dialog);
+        auto *preview = new QPlainTextEdit(&dialog);
+        preview->setReadOnly(true);
+        preview->setPlainText(QString::fromStdString(core::Log::instance().diagnosticReport()));
+        dialogLayout->addWidget(preview);
+        auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Close, &dialog);
+        dialogLayout->addWidget(buttons);
+        connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+        connect(buttons, &QDialogButtonBox::accepted, &dialog, [this, &dialog] {
+            const QString path = QFileDialog::getSaveFileName(
+                &dialog, tr("Export diagnostics"), QDir::homePath() + QStringLiteral("/equilorien-diagnostics.txt"),
+                tr("Text files (*.txt);;All files (*)"));
+            if (path.isEmpty()) {
+                return;
+            }
+            const auto status = core::Log::instance().exportDiagnostics(path.toStdString());
+            if (!status.ok()) {
+                QMessageBox::warning(&dialog, tr("Diagnostics"),
+                                     QString::fromStdString(status.error().describe()));
+                return;
+            }
+            QMessageBox::information(&dialog, tr("Diagnostics"), tr("The report was written to %1.").arg(path));
+            dialog.accept();
+        });
+        dialog.exec();
+    });
+    return page;
+}
+#endif
 
 QWidget *SettingsPage::buildAboutTab()
 {

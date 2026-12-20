@@ -142,6 +142,21 @@ QString NullWorkspaceFacade::openWorkspace(const QString &)
     return QObject::tr("Opening a workspace requires the application backend.");
 }
 
+QString NullWorkspaceFacade::openWorkspaceReadOnly(const QString &)
+{
+    return QObject::tr("Opening a workspace requires the application backend.");
+}
+
+QString NullWorkspaceFacade::importExternalData(const QString &)
+{
+    return QObject::tr("Importing requires the application backend.");
+}
+
+QString NullWorkspaceFacade::seedDemonstration()
+{
+    return QObject::tr("The demonstration workspace requires the application backend.");
+}
+
 QList<WorkspaceFacade::BackupEntry> NullWorkspaceFacade::backups() const
 {
     return {};
@@ -235,6 +250,50 @@ QString NullWorkspaceFacade::createEvent(const QString &, const QDate &, const Q
 QString NullWorkspaceFacade::recordActualSession(const QString &, int, double)
 {
     return QObject::tr("No workspace is open.");
+}
+
+PlanRevisionView NullWorkspaceFacade::previewPlanRevision(const QString &, int)
+{
+    PlanRevisionView view;
+    view.reason = QObject::tr("A revised plan requires an open workspace.");
+    return view;
+}
+
+QString NullWorkspaceFacade::applyPlanRevision()
+{
+    return QObject::tr("A revised plan requires an open workspace.");
+}
+
+bool NullWorkspaceFacade::hasRecurrenceSeries(const QString &) const
+{
+    return false;
+}
+
+QString NullWorkspaceFacade::createRecurrenceSeries(
+    const QString &, const QDate &, const QTime &, int, const QString &, int)
+{
+    return QObject::tr("Recurrence requires an open workspace.");
+}
+
+QList<RecurrenceOccurrenceView> NullWorkspaceFacade::recurrenceOccurrences(const QString &, const QDate &,
+                                                                           const QDate &) const
+{
+    return {};
+}
+
+QString NullWorkspaceFacade::excludeOccurrence(const QString &, const QDate &)
+{
+    return QObject::tr("Recurrence requires an open workspace.");
+}
+
+QString NullWorkspaceFacade::moveOccurrence(const QString &, const QDate &, const QDate &)
+{
+    return QObject::tr("Recurrence requires an open workspace.");
+}
+
+QString NullWorkspaceFacade::restoreOccurrence(const QString &, const QDate &)
+{
+    return QObject::tr("Recurrence requires an open workspace.");
 }
 
 QList<ReminderView> NullWorkspaceFacade::reminders(const QDate &, const QDate &) const

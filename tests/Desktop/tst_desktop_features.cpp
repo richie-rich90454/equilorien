@@ -6,12 +6,14 @@
 #include <QSet>
 #include <QTemporaryDir>
 #include <QTime>
+#include <QTimeZone>
 #include <QtTest>
 
 #include "Application/Workspace.h"
 #include "Persistence/Connection.h"
 #include "Persistence/Repositories.h"
 #include "app/AppSettings.h"
+#include "app/FirstLaunch.h"
 #include "core/ApplicationWorkspaceFacade.h"
 #include "core/ReminderEngine.h"
 #include "pages/CalendarPage.h"
@@ -54,6 +56,11 @@ private slots:
     void gradeSimulatorUsesRecordedPolicy();
     void preparationAllocationIsProduced();
     void calendarViewSwitchingAndLocking();
+    void firstLaunchChoicesAreExplicit();
+    void externalImportAddsCalendarEvents();
+    void undoRedoRoundTrip();
+    void revisedPlanPreviewAndApply();
+    void recurrenceExceptionEditing();
     void shortcutsAreConfigurable();
 };
 
@@ -450,6 +457,268 @@ void DesktopFeaturesTest::calendarViewSwitchingAndLocking()
     QVERIFY2(facade.lockEntry(eventId, false).isEmpty(), "unlock event");
     QVERIFY2(facade.moveEntry(eventId, QDate::currentDate(), QTime(12, 0)).isEmpty(), "move event");
     QVERIFY2(facade.editEntryDuration(eventId, 45).isEmpty(), "resize event");
+}
+
+void DesktopFeaturesTest::firstLaunchChoicesAreExplicit()
+{
+    FirstLaunchSelection create;
+    create.action = FirstLaunchAction::CreateDatabase;
+    create.databasePath = QStringLiteral("C:/tmp/new.db");
+    FirstLaunchPlan plan = planFirstLaunch(create, false);
+    QCOMPARE(plan.operation, FirstLaunchOperation::OpenOrCreate);
+    QVERIFY(plan.rememberDatabaseLocation);
+    QVERIFY(plan.error.isEmpty());
+
+    // Creating over an existing database is refused instead of overwriting it.
+    plan = planFirstLaunch(create, true);
+    QCOMPARE(plan.operation, FirstLaunchOperation::None);
+    QVERIFY(!plan.error.isEmpty());
+
+    FirstLaunchSelection open;
+    open.action = FirstLaunchAction::OpenDatabase;
+    open.databasePath = create.databasePath;
+    QCOMPARE(planFirstLaunch(open, true).operation, FirstLaunchOperation::Open);
+    QVERIFY(!planFirstLaunch(open, false).error.isEmpty());
+
+    FirstLaunchSelection readOnly;
+    readOnly.action = FirstLaunchAction::OpenReadOnly;
+    readOnly.databasePath = create.databasePath;
+    QCOMPARE(planFirstLaunch(readOnly, true).operation, FirstLaunchOperation::OpenReadOnly);
+    QVERIFY(!planFirstLaunch(readOnly, false).error.isEmpty());
+
+    FirstLaunchSelection import;
+    import.action = FirstLaunchAction::ImportExternalData;
+    import.databasePath = create.databasePath;
+    QVERIFY(!planFirstLaunch(import, true).error.isEmpty());
+    import.importPath = QStringLiteral("C:/tmp/data.ics");
+    QCOMPARE(planFirstLaunch(import, true).operation, FirstLaunchOperation::Import);
+
+    FirstLaunchSelection demonstration;
+    demonstration.action = FirstLaunchAction::ExploreDemonstration;
+    demonstration.databasePath = create.databasePath;
+    QCOMPARE(planFirstLaunch(demonstration, false).operation, FirstLaunchOperation::Demonstration);
+
+    // A missing database path is reported, never replaced by a default.
+    FirstLaunchSelection empty;
+    empty.action = FirstLaunchAction::ExploreDemonstration;
+    QVERIFY(!planFirstLaunch(empty, false).error.isEmpty());
+
+    AppSettings settings;
+    settings.setFirstLaunchCompleted(true);
+    QVERIFY(settings.firstLaunchCompleted());
+    settings.setFirstLaunchCompleted(false);
+    QVERIFY(!settings.firstLaunchCompleted());
+    settings.setDatabaseReadOnly(true);
+    QVERIFY(settings.databaseReadOnly());
+    settings.setDatabaseReadOnly(false);
+    QVERIFY(!settings.databaseReadOnly());
+}
+
+void DesktopFeaturesTest::externalImportAddsCalendarEvents()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString databasePath = directory.filePath(QStringLiteral("import.db"));
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(databasePath).isEmpty());
+
+    const QString icsPath = directory.filePath(QStringLiteral("calendar.ics"));
+    QFile ics(icsPath);
+    QVERIFY(ics.open(QIODevice::WriteOnly | QIODevice::Text));
+    ics.write("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:demo-1\r\n"
+              "DTSTAMP:20260101T000000Z\r\nDTSTART:20260105T100000Z\r\nDTEND:20260105T110000Z\r\n"
+              "SUMMARY:Imported lecture\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
+    ics.close();
+
+    const QString error = facade.importExternalData(icsPath);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    const QList<ScheduleEntry> entries = facade.schedule(QDate(2026, 1, 5), QDate(2026, 1, 5));
+    QCOMPARE(entries.size(), 1);
+    QCOMPARE(entries.front().title, QStringLiteral("Imported lecture"));
+    // The entry is displayed in local time; the stored instant is 10:00 UTC.
+    const QDateTime shown(entries.front().date, entries.front().start);
+    QCOMPARE(shown.toUTC(), QDateTime(QDate(2026, 1, 5), QTime(10, 0), QTimeZone::UTC));
+    QCOMPARE(entries.front().durationMinutes, 60);
+
+    // An unsupported file type is refused explicitly instead of being guessed.
+    const QString textPath = directory.filePath(QStringLiteral("notes.txt"));
+    QFile text(textPath);
+    QVERIFY(text.open(QIODevice::WriteOnly | QIODevice::Text));
+    text.write("not calendar data");
+    text.close();
+    QVERIFY(!facade.importExternalData(textPath).isEmpty());
+}
+
+void DesktopFeaturesTest::undoRedoRoundTrip()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("undo.db"))).isEmpty());
+
+    const QDate today = QDate::currentDate();
+    QVERIFY2(facade.createEvent(QStringLiteral("Tutoring"), today, QTime(9, 0), 60).isEmpty(), "create");
+    // Creating is not undoable through the facade; it clears rather than
+    // pretending an inverse exists.
+    QVERIFY(!facade.canUndo());
+
+    QString eventId;
+    for (const ScheduleEntry &entry : facade.schedule(today, today)) {
+        if (entry.title == QStringLiteral("Tutoring")) {
+            eventId = entry.id;
+        }
+    }
+    QVERIFY(!eventId.isEmpty());
+
+    auto startOf = [&facade, today, eventId]() {
+        for (const ScheduleEntry &entry : facade.schedule(today, today)) {
+            if (entry.id == eventId) {
+                return entry.start;
+            }
+        }
+        return QTime();
+    };
+    auto durationOf = [&facade, today, eventId]() {
+        for (const ScheduleEntry &entry : facade.schedule(today, today)) {
+            if (entry.id == eventId) {
+                return entry.durationMinutes;
+            }
+        }
+        return 0;
+    };
+
+    QVERIFY2(facade.moveEntry(eventId, today, QTime(14, 0)).isEmpty(), "move");
+    QCOMPARE(startOf(), QTime(14, 0));
+    QVERIFY(facade.canUndo());
+    QCOMPARE(facade.undoLabel(), QStringLiteral("move event"));
+    QVERIFY2(facade.undo().isEmpty(), "undo move");
+    QCOMPARE(startOf(), QTime(9, 0));
+    QVERIFY(facade.canRedo());
+    QVERIFY2(facade.redo().isEmpty(), "redo move");
+    QCOMPARE(startOf(), QTime(14, 0));
+
+    QVERIFY2(facade.editEntryDuration(eventId, 30).isEmpty(), "edit");
+    QCOMPARE(durationOf(), 30);
+    QVERIFY2(facade.undo().isEmpty(), "undo edit");
+    QCOMPARE(durationOf(), 60);
+    QVERIFY2(facade.redo().isEmpty(), "redo edit");
+    QCOMPARE(durationOf(), 30);
+
+    // A change made outside the command path invalidates the history.
+    QVERIFY2(facade.createEvent(QStringLiteral("Study group"), today, QTime(18, 0), 45).isEmpty(), "create 2");
+    QVERIFY(!facade.canUndo());
+    QVERIFY(!facade.canRedo());
+}
+
+void DesktopFeaturesTest::revisedPlanPreviewAndApply()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("revise.db"));
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(path).isEmpty());
+
+    QVERIFY2(facade.createResponsibility(
+                 QStringLiteral("Physics revision"), QStringLiteral("study"), QStringLiteral("Not started"),
+                 QDate(), QString(), 0, 0, 120)
+                 .isEmpty(),
+             "create responsibility");
+    QString responsibilityId;
+    for (const ResponsibilitySummary &summary : facade.responsibilities()) {
+        if (summary.title == QStringLiteral("Physics revision")) {
+            responsibilityId = summary.id;
+        }
+    }
+    QVERIFY(!responsibilityId.isEmpty());
+
+    const QDate day = QDate::currentDate().addDays(1);
+    QString plannedId;
+    {
+        auto workspace = equilorien::application::Workspace::open(path.toStdString());
+        QVERIFY(workspace.hasValue());
+        equilorien::persistence::PlannedSessionRecord planned;
+        planned.responsibilityId = responsibilityId.toStdString();
+        planned.startsAt = instantAt(day, QTime(9, 0));
+        planned.endsAt = instantAt(day, QTime(10, 0));
+        planned.plannedMinutes = 60;
+        const auto added = workspace.value()->addPlannedSession(planned);
+        QVERIFY(added.hasValue());
+        plannedId = QString::fromStdString(added.value().id);
+    }
+
+    const PlanRevisionView preview = facade.previewPlanRevision(plannedId, 30);
+    QVERIFY2(preview.available, qPrintable(preview.reason));
+    QVERIFY2(preview.proposed, qPrintable(preview.reason));
+    QVERIFY(!preview.summary.isEmpty());
+    QVERIFY(!preview.disruption.isEmpty());
+
+    QVERIFY2(facade.applyPlanRevision().isEmpty(), "apply");
+    int plannedMinutes = 0;
+    for (const SessionEntry &entry :
+         facade.sessions(QDate::currentDate(), QDate::currentDate().addDays(7))) {
+        if (!entry.actual && entry.outcome != QStringLiteral("superseded")) {
+            plannedMinutes += entry.minutes;
+        }
+    }
+    QVERIFY(plannedMinutes >= 90);
+
+    // The preview is consumed: a second apply has nothing to commit.
+    QVERIFY(!facade.applyPlanRevision().isEmpty());
+}
+
+void DesktopFeaturesTest::recurrenceExceptionEditing()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("recurrence.db"))).isEmpty());
+
+    const QDate day = QDate::currentDate();
+    QVERIFY2(facade.createEvent(QStringLiteral("Tutoring"), day, QTime(16, 0), 60).isEmpty(), "event");
+    QString eventId;
+    for (const ScheduleEntry &entry : facade.schedule(day, day)) {
+        if (entry.title == QStringLiteral("Tutoring")) {
+            eventId = entry.id;
+        }
+    }
+    QVERIFY(!eventId.isEmpty());
+    QVERIFY(!facade.hasRecurrenceSeries(eventId));
+    QVERIFY2(facade.createRecurrenceSeries(eventId, day, QTime(16, 0), 60, QStringLiteral("weekly"), 1)
+                 .isEmpty(),
+             "series");
+    QVERIFY(facade.hasRecurrenceSeries(eventId));
+
+    const QDate to = day.addDays(35);
+    QList<RecurrenceOccurrenceView> occurrences = facade.recurrenceOccurrences(eventId, day, to);
+    QVERIFY(occurrences.size() >= 5);
+    QCOMPARE(QDate::fromString(occurrences.front().nominalDate, Qt::ISODate), day);
+
+    auto occurrenceOn = [&occurrences](const QDate &date) {
+        for (const RecurrenceOccurrenceView &occurrence : occurrences) {
+            if (QDate::fromString(occurrence.nominalDate, Qt::ISODate) == date) {
+                return occurrence;
+            }
+        }
+        return RecurrenceOccurrenceView{};
+    };
+
+    const QDate second = day.addDays(7);
+    QVERIFY2(facade.excludeOccurrence(eventId, second).isEmpty(), "exclude");
+    occurrences = facade.recurrenceOccurrences(eventId, day, to);
+    QVERIFY(occurrenceOn(second).excluded);
+
+    const QDate movedTo = second.addDays(1);
+    QVERIFY2(facade.moveOccurrence(eventId, second, movedTo).isEmpty(), "move");
+    occurrences = facade.recurrenceOccurrences(eventId, day, to);
+    const RecurrenceOccurrenceView moved = occurrenceOn(second);
+    QVERIFY(moved.moved);
+    QCOMPARE(moved.actualDate, movedTo.toString(Qt::ISODate));
+
+    QVERIFY2(facade.restoreOccurrence(eventId, second).isEmpty(), "restore");
+    occurrences = facade.recurrenceOccurrences(eventId, day, to);
+    const RecurrenceOccurrenceView restored = occurrenceOn(second);
+    QVERIFY(!restored.moved);
+    QVERIFY(!restored.excluded);
 }
 
 void DesktopFeaturesTest::shortcutsAreConfigurable()

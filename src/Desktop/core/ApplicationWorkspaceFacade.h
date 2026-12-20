@@ -2,7 +2,13 @@
 
 #include "core/WorkspaceFacade.h"
 
+#include "Application/PlanRevision.h"
+#include "Core/Result.h"
+#include <cstdint>
+#include <functional>
 #include <memory>
+#include <optional>
+#include <string>
 
 namespace equilorien::application {
 class Workspace;
@@ -59,6 +65,9 @@ public:
     QString modifyCalibration(const QString &id, double multiplier) override;
     QString resetCalibration(const QString &id) override;
     QString openWorkspace(const QString &path) override;
+    QString openWorkspaceReadOnly(const QString &path) override;
+    QString importExternalData(const QString &path) override;
+    QString seedDemonstration() override;
     QList<WorkspaceFacade::BackupEntry> backups() const override;
     QString createBackup() override;
     QString restoreBackupTo(const QString &backupPath, const QString &targetPath) override;
@@ -79,6 +88,18 @@ public:
     QString lockEntry(const QString &entryId, bool locked) override;
     QString createEvent(const QString &title, const QDate &date, const QTime &start, int minutes) override;
     QString recordActualSession(const QString &sessionId, int minutes, double progressFraction) override;
+
+    PlanRevisionView previewPlanRevision(const QString &entryId, int extraMinutes) override;
+    QString applyPlanRevision() override;
+
+    bool hasRecurrenceSeries(const QString &eventId) const override;
+    QString createRecurrenceSeries(const QString &eventId, const QDate &date, const QTime &time,
+                                   int minutes, const QString &frequency, int interval) override;
+    QList<RecurrenceOccurrenceView> recurrenceOccurrences(
+        const QString &eventId, const QDate &from, const QDate &to) const override;
+    QString excludeOccurrence(const QString &eventId, const QDate &nominal) override;
+    QString moveOccurrence(const QString &eventId, const QDate &nominal, const QDate &movedTo) override;
+    QString restoreOccurrence(const QString &eventId, const QDate &nominal) override;
 
     QList<ReminderView> reminders(const QDate &from, const QDate &to) const override;
     QString createReminder(const QString &responsibilityId, const QDateTime &when) override;
@@ -110,9 +131,18 @@ public:
     QString redo() override;
 
 private:
+    // Clears the undo history when the workspace changed outside the command
+    // path (an import, a background session end, an applied scenario), so the
+    // stack never claims it can undo past an action it does not know.
+    void synchronizeHistory() const;
+    QString runCommand(std::string label, std::function<core::Status()> execute,
+                       std::function<core::Status()> undo);
+
     std::unique_ptr<application::Workspace> m_workspace;
     QString m_activeSessionId;
     QDateTime m_activeSessionStartedAt;
+    mutable std::uint64_t m_historyRevision{0};
+    std::optional<application::PlanRevisionPreview> m_pendingRevision;
 };
 
 } // namespace equilorien::desktop

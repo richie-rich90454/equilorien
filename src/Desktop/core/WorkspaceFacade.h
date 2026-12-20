@@ -127,6 +127,27 @@ struct SessionEntry {
     QString outcome;
 };
 
+// One occurrence of a stored recurrence series. `excluded` occurrences are
+// listed so they can be restored.
+struct RecurrenceOccurrenceView {
+    QString nominalDate; // ISO date the rule generated
+    QString actualDate;  // ISO date after a modification
+    bool moved = false;
+    bool excluded = false;
+};
+
+// A revised plan shown to the user before anything is written. It is computed
+// by the scheduling repair API; applying it is a separate, confirmed step.
+struct PlanRevisionView {
+    bool available = false;
+    bool proposed = false;
+    QString reason;
+    QString summary;
+    QString disruption;
+    int movedSessions = 0;
+    int addedSessions = 0;
+};
+
 struct ReminderView {
     QString id;
     QString responsibilityId;
@@ -247,6 +268,14 @@ public:
 
     // Opens or creates a workspace database at `path`. Empty on success.
     virtual QString openWorkspace(const QString &path) = 0;
+    // Opens an existing database without write access. Empty on success.
+    virtual QString openWorkspaceReadOnly(const QString &path) = 0;
+    // Imports ICS calendar or CSV table data through the interoperability
+    // layer. Empty on success.
+    virtual QString importExternalData(const QString &path) = 0;
+    // Fills a freshly opened workspace with demonstration data generated from
+    // the real domain APIs. Empty on success.
+    virtual QString seedDemonstration() = 0;
 
     // --- backups ------------------------------------------------------------
     struct BackupEntry {
@@ -287,6 +316,27 @@ public:
     virtual QString createEvent(const QString &title, const QDate &date, const QTime &start, int minutes) = 0;
     // Corrects the recorded duration of a finished session.
     virtual QString recordActualSession(const QString &sessionId, int minutes, double progressFraction) = 0;
+
+    // --- revised plan -------------------------------------------------------
+    // Previews a repair after `entryId` overran by `extraMinutes`. Reads only;
+    // the preview is kept by the implementation until applyPlanRevision() or
+    // another request replaces it.
+    virtual PlanRevisionView previewPlanRevision(const QString &entryId, int extraMinutes) = 0;
+    // Commits the last preview after the user confirmed it. Refuses a preview
+    // computed from an outdated workspace state.
+    virtual QString applyPlanRevision() = 0;
+
+    // --- recurrence series --------------------------------------------------
+    // A series is stored beside one calendar event. Its exceptions and moved
+    // occurrences are part of the rule, not duplicated rows.
+    virtual bool hasRecurrenceSeries(const QString &eventId) const = 0;
+    virtual QString createRecurrenceSeries(const QString &eventId, const QDate &date, const QTime &time,
+                                           int minutes, const QString &frequency, int interval) = 0;
+    virtual QList<RecurrenceOccurrenceView> recurrenceOccurrences(
+        const QString &eventId, const QDate &from, const QDate &to) const = 0;
+    virtual QString excludeOccurrence(const QString &eventId, const QDate &nominal) = 0;
+    virtual QString moveOccurrence(const QString &eventId, const QDate &nominal, const QDate &movedTo) = 0;
+    virtual QString restoreOccurrence(const QString &eventId, const QDate &nominal) = 0;
 
     // --- reminders ----------------------------------------------------------
     // Reminders are stored in the workspace and delivered only while the

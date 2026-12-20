@@ -34,6 +34,7 @@ private:
     void moveSelected();
     void lockSelected();
     void editRecorded();
+    void revisePlan();
 
     WorkspaceFacade *m_facade = nullptr;
     QListWidget *m_planned = nullptr;
@@ -49,6 +50,7 @@ private:
     QPushButton *m_move = nullptr;
     QPushButton *m_lock = nullptr;
     QPushButton *m_recorded = nullptr;
+    QPushButton *m_revise = nullptr;
 };
 
 } // namespace equilorien::desktop

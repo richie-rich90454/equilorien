@@ -9,18 +9,22 @@
 #include <string>
 
 #include "app/AppSettings.h"
+#include "app/FirstLaunch.h"
 #include "app/MainWindow.h"
 #include "core/NullWorkspaceFacade.h"
 
 #ifdef EQUILORIEN_HAS_BACKEND
+#include "Core/Log.h"
 #include "core/ApplicationWorkspaceFacade.h"
 
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QStandardPaths>
 #endif
 
 #ifdef EQUILORIEN_HAS_PLATFORM
+#include "Platform/LogSink.h"
 #include "Platform/PortableMode.h"
 #endif
 
@@ -106,17 +110,78 @@ int main(int argc, char *argv[])
     if (databasePath.isEmpty()) {
         databasePath = settings.databaseLocation();
     }
-    if (databasePath.isEmpty()) {
-        const QString suggestion =
-            QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/Equilorien.db");
+
+#ifdef EQUILORIEN_HAS_PLATFORM
+    if (const std::string logPath = equilorien::platform::defaultLogFilePath(); !logPath.empty()) {
+        equilorien::core::Log::instance().addSink(
+            std::make_unique<equilorien::platform::RotatingFileSink>(logPath));
+    }
+#endif
+    equilorien::core::Log::instance().log(
+        equilorien::core::LogLevel::Info, equilorien::core::LogCategory::Application, "application started");
+
+    const QString suggestion =
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + QStringLiteral("/Equilorien.db");
+
+    if (databasePath.isEmpty() && !settings.firstLaunchCompleted()) {
+        equilorien::desktop::FirstLaunchDialog dialog(suggestion);
+        if (dialog.exec() == QDialog::Accepted) {
+            const auto selection = dialog.selection();
+            const auto plan =
+                equilorien::desktop::planFirstLaunch(selection, QFileInfo::exists(selection.databasePath));
+            if (!plan.error.isEmpty()) {
+                QMessageBox::warning(nullptr, QObject::tr("Workspace"), plan.error);
+            } else {
+                QString error;
+                switch (plan.operation) {
+                case equilorien::desktop::FirstLaunchOperation::OpenReadOnly:
+                    error = backend->openWorkspaceReadOnly(plan.databasePath);
+                    break;
+                case equilorien::desktop::FirstLaunchOperation::Import:
+                    error = backend->openWorkspace(plan.databasePath);
+                    if (error.isEmpty()) {
+                        error = backend->importExternalData(plan.importPath);
+                    }
+                    break;
+                case equilorien::desktop::FirstLaunchOperation::Demonstration:
+                    error = backend->openOrCreate(plan.databasePath);
+                    if (error.isEmpty()) {
+                        error = backend->seedDemonstration();
+                    }
+                    break;
+                case equilorien::desktop::FirstLaunchOperation::Open:
+                case equilorien::desktop::FirstLaunchOperation::OpenOrCreate:
+                case equilorien::desktop::FirstLaunchOperation::None:
+                default:
+                    error = backend->openOrCreate(plan.databasePath);
+                    break;
+                }
+                if (error.isEmpty()) {
+                    databasePath = plan.databasePath;
+                    settings.setDatabaseLocation(databasePath);
+                    settings.setDatabaseReadOnly(
+                        plan.operation == equilorien::desktop::FirstLaunchOperation::OpenReadOnly);
+                    settings.setFirstLaunchCompleted(true);
+                } else {
+                    QMessageBox::warning(nullptr, QObject::tr("Workspace"), error);
+                }
+            }
+        }
+    } else if (databasePath.isEmpty() && settings.firstLaunchCompleted()) {
         databasePath = QFileDialog::getSaveFileName(
             nullptr,
             QObject::tr("Open or create an Equilorien workspace"),
             suggestion,
             QObject::tr("Equilorien databases (*.db);;All files (*)"));
+        if (!databasePath.isEmpty()) {
+            settings.setDatabaseLocation(databasePath);
+        }
     }
-    if (!databasePath.isEmpty()) {
-        const QString error = backend->openOrCreate(databasePath);
+
+    if (!databasePath.isEmpty() && !backend->hasWorkspace()) {
+        const QString error = settings.databaseReadOnly()
+            ? backend->openWorkspaceReadOnly(databasePath)
+            : backend->openOrCreate(databasePath);
         if (error.isEmpty()) {
             settings.setDatabaseLocation(databasePath);
         } else {

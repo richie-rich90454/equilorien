@@ -2,12 +2,20 @@
 
 #include "Academics/Grading.h"
 #include "Application/AcademicPlanner.h"
+#include "Application/DemoWorkspace.h"
+#include "Application/RecurrenceSeries.h"
 #include "Application/Workspace.h"
 #include "Coordination/Ingestion.h"
+#include "Core/Log.h"
 #include "Core/Time.h"
 #include "Insights/CalibrationProposal.h"
 #include "Persistence/Database.h"
 #include "Responsibilities/Responsibility.h"
+
+#ifdef EQUILORIEN_HAS_INTEROP
+#include "Interoperability/Csv.h"
+#include "Interoperability/Ics.h"
+#endif
 
 #include <QByteArray>
 #include <QCoreApplication>
@@ -105,6 +113,34 @@ QString errorText(const core::Error &error)
     return QString::fromStdString(error.describe());
 }
 
+core::Status statusFromText(const QString &text)
+{
+    if (text.isEmpty()) {
+        return {};
+    }
+    return core::Status{core::makeError(core::ErrorCode::Database, text.toStdString(), "workspace")};
+}
+
+// Loads the series beside one event, applies `edit` to it and stores it again.
+template <typename Edit>
+QString editOccurrence(application::Workspace &workspace, const QString &eventId, Edit &&edit)
+{
+    auto loaded = application::loadRecurrenceSeries(workspace, eventId.toStdString());
+    if (!loaded) {
+        return QString::fromStdString(loaded.error().describe());
+    }
+    if (!loaded.value()) {
+        return QObject::tr("This entry has no recurrence series.");
+    }
+    application::RecurrenceSeries series = *loaded.value();
+    const auto edited = edit(series);
+    if (!edited) {
+        return QString::fromStdString(edited.error().describe());
+    }
+    const auto stored = application::saveRecurrenceSeries(workspace, series);
+    return stored ? QString() : QString::fromStdString(stored.error().describe());
+}
+
 int minutesBetween(const core::Instant &from, const core::Instant &to)
 {
     const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(to - from).count();
@@ -180,6 +216,35 @@ std::optional<application::Workspace::ReminderRecord> findReminder(
         }
     }
     return std::nullopt;
+}
+
+// Optimistic concurrency: a stored record carries a revision that advances on
+// every write. Re-applying an old snapshot must therefore take the current
+// revision, not the one the snapshot was taken with.
+core::Status applyEvent(application::Workspace &workspace, const persistence::CalendarEventRecord &target)
+{
+    const auto current = findEvent(workspace, QString::fromStdString(target.id));
+    if (!current) {
+        return core::makeError(core::ErrorCode::NotFound, "the event no longer exists", target.id);
+    }
+    persistence::CalendarEventRecord record = target;
+    record.revision = current->revision;
+    return workspace.updateEvent(record);
+}
+
+core::Status applyPlannedSession(
+    application::Workspace &workspace, const persistence::PlannedSessionRecord &target)
+{
+    const auto current = workspace.plannedSession(target.id);
+    if (!current) {
+        return current.error();
+    }
+    if (!current.value()) {
+        return core::makeError(core::ErrorCode::NotFound, "the planned session no longer exists", target.id);
+    }
+    persistence::PlannedSessionRecord record = target;
+    record.revision = current.value()->revision;
+    return workspace.updatePlannedSession(record);
 }
 
 struct GradebookSnapshot {
@@ -418,6 +483,140 @@ QString transitionCalibration(
     return {};
 }
 
+#ifdef EQUILORIEN_HAS_INTEROP
+QString importIcsText(application::Workspace& workspace, const std::string& content, const std::string& sourceName)
+{
+    const QtTimeZoneConverter converter;
+    interoperability::IcsImportOptions options;
+    options.timeZoneConverter = &converter;
+    options.floatingTimeZone = "UTC";
+    options.sourceName = sourceName;
+    const auto imported = interoperability::importIcs(content, options);
+    if (!imported) {
+        return errorText(imported.error());
+    }
+    int added = 0;
+    for (const auto& event : imported.value().events) {
+        if (!event.start.instant) {
+            continue;
+        }
+        persistence::CalendarEventRecord record;
+        record.title = event.summary;
+        record.description = event.description;
+        record.location = event.location;
+        record.startsAt = *event.start.instant;
+        record.endsAt = record.startsAt + std::chrono::minutes(60);
+        if (event.end && event.end->instant) {
+            record.endsAt = *event.end->instant;
+        } else if (event.duration) {
+            record.endsAt = record.startsAt + std::chrono::seconds(event.duration->seconds());
+        }
+        record.allDay = event.isAllDay();
+        record.externalUid = event.uid;
+        record.externalSource = sourceName;
+        const auto stored = workspace.addEvent(record);
+        if (!stored) {
+            return errorText(stored.error());
+        }
+        ++added;
+    }
+    if (added == 0) {
+        return QObject::tr("No dated events were found in that file.");
+    }
+    return {};
+}
+
+QString importCsvText(application::Workspace& workspace, const std::string& content, const std::string& sourceName)
+{
+    const QtTimeZoneConverter converter;
+    const auto table = interoperability::parseCsv(content);
+    if (!table) {
+        return errorText(table.error());
+    }
+    interoperability::CsvImportOptions options;
+    options.defaultTimeZone = "UTC";
+    options.timeZoneConverter = &converter;
+    bool hasTitle = false;
+    bool hasStartDate = false;
+    for (std::size_t index = 0; index < table.value().header.size(); ++index) {
+        const QString name = QString::fromStdString(table.value().header[index]).trimmed().toLower();
+        interoperability::CsvField field = interoperability::CsvField::Ignore;
+        if (name == QLatin1String("title") || name == QLatin1String("summary") || name == QLatin1String("name")) {
+            field = interoperability::CsvField::Title;
+        } else if (name == QLatin1String("date") || name == QLatin1String("start date")
+                   || name == QLatin1String("startdate")) {
+            field = interoperability::CsvField::StartDate;
+        } else if (name == QLatin1String("start") || name == QLatin1String("start time")
+                   || name == QLatin1String("starttime")) {
+            field = interoperability::CsvField::StartTime;
+        } else if (name == QLatin1String("end date") || name == QLatin1String("enddate")) {
+            field = interoperability::CsvField::EndDate;
+        } else if (name == QLatin1String("end") || name == QLatin1String("end time")
+                   || name == QLatin1String("endtime")) {
+            field = interoperability::CsvField::EndTime;
+        } else if (name == QLatin1String("location")) {
+            field = interoperability::CsvField::Location;
+        } else if (name == QLatin1String("notes") || name == QLatin1String("description")) {
+            field = interoperability::CsvField::Notes;
+        } else if (name == QLatin1String("uid")) {
+            field = interoperability::CsvField::Uid;
+        }
+        if (field != interoperability::CsvField::Ignore) {
+            options.mapping.push_back({field, static_cast<int>(index), {}});
+            hasTitle = hasTitle || field == interoperability::CsvField::Title;
+            hasStartDate = hasStartDate || field == interoperability::CsvField::StartDate;
+        }
+    }
+    if (!hasTitle || !hasStartDate) {
+        return QObject::tr("The CSV needs a title and a start date column.");
+    }
+    const auto preview = interoperability::previewCsv(table.value(), options, table.value().rows.size());
+    if (!preview) {
+        return errorText(preview.error());
+    }
+    int added = 0;
+    for (const auto& row : preview.value().rows) {
+        if (!row.event.startDate) {
+            continue;
+        }
+        const QDate date(
+            row.event.startDate->year, row.event.startDate->month, row.event.startDate->day);
+        const QTime time = row.event.startTime
+            ? QTime(row.event.startTime->hour, row.event.startTime->minute, row.event.startTime->second)
+            : QTime(0, 0);
+        persistence::CalendarEventRecord record;
+        record.title = row.event.title;
+        record.location = row.event.location;
+        record.description = row.event.notes;
+        record.startsAt = instantAt(date, time);
+        record.endsAt = record.startsAt + std::chrono::minutes(60);
+        if (row.event.endDate) {
+            const QDate endDate(
+                row.event.endDate->year, row.event.endDate->month, row.event.endDate->day);
+            const QTime endTime = row.event.endTime
+                ? QTime(row.event.endTime->hour, row.event.endTime->minute, row.event.endTime->second)
+                : time;
+            const core::Instant endsAt = instantAt(endDate, endTime);
+            if (endsAt > record.startsAt) {
+                record.endsAt = endsAt;
+            }
+        }
+        record.allDay = row.event.allDay;
+        record.externalUid = row.event.uid;
+        record.externalSource = sourceName;
+        const auto stored = workspace.addEvent(record);
+        if (!stored) {
+            return errorText(stored.error());
+        }
+        ++added;
+    }
+    if (added == 0) {
+        return QObject::tr("No rows with a start date were imported.");
+    }
+    return {};
+}
+#endif
+
 } // namespace
 
 ApplicationWorkspaceFacade::ApplicationWorkspaceFacade() = default;
@@ -428,20 +627,81 @@ QString ApplicationWorkspaceFacade::openOrCreate(const QString &path)
     if (path.trimmed().isEmpty()) {
         return QObject::tr("No database path was given.");
     }
-    auto opened = QFileInfo::exists(path)
-        ? application::Workspace::open(path.toStdString())
+    const bool exists = QFileInfo::exists(path);
+    bool migrates = false;
+    if (exists) {
+        if (const auto inspected = persistence::inspectDatabase(path.toStdString()); inspected) {
+            migrates = inspected.value().kind == persistence::DatabaseKind::OlderEquilorien;
+        }
+    }
+    auto opened = exists
+        ? application::Workspace::open(path.toStdString(), false, true)
         : application::Workspace::createNew(path.toStdString());
     if (!opened) {
+        if (migrates) {
+            core::Log::instance().log(core::LogLevel::Error, core::LogCategory::Migration,
+                                      "database migration failed",
+                                      {{"errorCode", std::to_string(static_cast<int>(opened.error().code))}});
+        }
+        core::Log::instance().log(
+            core::LogLevel::Error,
+            core::LogCategory::Database,
+            "workspace could not be opened",
+            {{"path", path.toStdString()},
+             {"errorCode", std::to_string(static_cast<int>(opened.error().code))}});
         return errorText(opened.error());
     }
     m_workspace = opened.take();
     m_activeSessionId.clear();
     m_activeSessionStartedAt = QDateTime();
+    m_historyRevision = m_workspace->revision().value();
+
+    const auto& info = m_workspace->info();
+    core::Log::instance().log(
+        core::LogLevel::Info,
+        core::LogCategory::Database,
+        exists ? "workspace opened" : "workspace created",
+        {{"path", path.toStdString()},
+         {"databaseKind", persistence::toString(info.databaseStatus.kind)},
+         {"readOnly", info.readOnly ? "true" : "false"}});
+    if (info.databaseStatus.kind == persistence::DatabaseKind::OlderEquilorien) {
+        core::Log::instance().log(
+            core::LogLevel::Warning, core::LogCategory::Migration, "workspace uses an older schema version");
+    }
+    if (migrates) {
+        core::Log::instance().log(core::LogLevel::Info, core::LogCategory::Migration,
+                                  "database migrated to the current schema");
+    }
+
     // Recover a session left open by an earlier run instead of pretending none exists.
     if (auto open = m_workspace->openActualSession(); open && open.value()) {
         m_activeSessionId = QString::fromStdString(open.value()->id);
         m_activeSessionStartedAt = QDateTime::fromSecsSinceEpoch(open.value()->startedAt.time_since_epoch().count());
     }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::openWorkspaceReadOnly(const QString &path)
+{
+    if (path.trimmed().isEmpty()) {
+        return QObject::tr("No database path was given.");
+    }
+    auto opened = application::Workspace::open(path.toStdString(), true);
+    if (!opened) {
+        core::Log::instance().log(
+            core::LogLevel::Error,
+            core::LogCategory::Database,
+            "workspace could not be opened read-only",
+            {{"path", path.toStdString()},
+             {"errorCode", std::to_string(static_cast<int>(opened.error().code))}});
+        return errorText(opened.error());
+    }
+    m_workspace = opened.take();
+    m_activeSessionId.clear();
+    m_activeSessionStartedAt = QDateTime();
+    m_historyRevision = m_workspace->revision().value();
+    core::Log::instance().log(core::LogLevel::Info, core::LogCategory::Database, "workspace opened read-only",
+                              {{"path", path.toStdString()}});
     return {};
 }
 
@@ -840,11 +1100,11 @@ QString ApplicationWorkspaceFacade::updateResponsibility(
     if (!category.isEmpty()) {
         updated.categoryId = category.toStdString();
     }
-    const auto stored = m_workspace->updateResponsibility(updated);
-    if (!stored) {
-        return errorText(stored.error());
-    }
-    return {};
+    const responsibilities::Responsibility before = *found;
+    return runCommand(
+        "update responsibility",
+        [this, updated] { return m_workspace->updateResponsibility(updated); },
+        [this, before] { return m_workspace->updateResponsibility(before); });
 }
 
 QList<ScenarioChangeView> ApplicationWorkspaceFacade::scenarioChanges(const QString &scenarioId) const
@@ -1059,6 +1319,65 @@ QString ApplicationWorkspaceFacade::openWorkspace(const QString &path)
     return openOrCreate(path);
 }
 
+QString ApplicationWorkspaceFacade::importExternalData(const QString &path)
+{
+#ifndef EQUILORIEN_HAS_INTEROP
+    Q_UNUSED(path);
+    return QObject::tr("Importing is not available in this build.");
+#else
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return QObject::tr("The file could not be read.");
+    }
+    const QByteArray content = file.readAll();
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    const auto started = std::chrono::steady_clock::now();
+    QString error;
+    if (suffix == QLatin1String("ics")) {
+        error = importIcsText(*m_workspace, content.toStdString(), path.toStdString());
+    } else if (suffix == QLatin1String("csv")) {
+        error = importCsvText(*m_workspace, content.toStdString(), path.toStdString());
+    } else {
+        return QObject::tr("Only .ics and .csv files can be imported.");
+    }
+    const auto elapsedMs =
+        std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
+    core::Log::instance().log(core::LogLevel::Info, core::LogCategory::Performance, "import finished",
+                              {{"elapsedMs", std::to_string(elapsedMs)},
+                               {"bytes", std::to_string(content.size())}});
+    core::Log::instance().log(
+        error.isEmpty() ? core::LogLevel::Info : core::LogLevel::Error,
+        core::LogCategory::Import,
+        error.isEmpty() ? "external data imported" : "external data import failed",
+        {{"path", path.toStdString()}, {"format", suffix.toStdString()}});
+    return error;
+#endif
+}
+
+QString ApplicationWorkspaceFacade::seedDemonstration()
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto populated = application::populateDemonstrationWorkspace(*m_workspace);
+    if (!populated) {
+        core::Log::instance().log(core::LogLevel::Error, core::LogCategory::Application,
+                                  "demonstration workspace could not be created",
+                                  {{"errorCode", std::to_string(static_cast<int>(populated.error().code))}});
+        return errorText(populated.error());
+    }
+    core::Log::instance().log(core::LogLevel::Info, core::LogCategory::Application,
+                              "demonstration workspace created",
+                              {{"records", std::to_string(populated.value())}});
+    return {};
+}
+
 QList<WorkspaceFacade::BackupEntry> ApplicationWorkspaceFacade::backups() const
 {
     QList<BackupEntry> entries;
@@ -1099,8 +1418,11 @@ QString ApplicationWorkspaceFacade::createBackup()
     const auto status =
         persistence::backupDatabase(database.absoluteFilePath().toStdString(), target.toStdString());
     if (!status) {
+        core::Log::instance().log(core::LogLevel::Error, core::LogCategory::Database, "backup failed",
+                                  {{"errorCode", std::to_string(static_cast<int>(status.error().code))}});
         return errorText(status.error());
     }
+    core::Log::instance().log(core::LogLevel::Info, core::LogCategory::Database, "backup created");
     return {};
 }
 
@@ -1112,8 +1434,11 @@ QString ApplicationWorkspaceFacade::restoreBackupTo(const QString &backupPath, c
     const auto status =
         persistence::restoreToNewLocation(backupPath.toStdString(), targetPath.toStdString());
     if (!status) {
+        core::Log::instance().log(core::LogLevel::Error, core::LogCategory::Database, "backup restore failed",
+                                  {{"errorCode", std::to_string(static_cast<int>(status.error().code))}});
         return errorText(status.error());
     }
+    core::Log::instance().log(core::LogLevel::Info, core::LogCategory::Database, "backup restored");
     return {};
 }
 
@@ -1387,17 +1712,20 @@ QString ApplicationWorkspaceFacade::extendEntry(const QString &entryId, int extr
         return errorText(planned.error());
     }
     if (planned.value()) {
-        persistence::PlannedSessionRecord record = *planned.value();
-        if (record.status == QLatin1String("locked")) {
+        const persistence::PlannedSessionRecord before = *planned.value();
+        if (before.status == QLatin1String("locked")) {
             return QObject::tr("This entry is locked. Unlock it before changing its duration.");
         }
-        record.endsAt += std::chrono::minutes(extraMinutes);
-        const std::int64_t current = record.plannedMinutes > 0
-            ? record.plannedMinutes
-            : std::max<std::int64_t>(0, minutesBetween(record.startsAt, record.endsAt - std::chrono::minutes(extraMinutes)));
-        record.plannedMinutes = current + extraMinutes;
-        const auto updated = m_workspace->updatePlannedSession(record);
-        return updated ? QString() : errorText(updated.error());
+        persistence::PlannedSessionRecord after = before;
+        after.endsAt += std::chrono::minutes(extraMinutes);
+        const std::int64_t current = after.plannedMinutes > 0
+            ? after.plannedMinutes
+            : std::max<std::int64_t>(0, minutesBetween(after.startsAt, after.endsAt - std::chrono::minutes(extraMinutes)));
+        after.plannedMinutes = current + extraMinutes;
+        return runCommand(
+            "extend session",
+            [this, after] { return applyPlannedSession(*m_workspace, after); },
+            [this, before] { return applyPlannedSession(*m_workspace, before); });
     }
     auto event = findEvent(*m_workspace, entryId);
     if (!event) {
@@ -1406,10 +1734,14 @@ QString ApplicationWorkspaceFacade::extendEntry(const QString &entryId, int extr
     if (lockedEventIds(*m_workspace).contains(entryId)) {
         return QObject::tr("This entry is locked. Unlock it before changing its duration.");
     }
-    event->endsAt += std::chrono::minutes(extraMinutes);
-    event->updatedAt = nowInstant();
-    const auto updated = m_workspace->updateEvent(*event);
-    return updated ? QString() : errorText(updated.error());
+    const persistence::CalendarEventRecord beforeEvent = *event;
+    persistence::CalendarEventRecord afterEvent = beforeEvent;
+    afterEvent.endsAt += std::chrono::minutes(extraMinutes);
+    afterEvent.updatedAt = nowInstant();
+    return runCommand(
+        "extend event",
+        [this, afterEvent] { return applyEvent(*m_workspace, afterEvent); },
+        [this, beforeEvent] { return applyEvent(*m_workspace, beforeEvent); });
 }
 
 QString ApplicationWorkspaceFacade::editEntryDuration(const QString &entryId, int minutes)
@@ -1425,14 +1757,17 @@ QString ApplicationWorkspaceFacade::editEntryDuration(const QString &entryId, in
         return errorText(planned.error());
     }
     if (planned.value()) {
-        persistence::PlannedSessionRecord record = *planned.value();
-        if (record.status == QLatin1String("locked")) {
+        const persistence::PlannedSessionRecord before = *planned.value();
+        if (before.status == QLatin1String("locked")) {
             return QObject::tr("This entry is locked. Unlock it before changing its duration.");
         }
-        record.endsAt = record.startsAt + std::chrono::minutes(minutes);
-        record.plannedMinutes = minutes;
-        const auto updated = m_workspace->updatePlannedSession(record);
-        return updated ? QString() : errorText(updated.error());
+        persistence::PlannedSessionRecord after = before;
+        after.endsAt = after.startsAt + std::chrono::minutes(minutes);
+        after.plannedMinutes = minutes;
+        return runCommand(
+            "edit session duration",
+            [this, after] { return applyPlannedSession(*m_workspace, after); },
+            [this, before] { return applyPlannedSession(*m_workspace, before); });
     }
     auto event = findEvent(*m_workspace, entryId);
     if (!event) {
@@ -1441,10 +1776,14 @@ QString ApplicationWorkspaceFacade::editEntryDuration(const QString &entryId, in
     if (lockedEventIds(*m_workspace).contains(entryId)) {
         return QObject::tr("This entry is locked. Unlock it before changing its duration.");
     }
-    event->endsAt = event->startsAt + std::chrono::minutes(minutes);
-    event->updatedAt = nowInstant();
-    const auto updated = m_workspace->updateEvent(*event);
-    return updated ? QString() : errorText(updated.error());
+    const persistence::CalendarEventRecord beforeEvent = *event;
+    persistence::CalendarEventRecord afterEvent = beforeEvent;
+    afterEvent.endsAt = afterEvent.startsAt + std::chrono::minutes(minutes);
+    afterEvent.updatedAt = nowInstant();
+    return runCommand(
+        "edit event duration",
+        [this, afterEvent] { return applyEvent(*m_workspace, afterEvent); },
+        [this, beforeEvent] { return applyEvent(*m_workspace, beforeEvent); });
 }
 
 QString ApplicationWorkspaceFacade::splitRemaining(const QString &entryId, int firstMinutes)
@@ -1499,15 +1838,18 @@ QString ApplicationWorkspaceFacade::moveEntry(const QString &entryId, const QDat
         return errorText(planned.error());
     }
     if (planned.value()) {
-        persistence::PlannedSessionRecord record = *planned.value();
-        if (record.status == QLatin1String("locked")) {
+        const persistence::PlannedSessionRecord before = *planned.value();
+        if (before.status == QLatin1String("locked")) {
             return QObject::tr("This entry is locked. Unlock it before moving it.");
         }
-        const auto duration = record.endsAt - record.startsAt;
-        record.startsAt = newStart;
-        record.endsAt = newStart + duration;
-        const auto updated = m_workspace->updatePlannedSession(record);
-        return updated ? QString() : errorText(updated.error());
+        persistence::PlannedSessionRecord after = before;
+        const auto duration = after.endsAt - after.startsAt;
+        after.startsAt = newStart;
+        after.endsAt = newStart + duration;
+        return runCommand(
+            "move session",
+            [this, after] { return applyPlannedSession(*m_workspace, after); },
+            [this, before] { return applyPlannedSession(*m_workspace, before); });
     }
     auto event = findEvent(*m_workspace, entryId);
     if (!event) {
@@ -1516,12 +1858,16 @@ QString ApplicationWorkspaceFacade::moveEntry(const QString &entryId, const QDat
     if (lockedEventIds(*m_workspace).contains(entryId)) {
         return QObject::tr("This entry is locked. Unlock it before moving it.");
     }
-    const auto duration = event->endsAt - event->startsAt;
-    event->startsAt = newStart;
-    event->endsAt = newStart + duration;
-    event->updatedAt = nowInstant();
-    const auto updated = m_workspace->updateEvent(*event);
-    return updated ? QString() : errorText(updated.error());
+    const persistence::CalendarEventRecord beforeEvent = *event;
+    persistence::CalendarEventRecord afterEvent = beforeEvent;
+    const auto duration = afterEvent.endsAt - afterEvent.startsAt;
+    afterEvent.startsAt = newStart;
+    afterEvent.endsAt = newStart + duration;
+    afterEvent.updatedAt = nowInstant();
+    return runCommand(
+        "move event",
+        [this, afterEvent] { return applyEvent(*m_workspace, afterEvent); },
+        [this, beforeEvent] { return applyEvent(*m_workspace, beforeEvent); });
 }
 
 QString ApplicationWorkspaceFacade::lockEntry(const QString &entryId, bool locked)
@@ -1533,19 +1879,26 @@ QString ApplicationWorkspaceFacade::lockEntry(const QString &entryId, bool locke
         return errorText(planned.error());
     }
     if (planned.value()) {
-        persistence::PlannedSessionRecord record = *planned.value();
+        const persistence::PlannedSessionRecord before = *planned.value();
+        persistence::PlannedSessionRecord after = before;
         if (locked) {
-            record.status = "locked";
-        } else if (record.status == QLatin1String("locked")) {
-            record.status = "planned";
+            after.status = "locked";
+        } else if (after.status == QLatin1String("locked")) {
+            after.status = "planned";
         }
-        const auto updated = m_workspace->updatePlannedSession(record);
-        return updated ? QString() : errorText(updated.error());
+        return runCommand(
+            "lock session",
+            [this, after] { return applyPlannedSession(*m_workspace, after); },
+            [this, before] { return applyPlannedSession(*m_workspace, before); });
     }
     if (!findEvent(*m_workspace, entryId)) {
         return QObject::tr("This entry is no longer in the workspace.");
     }
-    return setEventLocked(*m_workspace, entryId, locked);
+    const bool wasLocked = lockedEventIds(*m_workspace).contains(entryId);
+    return runCommand(
+        "lock event",
+        [this, entryId, locked] { return statusFromText(setEventLocked(*m_workspace, entryId, locked)); },
+        [this, entryId, wasLocked] { return statusFromText(setEventLocked(*m_workspace, entryId, wasLocked)); });
 }
 
 QString ApplicationWorkspaceFacade::createEvent(
@@ -1590,6 +1943,208 @@ QString ApplicationWorkspaceFacade::recordActualSession(
     record.updatedAt = nowInstant();
     const auto updated = m_workspace->updateActualSession(record);
     return updated ? QString() : errorText(updated.error());
+}
+
+// --- revised plan ----------------------------------------------------------
+
+PlanRevisionView ApplicationWorkspaceFacade::previewPlanRevision(const QString &entryId, int extraMinutes)
+{
+    PlanRevisionView view;
+    if (!m_workspace) {
+        view.reason = QObject::tr("No workspace is open.");
+        return view;
+    }
+    if (extraMinutes <= 0) {
+        view.reason = QObject::tr("Enter a positive overrun.");
+        return view;
+    }
+    const auto planned = m_workspace->plannedSession(entryId.toStdString());
+    if (!planned) {
+        view.reason = errorText(planned.error());
+        return view;
+    }
+    if (!planned.value()) {
+        view.reason = QObject::tr("Only a planned session can be revised.");
+        return view;
+    }
+
+    application::PlanRevisionRequest request;
+    request.change.kind = scheduling::ChangeKind::Overrun;
+    request.change.entityId = planned.value()->responsibilityId;
+    request.change.delta = core::Duration::fromMinutes(extraMinutes);
+    request.change.note = "the selected session needs more time";
+    request.freezeUntil = nowInstant();
+    // The user asked to see the repair, so any valid repair is worth showing.
+    request.materialityThreshold = 0.0;
+
+    auto preview = application::previewPlanRevision(*m_workspace, request);
+    if (!preview) {
+        m_pendingRevision.reset();
+        core::Log::instance().log(core::LogLevel::Warning, core::LogCategory::Solver,
+                                  "plan revision failed",
+                                  {{"errorCode", std::to_string(static_cast<int>(preview.error().code))}});
+        view.reason = errorText(preview.error());
+        return view;
+    }
+    m_pendingRevision = preview.take();
+    view.available = true;
+    view.proposed = m_pendingRevision->proposed;
+    view.reason = QString::fromStdString(m_pendingRevision->reason);
+    for (const auto &change : m_pendingRevision->changes) {
+        if (change.kind == application::PlanRevisionChange::Kind::Added) {
+            ++view.addedSessions;
+        } else {
+            ++view.movedSessions;
+        }
+    }
+    view.summary = QObject::tr("%1 session(s) would move, %2 would be added.")
+                       .arg(view.movedSessions)
+                       .arg(view.addedSessions);
+    view.disruption = QObject::tr("%1 entries moved, %2 minutes in total.")
+                          .arg(m_pendingRevision->disruption.movedEntries)
+                          .arg(m_pendingRevision->disruption.totalMinutesMoved.minutes());
+    return view;
+}
+
+QString ApplicationWorkspaceFacade::applyPlanRevision()
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (!m_pendingRevision) {
+        return QObject::tr("Request a revised plan first.");
+    }
+    const auto status = application::applyPlanRevision(*m_workspace, *m_pendingRevision);
+    m_pendingRevision.reset();
+    return status ? QString() : errorText(status.error());
+}
+
+// --- recurrence series -----------------------------------------------------
+
+bool ApplicationWorkspaceFacade::hasRecurrenceSeries(const QString &eventId) const
+{
+    if (!m_workspace) {
+        return false;
+    }
+    const auto loaded = application::loadRecurrenceSeries(*m_workspace, eventId.toStdString());
+    return loaded && loaded.value().has_value();
+}
+
+QString ApplicationWorkspaceFacade::createRecurrenceSeries(
+    const QString &eventId, const QDate &date, const QTime &time, int minutes,
+    const QString &frequency, int interval)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (m_workspace->readOnly()) {
+        return QObject::tr("The workspace is open read-only.");
+    }
+    if (eventId.isEmpty() || !date.isValid() || !time.isValid() || minutes <= 0) {
+        return QObject::tr("Choose an entry, a date, a time and a positive duration.");
+    }
+    application::RecurrenceSeries series;
+    series.eventId = eventId.toStdString();
+    series.seriesStart = localDateOf(date);
+    series.length = core::Duration::fromMinutes(minutes);
+    const QString normalized = frequency.toLower();
+    if (normalized == QLatin1String("daily")) {
+        series.rule.frequency = scheduling::RecurrenceFrequency::Daily;
+    } else if (normalized == QLatin1String("monthly")) {
+        series.rule.frequency = scheduling::RecurrenceFrequency::Monthly;
+    } else if (normalized == QLatin1String("yearly")) {
+        series.rule.frequency = scheduling::RecurrenceFrequency::Yearly;
+    } else {
+        series.rule.frequency = scheduling::RecurrenceFrequency::Weekly;
+    }
+    series.rule.interval = std::max(1, interval);
+    series.rule.weekdays = {date.dayOfWeek()};
+    series.rule.timeOfDay = core::LocalTime{time.hour(), time.minute(), 0};
+    series.rule.timeZoneId = QTimeZone::systemTimeZoneId().toStdString();
+    const auto stored = application::saveRecurrenceSeries(*m_workspace, series);
+    return stored ? QString() : errorText(stored.error());
+}
+
+QList<RecurrenceOccurrenceView> ApplicationWorkspaceFacade::recurrenceOccurrences(
+    const QString &eventId, const QDate &from, const QDate &to) const
+{
+    QList<RecurrenceOccurrenceView> views;
+    if (!m_workspace || !from.isValid() || !to.isValid() || from > to) {
+        return views;
+    }
+    const auto loaded = application::loadRecurrenceSeries(*m_workspace, eventId.toStdString());
+    if (!loaded || !loaded.value()) {
+        return views;
+    }
+    const application::RecurrenceSeries &series = *loaded.value();
+    const QtTimeZoneConverter converter;
+    scheduling::ExpansionLimits limits;
+    limits.horizon = core::Interval{instantAtStartOfDay(from), instantAtStartOfDay(to.addDays(1))};
+    limits.maxOccurrences = 1000;
+    if (const auto occurrences = application::expandSeries(series, converter, limits); occurrences) {
+        for (const auto &occurrence : occurrences.value()) {
+            RecurrenceOccurrenceView view;
+            view.nominalDate = QString::fromStdString(occurrence.nominalDate.toIsoString());
+            view.actualDate = QString::fromStdString(
+                converter.toLocal(occurrence.interval.begin(), series.rule.timeZoneId).date.toIsoString());
+            view.moved = occurrence.moved;
+            views.push_back(view);
+        }
+    }
+    for (const auto &excluded : series.rule.exceptions) {
+        if (excluded < localDateOf(from) || excluded > localDateOf(to)) {
+            continue;
+        }
+        RecurrenceOccurrenceView view;
+        view.nominalDate = QString::fromStdString(excluded.toIsoString());
+        view.actualDate = view.nominalDate;
+        view.excluded = true;
+        views.push_back(view);
+    }
+    std::sort(views.begin(), views.end(), [](const RecurrenceOccurrenceView &left, const RecurrenceOccurrenceView &right) {
+        return left.nominalDate < right.nominalDate;
+    });
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::excludeOccurrence(const QString &eventId, const QDate &nominal)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (!nominal.isValid()) {
+        return QObject::tr("Choose an occurrence.");
+    }
+    return editOccurrence(*m_workspace, eventId, [&nominal](application::RecurrenceSeries &series) {
+        return application::excludeOccurrence(series, localDateOf(nominal));
+    });
+}
+
+QString ApplicationWorkspaceFacade::moveOccurrence(const QString &eventId, const QDate &nominal,
+                                                   const QDate &movedTo)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (!nominal.isValid() || !movedTo.isValid()) {
+        return QObject::tr("Choose the occurrence and its new date.");
+    }
+    return editOccurrence(*m_workspace, eventId, [&nominal, &movedTo](application::RecurrenceSeries &series) {
+        return application::moveOccurrence(series, localDateOf(nominal), localDateOf(movedTo));
+    });
+}
+
+QString ApplicationWorkspaceFacade::restoreOccurrence(const QString &eventId, const QDate &nominal)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (!nominal.isValid()) {
+        return QObject::tr("Choose an occurrence.");
+    }
+    return editOccurrence(*m_workspace, eventId, [&nominal](application::RecurrenceSeries &series) {
+        return application::restoreOccurrence(series, localDateOf(nominal));
+    });
 }
 
 // --- reminders -------------------------------------------------------------
@@ -2035,18 +2590,50 @@ QList<DecisionAlternativeView> ApplicationWorkspaceFacade::decisionAlternatives(
 
 // --- undo and redo ---------------------------------------------------------
 
+void ApplicationWorkspaceFacade::synchronizeHistory() const
+{
+    if (!m_workspace) {
+        return;
+    }
+    const std::uint64_t current = m_workspace->revision().value();
+    if (current != m_historyRevision) {
+        m_workspace->undoStack().reset();
+        m_historyRevision = current;
+    }
+}
+
+QString ApplicationWorkspaceFacade::runCommand(
+    std::string label, std::function<core::Status()> execute, std::function<core::Status()> undo)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    synchronizeHistory();
+    auto command =
+        std::make_unique<application::LambdaCommand>(std::move(label), std::move(execute), std::move(undo));
+    const auto status = m_workspace->undoStack().execute(std::move(command));
+    if (!status) {
+        return errorText(status.error());
+    }
+    m_historyRevision = m_workspace->revision().value();
+    return {};
+}
+
 bool ApplicationWorkspaceFacade::canUndo() const
 {
+    synchronizeHistory();
     return m_workspace && m_workspace->undoStack().canUndo();
 }
 
 bool ApplicationWorkspaceFacade::canRedo() const
 {
+    synchronizeHistory();
     return m_workspace && m_workspace->undoStack().canRedo();
 }
 
 QString ApplicationWorkspaceFacade::undoLabel() const
 {
+    synchronizeHistory();
     if (!m_workspace) {
         return {};
     }
@@ -2056,6 +2643,7 @@ QString ApplicationWorkspaceFacade::undoLabel() const
 
 QString ApplicationWorkspaceFacade::redoLabel() const
 {
+    synchronizeHistory();
     if (!m_workspace) {
         return {};
     }
@@ -2068,8 +2656,13 @@ QString ApplicationWorkspaceFacade::undo()
     if (!m_workspace) {
         return QObject::tr("No workspace is open.");
     }
+    synchronizeHistory();
     const auto status = m_workspace->undoStack().undo();
-    return status ? QString() : errorText(status.error());
+    if (!status) {
+        return errorText(status.error());
+    }
+    m_historyRevision = m_workspace->revision().value();
+    return {};
 }
 
 QString ApplicationWorkspaceFacade::redo()
@@ -2077,8 +2670,13 @@ QString ApplicationWorkspaceFacade::redo()
     if (!m_workspace) {
         return QObject::tr("No workspace is open.");
     }
+    synchronizeHistory();
     const auto status = m_workspace->undoStack().redo();
-    return status ? QString() : errorText(status.error());
+    if (!status) {
+        return errorText(status.error());
+    }
+    m_historyRevision = m_workspace->revision().value();
+    return {};
 }
 
 } // namespace equilorien::desktop

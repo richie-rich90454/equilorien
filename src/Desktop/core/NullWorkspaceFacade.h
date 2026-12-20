@@ -42,6 +42,9 @@ public:
     QString modifyCalibration(const QString &id, double multiplier) override;
     QString resetCalibration(const QString &id) override;
     QString openWorkspace(const QString &path) override;
+    QString openWorkspaceReadOnly(const QString &path) override;
+    QString importExternalData(const QString &path) override;
+    QString seedDemonstration() override;
     QList<WorkspaceFacade::BackupEntry> backups() const override;
     QString createBackup() override;
     QString restoreBackupTo(const QString &backupPath, const QString &targetPath) override;
@@ -62,6 +65,18 @@ public:
     QString lockEntry(const QString &entryId, bool locked) override;
     QString createEvent(const QString &title, const QDate &date, const QTime &start, int minutes) override;
     QString recordActualSession(const QString &sessionId, int minutes, double progressFraction) override;
+
+    PlanRevisionView previewPlanRevision(const QString &entryId, int extraMinutes) override;
+    QString applyPlanRevision() override;
+
+    bool hasRecurrenceSeries(const QString &eventId) const override;
+    QString createRecurrenceSeries(const QString &eventId, const QDate &date, const QTime &time,
+                                   int minutes, const QString &frequency, int interval) override;
+    QList<RecurrenceOccurrenceView> recurrenceOccurrences(
+        const QString &eventId, const QDate &from, const QDate &to) const override;
+    QString excludeOccurrence(const QString &eventId, const QDate &nominal) override;
+    QString moveOccurrence(const QString &eventId, const QDate &nominal, const QDate &movedTo) override;
+    QString restoreOccurrence(const QString &eventId, const QDate &nominal) override;
 
     QList<ReminderView> reminders(const QDate &from, const QDate &to) const override;
     QString createReminder(const QString &responsibilityId, const QDateTime &when) override;

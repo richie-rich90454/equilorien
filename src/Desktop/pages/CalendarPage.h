@@ -58,6 +58,7 @@ private:
     void populateAvailability();
     void applyFilters();
     void lockSelected();
+    void editOccurrences();
     void copySelected();
     void pasteClipboard();
     void relocateEntry(const QString &id, const QDate &date, const QTime &time);
@@ -85,6 +86,7 @@ private:
     DataTable *m_academic = nullptr;
     AvailabilityGrid *m_availability = nullptr;
     QPushButton *m_lockButton = nullptr;
+    QPushButton *m_occurrenceButton = nullptr;
     QTimer *m_clock = nullptr;
     QList<ScheduleEntry> m_entries;
     QList<ScheduleEntry> m_visible;

@@ -72,6 +72,26 @@ void AppSettings::setDatabaseLocation(const QString &location)
     m_settings.setValue(QStringLiteral("workspace/databaseLocation"), location);
 }
 
+bool AppSettings::databaseReadOnly() const
+{
+    return m_settings.value(QStringLiteral("workspace/readOnly"), false).toBool();
+}
+
+void AppSettings::setDatabaseReadOnly(bool readOnly)
+{
+    m_settings.setValue(QStringLiteral("workspace/readOnly"), readOnly);
+}
+
+bool AppSettings::firstLaunchCompleted() const
+{
+    return m_settings.value(QStringLiteral("workspace/firstLaunchCompleted"), false).toBool();
+}
+
+void AppSettings::setFirstLaunchCompleted(bool completed)
+{
+    m_settings.setValue(QStringLiteral("workspace/firstLaunchCompleted"), completed);
+}
+
 QString AppSettings::shortcut(const QString &action, const QString &fallback) const
 {
     return m_settings

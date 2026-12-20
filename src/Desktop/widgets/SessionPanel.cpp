@@ -8,6 +8,7 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QListWidget>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QTimeEdit>
 #include <QVBoxLayout>
@@ -96,7 +97,9 @@ SessionPanel::SessionPanel(WorkspaceFacade *facade, QWidget *parent)
     m_move = new QPushButton(tr("Move"), this);
     m_lock = new QPushButton(tr("Lock"), this);
     m_recorded = new QPushButton(tr("Edit recorded"), this);
-    for (QPushButton *button : {m_start, m_pause, m_extend, m_editDuration, m_split, m_move, m_lock, m_recorded}) {
+    m_revise = new QPushButton(tr("Request revised plan..."), this);
+    for (QPushButton *button :
+         {m_start, m_pause, m_extend, m_editDuration, m_split, m_move, m_lock, m_recorded, m_revise}) {
         actions->addWidget(button);
     }
     actions->addStretch(1);
@@ -115,6 +118,7 @@ SessionPanel::SessionPanel(WorkspaceFacade *facade, QWidget *parent)
     connect(m_move, &QPushButton::clicked, this, &SessionPanel::moveSelected);
     connect(m_lock, &QPushButton::clicked, this, &SessionPanel::lockSelected);
     connect(m_recorded, &QPushButton::clicked, this, &SessionPanel::editRecorded);
+    connect(m_revise, &QPushButton::clicked, this, &SessionPanel::revisePlan);
     connect(m_planned, &QListWidget::currentRowChanged, this, [this](int) { updateActions(); });
     connect(m_actual, &QListWidget::currentRowChanged, this, [this](int) { updateActions(); });
 
@@ -212,6 +216,11 @@ void SessionPanel::updateActions()
     m_recorded->setEnabled(canEdit && actual != nullptr);
     m_recorded->setToolTip(actual != nullptr ? tr("Correct the recorded duration or progress.")
                                              : tr("Select a recorded session."));
+
+    m_revise->setEnabled(canEdit && planned != nullptr);
+    m_revise->setToolTip(planned == nullptr
+                             ? tr("Select a planned session to revise around it.")
+                             : tr("Preview a repaired plan after this session needs more time."));
 
     const QString noWorkspace = canEdit ? QString() : tr("Requires an open, writable workspace.");
     for (QPushButton *button : {m_start, m_pause, m_extend, m_editDuration, m_split, m_move, m_lock, m_recorded}) {
@@ -347,6 +356,40 @@ void SessionPanel::editRecorded()
         return;
     }
     report(m_facade->recordActualSession(item->data(IdRole).toString(), minutes, progress / 100.0));
+    refresh();
+    emit changed();
+}
+
+void SessionPanel::revisePlan()
+{
+    QListWidgetItem *item = m_planned->currentItem();
+    if (item == nullptr) {
+        return;
+    }
+    bool ok = false;
+    const int extra = QInputDialog::getInt(
+        this, tr("Request a revised plan"), tr("Additional minutes this session needs"), 15, 1, 600, 5, &ok);
+    if (!ok) {
+        return;
+    }
+    const PlanRevisionView view = m_facade->previewPlanRevision(item->data(IdRole).toString(), extra);
+    if (!view.available) {
+        report(view.reason);
+        return;
+    }
+    if (!view.proposed) {
+        QMessageBox::information(
+            this, tr("Revised plan"), tr("No change is proposed: %1").arg(view.reason));
+        return;
+    }
+    const auto answer = QMessageBox::question(
+        this,
+        tr("Apply the revised plan?"),
+        tr("%1\n%2\n\nNothing has been written yet. Apply this revision?").arg(view.summary, view.disruption));
+    if (answer != QMessageBox::Yes) {
+        return;
+    }
+    report(m_facade->applyPlanRevision());
     refresh();
     emit changed();
 }
