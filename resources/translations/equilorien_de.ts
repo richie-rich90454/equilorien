@@ -876,17 +876,17 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="91" />
         <source>Meetings</source>
-        <translation type="unfinished" />
+        <translation>Besprechungen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
         <source>Group</source>
-        <translation type="unfinished" />
+        <translation>Gruppe</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
         <source>Member</source>
-        <translation type="unfinished" />
+        <translation>Mitglied</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
@@ -896,89 +896,89 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
         <source>Allocated time</source>
-        <translation type="unfinished" />
+        <translation>Zugewiesene Zeit</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="94" />
         <source>No group allocations yet.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Gruppenzuweisungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="95" />
         <source>Allocation</source>
-        <translation type="unfinished" />
+        <translation>Zuweisung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
         <source>Tutor</source>
-        <translation type="unfinished" />
+        <translation>Tutor</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
         <source>Student</source>
-        <translation type="unfinished" />
+        <translation>Schüler</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
         <source>Subject</source>
-        <translation type="unfinished" />
+        <translation>Fach</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
         <source>Match basis</source>
-        <translation type="unfinished" />
+        <translation>Zuordnungsgrundlage</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="98" />
         <source>No tutor matches yet.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Tutor-Zuordnungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="99" />
         <source>Tutor matching</source>
-        <translation type="unfinished" />
+        <translation>Tutor-Zuordnung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="101" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="227" />
         <source>Open a workspace to see fairness notes.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um Fairness-Hinweise zu sehen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="105" />
         <source>Fairness</source>
-        <translation type="unfinished" />
+        <translation>Fairness</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="136" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="166" />
         <source>Select a participant first.</source>
-        <translation type="unfinished" />
+        <translation>Wählen Sie zuerst eine teilnehmende Person aus.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="143" />
         <source>Import availability</source>
-        <translation type="unfinished" />
+        <translation>Verfügbarkeit importieren</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="144" />
         <source>Paste availability, for example "Monday: 16:00-18:00 available".</source>
-        <translation type="unfinished" />
+        <translation>Fügen Sie Verfügbarkeit ein, zum Beispiel „Montag: 16:00-18:00 verfügbar“.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="200" />
         <source>%1 - %2</source>
-        <translation type="unfinished" />
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="230" />
         <source>No fairness notes yet. They appear once participants and allocations exist.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Fairness-Hinweise. Sie erscheinen, sobald Teilnehmende und Zuweisungen existieren.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="232" />
         <source>Coordination notes from the workspace are listed below. Allocation fairness is a model-based estimate.</source>
-        <translation type="unfinished" />
+        <translation>Koordinationshinweise aus dem Arbeitsbereich sind unten aufgeführt. Die Fairness der Zuweisung ist eine modellbasierte Schätzung.</translation>
     </message>
 </context>
 <context>
@@ -991,17 +991,17 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="45" />
         <source>Compare responsibilities and see what each extra unit of effort buys.</source>
-        <translation type="unfinished" />
+        <translation>Vergleichen Sie Verantwortlichkeiten und sehen Sie, was jede zusätzliche Einheit Aufwand bringt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="47" />
         <source>Factual values come from recorded data. Curves, sensitivity and confidence are model-based estimates and say so.</source>
-        <translation type="unfinished" />
+        <translation>Faktische Werte stammen aus erfassten Daten. Kurven, Sensitivität und Vertrauen sind modellbasierte Schätzungen und werden als solche gekennzeichnet.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="50" />
         <source>Comparison</source>
-        <translation type="unfinished" />
+        <translation>Vergleich</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
@@ -1026,28 +1026,28 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
         <source>Basis</source>
-        <translation type="unfinished" />
+        <translation>Grundlage</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="52" />
         <source>No responsibilities to compare. Open a workspace to load them.</source>
-        <translation type="unfinished" />
+        <translation>Keine Verantwortlichkeiten zum Vergleichen. Öffnen Sie einen Arbeitsbereich, um sie zu laden.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="59" />
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="62" />
         <source>Marginal benefit</source>
-        <translation type="unfinished" />
+        <translation>Grenznutzen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="60" />
         <source>Model-based estimate. The benefit of the next unit of effort on each responsibility.</source>
-        <translation type="unfinished" />
+        <translation>Modellbasierte Schätzung. Der Nutzen der nächsten Aufwandseinheit je Verantwortlichkeit.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="62" />
         <source>Effort</source>
-        <translation type="unfinished" />
+        <translation>Aufwand</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="63" />
@@ -1057,53 +1057,53 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="64" />
         <source>No marginal-benefit data. It appears when alternatives and effort estimates exist.</source>
-        <translation type="unfinished" />
+        <translation>Keine Grenznutzen-Daten. Sie erscheinen, wenn Alternativen und Aufwandsschätzungen vorliegen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="71" />
         <source>Alternatives</source>
-        <translation type="unfinished" />
+        <translation>Alternativen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
         <source>Alternative</source>
-        <translation type="unfinished" />
+        <translation>Alternative</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
         <source>Expected benefit</source>
-        <translation type="unfinished" />
+        <translation>Erwarteter Nutzen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
         <source>Cost</source>
-        <translation type="unfinished" />
+        <translation>Kosten</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
         <source>Confidence</source>
-        <translation type="unfinished" />
+        <translation>Vertrauen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="73" />
         <source>No alternatives yet.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Alternativen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="77" />
         <source>Sensitivity notes</source>
-        <translation type="unfinished" />
+        <translation>Sensitivitätshinweise</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="78" />
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="121" />
         <source>Open a workspace to analyze sensitivity.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um die Sensitivität zu analysieren.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="82" />
         <source>Missing information</source>
-        <translation type="unfinished" />
+        <translation>Fehlende Informationen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="104" />
@@ -1118,27 +1118,27 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="124" />
         <source>No responsibilities to compare.</source>
-        <translation type="unfinished" />
+        <translation>Keine Verantwortlichkeiten zum Vergleichen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="127" />
         <source>No saved decision alternatives.</source>
-        <translation type="unfinished" />
+        <translation>Keine gespeicherten Entscheidungsalternativen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="129" />
         <source>Cost estimates and preferences are required before a marginal-benefit curve can be computed.</source>
-        <translation type="unfinished" />
+        <translation>Kostenschätzungen und Präferenzen sind erforderlich, bevor eine Grenznutzenkurve berechnet werden kann.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="131" />
         <source>Add responsibilities before comparing decisions.</source>
-        <translation type="unfinished" />
+        <translation>Fügen Sie Verantwortlichkeiten hinzu, bevor Sie Entscheidungen vergleichen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="132" />
         <source>No sensitivity analysis has been produced yet. It needs alternatives, cost estimates and preferences.</source>
-        <translation type="unfinished" />
+        <translation>Es wurde noch keine Sensitivitätsanalyse erstellt. Sie benötigt Alternativen, Kostenschätzungen und Präferenzen.</translation>
     </message>
 </context>
 <context>
@@ -1151,48 +1151,48 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="26" />
         <source>How accurate your estimates are, and what the model would change.</source>
-        <translation type="unfinished" />
+        <translation>Wie genau Ihre Schätzungen sind und was das Modell ändern würde.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="28" />
         <source>Duration accuracy is calculated from recorded sessions. Calibration proposals and the workload chart are model-based estimates.</source>
-        <translation type="unfinished" />
+        <translation>Die Dauer-Genauigkeit wird aus erfassten Sitzungen berechnet. Kalibrierungsvorschläge und das Auslastungsdiagramm sind modellbasierte Schätzungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="33" />
         <source>Duration accuracy</source>
-        <translation type="unfinished" />
+        <translation>Dauer-Genauigkeit</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="34" />
         <source>Calibration</source>
-        <translation type="unfinished" />
+        <translation>Kalibrierung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="35" />
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="66" />
         <source>Workload</source>
-        <translation type="unfinished" />
+        <translation>Auslastung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="41" />
         <source>Calibration proposals</source>
-        <translation type="unfinished" />
+        <translation>Kalibrierungsvorschläge</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="42" />
         <source>Accepting a proposal changes future estimates. Recorded history is never rewritten.</source>
-        <translation type="unfinished" />
+        <translation>Das Annehmen eines Vorschlags ändert zukünftige Schätzungen. Erfasste Vergangenheit wird niemals umgeschrieben.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
         <source>Proposal</source>
-        <translation type="unfinished" />
+        <translation>Vorschlag</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
         <source>Detail</source>
-        <translation type="unfinished" />
+        <translation>Detail</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
@@ -1202,37 +1202,37 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
         <source>State</source>
-        <translation type="unfinished" />
+        <translation>Zustand</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="44" />
         <source>No calibration proposals.</source>
-        <translation type="unfinished" />
+        <translation>Keine Kalibrierungsvorschläge.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="50" />
         <source>Accept</source>
-        <translation type="unfinished" />
+        <translation>Annehmen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="51" />
         <source>Reject</source>
-        <translation type="unfinished" />
+        <translation>Ablehnen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="52" />
         <source>Modify</source>
-        <translation type="unfinished" />
+        <translation>Ändern</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="53" />
         <source>Reset</source>
-        <translation type="unfinished" />
+        <translation>Zurücksetzen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="67" />
         <source>Estimated effort per day across the visible plan.</source>
-        <translation type="unfinished" />
+        <translation>Geschätzter Aufwand pro Tag im sichtbaren Plan.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="70" />
@@ -1242,7 +1242,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="70" />
         <source>Estimated minutes</source>
-        <translation type="unfinished" />
+        <translation>Geschätzte Minuten</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="71" />
@@ -2429,7 +2429,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
         <source>State</source>
-        <translation type="unfinished" />
+        <translation>Zustand</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="124" />
@@ -2439,7 +2439,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="125" />
         <source>Reject</source>
-        <translation type="unfinished" />
+        <translation>Ablehnen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="126" />
@@ -2753,7 +2753,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="356" />
         <source>%1 - %2</source>
-        <translation type="unfinished" />
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="362" />

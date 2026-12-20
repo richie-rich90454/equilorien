@@ -876,17 +876,17 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="91" />
         <source>Meetings</source>
-        <translation type="unfinished" />
+        <translation>会议</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
         <source>Group</source>
-        <translation type="unfinished" />
+        <translation>小组</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
         <source>Member</source>
-        <translation type="unfinished" />
+        <translation>成员</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
@@ -896,89 +896,89 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="93" />
         <source>Allocated time</source>
-        <translation type="unfinished" />
+        <translation>已分配时间</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="94" />
         <source>No group allocations yet.</source>
-        <translation type="unfinished" />
+        <translation>尚无小组分配。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="95" />
         <source>Allocation</source>
-        <translation type="unfinished" />
+        <translation>分配</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
         <source>Tutor</source>
-        <translation type="unfinished" />
+        <translation>导师</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
         <source>Student</source>
-        <translation type="unfinished" />
+        <translation>学生</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
         <source>Subject</source>
-        <translation type="unfinished" />
+        <translation>科目</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="97" />
         <source>Match basis</source>
-        <translation type="unfinished" />
+        <translation>匹配依据</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="98" />
         <source>No tutor matches yet.</source>
-        <translation type="unfinished" />
+        <translation>尚无导师匹配。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="99" />
         <source>Tutor matching</source>
-        <translation type="unfinished" />
+        <translation>导师匹配</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="101" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="227" />
         <source>Open a workspace to see fairness notes.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以查看公平性说明。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="105" />
         <source>Fairness</source>
-        <translation type="unfinished" />
+        <translation>公平性</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="136" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="166" />
         <source>Select a participant first.</source>
-        <translation type="unfinished" />
+        <translation>请先选择参与者。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="143" />
         <source>Import availability</source>
-        <translation type="unfinished" />
+        <translation>导入可用时间</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="144" />
         <source>Paste availability, for example "Monday: 16:00-18:00 available".</source>
-        <translation type="unfinished" />
+        <translation>粘贴可用时间，例如“星期一：16:00-18:00 可用”。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="200" />
         <source>%1 - %2</source>
-        <translation type="unfinished" />
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="230" />
         <source>No fairness notes yet. They appear once participants and allocations exist.</source>
-        <translation type="unfinished" />
+        <translation>尚无公平性说明。存在参与者和分配后会显示。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="232" />
         <source>Coordination notes from the workspace are listed below. Allocation fairness is a model-based estimate.</source>
-        <translation type="unfinished" />
+        <translation>工作区的协调说明列在下方。分配公平性是基于模型的估计。</translation>
     </message>
 </context>
 <context>
@@ -991,17 +991,17 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="45" />
         <source>Compare responsibilities and see what each extra unit of effort buys.</source>
-        <translation type="unfinished" />
+        <translation>比较责任事项，查看每增加一单位投入能带来什么。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="47" />
         <source>Factual values come from recorded data. Curves, sensitivity and confidence are model-based estimates and say so.</source>
-        <translation type="unfinished" />
+        <translation>事实数值来自已记录数据。曲线、敏感度和置信度是基于模型的估计，并会明确标注。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="50" />
         <source>Comparison</source>
-        <translation type="unfinished" />
+        <translation>比较</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
@@ -1026,28 +1026,28 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="51" />
         <source>Basis</source>
-        <translation type="unfinished" />
+        <translation>依据</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="52" />
         <source>No responsibilities to compare. Open a workspace to load them.</source>
-        <translation type="unfinished" />
+        <translation>没有可比较的责任事项。打开工作区以加载。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="59" />
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="62" />
         <source>Marginal benefit</source>
-        <translation type="unfinished" />
+        <translation>边际收益</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="60" />
         <source>Model-based estimate. The benefit of the next unit of effort on each responsibility.</source>
-        <translation type="unfinished" />
+        <translation>基于模型的估计。每个责任事项下一单位投入的收益。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="62" />
         <source>Effort</source>
-        <translation type="unfinished" />
+        <translation>投入</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="63" />
@@ -1057,53 +1057,53 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="64" />
         <source>No marginal-benefit data. It appears when alternatives and effort estimates exist.</source>
-        <translation type="unfinished" />
+        <translation>尚无边际收益数据。存在备选方案和投入估计后会显示。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="71" />
         <source>Alternatives</source>
-        <translation type="unfinished" />
+        <translation>备选方案</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
         <source>Alternative</source>
-        <translation type="unfinished" />
+        <translation>备选方案</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
         <source>Expected benefit</source>
-        <translation type="unfinished" />
+        <translation>预期收益</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
         <source>Cost</source>
-        <translation type="unfinished" />
+        <translation>成本</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="72" />
         <source>Confidence</source>
-        <translation type="unfinished" />
+        <translation>置信度</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="73" />
         <source>No alternatives yet.</source>
-        <translation type="unfinished" />
+        <translation>尚无备选方案。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="77" />
         <source>Sensitivity notes</source>
-        <translation type="unfinished" />
+        <translation>敏感度说明</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="78" />
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="121" />
         <source>Open a workspace to analyze sensitivity.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以分析敏感度。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="82" />
         <source>Missing information</source>
-        <translation type="unfinished" />
+        <translation>缺失信息</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="104" />
@@ -1118,27 +1118,27 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="124" />
         <source>No responsibilities to compare.</source>
-        <translation type="unfinished" />
+        <translation>没有可比较的责任事项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="127" />
         <source>No saved decision alternatives.</source>
-        <translation type="unfinished" />
+        <translation>没有已保存的决策备选方案。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="129" />
         <source>Cost estimates and preferences are required before a marginal-benefit curve can be computed.</source>
-        <translation type="unfinished" />
+        <translation>计算边际收益曲线前需要成本估计和偏好。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="131" />
         <source>Add responsibilities before comparing decisions.</source>
-        <translation type="unfinished" />
+        <translation>比较决策前请先添加责任事项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="132" />
         <source>No sensitivity analysis has been produced yet. It needs alternatives, cost estimates and preferences.</source>
-        <translation type="unfinished" />
+        <translation>尚未生成敏感度分析。它需要备选方案、成本估计和偏好。</translation>
     </message>
 </context>
 <context>
@@ -1151,48 +1151,48 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="26" />
         <source>How accurate your estimates are, and what the model would change.</source>
-        <translation type="unfinished" />
+        <translation>你的估计有多准确，以及模型会改变什么。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="28" />
         <source>Duration accuracy is calculated from recorded sessions. Calibration proposals and the workload chart are model-based estimates.</source>
-        <translation type="unfinished" />
+        <translation>时长准确性来自已记录会话。校准建议和工作量图表是基于模型的估计。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="33" />
         <source>Duration accuracy</source>
-        <translation type="unfinished" />
+        <translation>时长准确性</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="34" />
         <source>Calibration</source>
-        <translation type="unfinished" />
+        <translation>校准</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="35" />
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="66" />
         <source>Workload</source>
-        <translation type="unfinished" />
+        <translation>工作量</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="41" />
         <source>Calibration proposals</source>
-        <translation type="unfinished" />
+        <translation>校准建议</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="42" />
         <source>Accepting a proposal changes future estimates. Recorded history is never rewritten.</source>
-        <translation type="unfinished" />
+        <translation>接受建议会改变未来的估计。已记录的历史永远不会被改写。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
         <source>Proposal</source>
-        <translation type="unfinished" />
+        <translation>建议</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
         <source>Detail</source>
-        <translation type="unfinished" />
+        <translation>详情</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
@@ -1202,37 +1202,37 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="43" />
         <source>State</source>
-        <translation type="unfinished" />
+        <translation>状态</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="44" />
         <source>No calibration proposals.</source>
-        <translation type="unfinished" />
+        <translation>尚无校准建议。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="50" />
         <source>Accept</source>
-        <translation type="unfinished" />
+        <translation>接受</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="51" />
         <source>Reject</source>
-        <translation type="unfinished" />
+        <translation>拒绝</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="52" />
         <source>Modify</source>
-        <translation type="unfinished" />
+        <translation>修改</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="53" />
         <source>Reset</source>
-        <translation type="unfinished" />
+        <translation>重置</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="67" />
         <source>Estimated effort per day across the visible plan.</source>
-        <translation type="unfinished" />
+        <translation>可见计划中每天的预计投入。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="70" />
@@ -1242,7 +1242,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="70" />
         <source>Estimated minutes</source>
-        <translation type="unfinished" />
+        <translation>预计分钟数</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/InsightsPage.cpp" line="71" />
@@ -2429,7 +2429,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
         <source>State</source>
-        <translation type="unfinished" />
+        <translation>状态</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="124" />
@@ -2439,7 +2439,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="125" />
         <source>Reject</source>
-        <translation type="unfinished" />
+        <translation>拒绝</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="126" />
@@ -2753,7 +2753,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="356" />
         <source>%1 - %2</source>
-        <translation type="unfinished" />
+        <translation>%1 - %2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="362" />
