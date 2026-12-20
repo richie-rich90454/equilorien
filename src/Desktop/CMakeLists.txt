@@ -14,20 +14,20 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     endif()
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
-qt_standard_project_setup()
-
-# Qt 6.8's FindWrapOpenGL falls back to linking the legacy AGL framework when
-# the SDK does not provide it, but current macOS SDKs no longer ship AGL and Qt
-# Widgets does not use it. Remove it from the wrapper's link interface.
-if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
-    get_target_property(_wrap_opengl_libraries WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
-    if(_wrap_opengl_libraries)
-        list(REMOVE_ITEM _wrap_opengl_libraries "-framework AGL" "AGL")
-        set_target_properties(WrapOpenGL::WrapOpenGL
-            PROPERTIES INTERFACE_LINK_LIBRARIES "${_wrap_opengl_libraries}")
+# Qt 6.8's FindWrapOpenGL force-links the legacy AGL framework when the macOS SDK
+# does not provide it, but current SDKs no longer ship AGL and Qt Widgets does
+# not use it. Providing the wrapper target first makes Qt's find module reuse it
+# unchanged (it returns early when the target already exists).
+if(APPLE AND NOT TARGET WrapOpenGL::WrapOpenGL)
+    find_package(OpenGL QUIET)
+    add_library(WrapOpenGL::WrapOpenGL INTERFACE IMPORTED)
+    if(TARGET OpenGL::GL)
+        set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES OpenGL::GL)
     endif()
 endif()
+
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+qt_standard_project_setup()
 
 set(EQUILORIEN_DESKTOP_SOURCES
     app/AppSettings.cpp    app/AppSettings.h
