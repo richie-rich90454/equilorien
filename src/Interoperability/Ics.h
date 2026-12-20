@@ -134,6 +134,9 @@ struct IcsExistingRecord {
     std::string lastModified;
     std::string dtstamp;
     std::string source;
+    // RECURRENCE-ID value; empty for the master event. UID plus this value is
+    // the identity of a single occurrence override.
+    std::string recurrenceId;
 };
 
 struct IcsReconciledEvent {

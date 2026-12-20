@@ -163,4 +163,73 @@ struct CsvExportOptions {
 
 [[nodiscard]] std::string exportCsv(const std::vector<CsvEvent>& events, const CsvExportOptions& options = {});
 
+// ---------------------------------------------------------------------------
+// Configurable record import/export (responsibilities, participants,
+// availability, grade records)
+// ---------------------------------------------------------------------------
+
+enum class CsvRecordKind { Responsibility, Participant, Availability, GradeRecord };
+
+[[nodiscard]] const char* toString(CsvRecordKind kind) noexcept;
+
+struct CsvFieldSpec {
+    enum class Type { Text, Date, Time, Instant, Number, Integer, Boolean, Enum };
+
+    std::string name;
+    bool required = false;
+    Type type = Type::Text;
+    std::vector<std::string> allowedValues; // for Enum
+};
+
+// Canonical field names and their types for a record kind.
+[[nodiscard]] std::vector<CsvFieldSpec> csvFieldsFor(CsvRecordKind kind);
+
+struct CsvFieldMapping {
+    std::string targetField;
+    int sourceColumn = -1; // when >= 0 it wins
+    std::string sourceHeader;
+};
+
+using CsvRecordFields = std::vector<std::pair<std::string, std::string>>;
+
+struct CsvRecordImportOptions {
+    CsvRecordKind kind = CsvRecordKind::Responsibility;
+    std::vector<CsvFieldMapping> mapping;
+    CsvDateStyle dateStyle = CsvDateStyle::Iso;
+    CsvTimeStyle timeStyle = CsvTimeStyle::HourMinute;
+    std::string defaultTimeZone = "UTC";
+    std::vector<std::string> missingTokens{"", "NA", "N/A", "null"};
+    CsvMissingPolicy missingPolicy = CsvMissingPolicy::Omit;
+    CsvDuplicatePolicy duplicatePolicy = CsvDuplicatePolicy::Skip;
+    // Already stored records; a row matching one of them is marked duplicate.
+    std::vector<CsvRecordFields> existing;
+};
+
+struct CsvRecordRow {
+    std::size_t rowNumber = 0;
+    CsvRecordFields fields; // canonical order, normalised values
+    std::vector<CsvRowIssue> issues;
+    bool duplicate = false;
+};
+
+struct CsvRecordPreview {
+    std::vector<std::string> header;
+    std::vector<std::string> targetFields;
+    std::vector<CsvRecordRow> rows;
+    std::size_t totalDataRows = 0;
+    std::size_t invalidRows = 0;
+    std::size_t duplicateRows = 0;
+};
+
+// Map + validate + normalise. Mapping failures are an Error; per-row problems
+// (bad date, missing required value, ...) are row issues. Duplicates are
+// detected across the whole table, not only within the preview limit.
+[[nodiscard]] core::Result<CsvRecordPreview> previewRecords(const CsvTable& table,
+                                                            const CsvRecordImportOptions& options,
+                                                            std::size_t limit = 5);
+
+// Canonical header plus one row per record, in canonical field order.
+[[nodiscard]] std::string exportRecords(CsvRecordKind kind, const std::vector<CsvRecordFields>& records,
+                                       const CsvExportOptions& options = {});
+
 } // namespace equilorien::interoperability

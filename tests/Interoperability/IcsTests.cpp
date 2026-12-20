@@ -216,7 +216,8 @@ TEST(icsReimportDoesNotDuplicate)
     }
     std::vector<IcsExistingRecord> existing;
     for (const IcsEvent& parsed : first.value().events) {
-        existing.push_back({parsed.uid, parsed.sequence, parsed.lastModified, parsed.dtstamp, parsed.source});
+        existing.push_back({parsed.uid, parsed.sequence, parsed.lastModified, parsed.dtstamp, parsed.source,
+                            parsed.recurrenceId ? parsed.recurrenceId->property.value : std::string{}});
     }
 
     const auto second = importIcs(text);
@@ -356,4 +357,52 @@ TEST(icsUnknownPropertiesArePreserved)
 
     const std::string exported = exportIcs(imported.value().events);
     EXPECT_TRUE(exported.find("X-CUSTOM;X-PARAM=value:some data") != std::string::npos);
+}
+
+TEST(icsRecurrenceOverridesReconcileSeparately)
+{
+    // The master event and one overridden occurrence share a UID; only
+    // RECURRENCE-ID distinguishes them.
+    const std::string text = calendar(
+        event("UID:series-1\r\nDTSTAMP:20240101T000000Z\r\nDTSTART:20240115T090000Z\r\nSUMMARY:Weekly\r\n")
+        + event("UID:series-1\r\nRECURRENCE-ID:20240122T090000Z\r\nSEQUENCE:1\r\n"
+                "DTSTAMP:20240102T000000Z\r\nDTSTART:20240122T110000Z\r\nSUMMARY:Weekly moved\r\n"));
+    const auto parsed = importIcs(text);
+    EXPECT_TRUE(parsed.hasValue());
+    if (!parsed.hasValue()) {
+        return;
+    }
+    EXPECT_EQ(parsed.value().events.size(), std::size_t{2});
+
+    std::vector<IcsExistingRecord> existing;
+    for (const IcsEvent& imported : parsed.value().events) {
+        IcsExistingRecord record;
+        record.uid = imported.uid;
+        record.sequence = imported.sequence;
+        record.lastModified = imported.lastModified;
+        record.dtstamp = imported.dtstamp;
+        record.source = imported.source;
+        record.recurrenceId = imported.recurrenceId ? imported.recurrenceId->property.value : std::string{};
+        existing.push_back(record);
+    }
+
+    const std::vector<IcsReconciledEvent> reconciled = reconcileIcs(parsed.value().events, existing);
+    EXPECT_EQ(reconciled.size(), std::size_t{2});
+    if (reconciled.size() == 2) {
+        EXPECT_TRUE(reconciled[0].action == IcsReconcileAction::Skip);
+        EXPECT_TRUE(reconciled[1].action == IcsReconcileAction::Skip);
+    }
+
+    // A newer override updates only that occurrence.
+    const auto changed = importIcs(calendar(
+        event("UID:series-1\r\nRECURRENCE-ID:20240122T090000Z\r\nSEQUENCE:2\r\n"
+              "DTSTAMP:20240103T000000Z\r\nDTSTART:20240122T120000Z\r\nSUMMARY:Weekly moved again\r\n")));
+    EXPECT_TRUE(changed.hasValue());
+    if (changed.hasValue()) {
+        const auto result = reconcileIcs(changed.value().events, existing);
+        EXPECT_EQ(result.size(), std::size_t{1});
+        if (!result.empty()) {
+            EXPECT_TRUE(result[0].action == IcsReconcileAction::Update);
+        }
+    }
 }

@@ -417,6 +417,9 @@ Result<AvailabilityDocument> AvailabilityDocument::fromJson(const JsonValue& val
                 return Error{ErrorCode::Validation, "invalid 'end' time '" + end.value() + "'", "availability window"};
             }
             window.end = *endTime;
+            if (window.end <= window.start) {
+                return Error{ErrorCode::Validation, "window end must be after its start", "availability window"};
+            }
             Result<std::optional<std::string>> recurrence = optionalString(entry, "recurrence", "availability window");
             if (!recurrence) {
                 return recurrence.error();

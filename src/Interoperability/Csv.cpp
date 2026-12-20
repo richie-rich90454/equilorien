@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <optional>
 #include <set>
@@ -857,6 +858,482 @@ std::string exportCsv(const std::vector<CsvEvent>& events, const CsvExportOption
                         event.timeZone,
                         event.location,
                         event.notes});
+    }
+    return writeCsvRows(rows, options.format, options.protectFormulas);
+}
+
+// ---------------------------------------------------------------------------
+// Configurable record import/export
+// ---------------------------------------------------------------------------
+
+const char* toString(CsvRecordKind kind) noexcept
+{
+    switch (kind) {
+    case CsvRecordKind::Responsibility: return "responsibility";
+    case CsvRecordKind::Participant: return "participant";
+    case CsvRecordKind::Availability: return "availability";
+    case CsvRecordKind::GradeRecord: return "grade-record";
+    }
+    return "unknown";
+}
+
+std::vector<CsvFieldSpec> csvFieldsFor(CsvRecordKind kind)
+{
+    using Type = CsvFieldSpec::Type;
+    switch (kind) {
+    case CsvRecordKind::Responsibility:
+        return {
+            {"id", false, Type::Text, {}},
+            {"title", true, Type::Text, {}},
+            {"status", false, Type::Enum, {"inbox", "active", "scheduled", "in_progress", "blocked", "completed", "archived"}},
+            {"deadline", false, Type::Instant, {}},
+            {"description", false, Type::Text, {}},
+            {"notes", false, Type::Text, {}},
+        };
+    case CsvRecordKind::Participant:
+        return {
+            {"id", false, Type::Text, {}},
+            {"name", true, Type::Text, {}},
+            {"email", false, Type::Text, {}},
+            {"timeZone", false, Type::Text, {}},
+        };
+    case CsvRecordKind::Availability:
+        return {
+            {"id", false, Type::Text, {}},
+            {"participantId", true, Type::Text, {}},
+            {"startsAt", true, Type::Instant, {}},
+            {"endsAt", true, Type::Instant, {}},
+            {"status", false, Type::Enum, {"available", "tentative", "unavailable"}},
+            {"source", false, Type::Text, {}},
+            {"privacy", false, Type::Text, {}},
+        };
+    case CsvRecordKind::GradeRecord:
+        return {
+            {"id", false, Type::Text, {}},
+            {"courseId", true, Type::Text, {}},
+            {"assessmentId", false, Type::Text, {}},
+            {"pointsEarned", true, Type::Number, {}},
+            {"pointsPossible", true, Type::Number, {}},
+            {"percentage", false, Type::Number, {}},
+            {"letterGrade", false, Type::Text, {}},
+            {"recordedAt", false, Type::Instant, {}},
+            {"exempt", false, Type::Boolean, {}},
+            {"extraCredit", false, Type::Boolean, {}},
+        };
+    }
+    return {};
+}
+
+namespace {
+
+const CsvFieldSpec* findSpec(const std::vector<CsvFieldSpec>& specs, const std::string& name)
+{
+    for (const CsvFieldSpec& spec : specs) {
+        if (iequals(spec.name, name)) {
+            return &spec;
+        }
+    }
+    return nullptr;
+}
+
+std::optional<std::int64_t> parseSignedInteger(std::string_view text)
+{
+    if (text.empty()) {
+        return std::nullopt;
+    }
+    bool negative = false;
+    if (text.front() == '-' || text.front() == '+') {
+        negative = text.front() == '-';
+        text.remove_prefix(1);
+    }
+    if (text.empty() || text.size() > 18) {
+        return std::nullopt;
+    }
+    std::int64_t value = 0;
+    for (const char c : text) {
+        if (c < '0' || c > '9') {
+            return std::nullopt;
+        }
+        value = value * 10 + (c - '0');
+    }
+    return negative ? -value : value;
+}
+
+std::optional<double> parseNumber(std::string_view text)
+{
+    if (text.empty()) {
+        return std::nullopt;
+    }
+    const std::string copy(text);
+    char* end = nullptr;
+    const double value = std::strtod(copy.c_str(), &end);
+    if (end == nullptr || *end != '\0') {
+        return std::nullopt;
+    }
+    return value;
+}
+
+// Validates a date-time and returns a canonical "YYYY-MM-DDTHH:MM:SS[Z]" text.
+std::optional<std::string> parseInstantText(const std::string& raw, CsvDateStyle dateStyle,
+                                           CsvTimeStyle timeStyle)
+{
+    const std::string text = trim(raw);
+    const std::size_t separator = text.find_first_of("T ");
+    if (separator == std::string::npos) {
+        return std::nullopt;
+    }
+    std::string datePart = text.substr(0, separator);
+    std::string timePart = text.substr(separator + 1);
+    bool utc = false;
+    if (!timePart.empty() && (timePart.back() == 'Z' || timePart.back() == 'z')) {
+        utc = true;
+        timePart.pop_back();
+    } else if (!timePart.empty() && (timePart.find('+') != std::string::npos
+                                    || timePart.find_last_of('-') != std::string::npos)) {
+        // Explicit offsets are preserved verbatim: no silent reinterpretation.
+        return std::nullopt;
+    }
+    const auto date = parseDate(datePart, dateStyle);
+    auto time = parseTime(timePart, timeStyle);
+    if (!time) {
+        // An ISO date-time usually carries seconds even when the configured
+        // time style is hour-minute.
+        time = parseTime(timePart, CsvTimeStyle::HourMinuteSecond);
+    }
+    if (!time) {
+        time = parseTime(timePart, CsvTimeStyle::HourMinute);
+    }
+    if (!date || !time) {
+        return std::nullopt;
+    }
+    char buffer[32];
+    std::snprintf(buffer, sizeof(buffer), "%sT%02d:%02d:%02d%s", date->toIsoString().c_str(), time->hour,
+                  time->minute, time->second, utc ? "Z" : "");
+    return std::string(buffer);
+}
+
+bool isMissingToken(const std::string& raw, const std::vector<std::string>& tokens)
+{
+    const std::string text = trim(raw);
+    for (const std::string& token : tokens) {
+        if (iequals(text, token)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Returns the normalised value, or an error message.
+Result<std::string> normaliseField(const CsvFieldSpec& spec, const std::string& raw,
+                                  const CsvRecordImportOptions& options)
+{
+    const std::string text = trim(raw);
+    switch (spec.type) {
+    case CsvFieldSpec::Type::Text:
+        return text;
+    case CsvFieldSpec::Type::Date: {
+        const auto date = parseDate(text, options.dateStyle);
+        if (!date) {
+            return Error{ErrorCode::Validation, "not a valid date", spec.name};
+        }
+        return date->toIsoString();
+    }
+    case CsvFieldSpec::Type::Time: {
+        const auto time = parseTime(text, options.timeStyle);
+        if (!time) {
+            return Error{ErrorCode::Validation, "not a valid time", spec.name};
+        }
+        char buffer[16];
+        std::snprintf(buffer, sizeof(buffer), "%02d:%02d:%02d", time->hour, time->minute, time->second);
+        return std::string(buffer);
+    }
+    case CsvFieldSpec::Type::Instant: {
+        const auto instant = parseInstantText(text, options.dateStyle, options.timeStyle);
+        if (!instant) {
+            return Error{ErrorCode::Validation,
+                         "not a valid date-time (expected YYYY-MM-DDTHH:MM[:SS][Z])", spec.name};
+        }
+        return *instant;
+    }
+    case CsvFieldSpec::Type::Number: {
+        const auto number = parseNumber(text);
+        if (!number) {
+            return Error{ErrorCode::Validation, "not a valid number", spec.name};
+        }
+        char buffer[32];
+        std::snprintf(buffer, sizeof(buffer), "%.17g", *number);
+        return std::string(buffer);
+    }
+    case CsvFieldSpec::Type::Integer: {
+        const auto integer = parseSignedInteger(text);
+        if (!integer) {
+            return Error{ErrorCode::Validation, "not a valid integer", spec.name};
+        }
+        return std::to_string(*integer);
+    }
+    case CsvFieldSpec::Type::Boolean: {
+        const auto value = parseBoolean(text);
+        if (!value) {
+            return Error{ErrorCode::Validation, "not a valid boolean", spec.name};
+        }
+        return std::string(*value ? "true" : "false");
+    }
+    case CsvFieldSpec::Type::Enum: {
+        for (const std::string& allowed : spec.allowedValues) {
+            if (iequals(text, allowed)) {
+                return allowed;
+            }
+        }
+        std::string joined;
+        for (const std::string& allowed : spec.allowedValues) {
+            joined += (joined.empty() ? "" : ", ") + allowed;
+        }
+        return Error{ErrorCode::Validation, "expected one of: " + joined, spec.name};
+    }
+    }
+    return Error{ErrorCode::Internal, "unknown field type", spec.name};
+}
+
+struct RecordColumn {
+    const CsvFieldSpec* spec;
+    std::size_t index;
+};
+
+Result<std::vector<RecordColumn>> resolveRecordMapping(const std::vector<std::string>& header,
+                                                       const CsvRecordImportOptions& options,
+                                                       const std::vector<CsvFieldSpec>& specs)
+{
+    std::vector<RecordColumn> columns;
+    std::set<std::string> seen;
+
+    const auto add = [&](const CsvFieldSpec& spec, std::size_t index) -> std::optional<Error> {
+        if (!seen.insert(lower(spec.name)).second) {
+            return Error{ErrorCode::InvalidArgument, "field mapped twice: " + spec.name, {}};
+        }
+        columns.push_back(RecordColumn{&spec, index});
+        return std::nullopt;
+    };
+
+    if (options.mapping.empty()) {
+        // Auto-map by header name.
+        for (const CsvFieldSpec& spec : specs) {
+            for (std::size_t i = 0; i < header.size(); ++i) {
+                if (iequals(header[i], spec.name)) {
+                    if (auto error = add(spec, i)) {
+                        return *error;
+                    }
+                    break;
+                }
+            }
+        }
+    } else {
+        for (const CsvFieldMapping& mapping : options.mapping) {
+            const CsvFieldSpec* spec = findSpec(specs, mapping.targetField);
+            if (spec == nullptr) {
+                return Error{ErrorCode::InvalidArgument,
+                             "unknown target field '" + mapping.targetField + "' for "
+                                 + toString(options.kind),
+                             {}};
+            }
+            std::size_t index = 0;
+            if (mapping.sourceColumn >= 0) {
+                index = static_cast<std::size_t>(mapping.sourceColumn);
+            } else if (!mapping.sourceHeader.empty()) {
+                bool found = false;
+                for (std::size_t i = 0; i < header.size(); ++i) {
+                    if (iequals(header[i], mapping.sourceHeader)) {
+                        index = i;
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    return Error{ErrorCode::InvalidArgument,
+                                 "source column '" + mapping.sourceHeader + "' not found", {}};
+                }
+            } else {
+                return Error{ErrorCode::InvalidArgument,
+                             "mapping for field '" + spec->name + "' needs a column index or header", {}};
+            }
+            if (!header.empty() && index >= header.size()) {
+                return Error{ErrorCode::InvalidArgument,
+                             "column index " + std::to_string(index) + " is out of range", {}};
+            }
+            if (auto error = add(*spec, index)) {
+                return *error;
+            }
+        }
+    }
+
+    // Every required field must be mapped somewhere.
+    for (const CsvFieldSpec& spec : specs) {
+        if (spec.required && seen.find(lower(spec.name)) == seen.end()) {
+            return Error{ErrorCode::InvalidArgument, "required field is not mapped: " + spec.name, {}};
+        }
+    }
+    if (columns.empty()) {
+        return Error{ErrorCode::InvalidArgument, "no column mapping was provided", {}};
+    }
+    return columns;
+}
+
+std::string duplicateKey(CsvRecordKind kind, const CsvRecordFields& fields)
+{
+    const auto value = [&fields](const std::string& name) -> std::string {
+        for (const auto& field : fields) {
+            if (field.first == name) {
+                return field.second;
+            }
+        }
+        return {};
+    };
+    switch (kind) {
+    case CsvRecordKind::Responsibility: return "title:" + value("title");
+    case CsvRecordKind::Participant: {
+        const std::string email = value("email");
+        return "participant:" + (email.empty() ? value("name") : email);
+    }
+    case CsvRecordKind::Availability:
+        return "availability:" + value("participantId") + ":" + value("startsAt") + ":" + value("endsAt");
+    case CsvRecordKind::GradeRecord:
+        return "grade:" + value("courseId") + ":" + value("assessmentId") + ":" + value("recordedAt");
+    }
+    return {};
+}
+
+} // namespace
+
+Result<CsvRecordPreview> previewRecords(const CsvTable& table, const CsvRecordImportOptions& options,
+                                        std::size_t limit)
+{
+    const std::vector<CsvFieldSpec> specs = csvFieldsFor(options.kind);
+    Result<std::vector<RecordColumn>> resolved = resolveRecordMapping(table.header, options, specs);
+    if (!resolved) {
+        return resolved.error();
+    }
+
+    CsvRecordPreview preview;
+    preview.header = table.header;
+    for (const CsvFieldSpec& spec : specs) {
+        preview.targetFields.push_back(spec.name);
+    }
+
+    std::set<std::string> keys;
+    for (const CsvRecordFields& stored : options.existing) {
+        const std::string key = duplicateKey(options.kind, stored);
+        if (!key.empty()) {
+            keys.insert(key);
+        }
+    }
+    preview.totalDataRows = table.rows.size();
+    for (std::size_t i = 0; i < table.rows.size(); ++i) {
+        const std::size_t rowNumber = (table.hasHeader ? 2 : 1) + i;
+        const std::vector<std::string>& row = table.rows[i];
+
+        CsvRecordRow record;
+        record.rowNumber = rowNumber;
+        std::map<std::string, std::string> values;
+        for (const RecordColumn& column : resolved.value()) {
+            const std::string raw = column.index < row.size() ? row[column.index] : std::string{};
+            if (isMissingToken(raw, options.missingTokens)
+                && options.missingPolicy != CsvMissingPolicy::Literal) {
+                continue;
+            }
+            if (options.missingPolicy == CsvMissingPolicy::Literal
+                && isMissingToken(raw, options.missingTokens)) {
+                record.issues.push_back(CsvRowIssue{rowNumber, column.spec->name,
+                                                    "value '" + trim(raw) + "' is a declared missing token",
+                                                    CsvRowIssue::Severity::Error});
+                continue;
+            }
+            Result<std::string> normalised = normaliseField(*column.spec, raw, options);
+            if (!normalised) {
+                record.issues.push_back(CsvRowIssue{rowNumber, column.spec->name,
+                                                    normalised.error().message,
+                                                    CsvRowIssue::Severity::Error});
+                continue;
+            }
+            values[column.spec->name] = normalised.value();
+        }
+
+        for (const CsvFieldSpec& spec : specs) {
+            if (spec.required && values.find(spec.name) == values.end()) {
+                record.issues.push_back(CsvRowIssue{rowNumber, spec.name, "required value is missing",
+                                                    CsvRowIssue::Severity::Error});
+            }
+        }
+
+        // Cross-field checks.
+        if (options.kind == CsvRecordKind::Availability) {
+            const auto starts = values.find("startsAt");
+            const auto ends = values.find("endsAt");
+            if (starts != values.end() && ends != values.end() && ends->second <= starts->second) {
+                record.issues.push_back(CsvRowIssue{rowNumber, "endsAt", "end must be after start",
+                                                    CsvRowIssue::Severity::Error});
+            }
+        }
+        if (options.kind == CsvRecordKind::GradeRecord) {
+            const auto possible = values.find("pointsPossible");
+            if (possible != values.end()) {
+                const auto number = parseNumber(possible->second);
+                if (number && *number <= 0) {
+                    record.issues.push_back(CsvRowIssue{rowNumber, "pointsPossible",
+                                                        "points possible must be positive",
+                                                        CsvRowIssue::Severity::Error});
+                }
+            }
+        }
+
+        for (const CsvFieldSpec& spec : specs) {
+            const auto found = values.find(spec.name);
+            if (found != values.end()) {
+                record.fields.emplace_back(found->first, found->second);
+            }
+        }
+
+        const bool invalid = hasError(record.issues);
+        if (invalid) {
+            ++preview.invalidRows;
+        }
+        const std::string key = duplicateKey(options.kind, record.fields);
+        if (!invalid && !key.empty()) {
+            if (!keys.insert(key).second) {
+                record.duplicate = true;
+                ++preview.duplicateRows;
+            }
+        }
+        if (preview.rows.size() < limit) {
+            preview.rows.push_back(std::move(record));
+        }
+    }
+    return preview;
+}
+
+std::string exportRecords(CsvRecordKind kind, const std::vector<CsvRecordFields>& records,
+                          const CsvExportOptions& options)
+{
+    const std::vector<CsvFieldSpec> specs = csvFieldsFor(kind);
+    std::vector<std::vector<std::string>> rows;
+    if (options.includeHeader) {
+        std::vector<std::string> header;
+        for (const CsvFieldSpec& spec : specs) {
+            header.push_back(spec.name);
+        }
+        rows.push_back(std::move(header));
+    }
+    for (const CsvRecordFields& record : records) {
+        std::vector<std::string> row;
+        for (const CsvFieldSpec& spec : specs) {
+            std::string value;
+            for (const auto& field : record) {
+                if (field.first == spec.name) {
+                    value = field.second;
+                    break;
+                }
+            }
+            row.push_back(value);
+        }
+        rows.push_back(std::move(row));
     }
     return writeCsvRows(rows, options.format, options.protectFormulas);
 }

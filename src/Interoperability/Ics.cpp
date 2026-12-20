@@ -1083,7 +1083,19 @@ namespace {
 
 IcsExistingRecord recordFor(const IcsEvent& event)
 {
-    return IcsExistingRecord{event.uid, event.sequence, event.lastModified, event.dtstamp, event.source};
+    IcsExistingRecord record;
+    record.uid = event.uid;
+    record.sequence = event.sequence;
+    record.lastModified = event.lastModified;
+    record.dtstamp = event.dtstamp;
+    record.source = event.source;
+    record.recurrenceId = event.recurrenceId ? event.recurrenceId->property.value : std::string{};
+    return record;
+}
+
+std::string identityKey(const std::string& uid, const std::string& recurrenceId)
+{
+    return uid + '\x1f' + recurrenceId;
 }
 
 IcsReconcileAction decide(const IcsExistingRecord& existing, const IcsEvent& incoming, std::string& reason)
@@ -1127,7 +1139,7 @@ std::vector<IcsReconciledEvent> reconcileIcs(const std::vector<IcsEvent>& incomi
         if (record.uid.empty()) {
             continue;
         }
-        const auto [iterator, inserted] = known.emplace(record.uid, record);
+        const auto [iterator, inserted] = known.emplace(identityKey(record.uid, record.recurrenceId), record);
         if (!inserted && record.sequence > iterator->second.sequence) {
             iterator->second = record;
         }
@@ -1142,11 +1154,11 @@ std::vector<IcsReconciledEvent> reconcileIcs(const std::vector<IcsEvent>& incomi
             reconciled.action = IcsReconcileAction::Create;
             reconciled.reason = "event has no UID";
         } else {
-            const auto iterator = known.find(event.uid);
+            const auto iterator = known.find(identityKey(event.uid, recordFor(event).recurrenceId));
             if (iterator == known.end()) {
                 reconciled.action = IcsReconcileAction::Create;
                 reconciled.reason = "new UID";
-                known.emplace(event.uid, recordFor(event));
+                known.emplace(identityKey(event.uid, recordFor(event).recurrenceId), recordFor(event));
             } else {
                 reconciled.action = decide(iterator->second, event, reconciled.reason);
                 if (reconciled.action == IcsReconcileAction::Update) {

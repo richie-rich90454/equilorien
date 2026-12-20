@@ -264,3 +264,120 @@ TEST(csvParseErrors)
     EXPECT_FALSE(parseCsv("\"unterminated").hasValue());
     EXPECT_FALSE(parseCsv("a\"b,c\n").hasValue());
 }
+
+TEST(csvRecordImportMapsValidatesAndDetectsDuplicates)
+{
+    const CsvTable table = parseOrFail(
+        "Task,State,Due,Notes\n"
+        "Chemistry,active,2026-12-19T16:00:00Z,chapter 4\n"
+        "Chemistry,active,2026-12-19T16:00:00Z,duplicate title\n"
+        "History,not-a-status,2026-12-20,missing zone\n"
+        ",inbox,,no title\n");
+
+    CsvRecordImportOptions options;
+    options.kind = CsvRecordKind::Responsibility;
+    options.mapping = {{"title", -1, "Task"}, {"status", -1, "State"},
+                       {"deadline", -1, "Due"}, {"notes", -1, "Notes"}};
+
+    const auto preview = previewRecords(table, options, 10);
+    EXPECT_TRUE(preview.hasValue());
+    if (!preview.hasValue()) {
+        return;
+    }
+    EXPECT_EQ(preview.value().totalDataRows, std::size_t{4});
+    EXPECT_EQ(preview.value().invalidRows, std::size_t{2});
+    EXPECT_EQ(preview.value().duplicateRows, std::size_t{1});
+    EXPECT_EQ(preview.value().rows.size(), std::size_t{4});
+    if (preview.value().rows.size() == 4) {
+        EXPECT_FALSE(preview.value().rows[0].duplicate);
+        EXPECT_TRUE(preview.value().rows[1].duplicate);
+        EXPECT_EQ(preview.value().rows[0].fields.size(), std::size_t{4});
+        // The valid date-time is normalised with seconds.
+        bool sawDeadline = false;
+        for (const auto& field : preview.value().rows[0].fields) {
+            if (field.first == "deadline") {
+                sawDeadline = true;
+                EXPECT_EQ(field.second, std::string("2026-12-19T16:00:00Z"));
+            }
+            if (field.first == "status") {
+                EXPECT_EQ(field.second, std::string("active"));
+            }
+        }
+        EXPECT_TRUE(sawDeadline);
+    }
+}
+
+TEST(csvRecordImportMissingPolicyIsExplicit)
+{
+    const CsvTable table = parseOrFail("title,deadline\nTask,NA\n");
+
+    CsvRecordImportOptions omit;
+    omit.kind = CsvRecordKind::Responsibility;
+    const auto omitted = previewRecords(table, omit);
+    EXPECT_TRUE(omitted.hasValue());
+    if (omitted.hasValue() && !omitted.value().rows.empty()) {
+        EXPECT_TRUE(omitted.value().rows[0].issues.empty());
+        EXPECT_EQ(omitted.value().rows[0].fields.size(), std::size_t{1}); // only the title
+    }
+
+    CsvRecordImportOptions literal = omit;
+    literal.missingPolicy = CsvMissingPolicy::Literal;
+    const auto kept = previewRecords(table, literal);
+    EXPECT_TRUE(kept.hasValue());
+    if (kept.hasValue() && !kept.value().rows.empty()) {
+        EXPECT_FALSE(kept.value().rows[0].issues.empty());
+    }
+}
+
+TEST(csvRecordImportRejectsUnknownTargetField)
+{
+    const CsvTable table = parseOrFail("title\nTask\n");
+    CsvRecordImportOptions options;
+    options.kind = CsvRecordKind::Responsibility;
+    options.mapping = {{"no-such-field", -1, "title"}};
+    const auto preview = previewRecords(table, options);
+    EXPECT_FALSE(preview.hasValue());
+    if (!preview.hasValue()) {
+        EXPECT_EQ(preview.error().code, core::ErrorCode::InvalidArgument);
+    }
+}
+
+TEST(csvRecordExportRoundTripsThroughImport)
+{
+    std::vector<CsvRecordFields> records = {
+        {{"name", "Ada"}, {"email", "ada@example.test"}, {"timeZone", "Europe/Berlin"}},
+        {{"name", "Grace"}, {"email", ""}, {"timeZone", "UTC"}},
+    };
+    const std::string text = exportRecords(CsvRecordKind::Participant, records);
+    const CsvTable table = parseOrFail(text);
+
+    CsvRecordImportOptions options;
+    options.kind = CsvRecordKind::Participant;
+    const auto preview = previewRecords(table, options, 10);
+    EXPECT_TRUE(preview.hasValue());
+    if (preview.hasValue()) {
+        EXPECT_EQ(preview.value().invalidRows, std::size_t{0});
+        EXPECT_EQ(preview.value().totalDataRows, std::size_t{2});
+        if (preview.value().rows.size() == 2) {
+            EXPECT_EQ(preview.value().rows[0].fields[0].second, std::string("Ada"));
+            EXPECT_EQ(preview.value().rows[1].fields[0].second, std::string("Grace"));
+        }
+    }
+}
+
+TEST(csvGradeRecordValidatesNumbers)
+{
+    const CsvTable table = parseOrFail(
+        "courseId,pointsEarned,pointsPossible,recordedAt\n"
+        "course-1,8,10,2026-01-01T10:00:00Z\n"
+        "course-1,not-a-number,10,\n"
+        "course-1,5,0,\n");
+    CsvRecordImportOptions options;
+    options.kind = CsvRecordKind::GradeRecord;
+    const auto preview = previewRecords(table, options, 10);
+    EXPECT_TRUE(preview.hasValue());
+    if (preview.hasValue()) {
+        EXPECT_EQ(preview.value().totalDataRows, std::size_t{3});
+        EXPECT_EQ(preview.value().invalidRows, std::size_t{2});
+    }
+}
