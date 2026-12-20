@@ -21,6 +21,7 @@ public:
 private:
     void updateActions();
     void updateComparison();
+    void addSelectedChange();
     void editSelectedChange();
     void resetSelected();
     void exportSelected();
@@ -36,6 +37,7 @@ private:
     QPushButton *m_create = nullptr;
     QPushButton *m_duplicate = nullptr;
     QPushButton *m_rename = nullptr;
+    QPushButton *m_addChange = nullptr;
     QPushButton *m_edit = nullptr;
     QPushButton *m_reset = nullptr;
     QPushButton *m_export = nullptr;

@@ -581,6 +581,34 @@ void MainWindow::checkReminders()
     if (m_remindedEntries.size() > 500) {
         m_remindedEntries.clear();
     }
+
+    // Follow-ups are delivered from their stored state, so a restart recovers
+    // exactly what the user had not yet acknowledged or dismissed.
+    for (const FollowUpView &followUp : m_facade->openFollowUps()) {
+        if (!followUp.dueAt.isValid() || followUp.dueAt > now
+            || followUp.state == QLatin1String("acknowledged")) {
+            continue;
+        }
+        if (quiet.contains(now.time())) {
+            continue;
+        }
+        const QString key = followUp.id + QLatin1Char('|') + followUp.dueAt.toString(Qt::ISODate);
+        if (m_remindedFollowUps.contains(key)) {
+            continue;
+        }
+        m_remindedFollowUps.insert(key);
+        if (m_tray != nullptr) {
+            m_tray->showMessage(
+                tr("Follow-up"),
+                tr("%1 due %2").arg(followUp.title,
+                                    QLocale().toString(followUp.dueAt, QLocale::ShortFormat)),
+                QSystemTrayIcon::Information,
+                10000);
+        }
+    }
+    if (m_remindedFollowUps.size() > 500) {
+        m_remindedFollowUps.clear();
+    }
 }
 
 void MainWindow::openWorkspaceDialog()

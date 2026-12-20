@@ -123,6 +123,11 @@ set_target_properties(equilorien_ui PROPERTIES
     CXX_STANDARD_REQUIRED ON
     AUTOMOC ON
 )
+# The facade translation unit is large enough that the default COFF object
+# format runs out of sections under MinGW. Big objects lift that format limit.
+if(MINGW)
+    target_compile_options(equilorien_ui PRIVATE -Wa,-mbig-obj)
+endif()
 
 add_executable(equilorien WIN32 main.cpp)
 target_link_libraries(equilorien PRIVATE equilorien_ui Qt6::Widgets)

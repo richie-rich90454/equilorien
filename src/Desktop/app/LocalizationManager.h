@@ -4,6 +4,7 @@
 #include <QString>
 #include <QStringList>
 #include <QTranslator>
+#include <Qt>
 
 namespace equilorien::desktop {
 
@@ -17,6 +18,10 @@ public:
 
     static QStringList supportedLanguages();      // "en", "zh-Hans", "de"
     static QString displayName(const QString &code);
+    // Right-to-left scripts are recognized by language even when no catalog is
+    // installed yet, so layouts and navigation can mirror correctly.
+    static bool isRightToLeft(const QString &code);
+    static Qt::LayoutDirection layoutDirection(const QString &code);
 
     QString currentLanguage() const;
     bool apply(const QString &code);

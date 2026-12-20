@@ -91,6 +91,7 @@ private:
     QSystemTrayIcon *m_tray = nullptr;
     QTimer *m_reminderTimer = nullptr;
     QSet<QString> m_remindedEntries;
+    QSet<QString> m_remindedFollowUps;
     QLabel *m_workspaceLabel = nullptr;
     QLabel *m_workspaceDot = nullptr;
     QList<QShortcut *> m_shortcuts;

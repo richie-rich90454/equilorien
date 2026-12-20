@@ -37,6 +37,9 @@ public:
     QString applyScenario(const QString &id) override;
     QString addParticipant(const QString &name, const QString &timeZone) override;
     QString importAvailabilityFromText(const QString &participantId, const QString &text) override;
+    MeetingPlanView planMeeting(const QStringList &participantIds, int durationMinutes,
+                                const QDate &from, const QDate &to, int minimumQuorum,
+                                const QString &mode) const override;
     QString acceptCalibration(const QString &id) override;
     QString rejectCalibration(const QString &id) override;
     QString modifyCalibration(const QString &id, double multiplier) override;
@@ -87,6 +90,16 @@ public:
     QPair<QTime, QTime> quietHours() const override;
     QString setQuietHours(const QTime &start, const QTime &end) override;
 
+    QList<FollowUpView> followUps(const QDate &from, const QDate &to) const override;
+    QList<FollowUpView> openFollowUps() const override;
+    QString createFollowUp(const QString &responsibilityId, const QString &title,
+                           const QDateTime &dueAt, const QString &recurrence, int interval) override;
+    QString acknowledgeFollowUp(const QString &id) override;
+    QString dismissFollowUp(const QString &id) override;
+    QString completeFollowUp(const QString &id) override;
+    QString rescheduleFollowUp(const QString &id, const QDateTime &dueAt) override;
+    QString removeFollowUp(const QString &id) override;
+
     QList<GradingCategoryView> gradingCategories(const QString &courseId) const override;
     bool hasGradingPolicy(const QString &courseId) const override;
     GradeSimulation simulateGrade(
@@ -95,10 +108,20 @@ public:
     PreparationPlanView preparationPlan(int availableMinutes) const override;
 
     QString updateScenarioChange(const QString &scenarioId, int changeIndex, const QString &newValue) override;
+    QString addScenarioChange(const QString &scenarioId, const QString &entityKind,
+                              const QString &entityId, const QString &field,
+                              const QString &newValue) override;
     QString resetScenario(const QString &id) override;
     QString exportScenarioReport(const QString &id, const QString &path) const override;
 
     QList<DecisionAlternativeView> decisionAlternatives() const override;
+
+    QList<BenefitModelView> benefitModels() const override;
+    QString saveBenefitModel(const QString &id, const QString &name, const QString &description,
+                             const QString &formula) override;
+    QString removeBenefitModel(const QString &id) override;
+    MarginalBenefitCurve marginalBenefitCurve(const QString &modelId, const QString &responsibilityId,
+                                              int stepMinutes = 15) const override;
 
     bool canUndo() const override;
     bool canRedo() const override;

@@ -3,11 +3,17 @@
 #include "Academics/Grading.h"
 #include "Application/AcademicPlanner.h"
 #include "Application/DemoWorkspace.h"
+#include "Application/FollowUps.h"
 #include "Application/RecurrenceSeries.h"
 #include "Application/Workspace.h"
 #include "Coordination/Ingestion.h"
+#include "Coordination/Meeting.h"
+#include "Coordination/World.h"
 #include "Core/Log.h"
 #include "Core/Time.h"
+#include "Decisions/DecisionEngine.h"
+#include "Decisions/MarginalBenefit.h"
+#include "Decisions/Models.h"
 #include "Insights/CalibrationProposal.h"
 #include "Persistence/Database.h"
 #include "Responsibilities/Responsibility.h"
@@ -23,6 +29,9 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QLocale>
 #include <QSet>
 #include <QTime>
 #include <QTimeZone>
@@ -616,6 +625,52 @@ QString importCsvText(application::Workspace& workspace, const std::string& cont
     return {};
 }
 #endif
+
+// Parses the canonical preparation-benefit formula. The stored text is the
+// only source of the parameters; a missing or unknown field falls back to the
+// documented model default rather than to a value invented here.
+std::optional<decisions::PreparationBenefitModel::Parameters> parsePreparationFormula(const QString &formula)
+{
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(formula.toUtf8(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
+        return std::nullopt;
+    }
+    const QJsonObject object = document.object();
+    if (object.value(QStringLiteral("kind")).toString() != QLatin1String("preparation")) {
+        return std::nullopt;
+    }
+    decisions::PreparationBenefitModel::Parameters parameters;
+    const auto number = [&object](const char *key, double fallback) {
+        const QJsonValue value = object.value(QLatin1String(key));
+        return value.isDouble() ? value.toDouble() : fallback;
+    };
+    parameters.pointsPerHour = number("pointsPerHour", parameters.pointsPerHour);
+    parameters.diminishingAfterHours = number("diminishingAfterHours", parameters.diminishingAfterHours);
+    parameters.diminishingFactor = number("diminishingFactor", parameters.diminishingFactor);
+    parameters.maximumImprovement = number("maximumImprovement", parameters.maximumImprovement);
+    if (parameters.pointsPerHour < 0.0 || parameters.diminishingAfterHours < 0.0
+        || parameters.diminishingFactor < 0.0 || parameters.maximumImprovement < 0.0) {
+        return std::nullopt;
+    }
+    return parameters;
+}
+
+QString modelKeyFor(const QString &name)
+{
+    QString key;
+    for (const QChar character : name.toLower()) {
+        if (character.isLetterOrNumber()) {
+            key.append(character);
+        } else if (!key.isEmpty() && !key.endsWith(QLatin1Char('-'))) {
+            key.append(QLatin1Char('-'));
+        }
+    }
+    while (key.endsWith(QLatin1Char('-'))) {
+        key.chop(1);
+    }
+    return key;
+}
 
 } // namespace
 
@@ -1280,6 +1335,143 @@ QString ApplicationWorkspaceFacade::importAvailabilityFromText(const QString &pa
         }
     }
     return {};
+}
+
+MeetingPlanView ApplicationWorkspaceFacade::planMeeting(
+    const QStringList &participantIds, int durationMinutes, const QDate &from, const QDate &to,
+    int minimumQuorum, const QString &mode) const
+{
+    MeetingPlanView view;
+    if (!m_workspace) {
+        view.explanation = QObject::tr("No workspace is open.");
+        return view;
+    }
+    if (participantIds.isEmpty()) {
+        view.explanation = QObject::tr("Choose at least one participant.");
+        return view;
+    }
+    if (durationMinutes <= 0 || !from.isValid() || !to.isValid() || from > to) {
+        view.explanation = QObject::tr("Choose a duration and a valid date range.");
+        return view;
+    }
+    if (minimumQuorum < 0 || minimumQuorum > participantIds.size()) {
+        view.explanation = QObject::tr("The quorum cannot exceed the number of participants.");
+        return view;
+    }
+
+    const core::Instant begin = instantAtStartOfDay(from);
+    const core::Instant end = instantAtStartOfDay(to.addDays(1));
+    auto participants = m_workspace->listParticipants();
+    if (!participants) {
+        view.explanation = errorText(participants.error());
+        return view;
+    }
+    auto availability = m_workspace->listAvailability(begin, end);
+    if (!availability) {
+        view.explanation = errorText(availability.error());
+        return view;
+    }
+
+    coordination::CoordinationWorld world;
+    world.now = nowInstant();
+    std::map<std::string, std::string> names;
+    std::map<std::string, std::string> timeZones;
+    for (const auto &record : participants.value()) {
+        coordination::Participant participant;
+        participant.id = coordination::participantId(record.id);
+        participant.displayName = record.name;
+        participant.timeZoneId = record.timeZone;
+        participant.availabilityConfirmation = coordination::AvailabilityConfirmation::Confirmed;
+        world.participants.push_back(std::move(participant));
+        names[record.id] = record.name;
+        timeZones[record.id] = record.timeZone;
+    }
+
+    // One submission per participant, assembled from the stored windows. A
+    // participant with no stored window has no submission and therefore stays
+    // Unknown, which the optimizer never treats as free.
+    std::map<std::string, std::size_t> submissionFor;
+    for (const auto &record : availability.value()) {
+        if (!names.contains(record.participantId)) {
+            continue;
+        }
+        auto index = submissionFor.find(record.participantId);
+        if (index == submissionFor.end()) {
+            coordination::AvailabilitySubmission submission;
+            submission.id = "stored:" + record.participantId;
+            submission.participant = coordination::participantId(record.participantId);
+            submission.rangeBegin = localDateOf(from);
+            submission.rangeEnd = localDateOf(to);
+            submission.source = coordination::AvailabilitySource::ManualEntry;
+            submission.confirmed = true;
+            submission.timeZoneId = timeZones[record.participantId];
+            world.submissions.push_back(std::move(submission));
+            index = submissionFor.emplace(record.participantId, world.submissions.size() - 1).first;
+        }
+        coordination::AvailabilityEntry entry;
+        entry.interval = core::Interval(record.startsAt, record.endsAt);
+        entry.state = coordination::parseAvailabilityState(record.status)
+            .value_or(coordination::AvailabilityState::Unknown);
+        world.submissions[index->second].entries.push_back(std::move(entry));
+    }
+
+    coordination::MeetingRequest request;
+    request.title = "Meeting";
+    request.searchWindow = core::Interval(begin, end);
+    for (const QString &id : participantIds) {
+        request.required.push_back(
+            coordination::RequiredParticipant{coordination::participantId(id.toStdString()), {}});
+    }
+    request.possibleDurations = {core::Duration::fromMinutes(durationMinutes)};
+    request.minimumQuorum = minimumQuorum;
+    request.granularity = std::chrono::minutes{15};
+    request.maxAlternatives = 5;
+    if (mode == QLatin1String("quorum")) {
+        request.mode = coordination::SchedulingMode::Quorum;
+    } else if (mode == QLatin1String("least-disruptive")) {
+        request.mode = coordination::SchedulingMode::LeastDisruptive;
+    } else if (mode == QLatin1String("fair")) {
+        request.mode = coordination::SchedulingMode::Fair;
+    } else if (mode == QLatin1String("urgent")) {
+        request.mode = coordination::SchedulingMode::Urgent;
+    } else {
+        request.mode = coordination::SchedulingMode::FullAttendance;
+    }
+
+    const QtTimeZoneConverter converter;
+    const coordination::MeetingPlan plan = coordination::optimizeMeeting(request, world, converter);
+    view.statusText = QString::fromStdString(core::toString(plan.status));
+    view.explanation = QString::fromStdString(plan.explanation);
+    for (const auto &candidate : plan.alternatives) {
+        MeetingOptionView option;
+        const QDateTime startsAt = dateTimeOf(candidate.interval.begin());
+        const QDateTime endsAt = dateTimeOf(candidate.interval.end());
+        option.start = startsAt;
+        option.startsAt = QLocale().toString(startsAt, QLocale::ShortFormat);
+        option.endsAt = QLocale().toString(endsAt, QLocale::ShortFormat);
+        option.durationMinutes = static_cast<int>(candidate.duration.minutes());
+        QStringList attending;
+        for (const auto &id : candidate.attending) {
+            const auto name = names.find(id.value());
+            attending << (name == names.end() ? QString::fromStdString(id.value()) : text(name->second));
+        }
+        QStringList absent;
+        for (const auto &id : candidate.absent) {
+            const auto name = names.find(id.value());
+            absent << (name == names.end() ? QString::fromStdString(id.value()) : text(name->second));
+        }
+        option.attending = attending.join(QStringLiteral(", "));
+        option.absent = absent.join(QStringLiteral(", "));
+        option.room = candidate.room ? QString::fromStdString(candidate.room->value()) : QString();
+        option.score = candidate.score;
+        option.needsNegotiation = candidate.needsNegotiation;
+        for (const std::string &reason : candidate.reasons) {
+            option.reasons << text(reason);
+        }
+        view.alternatives.push_back(std::move(option));
+    }
+    view.available = !view.alternatives.isEmpty();
+    return view;
 }
 
 QString ApplicationWorkspaceFacade::acceptCalibration(const QString &id)
@@ -2289,6 +2481,152 @@ QString ApplicationWorkspaceFacade::setQuietHours(const QTime &start, const QTim
     return storedEnd ? QString() : errorText(storedEnd.error());
 }
 
+// --- follow-ups ------------------------------------------------------------
+
+namespace {
+
+std::map<std::string, std::string> responsibilityTitles(application::Workspace &workspace)
+{
+    std::map<std::string, std::string> titles;
+    if (const auto responsibilities = workspace.listResponsibilities(10000); responsibilities) {
+        for (const auto &responsibility : responsibilities.value()) {
+            titles[responsibility.id.value()] = responsibility.title;
+        }
+    }
+    return titles;
+}
+
+FollowUpView followUpView(const persistence::FollowUpRecord &record,
+                          const std::map<std::string, std::string> &titles, const QDateTime &now)
+{
+    FollowUpView view;
+    view.id = text(record.id);
+    view.responsibilityId = text(record.responsibilityId);
+    view.dueAt = dateTimeOf(record.dueAt);
+    view.state = text(record.state);
+    view.recurrence = text(record.recurrence);
+    view.recurrenceInterval = static_cast<int>(record.recurrenceInterval);
+    const auto title = titles.find(record.responsibilityId);
+    view.title = record.title.empty()
+        ? (title == titles.end() ? view.responsibilityId : text(title->second))
+        : text(record.title);
+    view.overdue = (record.state == "pending" || record.state == "acknowledged") && view.dueAt < now;
+    return view;
+}
+
+} // namespace
+
+QList<FollowUpView> ApplicationWorkspaceFacade::followUps(const QDate &from, const QDate &to) const
+{
+    QList<FollowUpView> views;
+    if (!m_workspace || !from.isValid() || !to.isValid() || from > to) {
+        return views;
+    }
+    const auto listed =
+        m_workspace->listFollowUps(instantAtStartOfDay(from), instantAtStartOfDay(to.addDays(1)));
+    if (!listed) {
+        return views;
+    }
+    const auto titles = responsibilityTitles(*m_workspace);
+    const QDateTime now = QDateTime::currentDateTime();
+    for (const auto &record : listed.value()) {
+        views.push_back(followUpView(record, titles, now));
+    }
+    return views;
+}
+
+QList<FollowUpView> ApplicationWorkspaceFacade::openFollowUps() const
+{
+    QList<FollowUpView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    const auto listed = m_workspace->listOpenFollowUps();
+    if (!listed) {
+        return views;
+    }
+    const auto titles = responsibilityTitles(*m_workspace);
+    const QDateTime now = QDateTime::currentDateTime();
+    for (const auto &record : listed.value()) {
+        views.push_back(followUpView(record, titles, now));
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::createFollowUp(const QString &responsibilityId, const QString &title,
+                                                   const QDateTime &dueAt, const QString &recurrence,
+                                                   int interval)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (responsibilityId.isEmpty() || !dueAt.isValid()) {
+        return QObject::tr("Choose a responsibility and a due time.");
+    }
+    if (interval <= 0) {
+        return QObject::tr("The recurrence interval must be positive.");
+    }
+    if (!application::isSupportedRecurrence(recurrence.toStdString())) {
+        return QObject::tr("Unsupported recurrence.");
+    }
+    persistence::FollowUpRecord record;
+    record.responsibilityId = responsibilityId.toStdString();
+    record.title = title.trimmed().toStdString();
+    record.dueAt = instantAt(dueAt.date(), dueAt.time());
+    record.recurrence = recurrence.toStdString();
+    record.recurrenceInterval = interval;
+    const auto added = m_workspace->addFollowUp(std::move(record));
+    return added ? QString() : errorText(added.error());
+}
+
+QString ApplicationWorkspaceFacade::acknowledgeFollowUp(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto changed = m_workspace->transitionFollowUp(id.toStdString(), "acknowledged", nowInstant());
+    return changed ? QString() : errorText(changed.error());
+}
+
+QString ApplicationWorkspaceFacade::dismissFollowUp(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto changed = m_workspace->transitionFollowUp(id.toStdString(), "dismissed", nowInstant());
+    return changed ? QString() : errorText(changed.error());
+}
+
+QString ApplicationWorkspaceFacade::completeFollowUp(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto changed = m_workspace->transitionFollowUp(id.toStdString(), "completed", nowInstant());
+    return changed ? QString() : errorText(changed.error());
+}
+
+QString ApplicationWorkspaceFacade::rescheduleFollowUp(const QString &id, const QDateTime &dueAt)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (!dueAt.isValid()) {
+        return QObject::tr("Choose a new due time.");
+    }
+    const auto changed = m_workspace->rescheduleFollowUp(id.toStdString(), instantAt(dueAt.date(), dueAt.time()));
+    return changed ? QString() : errorText(changed.error());
+}
+
+QString ApplicationWorkspaceFacade::removeFollowUp(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto removed = m_workspace->removeFollowUp(id.toStdString());
+    return removed ? QString() : errorText(removed.error());
+}
+
 // --- academics -------------------------------------------------------------
 
 QList<GradingCategoryView> ApplicationWorkspaceFacade::gradingCategories(const QString &courseId) const
@@ -2492,6 +2830,22 @@ QString ApplicationWorkspaceFacade::updateScenarioChange(
     return stored ? QString() : errorText(stored.error());
 }
 
+QString ApplicationWorkspaceFacade::addScenarioChange(
+    const QString &scenarioId, const QString &entityKind, const QString &entityId,
+    const QString &field, const QString &newValue)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (entityId.isEmpty() || field.isEmpty()) {
+        return QObject::tr("Choose an entity and a field.");
+    }
+    const auto stored = m_workspace->addScenarioChange(
+        scenarioId.toStdString(), entityKind.toStdString(), entityId.toStdString(),
+        field.toStdString(), newValue.toStdString());
+    return stored ? QString() : errorText(stored.error());
+}
+
 QString ApplicationWorkspaceFacade::resetScenario(const QString &id)
 {
     if (!m_workspace) {
@@ -2586,6 +2940,202 @@ QList<DecisionAlternativeView> ApplicationWorkspaceFacade::decisionAlternatives(
         }
     }
     return views;
+}
+
+// --- benefit models --------------------------------------------------------
+
+QList<BenefitModelView> ApplicationWorkspaceFacade::benefitModels() const
+{
+    QList<BenefitModelView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    const auto listed = m_workspace->listBenefitModels();
+    if (!listed) {
+        return views;
+    }
+    for (const auto &record : listed.value()) {
+        BenefitModelView view;
+        view.id = text(record.id);
+        view.modelKey = text(record.modelKey);
+        view.name = text(record.name);
+        view.description = text(record.description);
+        view.formula = text(record.formula);
+        views.push_back(view);
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::saveBenefitModel(
+    const QString &id, const QString &name, const QString &description, const QString &formula)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty()) {
+        return QObject::tr("A benefit model needs a name.");
+    }
+    if (!parsePreparationFormula(formula).has_value()) {
+        return QObject::tr("The formula is not a preparation benefit model with non-negative parameters.");
+    }
+
+    persistence::BenefitModelRecord record;
+    if (!id.isEmpty()) {
+        const auto existing = m_workspace->benefitModel(id.toStdString());
+        if (!existing) {
+            return errorText(existing.error());
+        }
+        if (!existing.value()) {
+            return QObject::tr("The benefit model no longer exists.");
+        }
+        record = *existing.value();
+    }
+    record.name = trimmed.toStdString();
+    record.description = description.toStdString();
+    record.formula = formula.toStdString();
+    record.modelKey = modelKeyFor(trimmed).toStdString();
+    if (record.modelKey.empty()) {
+        return QObject::tr("The name must contain a letter or number.");
+    }
+
+    const auto listed = m_workspace->listBenefitModels();
+    if (listed) {
+        for (const auto &other : listed.value()) {
+            if (other.id != record.id && other.modelKey == record.modelKey) {
+                return QObject::tr("A benefit model with this name already exists.");
+            }
+        }
+    }
+
+    const auto saved = m_workspace->saveBenefitModel(record);
+    if (!saved) {
+        return errorText(saved.error());
+    }
+    return {};
+}
+
+QString ApplicationWorkspaceFacade::removeBenefitModel(const QString &id)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto removed = m_workspace->removeBenefitModel(id.toStdString());
+    return removed ? QString() : errorText(removed.error());
+}
+
+MarginalBenefitCurve ApplicationWorkspaceFacade::marginalBenefitCurve(
+    const QString &modelId, const QString &responsibilityId, int stepMinutes) const
+{
+    MarginalBenefitCurve curve;
+    curve.responsibilityId = responsibilityId;
+    if (!m_workspace) {
+        curve.basis = QObject::tr("No workspace is open.");
+        return curve;
+    }
+    if (stepMinutes <= 0) {
+        curve.basis = QObject::tr("The sampling step must be positive.");
+        return curve;
+    }
+
+    const auto storedModel = m_workspace->benefitModel(modelId.toStdString());
+    if (!storedModel) {
+        curve.basis = errorText(storedModel.error());
+        return curve;
+    }
+    if (!storedModel.value()) {
+        curve.basis = QObject::tr("The selected benefit model no longer exists.");
+        return curve;
+    }
+    curve.modelName = text(storedModel.value()->name);
+    const auto parameters = parsePreparationFormula(text(storedModel.value()->formula));
+    if (!parameters.has_value()) {
+        curve.basis = QObject::tr("The stored formula is not a preparation benefit model.");
+        return curve;
+    }
+
+    const auto listed = m_workspace->listResponsibilities(10000);
+    if (!listed) {
+        curve.basis = errorText(listed.error());
+        return curve;
+    }
+    const std::string wanted = responsibilityId.toStdString();
+    const auto found = std::find_if(
+        listed.value().begin(), listed.value().end(),
+        [&wanted](const responsibilities::Responsibility &responsibility) {
+            return responsibility.id.value() == wanted;
+        });
+    if (found == listed.value().end()) {
+        curve.basis = QObject::tr("The responsibility no longer exists.");
+        return curve;
+    }
+
+    const auto metrics = m_workspace->recordedMetrics(found->id.value());
+    if (!metrics) {
+        curve.basis = errorText(metrics.error());
+        return curve;
+    }
+    if (!metrics.value().estimatedEffortMinutes.has_value()
+        || *metrics.value().estimatedEffortMinutes <= 0.0) {
+        curve.basis = QObject::tr(
+            "No positive effort estimate is recorded for this responsibility, so the curve cannot be computed.");
+        return curve;
+    }
+    const double totalMinutes = *metrics.value().estimatedEffortMinutes;
+    curve.remainingMinutes = static_cast<int>(totalMinutes);
+
+    responsibilities::Responsibility domain = *found;
+    const core::Duration estimate = core::Duration::fromMinutes(totalMinutes);
+    domain.estimatedEffort = core::Metric<responsibilities::EffortEstimate>::estimated(
+        responsibilities::EffortEstimate{estimate, estimate, estimate});
+    domain.remainingEffort = core::Metric<core::Duration>::unknown();
+
+    const decisions::PreparationBenefitModel model(*parameters);
+    decisions::EvaluationContext context;
+    context.id = "desktop.marginal-benefit";
+    context.horizon = core::Interval::unbounded();
+    context.availableEffort = estimate;
+    context.objectiveId = "marginal-benefit";
+    context.modelVersion = storedModel.value()->modelKey;
+
+    for (int minutes = 0; minutes <= curve.remainingMinutes; minutes += stepMinutes) {
+        MarginalBenefitPoint point;
+        point.minutes = minutes;
+        const core::Duration at = core::Duration::fromMinutes(minutes);
+        const decisions::OutcomeEstimate outcome = model.evaluate(
+            domain, decisions::EffortAllocation{at, "preparation"}, context);
+        const auto marginal = decisions::estimateMarginalBenefit(
+            model, domain,
+            decisions::MarginalBenefitRequest{
+                at, core::Duration::fromMinutes(stepMinutes), "preparation"},
+            context);
+        if (marginal) {
+            point.available = marginal.value().availability != core::Availability::Unknown
+                && marginal.value().availability != core::Availability::NotApplicable;
+            point.marginalPerMinute = marginal.value().valuePerMinute;
+            curve.unit = text(marginal.value().unit);
+        }
+        point.cumulativeBenefit = outcome.expectedValue;
+        curve.points.push_back(point);
+    }
+    if (!curve.points.isEmpty() && curve.points.back().minutes != curve.remainingMinutes) {
+        MarginalBenefitPoint point;
+        point.minutes = curve.remainingMinutes;
+        const core::Duration at = core::Duration::fromMinutes(curve.remainingMinutes);
+        const decisions::OutcomeEstimate outcome = model.evaluate(
+            domain, decisions::EffortAllocation{at, "preparation"}, context);
+        point.cumulativeBenefit = outcome.expectedValue;
+        curve.points.push_back(point);
+    }
+
+    curve.available = std::any_of(curve.points.begin(), curve.points.end(),
+                                  [](const MarginalBenefitPoint &point) { return point.available; });
+    curve.basis = curve.available
+        ? QObject::tr("Sampled from the stored model \"%1\" in %2-minute steps over the recorded effort estimate.")
+              .arg(curve.modelName)
+              .arg(stepMinutes)
+        : QObject::tr("The stored model produced no usable marginal-benefit value.");
+    return curve;
 }
 
 // --- undo and redo ---------------------------------------------------------

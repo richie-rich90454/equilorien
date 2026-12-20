@@ -38,13 +38,14 @@ ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
     m_create->setProperty("primary", true);
     m_duplicate = new QPushButton(tr("Duplicate"), this);
     m_rename = new QPushButton(tr("Rename"), this);
+    m_addChange = new QPushButton(tr("Add change..."), this);
     m_edit = new QPushButton(tr("Edit change..."), this);
     m_reset = new QPushButton(tr("Reset"), this);
     m_export = new QPushButton(tr("Export report..."), this);
     m_compare = new QPushButton(tr("Compare"), this);
     m_apply = new QPushButton(tr("Apply"), this);
     m_discard = new QPushButton(tr("Discard"), this);
-    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_edit, m_reset, m_export,
+    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_addChange, m_edit, m_reset, m_export,
                                 m_compare, m_apply, m_discard}) {
         toolbar->addWidget(button);
     }
@@ -146,6 +147,7 @@ ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
         refresh();
     });
     connect(m_edit, &QPushButton::clicked, this, &ScenariosPage::editSelectedChange);
+    connect(m_addChange, &QPushButton::clicked, this, &ScenariosPage::addSelectedChange);
     connect(m_reset, &QPushButton::clicked, this, &ScenariosPage::resetSelected);
     connect(m_export, &QPushButton::clicked, this, &ScenariosPage::exportSelected);
     connect(m_compare, &QPushButton::clicked, this, &ScenariosPage::updateComparison);
@@ -264,6 +266,7 @@ void ScenariosPage::updateActions()
     m_create->setEnabled(canEdit);
     m_duplicate->setEnabled(canEdit && hasSelection);
     m_rename->setEnabled(canEdit && hasSelection);
+    m_addChange->setEnabled(canEdit && hasSelection);
     m_edit->setEnabled(canEdit && hasChanges);
     m_reset->setEnabled(canEdit && hasChanges);
     m_export->setEnabled(hasSelection);
@@ -274,9 +277,12 @@ void ScenariosPage::updateActions()
     const QString tooltip = canEdit
         ? QString()
         : tr("Requires an open workspace adapter.");
-    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_edit, m_reset, m_apply, m_discard}) {
+    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_addChange, m_edit, m_reset, m_apply, m_discard}) {
         button->setToolTip(tooltip);
     }
+    m_addChange->setToolTip(hasSelection
+        ? tr("Record a change from the current workspace state.")
+        : tr("Select a scenario first."));
     m_edit->setToolTip(hasChanges ? tr("Change the new value of a stored change.")
                                  : tr("The selected scenario has no stored changes."));
     m_reset->setToolTip(hasChanges ? tr("Remove every stored change and return to the baseline.")
@@ -368,6 +374,98 @@ void ScenariosPage::updateComparison()
     m_comparisonNote->setText(differing == 0
         ? tr("The two scenarios do not differ on any stored dimension.")
         : tr("%1 dimension(s) differ between the two scenarios.").arg(differing));
+}
+
+void ScenariosPage::addSelectedChange()
+{
+    QListWidgetItem *item = m_list->currentItem();
+    if (item == nullptr) {
+        return;
+    }
+    const QString scenarioId = item->data(Qt::UserRole).toString();
+
+    bool ok = false;
+    const QStringList kinds{tr("Responsibility"), tr("Course"), tr("Assessment")};
+    const QString kindLabel =
+        QInputDialog::getItem(this, tr("Add change"), tr("Entity kind"), kinds, 0, false, &ok);
+    if (!ok) {
+        return;
+    }
+
+    QString kind;
+    QStringList entityLabels;
+    QStringList entityIds;
+    if (kindLabel == kinds[0]) {
+        kind = QStringLiteral("responsibility");
+        for (const ResponsibilitySummary &summary : m_facade->responsibilities()) {
+            entityLabels << tr("%1 (%2)").arg(summary.title, summary.id.left(8));
+            entityIds << summary.id;
+        }
+    } else if (kindLabel == kinds[1]) {
+        kind = QStringLiteral("course");
+        for (const CourseSummary &summary : m_facade->courses()) {
+            entityLabels << tr("%1 %2 (%3)").arg(summary.code, summary.title, summary.id.left(8));
+            entityIds << summary.id;
+        }
+    } else {
+        kind = QStringLiteral("assessment");
+        for (const AssessmentSummary &summary : m_facade->assessments()) {
+            entityLabels << tr("%1 - %2 (%3)").arg(summary.courseCode, summary.title, summary.id.left(8));
+            entityIds << summary.id;
+        }
+    }
+    if (entityLabels.isEmpty()) {
+        m_comparisonNote->setText(tr("There is no %1 to change in this workspace.").arg(kind));
+        return;
+    }
+    const QString entityLabel =
+        QInputDialog::getItem(this, tr("Add change"), tr("Entity"), entityLabels, 0, false, &ok);
+    if (!ok) {
+        return;
+    }
+    const QString entityId = entityIds.value(entityLabels.indexOf(entityLabel));
+
+    QStringList fields{tr("Title"), tr("Status")};
+    if (kind == QLatin1String("responsibility")) {
+        fields << tr("Category");
+    }
+    const QString fieldLabel =
+        QInputDialog::getItem(this, tr("Add change"), tr("Field"), fields, 0, false, &ok);
+    if (!ok) {
+        return;
+    }
+    QString field = QStringLiteral("title");
+    if (fieldLabel == tr("Status")) {
+        field = QStringLiteral("status");
+    } else if (fieldLabel == tr("Category")) {
+        field = QStringLiteral("category");
+    }
+
+    QString value;
+    if (field == QLatin1String("status") && kind == QLatin1String("responsibility")) {
+        const QStringList states{QStringLiteral("inbox"), QStringLiteral("active"), QStringLiteral("planned"),
+                                 QStringLiteral("in_progress"), QStringLiteral("paused"),
+                                 QStringLiteral("blocked"), QStringLiteral("awaiting_other"),
+                                 QStringLiteral("completed"), QStringLiteral("submitted"),
+                                 QStringLiteral("awaiting_evaluation"), QStringLiteral("cancelled"),
+                                 QStringLiteral("expired"), QStringLiteral("archived")};
+        value = QInputDialog::getItem(this, tr("Add change"), tr("New value"), states, 0, true, &ok);
+    } else {
+        value = QInputDialog::getText(
+            this, tr("Add change"),
+            field == QLatin1String("status")
+                ? tr("New value (stored status text, for example active)")
+                : tr("New value"),
+            QLineEdit::Normal, QString(), &ok);
+    }
+    if (!ok) {
+        return;
+    }
+
+    const QString error =
+        m_facade->addScenarioChange(scenarioId, kind, entityId, field, value);
+    m_comparisonNote->setText(error.isEmpty() ? tr("Change added.") : error);
+    refresh();
 }
 
 void ScenariosPage::editSelectedChange()

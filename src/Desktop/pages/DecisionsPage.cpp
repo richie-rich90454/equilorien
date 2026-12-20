@@ -1,15 +1,24 @@
 #include "pages/DecisionsPage.h"
 
+#include <QComboBox>
+#include <QDoubleSpinBox>
 #include <QHBoxLayout>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
 #include <QMap>
+#include <QMessageBox>
+#include <QPushButton>
+#include <QSignalBlocker>
 #include <QStandardItem>
 #include <QVBoxLayout>
 
 #include <algorithm>
 #include <optional>
 
+#include "Decisions/DecisionEngine.h"
 #include "Decisions/OpportunityCost.h"
 #include "widgets/CurveChart.h"
 
@@ -33,6 +42,16 @@ QLabel *note(const QString &text, QWidget *parent)
     label->setObjectName(QStringLiteral("pageSubtitle"));
     label->setWordWrap(true);
     return label;
+}
+
+QDoubleSpinBox *numberField(QWidget *parent, double maximum, int decimals, double step)
+{
+    auto *field = new QDoubleSpinBox(parent);
+    field->setRange(0.0, maximum);
+    field->setDecimals(decimals);
+    field->setSingleStep(step);
+    field->setKeyboardTracking(false);
+    return field;
 }
 
 } // namespace
@@ -62,12 +81,66 @@ DecisionsPage::DecisionsPage(WorkspaceFacade *facade, QWidget *parent)
     lower->setSpacing(12);
 
     auto *curveCard = new SectionCard(tr("Marginal benefit"), this);
-    curveCard->setSubtitle(tr("Model-based estimate. The benefit of the next unit of effort on each responsibility."));
+    curveCard->setSubtitle(tr("Model-based estimate from a stored benefit model. The benefit of the next unit of effort."));
+
+    auto *modelRow = new QHBoxLayout;
+    modelRow->setSpacing(8);
+    m_modelSelect = new QComboBox(curveCard);
+    m_modelSelect->setAccessibleName(tr("Stored benefit model"));
+    m_newModel = new QPushButton(tr("New"), curveCard);
+    m_saveModel = new QPushButton(tr("Save"), curveCard);
+    m_saveModel->setProperty("primary", true);
+    m_deleteModel = new QPushButton(tr("Delete"), curveCard);
+    modelRow->addWidget(m_modelSelect, 1);
+    modelRow->addWidget(m_newModel);
+    modelRow->addWidget(m_saveModel);
+    modelRow->addWidget(m_deleteModel);
+    curveCard->contentLayout()->addLayout(modelRow);
+
+    m_modelName = new QLineEdit(curveCard);
+    m_modelName->setPlaceholderText(tr("Model name"));
+    m_modelName->setAccessibleName(tr("Benefit model name"));
+    curveCard->contentLayout()->addWidget(m_modelName);
+
+    auto *parameters = new QHBoxLayout;
+    parameters->setSpacing(8);
+    const auto addField = [&](const QString &label, QDoubleSpinBox *field) {
+        auto *column = new QVBoxLayout;
+        auto *caption = new QLabel(label, curveCard);
+        caption->setObjectName(QStringLiteral("pageSubtitle"));
+        column->addWidget(caption);
+        column->addWidget(field);
+        parameters->addLayout(column);
+    };
+    m_pointsPerHour = numberField(curveCard, 1000.0, 2, 1.0);
+    m_pointsPerHour->setAccessibleName(tr("Points per hour"));
+    m_kneeHours = numberField(curveCard, 100.0, 2, 0.5);
+    m_kneeHours->setAccessibleName(tr("Hours before diminishing returns"));
+    m_diminishingFactor = numberField(curveCard, 10.0, 2, 0.1);
+    m_diminishingFactor->setAccessibleName(tr("Diminishing factor"));
+    m_maximumImprovement = numberField(curveCard, 1000.0, 2, 5.0);
+    m_maximumImprovement->setAccessibleName(tr("Maximum improvement"));
+    addField(tr("Points per hour"), m_pointsPerHour);
+    addField(tr("Linear until (hours)"), m_kneeHours);
+    addField(tr("Diminishing factor"), m_diminishingFactor);
+    addField(tr("Maximum improvement"), m_maximumImprovement);
+    curveCard->contentLayout()->addLayout(parameters);
+
+    auto *responsibilityRow = new QHBoxLayout;
+    responsibilityRow->setSpacing(8);
+    m_responsibilitySelect = new QComboBox(curveCard);
+    m_responsibilitySelect->setAccessibleName(tr("Responsibility to evaluate"));
+    responsibilityRow->addWidget(new QLabel(tr("Responsibility"), curveCard));
+    responsibilityRow->addWidget(m_responsibilitySelect, 1);
+    curveCard->contentLayout()->addLayout(responsibilityRow);
+
     m_curve = new CurveChart(curveCard);
-    m_curve->setAxisTitles(tr("Effort"), tr("Marginal benefit"));
+    m_curve->setAxisTitles(tr("Effort (minutes)"), tr("Marginal benefit"));
     m_curve->setSeriesLabel(tr("Model-based estimate"));
-    m_curve->setEmptyMessage(tr("No marginal-benefit data. It appears when alternatives and effort estimates exist."));
-    curveCard->contentLayout()->addWidget(m_curve);
+    m_curve->setEmptyMessage(tr("No benefit model is stored in this workspace, so a marginal-benefit curve cannot be computed."));
+    curveCard->contentLayout()->addWidget(m_curve, 1);
+    m_curveBasis = note(QString(), curveCard);
+    curveCard->contentLayout()->addWidget(m_curveBasis);
     lower->addWidget(curveCard, 2);
 
     auto *rightColumn = new QVBoxLayout;
@@ -102,6 +175,18 @@ DecisionsPage::DecisionsPage(WorkspaceFacade *facade, QWidget *parent)
     lower->addLayout(rightColumn, 1);
     layout->addLayout(lower, 1);
 
+    connect(m_modelSelect, &QComboBox::currentIndexChanged, this, [this](int) {
+        loadSelectedModel();
+        updateCurve();
+    });
+    connect(m_responsibilitySelect, &QComboBox::currentIndexChanged, this, [this](int) { updateCurve(); });
+    for (QDoubleSpinBox *field : {m_pointsPerHour, m_kneeHours, m_diminishingFactor, m_maximumImprovement}) {
+        connect(field, &QDoubleSpinBox::valueChanged, this, [this](double) { updateCurve(); });
+    }
+    connect(m_newModel, &QPushButton::clicked, this, &DecisionsPage::startNewModel);
+    connect(m_saveModel, &QPushButton::clicked, this, &DecisionsPage::saveModel);
+    connect(m_deleteModel, &QPushButton::clicked, this, &DecisionsPage::removeModel);
+
     refresh();
 }
 
@@ -125,10 +210,178 @@ void DecisionsPage::refresh()
                    alternative.rationale.isEmpty() ? notAvailable() : alternative.rationale});
     }
 
-    m_curve->clear();
-    m_curve->setEmptyMessage(tr("No benefit model is stored in this workspace, so a marginal-benefit curve cannot be computed. The alternatives below are recorded scores, not marginal benefit."));
+    {
+        const QSignalBlocker blocker(m_responsibilitySelect);
+        const QString current = m_responsibilitySelect->currentData().toString();
+        m_responsibilitySelect->clear();
+        for (const ResponsibilitySummary &item : m_facade->responsibilities()) {
+            m_responsibilitySelect->addItem(item.title, item.id);
+        }
+        const int index = m_responsibilitySelect->findData(current);
+        if (index >= 0) {
+            m_responsibilitySelect->setCurrentIndex(index);
+        } else if (m_responsibilitySelect->count() > 0) {
+            m_responsibilitySelect->setCurrentIndex(0);
+        }
+    }
+
+    reloadModels();
     updateOpportunityCost();
     updateNotes();
+}
+
+QString DecisionsPage::selectedModelId() const
+{
+    return m_modelSelect->currentData().toString();
+}
+
+QString DecisionsPage::currentFormula() const
+{
+    QJsonObject object;
+    object.insert(QStringLiteral("kind"), QStringLiteral("preparation"));
+    object.insert(QStringLiteral("pointsPerHour"), m_pointsPerHour->value());
+    object.insert(QStringLiteral("diminishingAfterHours"), m_kneeHours->value());
+    object.insert(QStringLiteral("diminishingFactor"), m_diminishingFactor->value());
+    object.insert(QStringLiteral("maximumImprovement"), m_maximumImprovement->value());
+    return QString::fromUtf8(QJsonDocument(object).toJson(QJsonDocument::Compact));
+}
+
+void DecisionsPage::reloadModels()
+{
+    const QString current = selectedModelId();
+    {
+        const QSignalBlocker blocker(m_modelSelect);
+        m_modelSelect->clear();
+        for (const BenefitModelView &model : m_facade->benefitModels()) {
+            m_modelSelect->addItem(model.name, model.id);
+        }
+        const int index = m_modelSelect->findData(current);
+        if (index >= 0) {
+            m_modelSelect->setCurrentIndex(index);
+        } else if (m_modelSelect->count() > 0) {
+            m_modelSelect->setCurrentIndex(0);
+        }
+    }
+    loadSelectedModel();
+    updateCurve();
+}
+
+void DecisionsPage::loadSelectedModel()
+{
+    const QString id = selectedModelId();
+    const QList<BenefitModelView> models = m_facade->benefitModels();
+    const auto found = std::find_if(models.begin(), models.end(),
+                                   [&id](const BenefitModelView &model) { return model.id == id; });
+    const QSignalBlocker nameBlocker(m_modelName);
+    if (found == models.end()) {
+        return;
+    }
+
+    m_modelName->setText(found->name);
+    const QJsonDocument document = QJsonDocument::fromJson(found->formula.toUtf8());
+    if (!document.isObject()) {
+        return;
+    }
+    const QJsonObject object = document.object();
+    const decisions::PreparationBenefitModel::Parameters defaults;
+    const auto read = [&object](const char *key, double fallback) {
+        const QJsonValue value = object.value(QLatin1String(key));
+        return value.isDouble() ? value.toDouble() : fallback;
+    };
+    const QSignalBlocker pointsBlocker(m_pointsPerHour);
+    const QSignalBlocker kneeBlocker(m_kneeHours);
+    const QSignalBlocker factorBlocker(m_diminishingFactor);
+    const QSignalBlocker capBlocker(m_maximumImprovement);
+    m_pointsPerHour->setValue(read("pointsPerHour", defaults.pointsPerHour));
+    m_kneeHours->setValue(read("diminishingAfterHours", defaults.diminishingAfterHours));
+    m_diminishingFactor->setValue(read("diminishingFactor", defaults.diminishingFactor));
+    m_maximumImprovement->setValue(read("maximumImprovement", defaults.maximumImprovement));
+}
+
+void DecisionsPage::startNewModel()
+{
+    m_modelSelect->setCurrentIndex(-1);
+    m_modelName->clear();
+    const decisions::PreparationBenefitModel::Parameters defaults;
+    const QSignalBlocker pointsBlocker(m_pointsPerHour);
+    const QSignalBlocker kneeBlocker(m_kneeHours);
+    const QSignalBlocker factorBlocker(m_diminishingFactor);
+    const QSignalBlocker capBlocker(m_maximumImprovement);
+    m_pointsPerHour->setValue(defaults.pointsPerHour);
+    m_kneeHours->setValue(defaults.diminishingAfterHours);
+    m_diminishingFactor->setValue(defaults.diminishingFactor);
+    m_maximumImprovement->setValue(defaults.maximumImprovement);
+    m_modelName->setFocus();
+    updateCurve();
+}
+
+void DecisionsPage::saveModel()
+{
+    const QString error = m_facade->saveBenefitModel(
+        selectedModelId(), m_modelName->text(), QString(), currentFormula());
+    if (!error.isEmpty()) {
+        m_curveBasis->setText(error);
+        return;
+    }
+    refresh();
+    m_curveBasis->setText(tr("Benefit model saved."));
+}
+
+void DecisionsPage::removeModel()
+{
+    const QString id = selectedModelId();
+    if (id.isEmpty()) {
+        return;
+    }
+    if (QMessageBox::question(this, tr("Delete benefit model"),
+                              tr("Delete the selected benefit model? Stored curves can no longer be computed from it."))
+        != QMessageBox::Yes) {
+        return;
+    }
+    const QString error = m_facade->removeBenefitModel(id);
+    if (!error.isEmpty()) {
+        m_curveBasis->setText(error);
+        return;
+    }
+    refresh();
+}
+
+void DecisionsPage::updateCurve()
+{
+    m_curve->clear();
+    const QString modelId = selectedModelId();
+    const QString responsibilityId = m_responsibilitySelect->currentData().toString();
+    if (modelId.isEmpty()) {
+        m_curve->setEmptyMessage(tr("No benefit model is stored or selected. Create one to compute a curve."));
+        m_curveBasis->setText(tr("A curve needs a stored model and a responsibility with a recorded effort estimate."));
+        m_deleteModel->setEnabled(false);
+        return;
+    }
+    m_deleteModel->setEnabled(true);
+    if (responsibilityId.isEmpty()) {
+        m_curve->setEmptyMessage(tr("Select a responsibility with a recorded effort estimate."));
+        m_curveBasis->setText(QString());
+        return;
+    }
+
+    const MarginalBenefitCurve curve = m_facade->marginalBenefitCurve(modelId, responsibilityId, 15);
+    m_curveBasis->setText(curve.basis);
+    if (!curve.available) {
+        m_curve->setEmptyMessage(curve.basis.isEmpty()
+            ? tr("The stored model produced no curve for this responsibility.")
+            : curve.basis);
+        return;
+    }
+
+    QVector<QPointF> points;
+    for (const MarginalBenefitPoint &point : curve.points) {
+        if (point.available) {
+            points.append(QPointF(point.minutes, point.marginalPerMinute));
+        }
+    }
+    m_curve->setAxisTitles(tr("Effort (minutes)"),
+                           curve.unit.isEmpty() ? tr("Marginal benefit") : curve.unit);
+    m_curve->setPoints(points);
 }
 
 void DecisionsPage::updateOpportunityCost()
@@ -189,6 +442,7 @@ void DecisionsPage::updateNotes()
     const WorkspaceStatus status = m_facade->status();
     const QList<ResponsibilitySummary> responsibilities = m_facade->responsibilities();
     const QList<DecisionSummary> decisions = m_facade->decisions();
+    const QList<BenefitModelView> models = m_facade->benefitModels();
 
     m_missing->clear();
     if (!status.isOpen) {
@@ -201,11 +455,16 @@ void DecisionsPage::updateNotes()
         if (decisions.isEmpty()) {
             m_missing->addItem(tr("No saved decision alternatives."));
         }
-        m_missing->addItem(tr("No benefit model is stored, so marginal benefit cannot be estimated."));
+        if (models.isEmpty()) {
+            m_missing->addItem(tr("No benefit model is stored, so marginal benefit cannot be estimated."));
+        }
+        if (m_responsibilitySelect->currentData().toString().isEmpty()) {
+            m_missing->addItem(tr("No responsibility with a recorded effort estimate is selected."));
+        }
         m_missing->addItem(tr("No cost estimates or preference weights are stored for these alternatives."));
-        m_sensitivity->setText(responsibilities.isEmpty()
-            ? tr("Add responsibilities before comparing decisions.")
-            : tr("Sensitivity is limited to the recorded scores; no benefit model or preference weights are stored."));
+        m_sensitivity->setText(models.isEmpty()
+            ? tr("Sensitivity is limited to the recorded scores; no benefit model or preference weights are stored.")
+            : tr("The curve is a model-based estimate from the stored benefit model; recorded scores in the alternatives table are factual."));
     }
 }
 

@@ -157,6 +157,19 @@ struct ReminderView {
     QString channel;
 };
 
+// One stored follow-up. `state` is pending, acknowledged, dismissed or
+// completed; `recurrence` is empty (one-off), daily, weekly or monthly.
+struct FollowUpView {
+    QString id;
+    QString responsibilityId;
+    QString title;
+    QDateTime dueAt;
+    QString state;
+    QString recurrence;
+    int recurrenceInterval = 1;
+    bool overdue = false;
+};
+
 struct GradingCategoryView {
     QString name;
     double weight = 0.0;
@@ -209,6 +222,57 @@ struct DecisionAlternativeView {
     QString rationale;
 };
 
+// A stored benefit model. `formula` is the canonical model text; the desktop
+// parses and evaluates it, and never substitutes a different model.
+struct BenefitModelView {
+    QString id;
+    QString modelKey;
+    QString name;
+    QString description;
+    QString formula;
+};
+
+// One sampled point of a marginal-benefit curve. `marginalPerMinute` is the
+// finite difference rate at `minutes`; `cumulativeBenefit` is U(minutes).
+// `available` is false when the model produced no usable value there.
+struct MarginalBenefitPoint {
+    int minutes = 0;
+    bool available = false;
+    double marginalPerMinute = 0.0;
+    double cumulativeBenefit = 0.0;
+};
+
+struct MarginalBenefitCurve {
+    bool available = false;
+    QString modelName;
+    QString responsibilityId;
+    QString unit;
+    QString basis;
+    int remainingMinutes = 0;
+    QList<MarginalBenefitPoint> points;
+};
+
+// One feasible meeting slot produced by the coordination optimizer.
+struct MeetingOptionView {
+    QDateTime start;
+    QString startsAt;
+    QString endsAt;
+    int durationMinutes = 0;
+    QString attending;
+    QString absent;
+    QString room;
+    double score = 0.0;
+    bool needsNegotiation = false;
+    QStringList reasons;
+};
+
+struct MeetingPlanView {
+    bool available = false;
+    QString statusText;
+    QString explanation;
+    QList<MeetingOptionView> alternatives;
+};
+
 class WorkspaceFacade {
 public:
     virtual ~WorkspaceFacade() = default;
@@ -259,6 +323,12 @@ public:
     // --- coordination ------------------------------------------------------
     virtual QString addParticipant(const QString &name, const QString &timeZone) = 0;
     virtual QString importAvailabilityFromText(const QString &participantId, const QString &text) = 0;
+    // Runs the meeting optimizer over stored participants and availability.
+    // `mode` is one of full, quorum, least-disruptive, fair, urgent.
+    // `minimumQuorum` 0 means every required participant.
+    virtual MeetingPlanView planMeeting(const QStringList &participantIds, int durationMinutes,
+                                        const QDate &from, const QDate &to, int minimumQuorum,
+                                        const QString &mode) const = 0;
 
     // --- insights ----------------------------------------------------------
     virtual QString acceptCalibration(const QString &id) = 0;
@@ -351,6 +421,19 @@ public:
     virtual QPair<QTime, QTime> quietHours() const = 0;
     virtual QString setQuietHours(const QTime &start, const QTime &end) = 0;
 
+    // --- follow-ups ---------------------------------------------------------
+    // Follow-ups survive restarts until they are dismissed or completed.
+    virtual QList<FollowUpView> followUps(const QDate &from, const QDate &to) const = 0;
+    // Every pending or acknowledged follow-up, earliest due first.
+    virtual QList<FollowUpView> openFollowUps() const = 0;
+    virtual QString createFollowUp(const QString &responsibilityId, const QString &title,
+                                   const QDateTime &dueAt, const QString &recurrence, int interval) = 0;
+    virtual QString acknowledgeFollowUp(const QString &id) = 0;
+    virtual QString dismissFollowUp(const QString &id) = 0;
+    virtual QString completeFollowUp(const QString &id) = 0;
+    virtual QString rescheduleFollowUp(const QString &id, const QDateTime &dueAt) = 0;
+    virtual QString removeFollowUp(const QString &id) = 0;
+
     // --- academics ----------------------------------------------------------
     virtual QList<GradingCategoryView> gradingCategories(const QString &courseId) const = 0;
     virtual bool hasGradingPolicy(const QString &courseId) const = 0;
@@ -364,6 +447,11 @@ public:
     // --- scenarios (extended) -----------------------------------------------
     // Replaces the new value of one stored change, keeping its old value.
     virtual QString updateScenarioChange(const QString &scenarioId, int changeIndex, const QString &newValue) = 0;
+    // Records a change from the current state: the old value is captured by
+    // the workspace, never supplied by the caller.
+    virtual QString addScenarioChange(const QString &scenarioId, const QString &entityKind,
+                                      const QString &entityId, const QString &field,
+                                      const QString &newValue) = 0;
     // Removes every stored change, returning the scenario to the baseline.
     virtual QString resetScenario(const QString &id) = 0;
     // Writes a human-readable report of the scenario and its changes.
@@ -371,6 +459,18 @@ public:
 
     // --- decisions ----------------------------------------------------------
     virtual QList<DecisionAlternativeView> decisionAlternatives() const = 0;
+
+    // --- benefit models -----------------------------------------------------
+    virtual QList<BenefitModelView> benefitModels() const = 0;
+    // Creates when `id` is empty, updates otherwise. Empty on success.
+    virtual QString saveBenefitModel(const QString &id, const QString &name, const QString &description,
+                                     const QString &formula) = 0;
+    virtual QString removeBenefitModel(const QString &id) = 0;
+    // Samples the stored model over the responsibility's remaining effort.
+    // `stepMinutes` must be positive. Returns available=false with a reason in
+    // `basis` when the model or the responsibility data cannot produce a curve.
+    virtual MarginalBenefitCurve marginalBenefitCurve(const QString &modelId, const QString &responsibilityId,
+                                                      int stepMinutes = 15) const = 0;
 
     // --- undo and redo ------------------------------------------------------
     virtual bool canUndo() const = 0;

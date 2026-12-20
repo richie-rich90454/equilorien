@@ -1,7 +1,11 @@
 #include "app/LocalizationManager.h"
 
+#include <QApplication>
 #include <QCoreApplication>
+#include <QGuiApplication>
 #include <QLibraryInfo>
+#include <QRegularExpression>
+#include <QSet>
 #include <QTranslator>
 
 namespace equilorien::desktop {
@@ -32,6 +36,25 @@ QString LocalizationManager::currentLanguage() const
     return m_current;
 }
 
+bool LocalizationManager::isRightToLeft(const QString &code)
+{
+    QString language = code;
+    const int separator = language.indexOf(QRegularExpression(QStringLiteral("[-_]")));
+    if (separator >= 0) {
+        language = language.left(separator);
+    }
+    static const QSet<QString> rightToLeftLanguages = {
+        QStringLiteral("ar"), QStringLiteral("arc"), QStringLiteral("ckb"), QStringLiteral("dv"),
+        QStringLiteral("fa"), QStringLiteral("he"), QStringLiteral("ku"), QStringLiteral("ps"),
+        QStringLiteral("sd"), QStringLiteral("ug"), QStringLiteral("ur"), QStringLiteral("yi")};
+    return rightToLeftLanguages.contains(language.toLower());
+}
+
+Qt::LayoutDirection LocalizationManager::layoutDirection(const QString &code)
+{
+    return isRightToLeft(code) ? Qt::RightToLeft : Qt::LeftToRight;
+}
+
 bool LocalizationManager::apply(const QString &code)
 {
     if (qApp == nullptr) {
@@ -49,6 +72,9 @@ bool LocalizationManager::apply(const QString &code)
 
     const QString normalized = supportedLanguages().contains(code) ? code : QStringLiteral("en");
     m_current = normalized;
+    // Widgets, dialogs and the navigation list mirror themselves when the
+    // layout direction is right-to-left; the stored data is never reordered.
+    QGuiApplication::setLayoutDirection(layoutDirection(normalized));
 
     bool loaded = normalized == QLatin1String("en"); // English is the source language.
     if (normalized != QLatin1String("en")) {

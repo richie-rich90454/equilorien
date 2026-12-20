@@ -9,11 +9,14 @@
 #include <QTimeZone>
 #include <QtTest>
 
+#include <algorithm>
+
 #include "Application/Workspace.h"
 #include "Persistence/Connection.h"
 #include "Persistence/Repositories.h"
 #include "app/AppSettings.h"
 #include "app/FirstLaunch.h"
+#include "app/LocalizationManager.h"
 #include "core/ApplicationWorkspaceFacade.h"
 #include "core/ReminderEngine.h"
 #include "pages/CalendarPage.h"
@@ -52,16 +55,21 @@ private slots:
     void sessionLifecycle();
     void reminderEngineHonorsClockQuietHoursAndMute();
     void remindersPersistSnoozeAndComplete();
+    void followUpsPersistTransitionAndRecur();
     void scenarioEditResetExportAndCompare();
+    void scenarioAppliesAcrossCategoriesAndDetectsConflicts();
     void gradeSimulatorUsesRecordedPolicy();
+    void benefitModelsDriveTheMarginalCurve();
     void preparationAllocationIsProduced();
     void calendarViewSwitchingAndLocking();
+    void meetingOptimizerUsesStoredAvailability();
     void firstLaunchChoicesAreExplicit();
     void externalImportAddsCalendarEvents();
     void undoRedoRoundTrip();
     void revisedPlanPreviewAndApply();
     void recurrenceExceptionEditing();
     void shortcutsAreConfigurable();
+    void localizationDeclaresLayoutDirection();
 };
 
 void DesktopFeaturesTest::initTestCase()
@@ -231,6 +239,142 @@ void DesktopFeaturesTest::remindersPersistSnoozeAndComplete()
     QVERIFY(facade.responsibilityRemindersEnabled(responsibilityId));
 }
 
+void DesktopFeaturesTest::followUpsPersistTransitionAndRecur()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("followups.db"));
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(path).isEmpty());
+    const QString responsibilityId = createResponsibility(facade, QStringLiteral("Email professor"));
+    QVERIFY(!responsibilityId.isEmpty());
+    QVERIFY(facade.openFollowUps().isEmpty());
+
+    const QDateTime due(QDate::currentDate(), QTime(8, 0));
+    QVERIFY(!facade.createFollowUp(responsibilityId, QString(), due, QStringLiteral("yearly"), 1).isEmpty());
+    QVERIFY2(facade.createFollowUp(responsibilityId, QStringLiteral("Ask for extension"), due,
+                                  QStringLiteral("daily"), 1)
+                 .isEmpty(),
+             "create");
+    QList<FollowUpView> open = facade.openFollowUps();
+    QCOMPARE(open.size(), 1);
+    QCOMPARE(open.front().title, QStringLiteral("Ask for extension"));
+    QCOMPARE(open.front().state, QStringLiteral("pending"));
+    const QString id = open.front().id;
+
+    QVERIFY2(facade.acknowledgeFollowUp(id).isEmpty(), "acknowledge");
+    QCOMPARE(facade.openFollowUps().front().state, QStringLiteral("acknowledged"));
+    // Acknowledged is still open and never silently disappears.
+    QCOMPARE(facade.openFollowUps().size(), 1);
+
+    const QDateTime moved = due.addDays(2);
+    QVERIFY2(facade.rescheduleFollowUp(id, moved).isEmpty(), "reschedule");
+    open = facade.openFollowUps();
+    QCOMPARE(open.front().state, QStringLiteral("pending"));
+    QCOMPARE(open.front().dueAt, moved);
+
+    QVERIFY2(facade.completeFollowUp(id).isEmpty(), "complete");
+    open = facade.openFollowUps();
+    QCOMPARE(open.size(), 1);
+    QVERIFY(open.front().id != id);
+    QCOMPARE(open.front().dueAt, moved.addDays(1));
+    QCOMPARE(open.front().recurrence, QStringLiteral("daily"));
+
+    QVERIFY2(facade.dismissFollowUp(open.front().id).isEmpty(), "dismiss");
+    QVERIFY(facade.openFollowUps().isEmpty());
+
+    // Everything is stored: reopening the same database recovers it.
+    ApplicationWorkspaceFacade reopened;
+    QVERIFY(reopened.openOrCreate(path).isEmpty());
+    QVERIFY(reopened.openFollowUps().isEmpty());
+    const QList<FollowUpView> all =
+        reopened.followUps(QDate::currentDate().addDays(-1), QDate::currentDate().addDays(15));
+    QCOMPARE(all.size(), 2);
+    int dismissed = 0;
+    int completed = 0;
+    for (const FollowUpView &followUp : all) {
+        if (followUp.state == QLatin1String("dismissed")) {
+            ++dismissed;
+        } else if (followUp.state == QLatin1String("completed")) {
+            ++completed;
+        }
+    }
+    QCOMPARE(dismissed, 1);
+    QCOMPARE(completed, 1);
+}
+
+void DesktopFeaturesTest::benefitModelsDriveTheMarginalCurve(){
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("benefit.db"))).isEmpty());
+    QVERIFY(facade.benefitModels().isEmpty());
+
+    QVERIFY2(facade.createResponsibility(QStringLiteral("Exam prep"), QStringLiteral("academic"),
+                                        QStringLiteral("Not started"), QDate(), QString(), 0, 0, 120)
+                 .isEmpty(),
+             "create with effort estimate");
+    QVERIFY2(facade.createResponsibility(QStringLiteral("No estimate"), QStringLiteral("academic"),
+                                        QStringLiteral("Not started"), QDate(), QString())
+                 .isEmpty(),
+             "create without effort estimate");
+    QString withEstimate;
+    QString withoutEstimate;
+    for (const ResponsibilitySummary &summary : facade.responsibilities()) {
+        if (summary.title == QStringLiteral("Exam prep")) {
+            withEstimate = summary.id;
+        } else if (summary.title == QStringLiteral("No estimate")) {
+            withoutEstimate = summary.id;
+        }
+    }
+    QVERIFY(!withEstimate.isEmpty());
+    QVERIFY(!withoutEstimate.isEmpty());
+
+    const QString formula = QStringLiteral(
+        "{\"kind\":\"preparation\",\"pointsPerHour\":12,\"diminishingAfterHours\":1,"
+        "\"diminishingFactor\":0.5,\"maximumImprovement\":40}");
+    // A model that cannot be evaluated is refused instead of stored.
+    QVERIFY(!facade.saveBenefitModel(QString(), QStringLiteral("Prep"), QString(),
+                                     QStringLiteral("{\"kind\":\"unknown\"}"))
+                 .isEmpty());
+    QVERIFY(facade.benefitModels().isEmpty());
+
+    QVERIFY2(facade.saveBenefitModel(QString(), QStringLiteral("Prep"), QString(), formula).isEmpty(), "save");
+    QCOMPARE(facade.benefitModels().size(), 1);
+    const QString modelId = facade.benefitModels().front().id;
+
+    const MarginalBenefitCurve curve = facade.marginalBenefitCurve(modelId, withEstimate, 15);
+    QVERIFY(curve.available);
+    QCOMPARE(curve.remainingMinutes, 120);
+    QVERIFY(curve.points.size() >= 2);
+    // In the linear region 12 points/hour is exactly 0.2 points/minute.
+    QVERIFY(qAbs(curve.points.at(1).marginalPerMinute - 0.2) < 1e-9);
+    const auto afterKnee = std::find_if(
+        curve.points.begin(), curve.points.end(),
+        [](const MarginalBenefitPoint &point) { return point.minutes >= 90; });
+    QVERIFY(afterKnee != curve.points.end());
+    QVERIFY(afterKnee->marginalPerMinute > 0.0);
+    QVERIFY(afterKnee->marginalPerMinute < curve.points.at(1).marginalPerMinute);
+
+    // Without a recorded effort estimate there is no honest curve.
+    const MarginalBenefitCurve unknown = facade.marginalBenefitCurve(modelId, withoutEstimate, 15);
+    QVERIFY(!unknown.available);
+    QVERIFY(!unknown.basis.isEmpty());
+
+    // Editing the stored model is reflected in the next evaluation.
+    const QString steeper = QStringLiteral(
+        "{\"kind\":\"preparation\",\"pointsPerHour\":24,\"diminishingAfterHours\":1,"
+        "\"diminishingFactor\":0.5,\"maximumImprovement\":40}");
+    QVERIFY2(facade.saveBenefitModel(modelId, QStringLiteral("Prep"), QString(), steeper).isEmpty(), "edit");
+    const MarginalBenefitCurve edited = facade.marginalBenefitCurve(modelId, withEstimate, 15);
+    QVERIFY(edited.points.at(1).marginalPerMinute > curve.points.at(1).marginalPerMinute);
+
+    QVERIFY2(facade.removeBenefitModel(modelId).isEmpty(), "remove");
+    QVERIFY(facade.benefitModels().isEmpty());
+    QVERIFY(!facade.marginalBenefitCurve(modelId, withEstimate, 15).available);
+}
+
 void DesktopFeaturesTest::scenarioEditResetExportAndCompare()
 {
     QTemporaryDir directory;
@@ -297,8 +441,110 @@ void DesktopFeaturesTest::scenarioEditResetExportAndCompare()
     QVERIFY(facade.scenarioChanges(idA).isEmpty());
 }
 
-void DesktopFeaturesTest::gradeSimulatorUsesRecordedPolicy()
+void DesktopFeaturesTest::scenarioAppliesAcrossCategoriesAndDetectsConflicts()
 {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("scenario-categories.db"));
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(path).isEmpty());
+    const QString responsibilityId = createResponsibility(facade, QStringLiteral("Essay"));
+    QVERIFY(!responsibilityId.isEmpty());
+
+    QString courseId;
+    QString assessmentId;
+    {
+        auto workspace = equilorien::application::Workspace::open(path.toStdString());
+        QVERIFY(workspace.hasValue());
+        equilorien::persistence::CourseRecord course;
+        course.code = "CHEM";
+        course.title = "Chemistry";
+        const auto storedCourse = workspace.value()->addCourse(course);
+        QVERIFY(storedCourse.hasValue());
+        courseId = QString::fromStdString(storedCourse.value().id);
+
+        equilorien::persistence::AssessmentRecord assessment;
+        assessment.courseId = courseId.toStdString();
+        assessment.title = "Midterm";
+        const auto storedAssessment = workspace.value()->addAssessment(assessment);
+        QVERIFY(storedAssessment.hasValue());
+        assessmentId = QString::fromStdString(storedAssessment.value().id);
+    }
+
+    QVERIFY(facade.createScenario(QStringLiteral("Cross-domain")).isEmpty());
+    const QString scenarioId = facade.scenarios().front().id;
+    QVERIFY2(facade.addScenarioChange(scenarioId, QStringLiteral("course"), courseId,
+                                      QStringLiteral("title"), QStringLiteral("Chemistry II"))
+                 .isEmpty(), "course change");
+    QVERIFY2(facade.addScenarioChange(scenarioId, QStringLiteral("assessment"), assessmentId,
+                                      QStringLiteral("status"), QStringLiteral("completed"))
+                 .isEmpty(), "assessment change");
+    QVERIFY2(facade.addScenarioChange(scenarioId, QStringLiteral("responsibility"), responsibilityId,
+                                      QStringLiteral("title"), QStringLiteral("Essay v2"))
+                 .isEmpty(), "responsibility change");
+    QCOMPARE(facade.scenarioChanges(scenarioId).size(), 3);
+
+    QList<ScenarioChangeView> prepared;
+    QVERIFY2(facade.validateScenarioApply(scenarioId, &prepared).isEmpty(), "validate");
+    QCOMPARE(prepared.size(), 3);
+    QVERIFY2(facade.applyScenario(scenarioId).isEmpty(), "apply");
+
+    bool courseApplied = false;
+    for (const CourseSummary &course : facade.courses()) {
+        courseApplied = courseApplied || course.title == QStringLiteral("Chemistry II");
+    }
+    QVERIFY(courseApplied);
+    bool assessmentApplied = false;
+    for (const AssessmentSummary &assessment : facade.assessments()) {
+        assessmentApplied = assessmentApplied || (assessment.id == assessmentId
+            && assessment.status == QStringLiteral("completed"));
+    }
+    QVERIFY(assessmentApplied);
+    bool responsibilityApplied = false;
+    for (const ResponsibilitySummary &summary : facade.responsibilities()) {
+        responsibilityApplied = responsibilityApplied || summary.title == QStringLiteral("Essay v2");
+    }
+    QVERIFY(responsibilityApplied);
+
+    // A scenario recorded against an older state must not overwrite a newer
+    // change: validation reports the conflict and apply writes nothing.
+    QVERIFY(facade.createScenario(QStringLiteral("Conflict")).isEmpty());
+    QString conflictId;
+    for (const ScenarioSummary &scenario : facade.scenarios()) {
+        if (scenario.name == QStringLiteral("Conflict")) {
+            conflictId = scenario.id;
+        }
+    }
+    QVERIFY(!conflictId.isEmpty());
+    QVERIFY(facade.addScenarioChange(conflictId, QStringLiteral("responsibility"), responsibilityId,
+                                     QStringLiteral("title"), QStringLiteral("Essay v3"))
+                .isEmpty());
+    {
+        auto workspace = equilorien::application::Workspace::open(path.toStdString());
+        QVERIFY(workspace.hasValue());
+        const auto listed = workspace.value()->listResponsibilities();
+        QVERIFY(listed.hasValue());
+        const std::vector<equilorien::responsibilities::Responsibility> items = listed.value();
+        auto found = std::find_if(items.begin(), items.end(),
+                                  [&responsibilityId](const equilorien::responsibilities::Responsibility &item) {
+                                      return QString::fromStdString(item.id.value()) == responsibilityId;
+                                  });
+        QVERIFY(found != items.end());
+        equilorien::responsibilities::Responsibility updated = *found;
+        updated.title = "Essay changed elsewhere";
+        QVERIFY(workspace.value()->updateResponsibility(updated).ok());
+    }
+    QVERIFY(!facade.validateScenarioApply(conflictId, nullptr).isEmpty());
+    QVERIFY(!facade.applyScenario(conflictId).isEmpty());
+    bool untouched = false;
+    for (const ResponsibilitySummary &summary : facade.responsibilities()) {
+        untouched = untouched || summary.title == QStringLiteral("Essay changed elsewhere");
+    }
+    QVERIFY(untouched);
+}
+
+void DesktopFeaturesTest::gradeSimulatorUsesRecordedPolicy(){
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
     const QString path = directory.filePath(QStringLiteral("grades.db"));
@@ -404,6 +650,67 @@ void DesktopFeaturesTest::preparationAllocationIsProduced()
     QVERIFY(plan.entries.front().allocatedMinutes >= 0);
     QVERIFY(plan.entries.front().allocatedMinutes <= 120);
     QVERIFY(plan.entries.front().score >= plan.entries.front().baseScore);
+}
+
+void DesktopFeaturesTest::meetingOptimizerUsesStoredAvailability()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("meeting.db"))).isEmpty());
+    QVERIFY2(facade.addParticipant(QStringLiteral("Ada"),
+                                   QString::fromUtf8(QTimeZone::systemTimeZoneId()))
+                 .isEmpty(), "participant");
+
+    QString participantId;
+    for (const CoordinationSummary &summary : facade.coordination()) {
+        participantId = summary.id;
+    }
+    QVERIFY(!participantId.isEmpty());
+    QVERIFY2(facade.importAvailabilityFromText(
+                 participantId, QStringLiteral("Monday: 16:00-18:00 available"))
+                 .isEmpty(),
+             "availability");
+
+    const QDate today = QDate::currentDate();
+    const QDate monday = today.addDays(1 - today.dayOfWeek());
+    const QStringList participants{participantId};
+    const MeetingPlanView plan = facade.planMeeting(
+        participants, 60, monday, monday.addDays(6), 0, QStringLiteral("full"));
+    QVERIFY2(plan.available, qPrintable(plan.explanation));
+    QVERIFY(!plan.alternatives.isEmpty());
+    QVERIFY(!plan.explanation.isEmpty());
+    const MeetingOptionView &best = plan.alternatives.front();
+    QCOMPARE(best.start.date(), monday);
+    QVERIFY(best.start.time() >= QTime(16, 0));
+    QVERIFY(best.start.time() <= QTime(17, 0));
+    QCOMPARE(best.durationMinutes, 60);
+    QVERIFY(best.attending.contains(QStringLiteral("Ada")));
+
+    // Applying a result is an explicit write through the calendar.
+    QVERIFY2(facade.createEvent(QStringLiteral("Team sync"), best.start.date(), best.start.time(), 60)
+                 .isEmpty(),
+             "apply");
+    bool scheduled = false;
+    for (const ScheduleEntry &entry : facade.schedule(monday, monday)) {
+        scheduled = scheduled || entry.title == QStringLiteral("Team sync");
+    }
+    QVERIFY(scheduled);
+
+    // A different participant with no availability is never treated as free.
+    QVERIFY2(facade.addParticipant(QStringLiteral("Bob"),
+                                   QString::fromUtf8(QTimeZone::systemTimeZoneId()))
+                 .isEmpty(), "second participant");
+    QString bobId;
+    for (const CoordinationSummary &summary : facade.coordination()) {
+        if (summary.title == QStringLiteral("Bob")) {
+            bobId = summary.id;
+        }
+    }
+    QVERIFY(!bobId.isEmpty());
+    const MeetingPlanView unknown = facade.planMeeting(
+        QStringList{bobId}, 60, monday, monday.addDays(6), 0, QStringLiteral("full"));
+    QVERIFY(!unknown.available);
 }
 
 void DesktopFeaturesTest::calendarViewSwitchingAndLocking()
@@ -731,6 +1038,18 @@ void DesktopFeaturesTest::shortcutsAreConfigurable()
     settings.setShortcut(QStringLiteral("theme"), QString());
     QCOMPARE(settings.shortcut(QStringLiteral("theme"), QStringLiteral("Ctrl+Shift+T")), QString());
     settings.setShortcut(QStringLiteral("theme"), QStringLiteral("Ctrl+Shift+T"));
+}
+
+void DesktopFeaturesTest::localizationDeclaresLayoutDirection()
+{
+    QVERIFY(!LocalizationManager::isRightToLeft(QStringLiteral("en")));
+    QVERIFY(!LocalizationManager::isRightToLeft(QStringLiteral("de")));
+    QVERIFY(!LocalizationManager::isRightToLeft(QStringLiteral("zh-Hans")));
+    QVERIFY(LocalizationManager::isRightToLeft(QStringLiteral("ar")));
+    QVERIFY(LocalizationManager::isRightToLeft(QStringLiteral("he-IL")));
+    QVERIFY(LocalizationManager::isRightToLeft(QStringLiteral("fa_IR")));
+    QCOMPARE(LocalizationManager::layoutDirection(QStringLiteral("ar")), Qt::RightToLeft);
+    QCOMPARE(LocalizationManager::layoutDirection(QStringLiteral("en")), Qt::LeftToRight);
 }
 
 QTEST_MAIN(DesktopFeaturesTest)

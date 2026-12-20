@@ -117,6 +117,14 @@ QString NullWorkspaceFacade::importAvailabilityFromText(const QString &, const Q
     return QObject::tr("Availability import is not available without a workspace.");
 }
 
+MeetingPlanView NullWorkspaceFacade::planMeeting(const QStringList &, int, const QDate &, const QDate &, int,
+                                                 const QString &) const
+{
+    MeetingPlanView plan;
+    plan.explanation = QObject::tr("Coordination is not available without a workspace.");
+    return plan;
+}
+
 QString NullWorkspaceFacade::acceptCalibration(const QString &)
 {
     return QObject::tr("Calibration is not available without a workspace.");
@@ -336,6 +344,46 @@ QString NullWorkspaceFacade::setQuietHours(const QTime &, const QTime &)
     return QObject::tr("No workspace is open.");
 }
 
+QList<FollowUpView> NullWorkspaceFacade::followUps(const QDate &, const QDate &) const
+{
+    return {};
+}
+
+QList<FollowUpView> NullWorkspaceFacade::openFollowUps() const
+{
+    return {};
+}
+
+QString NullWorkspaceFacade::createFollowUp(const QString &, const QString &, const QDateTime &, const QString &, int)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::acknowledgeFollowUp(const QString &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::dismissFollowUp(const QString &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::completeFollowUp(const QString &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::rescheduleFollowUp(const QString &, const QDateTime &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::removeFollowUp(const QString &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
 QList<GradingCategoryView> NullWorkspaceFacade::gradingCategories(const QString &) const
 {
     return {};
@@ -370,6 +418,12 @@ QString NullWorkspaceFacade::updateScenarioChange(const QString &, int, const QS
     return QObject::tr("Scenarios are not available without a workspace.");
 }
 
+QString NullWorkspaceFacade::addScenarioChange(const QString &, const QString &, const QString &, const QString &,
+                                               const QString &)
+{
+    return QObject::tr("Scenarios are not available without a workspace.");
+}
+
 QString NullWorkspaceFacade::resetScenario(const QString &)
 {
     return QObject::tr("Scenarios are not available without a workspace.");
@@ -383,6 +437,28 @@ QString NullWorkspaceFacade::exportScenarioReport(const QString &, const QString
 QList<DecisionAlternativeView> NullWorkspaceFacade::decisionAlternatives() const
 {
     return {};
+}
+
+QList<BenefitModelView> NullWorkspaceFacade::benefitModels() const
+{
+    return {};
+}
+
+QString NullWorkspaceFacade::saveBenefitModel(const QString &, const QString &, const QString &, const QString &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::removeBenefitModel(const QString &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+MarginalBenefitCurve NullWorkspaceFacade::marginalBenefitCurve(const QString &, const QString &, int) const
+{
+    MarginalBenefitCurve curve;
+    curve.basis = QObject::tr("No workspace is open.");
+    return curve;
 }
 
 bool NullWorkspaceFacade::canUndo() const
