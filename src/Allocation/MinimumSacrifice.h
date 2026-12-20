@@ -33,9 +33,7 @@ using ConsequenceFunction = std::function<double(const AllocationCandidate&, cor
 // Builds the best feasible allocation and then states exactly what remains
 // unfinished and what it costs. A plan that knowingly leaves work unfinished may
 // be the best feasible plan, but it must never pretend to fit everything.
-[[nodiscard]] SacrificePlan planMinimumSacrifice(
-    const AllocationProblem& problem,
-    const BenefitFunction& benefit,
-    const ConsequenceFunction& consequence);
+[[nodiscard]] SacrificePlan planMinimumSacrifice(const AllocationProblem& problem, const BenefitFunction& benefit,
+                                                 const ConsequenceFunction& consequence);
 
 } // namespace equilorien::allocation

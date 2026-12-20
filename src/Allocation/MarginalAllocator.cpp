@@ -58,12 +58,11 @@ AllocationResult solveMarginal(const AllocationProblem& problem, const BenefitFu
         const core::Duration floorValue = candidate.effectiveMinimum();
         double previous = std::numeric_limits<double>::infinity();
         int samples = 0;
-        for (core::Duration effort = floorValue; effort + candidate.increment <= candidate.maximum
-             && samples < kMaxConcavitySamples;
+        for (core::Duration effort = floorValue;
+             effort + candidate.increment <= candidate.maximum && samples < kMaxConcavitySamples;
              effort += candidate.increment, ++samples) {
-            const double marginal =
-                (benefit(candidate, effort + candidate.increment) - benefit(candidate, effort))
-                / candidate.increment.minutes();
+            const double marginal = (benefit(candidate, effort + candidate.increment) - benefit(candidate, effort)) /
+                                    candidate.increment.minutes();
             if (marginal > previous + problem.tolerance) {
                 concave = false;
             }
@@ -81,14 +80,13 @@ AllocationResult solveMarginal(const AllocationProblem& problem, const BenefitFu
             if (used + candidate.increment > problem.budget) {
                 continue;
             }
-            const double marginal =
-                (benefit(candidate, current + candidate.increment) - benefit(candidate, current))
-                / candidate.increment.minutes();
+            const double marginal = (benefit(candidate, current + candidate.increment) - benefit(candidate, current)) /
+                                    candidate.increment.minutes();
             if (marginal <= problem.tolerance) {
                 continue;
             }
-            const bool better = !best.hasRoom || marginal > best.perMinute + problem.tolerance
-                || (std::fabs(marginal - best.perMinute) <= problem.tolerance && candidate.id < best.id);
+            const bool better = !best.hasRoom || marginal > best.perMinute + problem.tolerance ||
+                                (std::fabs(marginal - best.perMinute) <= problem.tolerance && candidate.id < best.id);
             if (better) {
                 best = CandidateMarginal{true, marginal, candidate.increment, candidate.id};
             }
@@ -111,9 +109,8 @@ AllocationResult solveMarginal(const AllocationProblem& problem, const BenefitFu
     }
     result.objectiveValue = objective;
     result.status = concave ? core::SolverStatus::ProvenOptimal : core::SolverStatus::FeasibleHeuristic;
-    result.statusDetail = concave
-        ? "separable discrete concave problem: greedy allocation is optimal"
-        : "marginal benefits are not non-increasing: greedy allocation is a heuristic";
+    result.statusDetail = concave ? "separable discrete concave problem: greedy allocation is optimal"
+                                  : "marginal benefits are not non-increasing: greedy allocation is a heuristic";
     return result;
 }
 

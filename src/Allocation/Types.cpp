@@ -46,16 +46,15 @@ core::Status validateProblem(const AllocationProblem& problem)
     return {};
 }
 
-BenefitFunction makeBenefitFunction(
-    const decisions::BenefitModel& model,
-    const responsibilities::Responsibility& responsibility,
-    const decisions::EvaluationContext& context)
+BenefitFunction makeBenefitFunction(const decisions::BenefitModel& model,
+                                    const responsibilities::Responsibility& responsibility,
+                                    const decisions::EvaluationContext& context)
 {
     return [&model, responsibility, context](const AllocationCandidate& candidate, core::Duration effort) {
         const decisions::EffortAllocation allocation{effort, candidate.id};
         const decisions::OutcomeEstimate estimate = model.evaluate(responsibility, allocation, context);
-        if (estimate.availability == core::Availability::Unknown
-            || estimate.availability == core::Availability::NotApplicable) {
+        if (estimate.availability == core::Availability::Unknown ||
+            estimate.availability == core::Availability::NotApplicable) {
             return 0.0;
         }
         return estimate.expectedValue * candidate.objectiveScale;

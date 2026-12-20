@@ -60,13 +60,22 @@ public:
     [[nodiscard]] constexpr bool isZero() const noexcept { return value_.count() == 0; }
     [[nodiscard]] constexpr bool isNegative() const noexcept { return value_.count() < 0; }
 
-    constexpr Duration& operator+=(const Duration& other) { value_ += other.value_; return *this; }
-    constexpr Duration& operator-=(const Duration& other) { value_ -= other.value_; return *this; }
+    constexpr Duration& operator+=(const Duration& other)
+    {
+        value_ += other.value_;
+        return *this;
+    }
+    constexpr Duration& operator-=(const Duration& other)
+    {
+        value_ -= other.value_;
+        return *this;
+    }
     friend constexpr Duration operator+(Duration a, const Duration b) { return Duration(a.value_ + b.value_); }
     friend constexpr Duration operator-(Duration a, const Duration b) { return Duration(a.value_ - b.value_); }
     friend constexpr Duration operator*(Duration a, double factor)
     {
-        return Duration(std::chrono::seconds(static_cast<std::int64_t>(static_cast<double>(a.value_.count()) * factor)));
+        return Duration(
+            std::chrono::seconds(static_cast<std::int64_t>(static_cast<double>(a.value_.count()) * factor)));
     }
     friend constexpr auto operator<=>(const Duration&, const Duration&) = default;
     friend constexpr bool operator==(const Duration&, const Duration&) = default;
@@ -165,8 +174,7 @@ public:
     constexpr Money() = default;
     constexpr Money(std::int64_t minorUnits, std::string currency)
         : minorUnits_(minorUnits), currency_(std::move(currency))
-    {
-    }
+    {}
 
     [[nodiscard]] constexpr std::int64_t minorUnits() const noexcept { return minorUnits_; }
     [[nodiscard]] const std::string& currency() const noexcept { return currency_; }
@@ -178,7 +186,14 @@ private:
 
 // Ordinal classification (low / medium / high). Ordinals are preferences or
 // classifications, never probabilities.
-enum class Ordinal { VeryLow, Low, Medium, High, VeryHigh, Critical };
+enum class Ordinal {
+    VeryLow,
+    Low,
+    Medium,
+    High,
+    VeryHigh,
+    Critical
+};
 
 // The outcome status of any optimization run. A heuristic result is never
 // reported as proven optimal, and failing to find a plan is not proof that no

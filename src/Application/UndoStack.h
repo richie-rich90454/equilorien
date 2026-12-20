@@ -22,9 +22,7 @@ public:
 
     // Refuses to run when the workspace has changed since the command was
     // prepared against `expected`.
-    [[nodiscard]] core::Status executeIfCurrent(
-        std::unique_ptr<Command> command,
-        StateRevision expected);
+    [[nodiscard]] core::Status executeIfCurrent(std::unique_ptr<Command> command, StateRevision expected);
 
     [[nodiscard]] core::Status undo();
     [[nodiscard]] core::Status redo();

@@ -6,10 +6,8 @@
 
 namespace equilorien::allocation {
 
-SacrificePlan planMinimumSacrifice(
-    const AllocationProblem& problem,
-    const BenefitFunction& benefit,
-    const ConsequenceFunction& consequence)
+SacrificePlan planMinimumSacrifice(const AllocationProblem& problem, const BenefitFunction& benefit,
+                                   const ConsequenceFunction& consequence)
 {
     SacrificePlan plan;
     plan.capacity = problem.budget;
@@ -52,13 +50,8 @@ SacrificePlan planMinimumSacrifice(
         } else {
             reason = "partially completed; remaining consequence";
         }
-        plan.items.push_back(SacrificeItem{
-            candidate.id,
-            candidate.maximum,
-            given,
-            unfulfilled,
-            cost,
-            std::move(reason)});
+        plan.items.push_back(
+            SacrificeItem{candidate.id, candidate.maximum, given, unfulfilled, cost, std::move(reason)});
         plan.totalConsequence += cost;
     }
 

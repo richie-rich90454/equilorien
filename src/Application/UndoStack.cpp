@@ -37,9 +37,7 @@ core::Status UndoStack::execute(std::unique_ptr<Command> command)
 core::Status UndoStack::executeIfCurrent(std::unique_ptr<Command> command, StateRevision expected)
 {
     if (expected != revision_) {
-        return fail(
-            core::ErrorCode::StaleResult,
-            "workspace state changed since this action was prepared");
+        return fail(core::ErrorCode::StaleResult, "workspace state changed since this action was prepared");
     }
     return execute(std::move(command));
 }

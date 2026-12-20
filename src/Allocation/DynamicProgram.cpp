@@ -20,10 +20,8 @@ struct Option {
 
 } // namespace
 
-AllocationResult solveDynamicProgram(
-    const AllocationProblem& problem,
-    const BenefitFunction& benefit,
-    std::size_t maxStates)
+AllocationResult solveDynamicProgram(const AllocationProblem& problem, const BenefitFunction& benefit,
+                                     std::size_t maxStates)
 {
     AllocationResult result;
     if (const auto status = validateProblem(problem); !status) {
@@ -157,8 +155,7 @@ AllocationResult solveDynamicProgram(
     for (std::size_t capacityIndex = 0; capacityIndex < capacitySize; ++capacityIndex) {
         if (previous[capacityIndex] != kNegInf) {
             result.valueFunction.emplace_back(
-                core::Duration::fromSeconds(static_cast<std::int64_t>(capacityIndex) * unit),
-                previous[capacityIndex]);
+                core::Duration::fromSeconds(static_cast<std::int64_t>(capacityIndex) * unit), previous[capacityIndex]);
         }
     }
     return result;

@@ -10,16 +10,22 @@
 
 namespace equilorien::scheduling {
 
-enum class ChangeKind { Overrun, Cancellation, NewCommitment, MovedDeadline, EarlyCompletion };
+enum class ChangeKind {
+    Overrun,
+    Cancellation,
+    NewCommitment,
+    MovedDeadline,
+    EarlyCompletion
+};
 
 // One external change that invalidates part of the incumbent plan.
 struct ScheduleChange {
     ChangeKind kind{ChangeKind::Overrun};
     EntityId entityId;
     core::Duration delta;
-    std::optional<core::Interval> newInterval;  // NewCommitment
-    std::optional<core::Instant> newDeadline;    // MovedDeadline
-    std::vector<std::string> participantIds;     // NewCommitment
+    std::optional<core::Interval> newInterval; // NewCommitment
+    std::optional<core::Instant> newDeadline;  // MovedDeadline
+    std::vector<std::string> participantIds;   // NewCommitment
     std::string note;
 };
 
@@ -39,14 +45,14 @@ struct FreezePolicy {
 struct DisruptionMeasures {
     int movedEntries{0};
     core::Duration totalMinutesMoved;
-    std::vector<std::string> affectedParticipants;       // sorted, unique
+    std::vector<std::string> affectedParticipants; // sorted, unique
     int brokenContinuity{0};
     int addedSwitches{0};
     std::vector<std::string> repeatedlyMovedResponsibilities; // sorted, unique
 };
 
 struct RepairRequest {
-    SchedulingInput input;   // current input, before applying changes
+    SchedulingInput input; // current input, before applying changes
     Plan incumbent;
     std::vector<ScheduleChange> changes;
     FreezePolicy freeze;
@@ -60,8 +66,8 @@ struct RepairRequest {
 
 struct RepairResult {
     bool proposed{false};
-    Plan plan;               // the incumbent when nothing is proposed
-    SchedulingInput input;   // input after the changes were applied
+    Plan plan;             // the incumbent when nothing is proposed
+    SchedulingInput input; // input after the changes were applied
     DisruptionMeasures disruption;
     double incumbentCost{0.0};
     double repairedCost{0.0};

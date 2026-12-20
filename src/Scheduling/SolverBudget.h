@@ -14,7 +14,13 @@
 namespace equilorien::scheduling {
 
 // Computational budget of a planning run (PLAN.md section 55).
-enum class SolverMode { Immediate, Interactive, Extended, Thorough, Reference };
+enum class SolverMode {
+    Immediate,
+    Interactive,
+    Extended,
+    Thorough,
+    Reference
+};
 
 [[nodiscard]] inline const char* toString(SolverMode mode)
 {
@@ -109,20 +115,11 @@ struct SolverBudget {
 
     [[nodiscard]] bool cancelled() const { return cancellation.requested(); }
 
-    [[nodiscard]] bool expiredAt(core::Instant now) const
-    {
-        return deadline.has_value() && now >= *deadline;
-    }
+    [[nodiscard]] bool expiredAt(core::Instant now) const { return deadline.has_value() && now >= *deadline; }
 
-    [[nodiscard]] int iterationLimit() const
-    {
-        return maxIterations > 0 ? maxIterations : forMode(mode).maxIterations;
-    }
+    [[nodiscard]] int iterationLimit() const { return maxIterations > 0 ? maxIterations : forMode(mode).maxIterations; }
 
-    [[nodiscard]] int nodeLimit() const
-    {
-        return maxNodes > 0 ? maxNodes : forMode(mode).maxNodes;
-    }
+    [[nodiscard]] int nodeLimit() const { return maxNodes > 0 ? maxNodes : forMode(mode).maxNodes; }
 
     void report(const SolverProgress& progressValue) const
     {

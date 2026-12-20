@@ -17,10 +17,7 @@ std::int64_t floorDiv(std::int64_t value, std::int64_t divisor)
 
 namespace {
 
-bool isLeapYear(int year)
-{
-    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
-}
+bool isLeapYear(int year) { return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0); }
 
 int daysInMonth(int year, int month)
 {
@@ -62,10 +59,7 @@ std::int64_t LocalDate::toEpochDays() const
     return era * 146097 + doe - 719468;
 }
 
-LocalDate LocalDate::addDays(std::int64_t days) const
-{
-    return fromEpochDays(toEpochDays() + days);
-}
+LocalDate LocalDate::addDays(std::int64_t days) const { return fromEpochDays(toEpochDays() + days); }
 
 int LocalDate::isoWeekday() const
 {
@@ -184,15 +178,12 @@ ZonedDateTime FixedOffsetZoneConverter::toLocal(Instant instant, const std::stri
     const auto days = std::chrono::duration_cast<std::chrono::days>(shifted.time_since_epoch());
     const auto remainder = shifted.time_since_epoch() - days;
     const auto seconds = std::chrono::duration_cast<std::chrono::seconds>(remainder).count();
-    return ZonedDateTime{
-        LocalDate::fromEpochDays(days.count()),
-        LocalTime{static_cast<int>(seconds / 3600), static_cast<int>((seconds % 3600) / 60), static_cast<int>(seconds % 60)},
-        "fixed-offset"};
+    return ZonedDateTime{LocalDate::fromEpochDays(days.count()),
+                         LocalTime{static_cast<int>(seconds / 3600), static_cast<int>((seconds % 3600) / 60),
+                                   static_cast<int>(seconds % 60)},
+                         "fixed-offset"};
 }
 
-bool FixedOffsetZoneConverter::isValidZone(const std::string& /*timeZoneId*/) const
-{
-    return true;
-}
+bool FixedOffsetZoneConverter::isValidZone(const std::string& /*timeZoneId*/) const { return true; }
 
 } // namespace equilorien::core

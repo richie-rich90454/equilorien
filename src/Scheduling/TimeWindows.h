@@ -50,8 +50,7 @@ private:
 // Availability minus every busy interval, then discarding windows shorter than
 // minimumLength. This is the single definition of "free time" used by the
 // scheduler, the validator and repair.
-[[nodiscard]] TimeWindowSet computeFreeWindows(const TimeWindowSet& availability,
-                                               const std::vector<Interval>& busy,
+[[nodiscard]] TimeWindowSet computeFreeWindows(const TimeWindowSet& availability, const std::vector<Interval>& busy,
                                                Duration minimumLength);
 
 } // namespace equilorien::scheduling

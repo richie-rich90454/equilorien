@@ -20,15 +20,13 @@ struct AllocationAlternative {
 //   - objective maximum (DP when tractable, otherwise marginal),
 //   - equal-share comparison (an even split within each candidate's bounds),
 //   - minimum-viable arrangement (mandatory floors only).
-[[nodiscard]] std::vector<AllocationAlternative> generateAlternatives(
-    const AllocationProblem& problem,
-    const BenefitFunction& benefit);
+[[nodiscard]] std::vector<AllocationAlternative> generateAlternatives(const AllocationProblem& problem,
+                                                                      const BenefitFunction& benefit);
 
 // Indices of the non-dominated vectors (maximization in every dimension).
 // A vector dominates another when it is no worse in every dimension and
 // strictly better in at least one, beyond the tolerance.
-[[nodiscard]] std::vector<std::size_t> paretoFront(
-    const std::vector<std::vector<double>>& vectors,
-    double tolerance = 1e-9);
+[[nodiscard]] std::vector<std::size_t> paretoFront(const std::vector<std::vector<double>>& vectors,
+                                                   double tolerance = 1e-9);
 
 } // namespace equilorien::allocation

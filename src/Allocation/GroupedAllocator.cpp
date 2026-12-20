@@ -15,10 +15,7 @@ namespace {
 
 constexpr double kNegInf = -std::numeric_limits<double>::max();
 
-bool grouped(const AllocationCandidate& candidate)
-{
-    return !candidate.groupId.empty();
-}
+bool grouped(const AllocationCandidate& candidate) { return !candidate.groupId.empty(); }
 
 AllocationResult infeasible(const AllocationProblem& problem, const std::string& detail)
 {
@@ -33,13 +30,9 @@ AllocationResult infeasible(const AllocationProblem& problem, const std::string&
 }
 
 // Counts every group benefit exactly once and fills the reporting entries.
-AllocationResult report(
-    const AllocationProblem& problem,
-    const std::map<std::string, core::Duration>& allocation,
-    const BenefitFunction& benefit,
-    const GroupBenefitFunction& groupBenefit,
-    core::SolverStatus status,
-    std::string detail)
+AllocationResult report(const AllocationProblem& problem, const std::map<std::string, core::Duration>& allocation,
+                        const BenefitFunction& benefit, const GroupBenefitFunction& groupBenefit,
+                        core::SolverStatus status, std::string detail)
 {
     AllocationResult result;
     result.status = status;
@@ -75,8 +68,8 @@ AllocationResult report(
         if (total.seconds() > 0) {
             for (const std::string& id : ids) {
                 const core::Duration effort = allocation.at(id);
-                const double share = value
-                    * (static_cast<double>(effort.seconds()) / static_cast<double>(total.seconds()));
+                const double share =
+                    value * (static_cast<double>(effort.seconds()) / static_cast<double>(total.seconds()));
                 result.entries[entryIndex[id]].benefit = share;
             }
         }
@@ -84,9 +77,8 @@ AllocationResult report(
     return result;
 }
 
-std::map<std::string, core::Duration> groupTotals(
-    const AllocationProblem& problem,
-    const std::map<std::string, core::Duration>& allocation)
+std::map<std::string, core::Duration> groupTotals(const AllocationProblem& problem,
+                                                  const std::map<std::string, core::Duration>& allocation)
 {
     std::map<std::string, core::Duration> totals;
     for (const auto& candidate : problem.candidates) {
@@ -97,9 +89,7 @@ std::map<std::string, core::Duration> groupTotals(
     return totals;
 }
 
-std::set<std::int64_t> achievableUnits(
-    const std::vector<const AllocationCandidate*>& members,
-    std::int64_t unit)
+std::set<std::int64_t> achievableUnits(const std::vector<const AllocationCandidate*>& members, std::int64_t unit)
 {
     std::set<std::int64_t> reachable{0};
     for (const AllocationCandidate* member : members) {
@@ -119,10 +109,8 @@ std::set<std::int64_t> achievableUnits(
 // smallest effort vector that keeps every member within its bounds. Feasibility
 // of the remainder is checked against the suffix reachable sets, so a greedy
 // choice never strands the remaining members.
-std::optional<std::vector<core::Duration>> distributeGroupTotal(
-    const std::vector<const AllocationCandidate*>& members,
-    core::Duration target,
-    std::int64_t unit)
+std::optional<std::vector<core::Duration>> distributeGroupTotal(const std::vector<const AllocationCandidate*>& members,
+                                                                core::Duration target, std::int64_t unit)
 {
     const std::size_t count = members.size();
     std::vector<std::set<std::int64_t>> suffix(count + 1);
@@ -148,8 +136,7 @@ std::optional<std::vector<core::Duration>> distributeGroupTotal(
     for (std::size_t index = 0; index < count; ++index) {
         const AllocationCandidate& member = *members[index];
         bool chosen = false;
-        for (core::Duration effort = member.effectiveMinimum(); effort <= member.maximum;
-             effort += member.increment) {
+        for (core::Duration effort = member.effectiveMinimum(); effort <= member.maximum; effort += member.increment) {
             const std::int64_t effortUnits = effort.seconds() / unit;
             if (effortUnits <= remaining && suffix[index + 1].count(remaining - effortUnits) != 0) {
                 result.push_back(effort);
@@ -178,10 +165,8 @@ struct Segment {
 
 } // namespace
 
-AllocationResult solveGroupedMarginal(
-    const AllocationProblem& problem,
-    const BenefitFunction& benefit,
-    const GroupBenefitFunction& groupBenefit)
+AllocationResult solveGroupedMarginal(const AllocationProblem& problem, const BenefitFunction& benefit,
+                                      const GroupBenefitFunction& groupBenefit)
 {
     if (const auto status = validateProblem(problem); !status) {
         AllocationResult result;
@@ -251,8 +236,8 @@ AllocationResult solveGroupedMarginal(
             if (rate <= problem.tolerance) {
                 continue;
             }
-            const bool better = best == nullptr || rate > bestRate + problem.tolerance
-                || (std::fabs(rate - bestRate) <= problem.tolerance && candidate.id < best->id);
+            const bool better = best == nullptr || rate > bestRate + problem.tolerance ||
+                                (std::fabs(rate - bestRate) <= problem.tolerance && candidate.id < best->id);
             if (better) {
                 best = &candidate;
                 bestRate = rate;
@@ -265,20 +250,13 @@ AllocationResult solveGroupedMarginal(
         used += best->increment;
     }
 
-    return report(
-        problem,
-        allocation,
-        benefit,
-        groupBenefit,
-        core::SolverStatus::FeasibleHeuristic,
-        "group-aware greedy allocation: a shared group benefit need not be concave, so this is a heuristic; use the grouped dynamic program for an exact result");
+    return report(problem, allocation, benefit, groupBenefit, core::SolverStatus::FeasibleHeuristic,
+                  "group-aware greedy allocation: a shared group benefit need not be concave, so this is a heuristic; "
+                  "use the grouped dynamic program for an exact result");
 }
 
-AllocationResult solveGroupedDynamicProgram(
-    const AllocationProblem& problem,
-    const BenefitFunction& benefit,
-    const GroupBenefitFunction& groupBenefit,
-    std::size_t maxStates)
+AllocationResult solveGroupedDynamicProgram(const AllocationProblem& problem, const BenefitFunction& benefit,
+                                            const GroupBenefitFunction& groupBenefit, std::size_t maxStates)
 {
     if (const auto status = validateProblem(problem); !status) {
         AllocationResult result;
@@ -374,8 +352,8 @@ AllocationResult solveGroupedDynamicProgram(
                 if (!std::isfinite(value)) {
                     AllocationResult result;
                     result.status = core::SolverStatus::InvalidInput;
-                    result.statusDetail = "group benefit function returned a non-finite value for group "
-                        + segment.groupId;
+                    result.statusDetail =
+                        "group benefit function returned a non-finite value for group " + segment.groupId;
                     return result;
                 }
                 options[index].push_back(Option{effort, total, value});
@@ -458,19 +436,14 @@ AllocationResult solveGroupedDynamicProgram(
         }
     }
 
-    AllocationResult result = report(
-        problem,
-        allocation,
-        benefit,
-        groupBenefit,
-        core::SolverStatus::ProvenOptimal,
-        "exact grouped multiple-choice knapsack: each group benefit is evaluated once on the group total");
+    AllocationResult result =
+        report(problem, allocation, benefit, groupBenefit, core::SolverStatus::ProvenOptimal,
+               "exact grouped multiple-choice knapsack: each group benefit is evaluated once on the group total");
 
     for (std::size_t budgetIndex = 0; budgetIndex < capacitySize; ++budgetIndex) {
         if (previous[budgetIndex] != kNegInf) {
             result.valueFunction.emplace_back(
-                core::Duration::fromSeconds(static_cast<std::int64_t>(budgetIndex) * unit),
-                previous[budgetIndex]);
+                core::Duration::fromSeconds(static_cast<std::int64_t>(budgetIndex) * unit), previous[budgetIndex]);
         }
     }
     return result;

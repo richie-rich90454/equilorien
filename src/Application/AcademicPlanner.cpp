@@ -30,19 +30,17 @@ std::string formatNumber(double value, int precision = 2)
     return stream.str();
 }
 
-double resolvedWeight(
-    const PreparationAssessment& assessment,
-    const PreparationRequest& request,
-    std::vector<std::string>& assumptions)
+double resolvedWeight(const PreparationAssessment& assessment, const PreparationRequest& request,
+                      std::vector<std::string>& assumptions)
 {
-    const bool known = assessment.weightAvailability == core::Availability::Known
-        || assessment.weightAvailability == core::Availability::Derived;
+    const bool known = assessment.weightAvailability == core::Availability::Known ||
+                       assessment.weightAvailability == core::Availability::Derived;
     if (known) {
         return assessment.courseWeightPercent;
     }
-    assumptions.push_back(
-        "Effective course weight for '" + assessment.title + "' is unknown; "
-        + formatNumber(request.defaultWeightPercent) + "% was assumed for this preliminary allocation.");
+    assumptions.push_back("Effective course weight for '" + assessment.title + "' is unknown; " +
+                          formatNumber(request.defaultWeightPercent) +
+                          "% was assumed for this preliminary allocation.");
     return request.defaultWeightPercent;
 }
 
@@ -96,27 +94,17 @@ PreparationPlan planPreparation(const PreparationRequest& request)
             maximum = core::Duration::fromMinutes(std::max(15.0, assessment.curve.minutesToMax));
         }
         problem.candidates.push_back(allocation::AllocationCandidate{
-            assessment.id,
-            assessment.title,
-            "academic",
-            "",
-            core::Duration{},
-            maximum,
-            request.increment,
-            false,
-            1.0});
+            assessment.id, assessment.title, "academic", "", core::Duration{}, maximum, request.increment, false, 1.0});
     }
 
     const auto assessmentById = [&request](const std::string& id) -> const PreparationAssessment* {
-        const auto found = std::find_if(
-            request.assessments.begin(),
-            request.assessments.end(),
-            [&](const PreparationAssessment& assessment) { return assessment.id == id; });
+        const auto found = std::find_if(request.assessments.begin(), request.assessments.end(),
+                                        [&](const PreparationAssessment& assessment) { return assessment.id == id; });
         return found == request.assessments.end() ? nullptr : &*found;
     };
 
     const auto benefit = [&assessmentById, &weights](const allocation::AllocationCandidate& candidate,
-                                                    core::Duration effort) {
+                                                     core::Duration effort) {
         const PreparationAssessment* assessment = assessmentById(candidate.id);
         if (assessment == nullptr) {
             return 0.0;
@@ -147,11 +135,8 @@ PreparationPlan planPreparation(const PreparationRequest& request)
     double bestMarginal = 0.0;
     for (const auto& assessment : request.assessments) {
         const core::Duration given = allocated[assessment.id];
-        const double next = academics::marginalBenefit(
-                                assessment.curve,
-                                given.minutes(),
-                                request.increment.minutes())
-            * weights[assessment.id];
+        const double next = academics::marginalBenefit(assessment.curve, given.minutes(), request.increment.minutes()) *
+                            weights[assessment.id];
         bestMarginal = std::max(bestMarginal, next);
 
         PreparationAllocation entry;
@@ -171,9 +156,8 @@ PreparationPlan planPreparation(const PreparationRequest& request)
             if (!allocated[assessment.id].isZero()) {
                 continue;
             }
-            const double gain =
-                academics::scoreAt(assessment.curve, request.increment.minutes())
-                - academics::scoreAt(assessment.curve, 0.0);
+            const double gain = academics::scoreAt(assessment.curve, request.increment.minutes()) -
+                                academics::scoreAt(assessment.curve, 0.0);
             if (gain <= 1e-12) {
                 continue;
             }
@@ -187,23 +171,22 @@ PreparationPlan planPreparation(const PreparationRequest& request)
     // Missing information that would actually change this decision.
     for (const auto& assessment : request.assessments) {
         const core::Duration given = allocated[assessment.id];
-        const double next = academics::marginalBenefit(assessment.curve, given.minutes(), request.increment.minutes())
-            * weights[assessment.id];
+        const double next = academics::marginalBenefit(assessment.curve, given.minutes(), request.increment.minutes()) *
+                            weights[assessment.id];
         const bool competitive = !given.isZero() || (bestMarginal > 1e-12 && next >= 0.5 * bestMarginal);
         if (!competitive) {
             continue;
         }
-        if (assessment.weightAvailability == core::Availability::Unknown
-            || assessment.weightAvailability == core::Availability::Defaulted) {
-            plan.missingInformationPrompts.push_back(
-                "The effective course weight of '" + assessment.title
-                + "' is not known; specifying it would improve this allocation.");
+        if (assessment.weightAvailability == core::Availability::Unknown ||
+            assessment.weightAvailability == core::Availability::Defaulted) {
+            plan.missingInformationPrompts.push_back("The effective course weight of '" + assessment.title +
+                                                     "' is not known; specifying it would improve this allocation.");
         }
         if (assessment.recoveryAvailability == core::Availability::Unknown) {
             plan.missingInformationPrompts.push_back(
-                "Whether '" + assessment.title
-                + "' can be retaken is unknown; a recovery policy changes the consequence of under-preparing, "
-                  "not the assessment's weight.");
+                "Whether '" + assessment.title +
+                "' can be retaken is unknown; a recovery policy changes the consequence of under-preparing, "
+                "not the assessment's weight.");
         }
     }
 
@@ -212,16 +195,14 @@ PreparationPlan planPreparation(const PreparationRequest& request)
         demand += candidate.maximum;
     }
     if (demand > request.availableTime) {
-        plan.sacrificeNotes.push_back(
-            "Estimated preparation demand (" + formatMinutes(demand) + ") exceeds available time ("
-            + formatMinutes(request.availableTime) + "); shortfall "
-            + formatMinutes(demand - request.availableTime) + ".");
+        plan.sacrificeNotes.push_back("Estimated preparation demand (" + formatMinutes(demand) +
+                                      ") exceeds available time (" + formatMinutes(request.availableTime) +
+                                      "); shortfall " + formatMinutes(demand - request.availableTime) + ".");
         std::vector<std::pair<double, std::string>> unfulfilled;
         for (const auto& assessment : request.assessments) {
-            const auto candidate = std::find_if(
-                problem.candidates.begin(),
-                problem.candidates.end(),
-                [&](const allocation::AllocationCandidate& c) { return c.id == assessment.id; });
+            const auto candidate =
+                std::find_if(problem.candidates.begin(), problem.candidates.end(),
+                             [&](const allocation::AllocationCandidate& c) { return c.id == assessment.id; });
             if (candidate == problem.candidates.end()) {
                 continue;
             }
@@ -229,9 +210,9 @@ PreparationPlan planPreparation(const PreparationRequest& request)
             if (missing.isNegative() || missing.isZero()) {
                 continue;
             }
-            unfulfilled.emplace_back(
-                missing.minutes() * weights[assessment.id],
-                "'" + assessment.title + "': " + formatMinutes(missing) + " of estimated preparation unfulfilled");
+            unfulfilled.emplace_back(missing.minutes() * weights[assessment.id],
+                                     "'" + assessment.title + "': " + formatMinutes(missing) +
+                                         " of estimated preparation unfulfilled");
         }
         std::sort(unfulfilled.begin(), unfulfilled.end(), [](const auto& a, const auto& b) {
             if (a.first != b.first) {
@@ -251,8 +232,8 @@ PreparationPlan planPreparation(const PreparationRequest& request)
         }
         const auto& alternativeResult = alternative.result;
         std::ostringstream stream;
-        stream << alternative.label << ": objective " << formatNumber(alternativeResult.objectiveValue)
-               << " (" << core::toString(alternativeResult.status) << ")";
+        stream << alternative.label << ": objective " << formatNumber(alternativeResult.objectiveValue) << " ("
+               << core::toString(alternativeResult.status) << ")";
         plan.alternativeSummaries.push_back(stream.str());
     }
 

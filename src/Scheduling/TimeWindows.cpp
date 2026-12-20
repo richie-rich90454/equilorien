@@ -7,22 +7,13 @@ namespace equilorien::scheduling {
 
 namespace {
 
-bool isRepresentable(const Interval& interval)
-{
-    return !interval.isUnbounded() && !interval.isEmpty();
-}
+bool isRepresentable(const Interval& interval) { return !interval.isUnbounded() && !interval.isEmpty(); }
 
-Instant later(Instant a, Instant b)
-{
-    return a < b ? b : a;
-}
+Instant later(Instant a, Instant b) { return a < b ? b : a; }
 
 } // namespace
 
-TimeWindowSet::TimeWindowSet(std::vector<Interval> intervals) : intervals_(std::move(intervals))
-{
-    normalise();
-}
+TimeWindowSet::TimeWindowSet(std::vector<Interval> intervals) : intervals_(std::move(intervals)) { normalise(); }
 
 void TimeWindowSet::normalise()
 {
@@ -109,10 +100,7 @@ TimeWindowSet TimeWindowSet::subtracted(const TimeWindowSet& other) const
     return result;
 }
 
-TimeWindowSet TimeWindowSet::clippedTo(Interval bounds) const
-{
-    return intersection(TimeWindowSet({bounds}));
-}
+TimeWindowSet TimeWindowSet::clippedTo(Interval bounds) const { return intersection(TimeWindowSet({bounds})); }
 
 TimeWindowSet TimeWindowSet::withMinimumLength(Duration minimum) const
 {
@@ -171,8 +159,7 @@ std::optional<Instant> TimeWindowSet::earliestFit(Duration length, Instant notBe
     return std::nullopt;
 }
 
-TimeWindowSet computeFreeWindows(const TimeWindowSet& availability,
-                                 const std::vector<Interval>& busy,
+TimeWindowSet computeFreeWindows(const TimeWindowSet& availability, const std::vector<Interval>& busy,
                                  Duration minimumLength)
 {
     TimeWindowSet free = availability;

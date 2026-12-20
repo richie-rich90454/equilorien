@@ -24,8 +24,8 @@ struct CapturedDraft {
 
     [[nodiscard]] bool hasRecognizedField() const
     {
-        return typeHint.has_value() || date.has_value() || time.has_value() || duration.has_value()
-            || deadline.has_value();
+        return typeHint.has_value() || date.has_value() || time.has_value() || duration.has_value() ||
+               deadline.has_value();
     }
 };
 

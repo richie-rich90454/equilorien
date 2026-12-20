@@ -8,7 +8,11 @@
 
 namespace equilorien::scheduling {
 
-enum class IssueSeverity { Info, Warning, Error };
+enum class IssueSeverity {
+    Info,
+    Warning,
+    Error
+};
 
 struct ValidationIssue {
     IssueSeverity severity{IssueSeverity::Error};

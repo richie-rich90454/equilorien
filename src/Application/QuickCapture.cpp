@@ -15,19 +15,17 @@ namespace {
 std::string lowered(const std::string& text)
 {
     std::string result = text;
-    std::transform(result.begin(), result.end(), result.begin(), [](unsigned char c) {
-        return static_cast<char>(std::tolower(c));
-    });
+    std::transform(result.begin(), result.end(), result.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return result;
 }
 
 std::string stripTrailingPunctuation(const std::string& token)
 {
     std::size_t end = token.size();
-    while (end > 0
-           && (token[end - 1] == ',' || token[end - 1] == '.' || token[end - 1] == ';'
-               || (token[end - 1] == ':' && end > 1
-                   && !std::isdigit(static_cast<unsigned char>(token[end - 2]))))) {
+    while (end > 0 &&
+           (token[end - 1] == ',' || token[end - 1] == '.' || token[end - 1] == ';' ||
+            (token[end - 1] == ':' && end > 1 && !std::isdigit(static_cast<unsigned char>(token[end - 2]))))) {
         --end;
     }
     return token.substr(0, end);
@@ -80,8 +78,8 @@ std::optional<core::LocalTime> parseTimeToken(const std::string& token)
         std::string numeric = text;
         bool pm = false;
         bool am = false;
-        if (numeric.size() >= 2 && numeric.back() == 'm'
-            && (numeric[numeric.size() - 2] == 'p' || numeric[numeric.size() - 2] == 'a')) {
+        if (numeric.size() >= 2 && numeric.back() == 'm' &&
+            (numeric[numeric.size() - 2] == 'p' || numeric[numeric.size() - 2] == 'a')) {
             pm = numeric[numeric.size() - 2] == 'p';
             am = numeric[numeric.size() - 2] == 'a';
             numeric.resize(numeric.size() - 2);
@@ -151,8 +149,8 @@ std::optional<core::Duration> parseCombinedDuration(const std::string& token)
 
 std::optional<core::LocalDate> parseWeekday(const std::string& token, core::LocalDate today)
 {
-    static const std::array<const char*, 7> kWeekdays{
-        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
+    static const std::array<const char*, 7> kWeekdays{"monday", "tuesday",  "wednesday", "thursday",
+                                                      "friday", "saturday", "sunday"};
     static const std::array<const char*, 7> kShort{"mon", "tue", "wed", "thu", "fri", "sat", "sun"};
     const std::string text = lowered(stripTrailingPunctuation(token));
     for (int index = 0; index < 7; ++index) {
@@ -167,11 +165,11 @@ std::optional<core::LocalDate> parseWeekday(const std::string& token, core::Loca
 
 bool isFiller(const std::string& token)
 {
-    static const std::array<const char*, 8> kFillers{
-        "approximately", "about", "roughly", "for", "at", "on", "due", "remaining"};
+    static const std::array<const char*, 8> kFillers{"approximately", "about",    "roughly", "for", "at", "on",
+                                                     "due",           "remaining"};
     const std::string text = lowered(stripTrailingPunctuation(token));
-    return std::find_if(kFillers.begin(), kFillers.end(), [&](const char* filler) { return text == filler; })
-        != kFillers.end();
+    return std::find_if(kFillers.begin(), kFillers.end(), [&](const char* filler) { return text == filler; }) !=
+           kFillers.end();
 }
 
 std::string trim(const std::string& text)
@@ -300,9 +298,8 @@ CapturedDraft parseQuickCapture(const std::string& text, core::LocalDate today)
         {
             double number = 0;
             if (parseNumber(stripTrailingPunctuation(tokens[i]), number) && i + 1 < tokens.size()) {
-                if (const auto duration = parseDurationText(
-                        stripTrailingPunctuation(tokens[i]),
-                        stripTrailingPunctuation(tokens[i + 1]))) {
+                if (const auto duration = parseDurationText(stripTrailingPunctuation(tokens[i]),
+                                                            stripTrailingPunctuation(tokens[i + 1]))) {
                     draft.duration = duration;
                     consumed[i] = true;
                     consumed[i + 1] = true;

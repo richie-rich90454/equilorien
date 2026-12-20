@@ -45,9 +45,8 @@ std::vector<std::size_t> paretoFront(const std::vector<std::vector<double>>& vec
     return front;
 }
 
-std::vector<AllocationAlternative> generateAlternatives(
-    const AllocationProblem& problem,
-    const BenefitFunction& benefit)
+std::vector<AllocationAlternative> generateAlternatives(const AllocationProblem& problem,
+                                                        const BenefitFunction& benefit)
 {
     std::vector<AllocationAlternative> alternatives;
 
@@ -72,8 +71,8 @@ std::vector<AllocationAlternative> generateAlternatives(
             core::Duration effort = candidate.effectiveMinimum();
             core::Duration wanted = share;
             // Round the share down to whole increments above the floor.
-            while (wanted >= candidate.increment && effort + candidate.increment <= candidate.maximum
-                   && used + candidate.increment <= usable) {
+            while (wanted >= candidate.increment && effort + candidate.increment <= candidate.maximum &&
+                   used + candidate.increment <= usable) {
                 effort += candidate.increment;
                 wanted -= candidate.increment;
                 used += candidate.increment;
@@ -104,8 +103,7 @@ std::vector<AllocationAlternative> generateAlternatives(
             objective += value;
         }
         minimal.objectiveValue = objective;
-        minimal.status = used > problem.budget ? core::SolverStatus::Infeasible
-                                               : core::SolverStatus::FeasibleHeuristic;
+        minimal.status = used > problem.budget ? core::SolverStatus::Infeasible : core::SolverStatus::FeasibleHeuristic;
         alternatives.push_back(AllocationAlternative{"minimum-viable", "Minimum viable", minimal, {}});
     }
 
@@ -115,8 +113,7 @@ std::vector<AllocationAlternative> generateAlternatives(
         auto& alternative = alternatives[index];
         for (const auto& entry : alternative.result.entries) {
             const auto match = std::find_if(
-                reference.entries.begin(),
-                reference.entries.end(),
+                reference.entries.begin(), reference.entries.end(),
                 [&](const AllocationEntry& referenceEntry) { return referenceEntry.candidateId == entry.candidateId; });
             if (match == reference.entries.end()) {
                 continue;

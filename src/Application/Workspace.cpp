@@ -86,20 +86,13 @@ responsibilities::SchedulingBehavior schedulingFromString(const std::string& tex
 std::optional<responsibilities::LifecycleState> lifecycleFromString(const std::string& text)
 {
     using responsibilities::LifecycleState;
-    static constexpr LifecycleState kStates[]{
-        LifecycleState::Inbox,
-        LifecycleState::Active,
-        LifecycleState::Planned,
-        LifecycleState::InProgress,
-        LifecycleState::Paused,
-        LifecycleState::Blocked,
-        LifecycleState::AwaitingOther,
-        LifecycleState::Completed,
-        LifecycleState::Submitted,
-        LifecycleState::AwaitingEvaluation,
-        LifecycleState::Cancelled,
-        LifecycleState::Expired,
-        LifecycleState::Archived};
+    static constexpr LifecycleState kStates[]{LifecycleState::Inbox,         LifecycleState::Active,
+                                              LifecycleState::Planned,       LifecycleState::InProgress,
+                                              LifecycleState::Paused,        LifecycleState::Blocked,
+                                              LifecycleState::AwaitingOther, LifecycleState::Completed,
+                                              LifecycleState::Submitted,     LifecycleState::AwaitingEvaluation,
+                                              LifecycleState::Cancelled,     LifecycleState::Expired,
+                                              LifecycleState::Archived};
     for (const LifecycleState state : kStates) {
         if (text == responsibilities::toString(state)) {
             return state;
@@ -139,7 +132,8 @@ persistence::ResponsibilityRecord toRecord(const responsibilities::Responsibilit
     return record;
 }
 
-core::Result<responsibilities::Responsibility> fromRecord(const persistence::ResponsibilityRecord& record){
+core::Result<responsibilities::Responsibility> fromRecord(const persistence::ResponsibilityRecord& record)
+{
     responsibilities::Responsibility responsibility;
     responsibility.id = responsibilities::ResponsibilityId{record.id};
     responsibility.title = record.title;
@@ -153,8 +147,8 @@ core::Result<responsibilities::Responsibility> fromRecord(const persistence::Res
     responsibility.ownerId = record.ownerId;
     const auto status = lifecycleFromString(record.status);
     if (!status) {
-        return core::makeError(
-            core::ErrorCode::Validation, "unknown lifecycle state '" + record.status + "'", record.id);
+        return core::makeError(core::ErrorCode::Validation, "unknown lifecycle state '" + record.status + "'",
+                               record.id);
     }
     responsibility.status = *status;
     responsibility.scheduling = schedulingFromString(record.schedulingBehavior);
@@ -169,11 +163,8 @@ core::Result<responsibilities::Responsibility> fromRecord(const persistence::Res
 
 // Referenced registry rows (type, category, domain) must exist before a
 // responsibility can point at them. They are inserted idempotently.
-core::Status ensureRegistryRow(
-    persistence::Connection& connection,
-    const char* sql,
-    const std::string& id,
-    const std::string& name)
+core::Status ensureRegistryRow(persistence::Connection& connection, const char* sql, const std::string& id,
+                               const std::string& name)
 {
     if (id.empty()) {
         return {};
@@ -195,37 +186,29 @@ core::Status ensureRegistryRow(
     return {};
 }
 
-core::Status ensureReferences(persistence::Connection& connection, const responsibilities::Responsibility& responsibility)
+core::Status ensureReferences(persistence::Connection& connection,
+                              const responsibilities::Responsibility& responsibility)
 {
-    if (auto status = ensureRegistryRow(
-            connection,
-            "INSERT OR IGNORE INTO responsibility_types(id, name) VALUES(?, ?)",
-            responsibility.typeId,
-            responsibility.typeId);
+    if (auto status = ensureRegistryRow(connection, "INSERT OR IGNORE INTO responsibility_types(id, name) VALUES(?, ?)",
+                                        responsibility.typeId, responsibility.typeId);
         !status) {
         return status;
     }
-    if (auto status = ensureRegistryRow(
-            connection,
-            "INSERT OR IGNORE INTO responsibility_categories(id, name) VALUES(?, ?)",
-            responsibility.categoryId,
-            responsibility.categoryId);
+    if (auto status =
+            ensureRegistryRow(connection, "INSERT OR IGNORE INTO responsibility_categories(id, name) VALUES(?, ?)",
+                              responsibility.categoryId, responsibility.categoryId);
         !status) {
         return status;
     }
-    return ensureRegistryRow(
-        connection,
-        "INSERT OR IGNORE INTO responsibility_domains(id, name) VALUES(?, ?)",
-        responsibility.domainId,
-        responsibility.domainId);
+    return ensureRegistryRow(connection, "INSERT OR IGNORE INTO responsibility_domains(id, name) VALUES(?, ?)",
+                             responsibility.domainId, responsibility.domainId);
 }
 
 } // namespace
 
 Workspace::Workspace(std::unique_ptr<persistence::Connection> connection, WorkspaceInfo info, StateRevision revision)
     : connection_(std::move(connection)), info_(std::move(info)), revision_(revision)
-{
-}
+{}
 
 Workspace::~Workspace() = default;
 Workspace::Workspace(Workspace&&) noexcept = default;
@@ -247,14 +230,11 @@ core::Result<std::unique_ptr<Workspace>> Workspace::open(const std::string& path
     }
     using persistence::DatabaseKind;
     switch (status.value().kind) {
-    case DatabaseKind::CurrentEquilorien:
-        break;
+    case DatabaseKind::CurrentEquilorien: break;
     case DatabaseKind::OlderEquilorien: {
         if (readOnly || !migrateOlder) {
-            return core::makeError(
-                core::ErrorCode::Unsupported,
-                "database schema is older than this build; migration is required",
-                path);
+            return core::makeError(core::ErrorCode::Unsupported,
+                                   "database schema is older than this build; migration is required", path);
         }
         const auto migrated = persistence::migrateToLatest(path);
         if (!migrated) {
@@ -270,36 +250,33 @@ core::Result<std::unique_ptr<Workspace>> Workspace::open(const std::string& path
         break;
     }
     case DatabaseKind::NewerEquilorien:
-        return core::makeError(
-            core::ErrorCode::Unsupported, "database was created by a newer Equilorien version", path);
-    case DatabaseKind::Missing:
-        return core::makeError(core::ErrorCode::NotFound, "database file does not exist", path);
+        return core::makeError(core::ErrorCode::Unsupported, "database was created by a newer Equilorien version",
+                               path);
+    case DatabaseKind::Missing: return core::makeError(core::ErrorCode::NotFound, "database file does not exist", path);
     case DatabaseKind::UnrelatedSqlite:
-        return core::makeError(
-            core::ErrorCode::Validation, "file is a SQLite database but not an Equilorien workspace", path);
-    case DatabaseKind::Corrupted:
-        return core::makeError(core::ErrorCode::Database, "database file is corrupted", path);
-    case DatabaseKind::Unreadable:
-        return core::makeError(core::ErrorCode::Io, "database file cannot be read", path);
+        return core::makeError(core::ErrorCode::Validation, "file is a SQLite database but not an Equilorien workspace",
+                               path);
+    case DatabaseKind::Corrupted: return core::makeError(core::ErrorCode::Database, "database file is corrupted", path);
+    case DatabaseKind::Unreadable: return core::makeError(core::ErrorCode::Io, "database file cannot be read", path);
     case DatabaseKind::Locked:
         return core::makeError(core::ErrorCode::Database, "database is locked by another process", path);
     }
 
-    auto connection = persistence::Connection::open(
-        path, readOnly ? persistence::OpenMode::ReadOnly : persistence::OpenMode::ReadWrite);
+    auto connection = persistence::Connection::open(path, readOnly ? persistence::OpenMode::ReadOnly
+                                                                   : persistence::OpenMode::ReadWrite);
     if (!connection) {
         return connection.error();
     }
     WorkspaceInfo info{path, readOnly, status.value()};
-    return std::unique_ptr<Workspace>(new Workspace(
-        std::make_unique<persistence::Connection>(std::move(connection.value())), std::move(info), StateRevision::initial()));
+    return std::unique_ptr<Workspace>(
+        new Workspace(std::make_unique<persistence::Connection>(std::move(connection.value())), std::move(info),
+                      StateRevision::initial()));
 }
 
 core::Status Workspace::requireWritable() const
 {
     if (info_.readOnly) {
-        return core::Status{core::makeError(
-            core::ErrorCode::Unsupported, "workspace is open read-only", info_.path)};
+        return core::Status{core::makeError(core::ErrorCode::Unsupported, "workspace is open read-only", info_.path)};
     }
     return {};
 }
@@ -323,8 +300,8 @@ core::Result<std::vector<responsibilities::Responsibility>> Workspace::listRespo
     return result;
 }
 
-core::Result<responsibilities::Responsibility> Workspace::addResponsibility(
-    responsibilities::Responsibility responsibility)
+core::Result<responsibilities::Responsibility>
+Workspace::addResponsibility(responsibilities::Responsibility responsibility)
 {
     if (const auto writable = requireWritable(); !writable) {
         return writable.error();
@@ -361,8 +338,8 @@ core::Status Workspace::updateResponsibility(const responsibilities::Responsibil
         return existing.error();
     }
     if (!existing.value()) {
-        return core::Status{core::makeError(
-            core::ErrorCode::NotFound, "responsibility not found", responsibility.id.value())};
+        return core::Status{
+            core::makeError(core::ErrorCode::NotFound, "responsibility not found", responsibility.id.value())};
     }
     persistence::ResponsibilityRecord record = toRecord(responsibility);
     record.revision = existing.value()->revision;
@@ -413,10 +390,8 @@ core::Result<persistence::CourseRecord> Workspace::addCourse(persistence::Course
     return inserted;
 }
 
-core::Result<std::vector<persistence::CalendarEventRecord>> Workspace::listEvents(
-    core::Instant from,
-    core::Instant to,
-    std::int64_t limit) const
+core::Result<std::vector<persistence::CalendarEventRecord>> Workspace::listEvents(core::Instant from, core::Instant to,
+                                                                                  std::int64_t limit) const
 {
     persistence::CalendarEventRepository repository(*connection_);
     auto page = repository.listInRange(from, to, limit, 0);
@@ -527,11 +502,8 @@ core::Result<Workspace::RecordedMetrics> Workspace::recordedMetrics(const std::s
     return metrics;
 }
 
-core::Status Workspace::setRecordedMetric(
-    const std::string& responsibilityId,
-    const std::string& key,
-    double value,
-    const std::string& unit)
+core::Status Workspace::setRecordedMetric(const std::string& responsibilityId, const std::string& key, double value,
+                                          const std::string& unit)
 {
     if (const auto writable = requireWritable(); !writable) {
         return writable;
@@ -628,16 +600,15 @@ core::Status Workspace::discardScenario(const std::string& id)
     return discarded;
 }
 
-core::Result<std::vector<persistence::ScenarioChangeRecord>> Workspace::listScenarioChanges(
-    const std::string& scenarioId) const
+core::Result<std::vector<persistence::ScenarioChangeRecord>>
+Workspace::listScenarioChanges(const std::string& scenarioId) const
 {
     persistence::ScenarioChangeRepository repository(*connection_);
     return repository.listForScenario(scenarioId);
 }
 
-core::Status Workspace::replaceScenarioChanges(
-    const std::string& scenarioId,
-    std::vector<persistence::ScenarioChangeRecord> changes)
+core::Status Workspace::replaceScenarioChanges(const std::string& scenarioId,
+                                               std::vector<persistence::ScenarioChangeRecord> changes)
 {
     if (const auto writable = requireWritable(); !writable) {
         return writable;
@@ -681,10 +652,8 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
         return core::makeError(core::ErrorCode::NotFound, "no such scenario", id);
     }
     if (scenario.value()->baselineRevision != static_cast<std::int64_t>(revision_.value())) {
-        return core::makeError(
-            core::ErrorCode::Conflict,
-            "scenario baseline is out of date; its plan changed since it was recorded",
-            id);
+        return core::makeError(core::ErrorCode::Conflict,
+                               "scenario baseline is out of date; its plan changed since it was recorded", id);
     }
     persistence::ScenarioChangeRepository changes(*connection_);
     auto listed = changes.listForScenario(id);
@@ -700,28 +669,20 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
     }
     for (const auto& change : listed.value()) {
         if (change.entityKind != "responsibility") {
-            return core::makeError(
-                core::ErrorCode::Unsupported,
-                "cannot apply a change to '" + change.entityKind + "'",
-                change.entityId);
+            return core::makeError(core::ErrorCode::Unsupported, "cannot apply a change to '" + change.entityKind + "'",
+                                   change.entityId);
         }
         if (change.fieldName != "status" && change.fieldName != "title" && change.fieldName != "category") {
-            return core::makeError(
-                core::ErrorCode::Unsupported,
-                "cannot apply field '" + change.fieldName + "'",
-                change.entityId);
+            return core::makeError(core::ErrorCode::Unsupported, "cannot apply field '" + change.fieldName + "'",
+                                   change.entityId);
         }
-        const bool exists = std::any_of(
-            responsibilities.value().begin(),
-            responsibilities.value().end(),
-            [&change](const responsibilities::Responsibility& responsibility) {
-                return responsibility.id.value() == change.entityId;
-            });
+        const bool exists = std::any_of(responsibilities.value().begin(), responsibilities.value().end(),
+                                        [&change](const responsibilities::Responsibility& responsibility) {
+                                            return responsibility.id.value() == change.entityId;
+                                        });
         if (!exists) {
-            return core::makeError(
-                core::ErrorCode::NotFound,
-                "the responsibility in this change no longer exists",
-                change.entityId);
+            return core::makeError(core::ErrorCode::NotFound, "the responsibility in this change no longer exists",
+                                   change.entityId);
         }
     }
     ScenarioApplyPlan plan;
@@ -747,31 +708,27 @@ core::Status Workspace::applyScenario(const std::string& id)
         if (!responsibilities) {
             return core::Status{responsibilities.error()};
         }
-        const auto found = std::find_if(
-            responsibilities.value().begin(),
-            responsibilities.value().end(),
-            [&change](const responsibilities::Responsibility& responsibility) {
-                return responsibility.id.value() == change.entityId;
-            });
+        const auto found = std::find_if(responsibilities.value().begin(), responsibilities.value().end(),
+                                        [&change](const responsibilities::Responsibility& responsibility) {
+                                            return responsibility.id.value() == change.entityId;
+                                        });
         if (found == responsibilities.value().end()) {
-            return core::Status{core::makeError(
-                core::ErrorCode::NotFound,
-                "the responsibility in this change no longer exists",
-                change.entityId)};
+            return core::Status{core::makeError(core::ErrorCode::NotFound,
+                                                "the responsibility in this change no longer exists", change.entityId)};
         }
         responsibilities::Responsibility updated = *found;
         const std::string value = change.newValue.value_or("");
         if (change.fieldName == "status") {
             const auto state = lifecycleFromString(value);
             if (!state) {
-                return core::Status{core::makeError(
-                    core::ErrorCode::Validation, "unknown lifecycle state '" + value + "'", change.entityId)};
+                return core::Status{core::makeError(core::ErrorCode::Validation,
+                                                    "unknown lifecycle state '" + value + "'", change.entityId)};
             }
             updated.status = *state;
         } else if (change.fieldName == "title") {
             if (value.empty()) {
-                return core::Status{core::makeError(
-                    core::ErrorCode::Validation, "a responsibility needs a title", change.entityId)};
+                return core::Status{
+                    core::makeError(core::ErrorCode::Validation, "a responsibility needs a title", change.entityId)};
             }
             updated.title = value;
         } else {
@@ -824,9 +781,8 @@ core::Result<persistence::ParticipantRecord> Workspace::addParticipant(std::stri
     return inserted;
 }
 
-core::Result<std::vector<persistence::ParticipantAvailabilityRecord>> Workspace::listAvailability(
-    core::Instant from,
-    core::Instant to) const
+core::Result<std::vector<persistence::ParticipantAvailabilityRecord>>
+Workspace::listAvailability(core::Instant from, core::Instant to) const
 {
     persistence::ParticipantAvailabilityRepository repository(*connection_);
     return repository.listOverlapping(from, to);
@@ -847,8 +803,7 @@ core::Status Workspace::addAvailability(persistence::ParticipantAvailabilityReco
 
 // --- assessments and grade records -----------------------------------------
 
-core::Result<std::vector<persistence::AssessmentRecord>> Workspace::listAssessments(
-    const std::string& courseId) const
+core::Result<std::vector<persistence::AssessmentRecord>> Workspace::listAssessments(const std::string& courseId) const
 {
     persistence::AssessmentRepository repository(*connection_);
     return repository.listByCourse(courseId);
@@ -867,8 +822,7 @@ core::Result<persistence::AssessmentRecord> Workspace::addAssessment(persistence
     return inserted;
 }
 
-core::Result<std::vector<persistence::GradeRecordRecord>> Workspace::listGradeRecords(
-    const std::string& courseId) const
+core::Result<std::vector<persistence::GradeRecordRecord>> Workspace::listGradeRecords(const std::string& courseId) const
 {
     persistence::GradeRecordRepository repository(*connection_);
     return repository.listRecordedByCourse(courseId);
@@ -895,8 +849,8 @@ core::Result<std::vector<persistence::DecisionRunRecord>> Workspace::listDecisio
     return repository.list();
 }
 
-core::Result<std::vector<persistence::DecisionResultRecord>> Workspace::listDecisionResults(
-    const std::string& runId) const
+core::Result<std::vector<persistence::DecisionResultRecord>>
+Workspace::listDecisionResults(const std::string& runId) const
 {
     persistence::DecisionResultRepository repository(*connection_);
     return repository.listByRun(runId);
@@ -904,17 +858,15 @@ core::Result<std::vector<persistence::DecisionResultRecord>> Workspace::listDeci
 
 // --- sessions --------------------------------------------------------------
 
-core::Result<std::vector<persistence::PlannedSessionRecord>> Workspace::listPlannedSessions(
-    core::Instant from,
-    core::Instant to) const
+core::Result<std::vector<persistence::PlannedSessionRecord>> Workspace::listPlannedSessions(core::Instant from,
+                                                                                            core::Instant to) const
 {
     persistence::PlannedSessionRepository repository(*connection_);
     return repository.listInRange(from, to);
 }
 
-core::Result<std::vector<persistence::ActualSessionRecord>> Workspace::listActualSessions(
-    core::Instant from,
-    core::Instant to) const
+core::Result<std::vector<persistence::ActualSessionRecord>> Workspace::listActualSessions(core::Instant from,
+                                                                                          core::Instant to) const
 {
     persistence::ActualSessionRepository repository(*connection_);
     return repository.listInRange(from, to);
@@ -926,10 +878,9 @@ core::Result<std::optional<persistence::PlannedSessionRecord>> Workspace::planne
     return repository.get(id);
 }
 
-core::Result<persistence::ActualSessionRecord> Workspace::startActualSession(
-    const std::string& responsibilityId,
-    std::optional<std::string> plannedSessionId,
-    core::Instant startedAt)
+core::Result<persistence::ActualSessionRecord>
+Workspace::startActualSession(const std::string& responsibilityId, std::optional<std::string> plannedSessionId,
+                              core::Instant startedAt)
 {
     if (const auto writable = requireWritable(); !writable) {
         return writable.error();
@@ -947,11 +898,8 @@ core::Result<persistence::ActualSessionRecord> Workspace::startActualSession(
     return inserted;
 }
 
-core::Status Workspace::finishActualSession(
-    const std::string& sessionId,
-    core::Instant endedAt,
-    double progressFraction,
-    const std::string& outcome)
+core::Status Workspace::finishActualSession(const std::string& sessionId, core::Instant endedAt,
+                                            double progressFraction, const std::string& outcome)
 {
     if (const auto writable = requireWritable(); !writable) {
         return writable;
@@ -971,9 +919,8 @@ core::Status Workspace::finishActualSession(
     // Timestamps have second resolution and a session must be strictly
     // positive, so a session finished within its first second ends one second
     // after it started instead of being rejected.
-    const core::Instant effectiveEnd = endedAt <= record.startedAt
-        ? record.startedAt + std::chrono::seconds(1)
-        : endedAt;
+    const core::Instant effectiveEnd =
+        endedAt <= record.startedAt ? record.startedAt + std::chrono::seconds(1) : endedAt;
     record.endedAt = effectiveEnd;
     const auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(effectiveEnd - record.startedAt).count();
     record.minutes = elapsed > 0 ? elapsed / 60 : 0;
@@ -990,8 +937,8 @@ core::Status Workspace::finishActualSession(
 core::Result<std::optional<persistence::ActualSessionRecord>> Workspace::openActualSession() const
 {
     persistence::ActualSessionRepository repository(*connection_);
-    auto sessions = repository.listInRange(
-        core::Instant(std::chrono::seconds(0)), core::Instant(std::chrono::seconds(4102444800LL)));
+    auto sessions = repository.listInRange(core::Instant(std::chrono::seconds(0)),
+                                           core::Instant(std::chrono::seconds(4102444800LL)));
     if (!sessions) {
         return sessions.error();
     }
@@ -1003,8 +950,7 @@ core::Result<std::optional<persistence::ActualSessionRecord>> Workspace::openAct
     return std::optional<persistence::ActualSessionRecord>{};
 }
 
-core::Result<std::optional<persistence::ActualSessionRecord>> Workspace::actualSession(
-    const std::string& id) const
+core::Result<std::optional<persistence::ActualSessionRecord>> Workspace::actualSession(const std::string& id) const
 {
     persistence::ActualSessionRepository repository(*connection_);
     return repository.get(id);
@@ -1023,8 +969,7 @@ core::Status Workspace::updateActualSession(const persistence::ActualSessionReco
     return updated;
 }
 
-core::Result<persistence::PlannedSessionRecord> Workspace::addPlannedSession(
-    persistence::PlannedSessionRecord record)
+core::Result<persistence::PlannedSessionRecord> Workspace::addPlannedSession(persistence::PlannedSessionRecord record)
 {
     if (const auto writable = requireWritable(); !writable) {
         return writable.error();
@@ -1052,9 +997,8 @@ core::Status Workspace::updatePlannedSession(const persistence::PlannedSessionRe
 
 // --- reminders -------------------------------------------------------------
 
-core::Result<std::vector<Workspace::ReminderRecord>> Workspace::listReminders(
-    core::Instant from,
-    core::Instant to) const
+core::Result<std::vector<Workspace::ReminderRecord>> Workspace::listReminders(core::Instant from,
+                                                                              core::Instant to) const
 {
     auto statement = connection_->prepare(
         "SELECT id, responsibility_id, event_id, remind_at, channel, status, created_at, updated_at "
@@ -1062,10 +1006,12 @@ core::Result<std::vector<Workspace::ReminderRecord>> Workspace::listReminders(
     if (!statement) {
         return statement.error();
     }
-    if (const auto bound = statement.value().bind(1, static_cast<std::int64_t>(from.time_since_epoch().count())); !bound) {
+    if (const auto bound = statement.value().bind(1, static_cast<std::int64_t>(from.time_since_epoch().count()));
+        !bound) {
         return bound.error();
     }
-    if (const auto bound = statement.value().bind(2, static_cast<std::int64_t>(to.time_since_epoch().count())); !bound) {
+    if (const auto bound = statement.value().bind(2, static_cast<std::int64_t>(to.time_since_epoch().count()));
+        !bound) {
         return bound.error();
     }
     std::vector<ReminderRecord> reminders;
@@ -1097,15 +1043,14 @@ core::Result<Workspace::ReminderRecord> Workspace::addReminder(ReminderRecord re
         return writable.error();
     }
     if (record.responsibilityId.has_value() == record.eventId.has_value()) {
-        return core::makeError(
-            core::ErrorCode::Validation, "a reminder targets exactly one responsibility or event");
+        return core::makeError(core::ErrorCode::Validation, "a reminder targets exactly one responsibility or event");
     }
     if (record.id.empty()) {
         record.id = core::generateUuidV4();
     }
-    auto statement = connection_->prepare(
-        "INSERT INTO reminders(id, responsibility_id, event_id, remind_at, channel, status) "
-        "VALUES(?, ?, ?, ?, ?, ?)");
+    auto statement =
+        connection_->prepare("INSERT INTO reminders(id, responsibility_id, event_id, remind_at, channel, status) "
+                             "VALUES(?, ?, ?, ?, ?, ?)");
     if (!statement) {
         return statement.error();
     }
@@ -1119,7 +1064,8 @@ core::Result<Workspace::ReminderRecord> Workspace::addReminder(ReminderRecord re
     if (const auto bound = prepared.bind(3, record.eventId); !bound) {
         return bound.error();
     }
-    if (const auto bound = prepared.bind(4, static_cast<std::int64_t>(record.remindAt.time_since_epoch().count())); !bound) {
+    if (const auto bound = prepared.bind(4, static_cast<std::int64_t>(record.remindAt.time_since_epoch().count()));
+        !bound) {
         return bound.error();
     }
     if (const auto bound = prepared.bind(5, record.channel); !bound) {
@@ -1150,7 +1096,8 @@ core::Status Workspace::updateReminder(const ReminderRecord& record)
         return statement.error();
     }
     auto& prepared = statement.value();
-    if (const auto bound = prepared.bind(1, static_cast<std::int64_t>(record.remindAt.time_since_epoch().count())); !bound) {
+    if (const auto bound = prepared.bind(1, static_cast<std::int64_t>(record.remindAt.time_since_epoch().count()));
+        !bound) {
         return bound;
     }
     if (const auto bound = prepared.bind(2, record.status); !bound) {
@@ -1198,13 +1145,12 @@ core::Status Workspace::removeReminder(const std::string& id)
 
 // --- grading policy --------------------------------------------------------
 
-core::Result<std::vector<Workspace::GradingCategoryInfo>> Workspace::listGradingCategories(
-    const std::string& courseId) const
+core::Result<std::vector<Workspace::GradingCategoryInfo>>
+Workspace::listGradingCategories(const std::string& courseId) const
 {
-    auto statement = connection_->prepare(
-        "SELECT gc.name, gc.weight, gc.drop_lowest FROM grading_categories gc "
-        "JOIN grading_policies gp ON gp.id = gc.policy_id "
-        "WHERE gp.course_id = ? ORDER BY gc.name");
+    auto statement = connection_->prepare("SELECT gc.name, gc.weight, gc.drop_lowest FROM grading_categories gc "
+                                          "JOIN grading_policies gp ON gp.id = gc.policy_id "
+                                          "WHERE gp.course_id = ? ORDER BY gc.name");
     if (!statement) {
         return statement.error();
     }
@@ -1286,8 +1232,8 @@ core::Result<std::vector<persistence::CalibrationProposalRecord>> Workspace::lis
     return proposals;
 }
 
-core::Result<std::optional<persistence::CalibrationProposalRecord>> Workspace::calibrationProposal(
-    const std::string& id) const
+core::Result<std::optional<persistence::CalibrationProposalRecord>>
+Workspace::calibrationProposal(const std::string& id) const
 {
     persistence::CalibrationProposalRepository repository(*connection_);
     return repository.get(id);

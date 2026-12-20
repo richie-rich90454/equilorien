@@ -72,9 +72,8 @@ int countSwitches(const Plan& plan)
     int total = 0;
     for (auto& entry : byParticipant) {
         auto& sessions = entry.second;
-        std::sort(sessions.begin(), sessions.end(), [](const PlanSession* a, const PlanSession* b) {
-            return a->interval.begin() < b->interval.begin();
-        });
+        std::sort(sessions.begin(), sessions.end(),
+                  [](const PlanSession* a, const PlanSession* b) { return a->interval.begin() < b->interval.begin(); });
         for (std::size_t i = 1; i < sessions.size(); ++i) {
             if (sessions[i]->activityId != sessions[i - 1]->activityId) {
                 ++total;
@@ -84,8 +83,7 @@ int countSwitches(const Plan& plan)
     return total;
 }
 
-DisruptionMeasures measureDisruption(const Plan& incumbent,
-                                     const Plan& candidate,
+DisruptionMeasures measureDisruption(const Plan& incumbent, const Plan& candidate,
                                      const std::map<std::string, int>& previousMoveCounts)
 {
     DisruptionMeasures measures;
@@ -174,10 +172,8 @@ DisruptionMeasures measureDisruption(const Plan& incumbent,
     return measures;
 }
 
-core::Result<SchedulingInput> applyChanges(const SchedulingInput& base,
-                                           const std::vector<ScheduleChange>& changes,
-                                           std::set<std::string>& affected,
-                                           std::set<std::string>& cancelled)
+core::Result<SchedulingInput> applyChanges(const SchedulingInput& base, const std::vector<ScheduleChange>& changes,
+                                           std::set<std::string>& affected, std::set<std::string>& cancelled)
 {
     using core::ErrorCode;
     using core::makeError;
@@ -224,9 +220,7 @@ core::Result<SchedulingInput> applyChanges(const SchedulingInput& base,
                 return makeError(ErrorCode::NotFound, "unknown activity '" + change.entityId + "'", "repair");
             }
             if (!change.newDeadline) {
-                return makeError(ErrorCode::InvalidArgument,
-                                 "a moved deadline change requires newDeadline",
-                                 "repair");
+                return makeError(ErrorCode::InvalidArgument, "a moved deadline change requires newDeadline", "repair");
             }
             activity->deadline = change.newDeadline;
             affected.insert(change.entityId);
@@ -234,9 +228,7 @@ core::Result<SchedulingInput> applyChanges(const SchedulingInput& base,
         }
         case ChangeKind::NewCommitment: {
             if (!change.newInterval) {
-                return makeError(ErrorCode::InvalidArgument,
-                                 "a new commitment change requires newInterval",
-                                 "repair");
+                return makeError(ErrorCode::InvalidArgument, "a new commitment change requires newInterval", "repair");
             }
             FixedEvent event;
             event.id = change.entityId;
@@ -259,11 +251,8 @@ struct FrozenBuild {
     bool frozeAffected{false};
 };
 
-FrozenBuild freezeSessions(const SchedulingInput& updated,
-                           const Plan& incumbent,
-                           const FreezePolicy& policy,
-                           const std::set<std::string>& affected,
-                           const std::set<std::string>& cancelled,
+FrozenBuild freezeSessions(const SchedulingInput& updated, const Plan& incumbent, const FreezePolicy& policy,
+                           const std::set<std::string>& affected, const std::set<std::string>& cancelled,
                            bool restrictToUnaffected)
 {
     FrozenBuild build;
@@ -310,17 +299,13 @@ struct Attempt {
     std::string reason;
 };
 
-Attempt evaluate(const RepairRequest& request,
-                 const SchedulingInput& updated,
-                 const ValidationReport& incumbentReport,
-                 const std::set<std::string>& affected,
-                 const std::set<std::string>& cancelled,
-                 const FreezePolicy& policy,
-                 bool restrictToUnaffected)
+Attempt evaluate(const RepairRequest& request, const SchedulingInput& updated, const ValidationReport& incumbentReport,
+                 const std::set<std::string>& affected, const std::set<std::string>& cancelled,
+                 const FreezePolicy& policy, bool restrictToUnaffected)
 {
     Attempt attempt;
-    const FrozenBuild build = freezeSessions(updated, request.incumbent, policy, affected, cancelled,
-                                             restrictToUnaffected);
+    const FrozenBuild build =
+        freezeSessions(updated, request.incumbent, policy, affected, cancelled, restrictToUnaffected);
     attempt.frozeAffected = build.frozeAffected;
 
     auto local = buildSchedule(build.local);
@@ -380,9 +365,8 @@ Attempt evaluate(const RepairRequest& request,
         return attempt;
     }
 
-    const double stability = policy.softStability
-        ? attempt.disruption.totalMinutesMoved.minutes() * request.stabilityPenaltyPerMinute
-        : 0.0;
+    const double stability =
+        policy.softStability ? attempt.disruption.totalMinutesMoved.minutes() * request.stabilityPenaltyPerMinute : 0.0;
     if (attempt.repairedCost + stability + request.materialityThreshold <= attempt.incumbentCost) {
         attempt.proposed = true;
         attempt.reason = "material cost improvement";

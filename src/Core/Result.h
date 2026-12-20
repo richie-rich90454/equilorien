@@ -40,7 +40,7 @@ struct Error {
 template <typename T>
 class Result {
 public:
-    Result(T value) : value_(std::move(value)) {} // NOLINT(google-explicit-constructor)
+    Result(T value) : value_(std::move(value)) {}     // NOLINT(google-explicit-constructor)
     Result(Error error) : value_(std::move(error)) {} // NOLINT(google-explicit-constructor)
 
     [[nodiscard]] bool hasValue() const noexcept { return std::holds_alternative<T>(value_); }

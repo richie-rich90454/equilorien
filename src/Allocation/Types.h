@@ -84,10 +84,9 @@ struct AllocationResult {
 };
 
 // Adapts a domain benefit model into an allocation benefit function.
-[[nodiscard]] BenefitFunction makeBenefitFunction(
-    const decisions::BenefitModel& model,
-    const responsibilities::Responsibility& responsibility,
-    const decisions::EvaluationContext& context);
+[[nodiscard]] BenefitFunction makeBenefitFunction(const decisions::BenefitModel& model,
+                                                  const responsibilities::Responsibility& responsibility,
+                                                  const decisions::EvaluationContext& context);
 
 [[nodiscard]] core::Status validateProblem(const AllocationProblem& problem);
 

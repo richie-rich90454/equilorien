@@ -94,9 +94,8 @@ struct Plan {
 
 // Deterministic topological order (Kahn, ties broken by input order). A cycle
 // is reported as an error instead of looping.
-[[nodiscard]] core::Result<std::vector<std::string>> topologicalOrder(
-    const std::vector<Activity>& activities,
-    const std::vector<ActivityDependency>& dependencies);
+[[nodiscard]] core::Result<std::vector<std::string>>
+topologicalOrder(const std::vector<Activity>& activities, const std::vector<ActivityDependency>& dependencies);
 
 // Availability minus fixed events, locked entries and hard protected windows.
 [[nodiscard]] TimeWindowSet freeWindows(const SchedulingInput& input);
@@ -110,9 +109,8 @@ struct Plan {
 // partial best candidate); an exhausted deadline yields the best partial plan
 // with an honest status. When currentRevision is given and differs from
 // input.sourceRevision the result is Stale.
-[[nodiscard]] core::Result<Plan> buildSchedule(const SchedulingInput& input,
-                                              const SolverBudget& budget,
-                                              std::optional<std::uint64_t> currentRevision = std::nullopt);
+[[nodiscard]] core::Result<Plan> buildSchedule(const SchedulingInput& input, const SolverBudget& budget,
+                                               std::optional<std::uint64_t> currentRevision = std::nullopt);
 
 // Shared soft-objective evaluation used by scheduling and repair. Only soft
 // constraints with a defined score contribute; unscored ones are reported by

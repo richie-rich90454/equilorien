@@ -35,10 +35,8 @@ public:
 
     // Opens an existing Equilorien database. Refuses unrelated, newer or
     // corrupted files instead of adopting them.
-    static core::Result<std::unique_ptr<Workspace>> open(
-        const std::string& path,
-        bool readOnly = false,
-        bool migrateOlder = false);
+    static core::Result<std::unique_ptr<Workspace>> open(const std::string& path, bool readOnly = false,
+                                                         bool migrateOlder = false);
 
     ~Workspace();
     Workspace(const Workspace&) = delete;
@@ -52,10 +50,10 @@ public:
     [[nodiscard]] UndoStack& undoStack() noexcept { return undoStack_; }
 
     // --- responsibilities ---------------------------------------------------
-    [[nodiscard]] core::Result<std::vector<responsibilities::Responsibility>> listResponsibilities(
-        std::int64_t limit = 500) const;
-    [[nodiscard]] core::Result<responsibilities::Responsibility> addResponsibility(
-        responsibilities::Responsibility responsibility);
+    [[nodiscard]] core::Result<std::vector<responsibilities::Responsibility>>
+    listResponsibilities(std::int64_t limit = 500) const;
+    [[nodiscard]] core::Result<responsibilities::Responsibility>
+    addResponsibility(responsibilities::Responsibility responsibility);
     [[nodiscard]] core::Status updateResponsibility(const responsibilities::Responsibility& responsibility);
     [[nodiscard]] core::Status archiveResponsibility(const std::string& id);
 
@@ -64,10 +62,8 @@ public:
     [[nodiscard]] core::Result<persistence::CourseRecord> addCourse(persistence::CourseRecord course);
 
     // --- calendar -----------------------------------------------------------
-    [[nodiscard]] core::Result<std::vector<persistence::CalendarEventRecord>> listEvents(
-        core::Instant from,
-        core::Instant to,
-        std::int64_t limit = 500) const;
+    [[nodiscard]] core::Result<std::vector<persistence::CalendarEventRecord>>
+    listEvents(core::Instant from, core::Instant to, std::int64_t limit = 500) const;
     [[nodiscard]] core::Result<persistence::CalendarEventRecord> addEvent(persistence::CalendarEventRecord event);
     [[nodiscard]] core::Status updateEvent(const persistence::CalendarEventRecord& event);
     [[nodiscard]] core::Status removeEvent(const std::string& id);
@@ -79,11 +75,10 @@ public:
     [[nodiscard]] core::Status renameScenario(const std::string& id, const std::string& name);
     [[nodiscard]] core::Result<persistence::ScenarioRecord> duplicateScenario(const std::string& id);
     [[nodiscard]] core::Status discardScenario(const std::string& id);
-    [[nodiscard]] core::Result<std::vector<persistence::ScenarioChangeRecord>> listScenarioChanges(
-        const std::string& scenarioId) const;
-    [[nodiscard]] core::Status replaceScenarioChanges(
-        const std::string& scenarioId,
-        std::vector<persistence::ScenarioChangeRecord> changes);
+    [[nodiscard]] core::Result<std::vector<persistence::ScenarioChangeRecord>>
+    listScenarioChanges(const std::string& scenarioId) const;
+    [[nodiscard]] core::Status replaceScenarioChanges(const std::string& scenarioId,
+                                                      std::vector<persistence::ScenarioChangeRecord> changes);
 
     // A scenario validated against the current state. Committing it is a
     // separate, explicit step: validateScenarioApply never writes.
@@ -101,56 +96,45 @@ public:
 
     // --- participants ------------------------------------------------------
     [[nodiscard]] core::Result<std::vector<persistence::ParticipantRecord>> listParticipants() const;
-    [[nodiscard]] core::Result<persistence::ParticipantRecord> addParticipant(
-        std::string name,
-        std::string timeZone);
-    [[nodiscard]] core::Result<std::vector<persistence::ParticipantAvailabilityRecord>> listAvailability(
-        core::Instant from,
-        core::Instant to) const;
+    [[nodiscard]] core::Result<persistence::ParticipantRecord> addParticipant(std::string name, std::string timeZone);
+    [[nodiscard]] core::Result<std::vector<persistence::ParticipantAvailabilityRecord>>
+    listAvailability(core::Instant from, core::Instant to) const;
     [[nodiscard]] core::Status addAvailability(persistence::ParticipantAvailabilityRecord record);
 
     // --- assessments and grade records -------------------------------------
-    [[nodiscard]] core::Result<std::vector<persistence::AssessmentRecord>> listAssessments(
-        const std::string& courseId) const;
-    [[nodiscard]] core::Result<persistence::AssessmentRecord> addAssessment(
-        persistence::AssessmentRecord record);
-    [[nodiscard]] core::Result<std::vector<persistence::GradeRecordRecord>> listGradeRecords(
-        const std::string& courseId) const;
-    [[nodiscard]] core::Result<persistence::GradeRecordRecord> addGradeRecord(
-        persistence::GradeRecordRecord record);
+    [[nodiscard]] core::Result<std::vector<persistence::AssessmentRecord>>
+    listAssessments(const std::string& courseId) const;
+    [[nodiscard]] core::Result<persistence::AssessmentRecord> addAssessment(persistence::AssessmentRecord record);
+    [[nodiscard]] core::Result<std::vector<persistence::GradeRecordRecord>>
+    listGradeRecords(const std::string& courseId) const;
+    [[nodiscard]] core::Result<persistence::GradeRecordRecord> addGradeRecord(persistence::GradeRecordRecord record);
 
     // --- decision runs -----------------------------------------------------
     [[nodiscard]] core::Result<std::vector<persistence::DecisionRunRecord>> listDecisionRuns() const;
-    [[nodiscard]] core::Result<std::vector<persistence::DecisionResultRecord>> listDecisionResults(
-        const std::string& runId) const;
+    [[nodiscard]] core::Result<std::vector<persistence::DecisionResultRecord>>
+    listDecisionResults(const std::string& runId) const;
 
     // --- sessions ----------------------------------------------------------
-    [[nodiscard]] core::Result<std::vector<persistence::PlannedSessionRecord>> listPlannedSessions(
-        core::Instant from,
-        core::Instant to) const;
-    [[nodiscard]] core::Result<std::vector<persistence::ActualSessionRecord>> listActualSessions(
-        core::Instant from,
-        core::Instant to) const;
-    [[nodiscard]] core::Result<std::optional<persistence::PlannedSessionRecord>> plannedSession(
-        const std::string& id) const;
-    [[nodiscard]] core::Result<persistence::ActualSessionRecord> startActualSession(
-        const std::string& responsibilityId,
-        std::optional<std::string> plannedSessionId,
-        core::Instant startedAt);
-    [[nodiscard]] core::Status finishActualSession(
-        const std::string& sessionId,
-        core::Instant endedAt,
-        double progressFraction,
-        const std::string& outcome);
+    [[nodiscard]] core::Result<std::vector<persistence::PlannedSessionRecord>>
+    listPlannedSessions(core::Instant from, core::Instant to) const;
+    [[nodiscard]] core::Result<std::vector<persistence::ActualSessionRecord>>
+    listActualSessions(core::Instant from, core::Instant to) const;
+    [[nodiscard]] core::Result<std::optional<persistence::PlannedSessionRecord>>
+    plannedSession(const std::string& id) const;
+    [[nodiscard]] core::Result<persistence::ActualSessionRecord>
+    startActualSession(const std::string& responsibilityId, std::optional<std::string> plannedSessionId,
+                       core::Instant startedAt);
+    [[nodiscard]] core::Status finishActualSession(const std::string& sessionId, core::Instant endedAt,
+                                                   double progressFraction, const std::string& outcome);
     [[nodiscard]] core::Result<std::optional<persistence::ActualSessionRecord>> openActualSession() const;
-    [[nodiscard]] core::Result<std::optional<persistence::ActualSessionRecord>> actualSession(
-        const std::string& id) const;
+    [[nodiscard]] core::Result<std::optional<persistence::ActualSessionRecord>>
+    actualSession(const std::string& id) const;
     [[nodiscard]] core::Status updateActualSession(const persistence::ActualSessionRecord& record);
 
     // Planned sessions are the future allocation. Editing, moving, splitting and
     // locking them never touches the recorded history.
-    [[nodiscard]] core::Result<persistence::PlannedSessionRecord> addPlannedSession(
-        persistence::PlannedSessionRecord record);
+    [[nodiscard]] core::Result<persistence::PlannedSessionRecord>
+    addPlannedSession(persistence::PlannedSessionRecord record);
     [[nodiscard]] core::Status updatePlannedSession(const persistence::PlannedSessionRecord& record);
 
     // --- reminders ---------------------------------------------------------
@@ -164,9 +148,7 @@ public:
         core::Instant createdAt{};
         core::Instant updatedAt{};
     };
-    [[nodiscard]] core::Result<std::vector<ReminderRecord>> listReminders(
-        core::Instant from,
-        core::Instant to) const;
+    [[nodiscard]] core::Result<std::vector<ReminderRecord>> listReminders(core::Instant from, core::Instant to) const;
     [[nodiscard]] core::Result<ReminderRecord> addReminder(ReminderRecord record);
     [[nodiscard]] core::Status updateReminder(const ReminderRecord& record);
     [[nodiscard]] core::Status removeReminder(const std::string& id);
@@ -177,19 +159,16 @@ public:
         double weight{0.0};
         std::optional<int> dropLowest;
     };
-    [[nodiscard]] core::Result<std::vector<GradingCategoryInfo>> listGradingCategories(
-        const std::string& courseId) const;
+    [[nodiscard]] core::Result<std::vector<GradingCategoryInfo>>
+    listGradingCategories(const std::string& courseId) const;
     [[nodiscard]] core::Result<std::string> gradingPolicyType(const std::string& courseId) const;
 
     // --- calibration -------------------------------------------------------
-    [[nodiscard]] core::Result<std::vector<persistence::CalibrationProposalRecord>>
-    listCalibrationProposals() const;
-    [[nodiscard]] core::Result<std::optional<persistence::CalibrationProposalRecord>> calibrationProposal(
-        const std::string& id) const;
-    [[nodiscard]] core::Status updateCalibrationProposal(
-        const persistence::CalibrationProposalRecord& record);
-    [[nodiscard]] core::Result<std::vector<persistence::DurationObservationRecord>>
-    listDurationObservations() const;
+    [[nodiscard]] core::Result<std::vector<persistence::CalibrationProposalRecord>> listCalibrationProposals() const;
+    [[nodiscard]] core::Result<std::optional<persistence::CalibrationProposalRecord>>
+    calibrationProposal(const std::string& id) const;
+    [[nodiscard]] core::Status updateCalibrationProposal(const persistence::CalibrationProposalRecord& record);
+    [[nodiscard]] core::Result<std::vector<persistence::DurationObservationRecord>> listDurationObservations() const;
 
     // --- preferences --------------------------------------------------------
     [[nodiscard]] core::Result<std::string> preference(const std::string& key, const std::string& fallback) const;
@@ -203,11 +182,8 @@ public:
         std::optional<double> estimatedEffortMinutes;
     };
     [[nodiscard]] core::Result<RecordedMetrics> recordedMetrics(const std::string& responsibilityId) const;
-    [[nodiscard]] core::Status setRecordedMetric(
-        const std::string& responsibilityId,
-        const std::string& key,
-        double value,
-        const std::string& unit);
+    [[nodiscard]] core::Status setRecordedMetric(const std::string& responsibilityId, const std::string& key,
+                                                 double value, const std::string& unit);
 
 private:
     Workspace(std::unique_ptr<persistence::Connection> connection, WorkspaceInfo info, StateRevision revision);

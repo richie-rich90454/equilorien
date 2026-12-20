@@ -18,15 +18,9 @@ namespace {
 
 using core::Duration;
 
-Instant later(Instant a, Instant b)
-{
-    return a < b ? b : a;
-}
+Instant later(Instant a, Instant b) { return a < b ? b : a; }
 
-Instant earlier(Instant a, Instant b)
-{
-    return a < b ? a : b;
-}
+Instant earlier(Instant a, Instant b) { return a < b ? a : b; }
 
 double minutesBetween(Instant from, Instant to)
 {
@@ -49,24 +43,19 @@ struct PlacementContext {
 // remainder smaller than the minimum unless that remainder is the whole work.
 Duration chooseSessionLength(const Activity& activity, Duration remaining)
 {
-    if (activity.contiguousOnly || activity.maxSessionLength.isZero()
-        || activity.maxSessionLength >= remaining) {
+    if (activity.contiguousOnly || activity.maxSessionLength.isZero() || activity.maxSessionLength >= remaining) {
         return remaining;
     }
     Duration length = activity.maxSessionLength;
     const Duration leftover = remaining - length;
-    if (leftover > Duration::zero() && leftover < activity.minSessionLength
-        && remaining > activity.minSessionLength) {
+    if (leftover > Duration::zero() && leftover < activity.minSessionLength && remaining > activity.minSessionLength) {
         length = remaining - activity.minSessionLength;
     }
     return length > Duration::zero() ? length : remaining;
 }
 
-std::optional<Interval> findSlot(PlacementContext& context,
-                                const Activity& activity,
-                                Duration length,
-                                Instant notBefore,
-                                Instant notAfter)
+std::optional<Interval> findSlot(PlacementContext& context, const Activity& activity, Duration length,
+                                 Instant notBefore, Instant notAfter)
 {
     if (length <= Duration::zero()) {
         return Interval(notBefore, notBefore);
@@ -126,8 +115,8 @@ std::optional<Interval> findSlot(PlacementContext& context,
                 const Resource& resource = *resourceIt->second;
 
                 const auto availabilityIt = context.resourceAvailability.find(resourceId);
-                if (availabilityIt != context.resourceAvailability.end()
-                    && !availabilityIt->second.contains(candidate)) {
+                if (availabilityIt != context.resourceAvailability.end() &&
+                    !availabilityIt->second.contains(candidate)) {
                     const auto fit = availabilityIt->second.earliestFit(length, start);
                     if (!fit) {
                         retry = true;
@@ -170,10 +159,7 @@ std::optional<Interval> findSlot(PlacementContext& context,
 }
 
 // A proof that the activity cannot fit even in an otherwise empty schedule.
-bool provenInfeasible(const TimeWindowSet& free,
-                      const Activity& activity,
-                      Duration remaining,
-                      Instant earliest,
+bool provenInfeasible(const TimeWindowSet& free, const Activity& activity, Duration remaining, Instant earliest,
                       Instant horizonEnd)
 {
     if (remaining <= Duration::zero()) {
@@ -196,16 +182,14 @@ bool provenInfeasible(const TimeWindowSet& free,
 
 } // namespace
 
-core::Result<std::vector<std::string>> topologicalOrder(
-    const std::vector<Activity>& activities,
-    const std::vector<ActivityDependency>& dependencies)
+core::Result<std::vector<std::string>> topologicalOrder(const std::vector<Activity>& activities,
+                                                        const std::vector<ActivityDependency>& dependencies)
 {
     const std::size_t count = activities.size();
     std::map<std::string, std::size_t> index;
     for (std::size_t i = 0; i < count; ++i) {
         if (!index.emplace(activities[i].id, i).second) {
-            return core::makeError(core::ErrorCode::InvalidArgument,
-                                   "duplicate activity id '" + activities[i].id + "'",
+            return core::makeError(core::ErrorCode::InvalidArgument, "duplicate activity id '" + activities[i].id + "'",
                                    "scheduling");
         }
     }
@@ -216,11 +200,9 @@ core::Result<std::vector<std::string>> topologicalOrder(
         const auto from = index.find(dependency.prerequisiteId);
         const auto to = index.find(dependency.dependentId);
         if (from == index.end() || to == index.end()) {
-            const std::string& missing =
-                from == index.end() ? dependency.prerequisiteId : dependency.dependentId;
+            const std::string& missing = from == index.end() ? dependency.prerequisiteId : dependency.dependentId;
             return core::makeError(core::ErrorCode::NotFound,
-                                   "dependency references unknown activity '" + missing + "'",
-                                   "scheduling");
+                                   "dependency references unknown activity '" + missing + "'", "scheduling");
         }
         adjacency[from->second].push_back(to->second);
         ++indegree[to->second];
@@ -246,9 +228,7 @@ core::Result<std::vector<std::string>> topologicalOrder(
         }
     }
     if (order.size() != count) {
-        return core::makeError(core::ErrorCode::Conflict,
-                               "dependency cycle detected among activities",
-                               "scheduling");
+        return core::makeError(core::ErrorCode::Conflict, "dependency cycle detected among activities", "scheduling");
     }
     return order;
 }
@@ -277,16 +257,15 @@ TimeWindowSet freeWindows(const SchedulingInput& input)
 }
 
 core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverBudget* budget,
-                                    std::optional<std::uint64_t> currentRevision)
+                                     std::optional<std::uint64_t> currentRevision)
 {
     if (currentRevision && *currentRevision != input.sourceRevision) {
         Plan stale;
         stale.context = input.context;
         stale.sourceRevision = input.sourceRevision;
         stale.status = core::SolverStatus::Stale;
-        stale.explanation = "The result was computed for source revision "
-                            + std::to_string(input.sourceRevision) + " but revision "
-                            + std::to_string(*currentRevision) + " is current.";
+        stale.explanation = "The result was computed for source revision " + std::to_string(input.sourceRevision) +
+                            " but revision " + std::to_string(*currentRevision) + " is current.";
         return stale;
     }
     if (budget != nullptr && budget->cancelled()) {
@@ -298,20 +277,18 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
         return cancelled;
     }
     if (input.horizon.isUnbounded() || input.horizon.isEmpty()) {
-        return core::makeError(core::ErrorCode::InvalidArgument, "scheduling horizon must be a bounded interval", "scheduling");
+        return core::makeError(core::ErrorCode::InvalidArgument, "scheduling horizon must be a bounded interval",
+                               "scheduling");
     }
 
     for (const auto& constraint : input.constraints) {
-        if (constraint.strength != ConstraintStrength::Hard
-            || constraint.behavior != UnsatisfiedBehavior::Reject) {
+        if (constraint.strength != ConstraintStrength::Hard || constraint.behavior != UnsatisfiedBehavior::Reject) {
             continue;
         }
-        if (constraint.kind == ConstraintKind::Custom
-            || constraint.kind == ConstraintKind::ParticipantAvailability) {
+        if (constraint.kind == ConstraintKind::Custom || constraint.kind == ConstraintKind::ParticipantAvailability) {
             return core::makeError(core::ErrorCode::Unsupported,
-                                   std::string("hard constraint '") + constraint.id + "' of kind '"
-                                       + toString(constraint.kind)
-                                       + "' cannot be enforced by the constructive scheduler",
+                                   std::string("hard constraint '") + constraint.id + "' of kind '" +
+                                       toString(constraint.kind) + "' cannot be enforced by the constructive scheduler",
                                    "scheduling");
         }
     }
@@ -330,8 +307,7 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
     }
     for (const auto& resource : input.resources) {
         if (!context.resources.emplace(resource.id, &resource).second) {
-            return core::makeError(core::ErrorCode::InvalidArgument,
-                                   "duplicate resource id '" + resource.id + "'",
+            return core::makeError(core::ErrorCode::InvalidArgument, "duplicate resource id '" + resource.id + "'",
                                    "scheduling");
         }
         if (!resource.availability.empty()) {
@@ -345,8 +321,7 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
         for (const auto& resourceId : activity.requiredResourceIds) {
             if (context.resources.find(resourceId) == context.resources.end()) {
                 return core::makeError(core::ErrorCode::NotFound,
-                                       "activity '" + activity.id + "' requires unknown resource '"
-                                           + resourceId + "'",
+                                       "activity '" + activity.id + "' requires unknown resource '" + resourceId + "'",
                                        "scheduling");
             }
         }
@@ -402,8 +377,8 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
                 cancelledByToken = true;
                 break;
             }
-            const core::Instant now(std::chrono::duration_cast<std::chrono::seconds>(
-                std::chrono::system_clock::now().time_since_epoch()));
+            const core::Instant now(
+                std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()));
             if (budget->expiredAt(now)) {
                 outOfTime = true;
                 break;
@@ -429,8 +404,8 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
                 continue;
             }
             const auto endIt = activityEnd.find(dependency.prerequisiteId);
-            const bool scheduled = endIt != activityEnd.end()
-                || remainingAfter[dependency.prerequisiteId] <= Duration::zero();
+            const bool scheduled =
+                endIt != activityEnd.end() || remainingAfter[dependency.prerequisiteId] <= Duration::zero();
             if (dependency.hard && incomplete.count(dependency.prerequisiteId) != 0) {
                 blockedByPrerequisite = true;
                 blockingPrerequisite = dependency.prerequisiteId;
@@ -531,8 +506,7 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
             remainingAfter[activity.id] = remaining;
             if (remaining > Duration::zero()) {
                 plan.unallocated.push_back(UnallocatedActivity{
-                    activity.id, remaining,
-                    cancelledByToken ? "solver cancelled" : "solver budget expired"});
+                    activity.id, remaining, cancelledByToken ? "solver cancelled" : "solver budget expired"});
             }
         }
     }
@@ -552,8 +526,8 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
         plan.status = core::SolverStatus::Cancelled;
         plan.explanation = "Cancelled during construction. The best partial candidate is retained.";
     } else if (outOfTime) {
-        plan.status = plan.sessions.empty() ? core::SolverStatus::NoFeasibleWithinLimit
-                                            : core::SolverStatus::FeasibleWithBound;
+        plan.status =
+            plan.sessions.empty() ? core::SolverStatus::NoFeasibleWithinLimit : core::SolverStatus::FeasibleWithBound;
         plan.explanation = "The solver deadline expired. The best partial candidate is retained and is "
                            "not proven optimal.";
     } else if (!anyUnallocated) {
@@ -572,8 +546,8 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
         plan.assumptions.push_back("Soft constraints contribute only when their penalty is defined.");
     }
     if (budget != nullptr) {
-        budget->report(SolverProgress{"construct", static_cast<int>(position),
-                                      static_cast<int>(activityOrder.size()), plan.softCost, true});
+        budget->report(SolverProgress{"construct", static_cast<int>(position), static_cast<int>(activityOrder.size()),
+                                      plan.softCost, true});
     }
     return plan;
 }
@@ -647,10 +621,10 @@ PlanObjective evaluatePlanObjective(const SchedulingInput& input, const Plan& pl
                 if (end && *end > *activity->deadline) {
                     const double minutes = minutesBetween(*activity->deadline, *end);
                     cost += minutes * penalty;
-                    outcome.violations.push_back(SoftConstraintViolation{
-                        constraint.id, entity, minutes * penalty,
-                        "activity '" + entity + "' ends " + std::to_string(static_cast<int>(minutes))
-                            + " minutes after its soft deadline"});
+                    outcome.violations.push_back(SoftConstraintViolation{constraint.id, entity, minutes * penalty,
+                                                                         "activity '" + entity + "' ends " +
+                                                                             std::to_string(static_cast<int>(minutes)) +
+                                                                             " minutes after its soft deadline"});
                 }
             }
             break;
@@ -701,10 +675,10 @@ PlanObjective evaluatePlanObjective(const SchedulingInput& input, const Plan& pl
                     const double excess = session.effort.minutes() - maxMinutes;
                     if (excess > 0.0) {
                         cost += excess * penalty;
-                        outcome.violations.push_back(SoftConstraintViolation{
-                            constraint.id, session.id, excess * penalty,
-                            "session '" + session.id + "' exceeds the soft maximum by "
-                                + std::to_string(static_cast<int>(excess)) + " minutes"});
+                        outcome.violations.push_back(
+                            SoftConstraintViolation{constraint.id, session.id, excess * penalty,
+                                                    "session '" + session.id + "' exceeds the soft maximum by " +
+                                                        std::to_string(static_cast<int>(excess)) + " minutes"});
                     }
                 }
             }
@@ -723,9 +697,9 @@ PlanObjective evaluatePlanObjective(const SchedulingInput& input, const Plan& pl
                     if (const auto overlap = session.interval.intersection(window)) {
                         const double minutes = static_cast<double>(overlap->duration().seconds()) / 60.0;
                         cost += minutes * penalty;
-                        outcome.violations.push_back(SoftConstraintViolation{
-                            constraint.id, session.id, minutes * penalty,
-                            "session '" + session.id + "' overlaps the custom soft window"});
+                        outcome.violations.push_back(
+                            SoftConstraintViolation{constraint.id, session.id, minutes * penalty,
+                                                    "session '" + session.id + "' overlaps the custom soft window"});
                     }
                 }
             } catch (...) {
@@ -733,8 +707,7 @@ PlanObjective evaluatePlanObjective(const SchedulingInput& input, const Plan& pl
             }
             break;
         }
-        default:
-            break;
+        default: break;
         }
     }
     outcome.result.value = cost;

@@ -61,7 +61,10 @@ struct Activity {
     core::Duration transitionBuffer;
 };
 
-enum class DependencyKind { FinishToStart, StartToStart };
+enum class DependencyKind {
+    FinishToStart,
+    StartToStart
+};
 
 struct ActivityDependency {
     EntityId prerequisiteId;
@@ -92,8 +95,15 @@ enum class ConstraintKind {
     Custom
 };
 
-enum class ConstraintStrength { Hard, Soft };
-enum class UnsatisfiedBehavior { Reject, Penalize, Report };
+enum class ConstraintStrength {
+    Hard,
+    Soft
+};
+enum class UnsatisfiedBehavior {
+    Reject,
+    Penalize,
+    Report
+};
 
 // A declared requirement. Hard and soft constraints are never silently
 // converted: the scheduler either enforces a hard constraint or refuses the

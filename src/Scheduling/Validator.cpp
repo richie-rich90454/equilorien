@@ -60,26 +60,20 @@ void add(ValidationReport& report, IssueSeverity severity, std::string code, std
     report.issues.push_back(ValidationIssue{severity, std::move(code), std::move(message), std::move(entityId)});
 }
 
-std::string sessionLabel(const PlanSession& session)
-{
-    return "session '" + session.id + "'";
-}
+std::string sessionLabel(const PlanSession& session) { return "session '" + session.id + "'"; }
 
 } // namespace
 
 bool ValidationReport::hasErrors() const
 {
-    return std::any_of(issues.begin(), issues.end(), [](const ValidationIssue& issue) {
-        return issue.severity == IssueSeverity::Error;
-    });
+    return std::any_of(issues.begin(), issues.end(),
+                       [](const ValidationIssue& issue) { return issue.severity == IssueSeverity::Error; });
 }
 
 std::size_t ValidationReport::count(IssueSeverity severity) const
 {
-    return static_cast<std::size_t>(
-        std::count_if(issues.begin(), issues.end(), [severity](const ValidationIssue& issue) {
-            return issue.severity == severity;
-        }));
+    return static_cast<std::size_t>(std::count_if(
+        issues.begin(), issues.end(), [severity](const ValidationIssue& issue) { return issue.severity == severity; }));
 }
 
 ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
@@ -98,8 +92,7 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
         }
         if (!findActivity(input, locked.activityId)) {
             add(report, IssueSeverity::Error, "referential-integrity",
-                "locked entry '" + locked.id + "' references unknown activity '" + locked.activityId + "'",
-                locked.id);
+                "locked entry '" + locked.id + "' references unknown activity '" + locked.activityId + "'", locked.id);
             continue;
         }
         lockedEffort[locked.activityId] += locked.interval.duration();
@@ -107,8 +100,8 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
 
     for (const auto& dependency : input.dependencies) {
         if (!findActivity(input, dependency.prerequisiteId) || !findActivity(input, dependency.dependentId)) {
-            add(report, IssueSeverity::Error, "referential-integrity",
-                "dependency references an unknown activity", dependency.prerequisiteId + "->" + dependency.dependentId);
+            add(report, IssueSeverity::Error, "referential-integrity", "dependency references an unknown activity",
+                dependency.prerequisiteId + "->" + dependency.dependentId);
         }
     }
 
@@ -116,14 +109,13 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
         std::set<std::string> sessionIds;
         for (const auto& session : plan.sessions) {
             if (!sessionIds.insert(session.id).second) {
-                add(report, IssueSeverity::Error, "referential-integrity",
-                    "duplicate session id '" + session.id + "'", session.id);
+                add(report, IssueSeverity::Error, "referential-integrity", "duplicate session id '" + session.id + "'",
+                    session.id);
             }
             const Activity* activity = findActivity(input, session.activityId);
             if (!activity) {
                 add(report, IssueSeverity::Error, "referential-integrity",
-                    sessionLabel(session) + " references unknown activity '" + session.activityId + "'",
-                    session.id);
+                    sessionLabel(session) + " references unknown activity '" + session.activityId + "'", session.id);
             }
             for (const auto& resourceId : session.resourceIds) {
                 if (!findResource(input, resourceId)) {
@@ -131,8 +123,8 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
                         sessionLabel(session) + " uses unknown resource '" + resourceId + "'", session.id);
                 }
             }
-            if (activity && !sharesParticipant(session.participantIds, activity->participantIds)
-                && session.participantIds != activity->participantIds) {
+            if (activity && !sharesParticipant(session.participantIds, activity->participantIds) &&
+                session.participantIds != activity->participantIds) {
                 add(report, IssueSeverity::Warning, "selected-action",
                     sessionLabel(session) + " participants do not match the activity", session.id);
             }
@@ -157,8 +149,7 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
             const Activity* activityA = findActivity(input, a.activityId);
             const Activity* activityB = findActivity(input, b.activityId);
             if (a.interval.overlaps(b.interval)) {
-                add(report, IssueSeverity::Error, "overlap",
-                    sessionLabel(a) + " overlaps " + sessionLabel(b), a.id);
+                add(report, IssueSeverity::Error, "overlap", sessionLabel(a) + " overlaps " + sessionLabel(b), a.id);
             } else if (reservedInterval(activityA, a).overlaps(reservedInterval(activityB, b))) {
                 add(report, IssueSeverity::Error, "travel-buffer",
                     sessionLabel(a) + " buffers collide with " + sessionLabel(b), a.id);
@@ -184,8 +175,8 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
         }
 
         for (const auto& locked : input.lockedEntries) {
-            const bool related = sharesParticipant(session.participantIds, locked.participantIds)
-                || (!locked.activityId.empty() && locked.activityId == session.activityId);
+            const bool related = sharesParticipant(session.participantIds, locked.participantIds) ||
+                                 (!locked.activityId.empty() && locked.activityId == session.activityId);
             if (!related) {
                 continue;
             }
@@ -218,8 +209,8 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
                     ++activitySessions;
                 }
             }
-            const bool lastShortSession = activity->remainingEffort < activity->minSessionLength
-                && activitySessions == 1;
+            const bool lastShortSession =
+                activity->remainingEffort < activity->minSessionLength && activitySessions == 1;
             if (session.effort < activity->minSessionLength && !lastShortSession) {
                 add(report, IssueSeverity::Error, "session-length",
                     sessionLabel(session) + " is shorter than the minimum session length", session.id);
@@ -235,8 +226,8 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
     for (const auto& resource : input.resources) {
         std::vector<const PlanSession*> users;
         for (const auto& session : plan.sessions) {
-            if (std::find(session.resourceIds.begin(), session.resourceIds.end(), resource.id)
-                != session.resourceIds.end()) {
+            if (std::find(session.resourceIds.begin(), session.resourceIds.end(), resource.id) !=
+                session.resourceIds.end()) {
                 users.push_back(&session);
             } else {
                 continue;
@@ -265,8 +256,8 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
             }
             if (overlapping > resource.capacity) {
                 add(report, IssueSeverity::Error, "resource-capacity",
-                    "resource '" + resource.id + "' is over capacity around " + sessionLabel(*session)
-                        + " (" + std::to_string(overlapping) + " > " + std::to_string(resource.capacity) + ")",
+                    "resource '" + resource.id + "' is over capacity around " + sessionLabel(*session) + " (" +
+                        std::to_string(overlapping) + " > " + std::to_string(resource.capacity) + ")",
                     resource.id);
             }
         }
@@ -306,14 +297,14 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
             prerequisite ? prerequisite->remainingEffort - prerequisiteScheduled : Duration::zero();
         if (dependentStart && prerequisiteRemaining > Duration::zero()) {
             add(report, IssueSeverity::Warning, "dependency",
-                "dependent '" + dependency.dependentId + "' is scheduled while prerequisite '"
-                    + dependency.prerequisiteId + "' is incomplete",
+                "dependent '" + dependency.dependentId + "' is scheduled while prerequisite '" +
+                    dependency.prerequisiteId + "' is incomplete",
                 dependency.dependentId);
         }
         if (dependentStart && prerequisiteEnd && *dependentStart < *prerequisiteEnd + dependency.minimumLag.value()) {
             add(report, IssueSeverity::Error, "dependency",
-                "dependent '" + dependency.dependentId + "' starts before prerequisite '"
-                    + dependency.prerequisiteId + "' plus lag",
+                "dependent '" + dependency.dependentId + "' starts before prerequisite '" + dependency.prerequisiteId +
+                    "' plus lag",
                 dependency.dependentId);
         }
     }
@@ -379,11 +370,11 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
     // Declared constraints: hard ones must be enforceable, soft ones scorable.
     for (const auto& constraint : input.constraints) {
         if (constraint.strength == ConstraintStrength::Hard) {
-            if (constraint.kind == ConstraintKind::Custom
-                || constraint.kind == ConstraintKind::ParticipantAvailability) {
+            if (constraint.kind == ConstraintKind::Custom ||
+                constraint.kind == ConstraintKind::ParticipantAvailability) {
                 add(report, IssueSeverity::Error, "unsupported-hard-constraint",
-                    "hard constraint '" + constraint.id + "' of kind '" + toString(constraint.kind)
-                        + "' cannot be enforced",
+                    "hard constraint '" + constraint.id + "' of kind '" + toString(constraint.kind) +
+                        "' cannot be enforced",
                     constraint.id);
             }
         } else {
@@ -391,12 +382,11 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
             case ConstraintKind::Deadline:
             case ConstraintKind::ProtectedTime:
             case ConstraintKind::MaxSessionLength:
-            case ConstraintKind::Custom:
-                break;
+            case ConstraintKind::Custom: break;
             default:
                 add(report, IssueSeverity::Info, "unscored-soft-constraint",
-                    "soft constraint '" + constraint.id + "' of kind '" + toString(constraint.kind)
-                        + "' has no defined score",
+                    "soft constraint '" + constraint.id + "' of kind '" + toString(constraint.kind) +
+                        "' has no defined score",
                     constraint.id);
                 break;
             }

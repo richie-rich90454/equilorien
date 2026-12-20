@@ -10,7 +10,15 @@
 
 namespace equilorien::scheduling {
 
-enum class LocalMoveKind { Insert, Remove, Swap, Shift, Split, Merge, Reallocate };
+enum class LocalMoveKind {
+    Insert,
+    Remove,
+    Swap,
+    Shift,
+    Split,
+    Merge,
+    Reallocate
+};
 
 [[nodiscard]] const char* toString(LocalMoveKind kind);
 

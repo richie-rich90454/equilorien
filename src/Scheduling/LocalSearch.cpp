@@ -81,8 +81,7 @@ struct Score {
 
 Score scoreOf(const SchedulingInput& input, const Plan& plan)
 {
-    return Score{evaluatePlanCost(input, plan), unallocatedSeconds(plan),
-                 static_cast<int>(plan.sessions.size())};
+    return Score{evaluatePlanCost(input, plan), unallocatedSeconds(plan), static_cast<int>(plan.sessions.size())};
 }
 
 bool better(const Score& left, const Score& right)
@@ -98,21 +97,17 @@ bool better(const Score& left, const Score& right)
 
 bool sameScore(const Score& left, const Score& right)
 {
-    return left.cost == right.cost && left.unallocated == right.unallocated
-           && left.sessions == right.sessions;
+    return left.cost == right.cost && left.unallocated == right.unallocated && left.sessions == right.sessions;
 }
 
-bool isValidPlan(const SchedulingInput& input, const Plan& plan)
-{
-    return !validatePlan(input, plan).hasErrors();
-}
+bool isValidPlan(const SchedulingInput& input, const Plan& plan) { return !validatePlan(input, plan).hasErrors(); }
 
 std::string uniqueSessionId(const Plan& plan, const std::string& activityId)
 {
     for (int suffix = 0;; ++suffix) {
         const std::string id = activityId + "#ls" + std::to_string(suffix);
         const bool used = std::any_of(plan.sessions.begin(), plan.sessions.end(),
-                                     [&](const PlanSession& session) { return session.id == id; });
+                                      [&](const PlanSession& session) { return session.id == id; });
         if (!used) {
             return id;
         }
@@ -121,10 +116,9 @@ std::string uniqueSessionId(const Plan& plan, const std::string& activityId)
 
 // Candidate intervals inside free time that do not overlap another session
 // using the same participants, resources or activity.
-std::vector<core::Interval> slotCandidates(const SchedulingInput& input, const Plan& plan,
-                                          const Activity& activity, Duration length,
-                                          std::chrono::minutes granularity,
-                                          const std::string& ignoreSessionId, std::size_t limit)
+std::vector<core::Interval> slotCandidates(const SchedulingInput& input, const Plan& plan, const Activity& activity,
+                                           Duration length, std::chrono::minutes granularity,
+                                           const std::string& ignoreSessionId, std::size_t limit)
 {
     std::vector<core::Interval> slots;
     if (length <= Duration::zero() || limit == 0) {
@@ -136,8 +130,7 @@ std::vector<core::Interval> slotCandidates(const SchedulingInput& input, const P
     }
     const TimeWindowSet free = freeWindows(input);
     for (const auto& window : free.intervals()) {
-        for (Instant start = window.begin(); start + length.value() <= window.end();
-             start += step) {
+        for (Instant start = window.begin(); start + length.value() <= window.end(); start += step) {
             const core::Interval candidate(start, start + length.value());
             if (!withinHorizon(input, candidate)) {
                 continue;
@@ -147,9 +140,9 @@ std::vector<core::Interval> slotCandidates(const SchedulingInput& input, const P
                 if (session.id == ignoreSessionId) {
                     continue;
                 }
-                const bool related = session.activityId == activity.id
-                                     || sharesParticipant(session.participantIds, activity.participantIds)
-                                     || sharesResource(session.resourceIds, activity.requiredResourceIds);
+                const bool related = session.activityId == activity.id ||
+                                     sharesParticipant(session.participantIds, activity.participantIds) ||
+                                     sharesResource(session.resourceIds, activity.requiredResourceIds);
                 if (related && session.interval.overlaps(candidate)) {
                     clash = true;
                     break;
@@ -174,8 +167,7 @@ Duration sessionLength(const Activity& activity, Duration remaining)
     }
     Duration length = activity.maxSessionLength;
     const Duration leftover = remaining - length;
-    if (leftover > Duration::zero() && leftover < activity.minSessionLength
-        && remaining > activity.minSessionLength) {
+    if (leftover > Duration::zero() && leftover < activity.minSessionLength && remaining > activity.minSessionLength) {
         length = remaining - activity.minSessionLength;
     }
     return length > Duration::zero() ? length : remaining;
@@ -213,8 +205,7 @@ struct Candidate {
 
 } // namespace
 
-LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& initial,
-                                  const LocalSearchOptions& options)
+LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& initial, const LocalSearchOptions& options)
 {
     LocalSearchResult result;
     result.seed = options.seed;
@@ -234,8 +225,8 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
             result.terminationReason = "cancelled";
             break;
         }
-        const core::Instant now(std::chrono::duration_cast<std::chrono::seconds>(
-            std::chrono::system_clock::now().time_since_epoch()));
+        const core::Instant now(
+            std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()));
         if (options.budget.expiredAt(now)) {
             result.terminationReason = "deadline expired";
             break;
@@ -255,8 +246,7 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
                 return;
             }
             const std::uint64_t key = moveKey(move, options.seed);
-            if (!best || better(score, best->score)
-                || (sameScore(score, best->score) && key < best->tieKey)) {
+            if (!best || better(score, best->score) || (sameScore(score, best->score) && key < best->tieKey)) {
                 best = Candidate{std::move(candidate), score, std::move(move), key};
             }
         };
@@ -283,8 +273,8 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
 
             if (options.allowReallocate) {
                 int tried = 0;
-                for (const auto& slot : slotCandidates(input, current, *activity, session.effort,
-                                                      options.granularity, session.id, 16)) {
+                for (const auto& slot :
+                     slotCandidates(input, current, *activity, session.effort, options.granularity, session.id, 16)) {
                     if (slot.begin() == session.interval.begin()) {
                         continue;
                     }
@@ -326,8 +316,8 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
                     base.sessions[index].effort = first;
                     base.sessions[index].interval =
                         core::Interval(session.interval.begin(), session.interval.begin() + first.value());
-                    for (const auto& slot : slotCandidates(input, current, *activity, second,
-                                                          options.granularity, session.id, 8)) {
+                    for (const auto& slot :
+                         slotCandidates(input, current, *activity, second, options.granularity, session.id, 8)) {
                         Plan candidate = base;
                         PlanSession extra = session;
                         extra.id = uniqueSessionId(candidate, session.activityId);
@@ -342,8 +332,8 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
 
             for (std::size_t other = index + 1; other < current.sessions.size(); ++other) {
                 const PlanSession second = current.sessions[other];
-                if (options.allowSwap && second.interval.duration() == session.interval.duration()
-                    && second.interval.begin() != session.interval.begin()) {
+                if (options.allowSwap && second.interval.duration() == session.interval.duration() &&
+                    second.interval.begin() != session.interval.begin()) {
                     Plan candidate = current;
                     std::swap(candidate.sessions[index].interval, candidate.sessions[other].interval);
                     consider(std::move(candidate), LocalMove{LocalMoveKind::Swap, session.id, second.id, {}});
@@ -360,8 +350,7 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
                             candidate.sessions[keep].interval =
                                 core::Interval(earlier.interval.begin(), later.interval.end());
                             candidate.sessions[keep].effort = combined;
-                            candidate.sessions.erase(candidate.sessions.begin()
-                                                     + static_cast<std::ptrdiff_t>(drop));
+                            candidate.sessions.erase(candidate.sessions.begin() + static_cast<std::ptrdiff_t>(drop));
                             consider(std::move(candidate),
                                      LocalMove{LocalMoveKind::Merge, earlier.id, later.id, session.activityId});
                         }
@@ -379,8 +368,7 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
                 }
                 const Duration length = sessionLength(*activity, entry.remaining);
                 int tried = 0;
-                for (const auto& slot : slotCandidates(input, current, *activity, length,
-                                                      options.granularity, {}, 8)) {
+                for (const auto& slot : slotCandidates(input, current, *activity, length, options.granularity, {}, 8)) {
                     Plan candidate = current;
                     PlanSession session;
                     session.id = uniqueSessionId(candidate, entry.activityId);
@@ -396,12 +384,12 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
                             break;
                         }
                     }
-                    candidate.unallocated.erase(
-                        std::remove_if(candidate.unallocated.begin(), candidate.unallocated.end(),
-                                       [](const UnallocatedActivity& value) {
-                                           return value.remaining <= Duration::zero();
-                                       }),
-                        candidate.unallocated.end());
+                    candidate.unallocated.erase(std::remove_if(candidate.unallocated.begin(),
+                                                               candidate.unallocated.end(),
+                                                               [](const UnallocatedActivity& value) {
+                                                                   return value.remaining <= Duration::zero();
+                                                               }),
+                                                candidate.unallocated.end());
                     const std::string newSessionId = candidate.sessions.back().id;
                     consider(std::move(candidate),
                              LocalMove{LocalMoveKind::Insert, newSessionId, {}, entry.activityId});
@@ -421,8 +409,7 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
         currentScore = best->score;
         result.moves.push_back(best->move);
         ++result.acceptedMoves;
-        options.budget.report(SolverProgress{"local-search", iteration + 1, iterationLimit,
-                                             currentScore.cost, true});
+        options.budget.report(SolverProgress{"local-search", iteration + 1, iterationLimit, currentScore.cost, true});
     }
 
     result.evaluatedMoves = evaluations;
@@ -436,8 +423,8 @@ LocalSearchResult improveSchedule(const SchedulingInput& input, const Plan& init
         current.status = core::SolverStatus::FeasibleHeuristic;
         result.status = core::SolverStatus::FeasibleHeuristic;
     }
-    current.explanation = "Local search: " + std::to_string(result.acceptedMoves) + " accepted move(s), "
-                          + result.terminationReason + "; not proven optimal.";
+    current.explanation = "Local search: " + std::to_string(result.acceptedMoves) + " accepted move(s), " +
+                          result.terminationReason + "; not proven optimal.";
     result.plan = std::move(current);
     return result;
 }

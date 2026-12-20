@@ -7,10 +7,7 @@ namespace equilorien::scheduling {
 
 namespace {
 
-bool isLeapYear(int year)
-{
-    return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
-}
+bool isLeapYear(int year) { return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0); }
 
 int daysInMonth(int year, int month)
 {
@@ -29,10 +26,7 @@ bool containsWeekday(const std::vector<int>& weekdays, int weekday)
     return std::find(weekdays.begin(), weekdays.end(), weekday) != weekdays.end();
 }
 
-std::int64_t mondayOfWeek(core::LocalDate date)
-{
-    return date.toEpochDays() - (date.isoWeekday() - 1);
-}
+std::int64_t mondayOfWeek(core::LocalDate date) { return date.toEpochDays() - (date.isoWeekday() - 1); }
 
 bool matches(const RecurrenceRule& rule, core::LocalDate start, core::LocalDate date)
 {
@@ -83,12 +77,10 @@ bool matches(const RecurrenceRule& rule, core::LocalDate start, core::LocalDate 
 
 } // namespace
 
-core::Result<std::vector<RecurrenceOccurrence>> expandRecurrence(
-    const RecurrenceRule& rule,
-    core::LocalDate seriesStart,
-    core::Duration length,
-    const core::TimeZoneConverter& converter,
-    const ExpansionLimits& limits)
+core::Result<std::vector<RecurrenceOccurrence>> expandRecurrence(const RecurrenceRule& rule,
+                                                                 core::LocalDate seriesStart, core::Duration length,
+                                                                 const core::TimeZoneConverter& converter,
+                                                                 const ExpansionLimits& limits)
 {
     using core::ErrorCode;
     using core::makeError;
@@ -108,8 +100,7 @@ core::Result<std::vector<RecurrenceOccurrence>> expandRecurrence(
         return makeError(ErrorCode::NotFound, "unknown time zone '" + rule.timeZoneId + "'", "recurrence");
     }
     if (!limits.horizon && rule.countLimit <= 0) {
-        return makeError(ErrorCode::InvalidArgument,
-                         "unbounded recurrence: provide a horizon or a count limit",
+        return makeError(ErrorCode::InvalidArgument, "unbounded recurrence: provide a horizon or a count limit",
                          "recurrence");
     }
 
@@ -130,13 +121,11 @@ core::Result<std::vector<RecurrenceOccurrence>> expandRecurrence(
         ++generated;
         if (generated > static_cast<int>(limits.maxOccurrences)) {
             return makeError(ErrorCode::ResourceExhausted,
-                             "recurrence exceeded the occurrence cap of "
-                                 + std::to_string(limits.maxOccurrences),
+                             "recurrence exceeded the occurrence cap of " + std::to_string(limits.maxOccurrences),
                              "recurrence");
         }
 
-        const bool excluded =
-            std::find(rule.exceptions.begin(), rule.exceptions.end(), date) != rule.exceptions.end();
+        const bool excluded = std::find(rule.exceptions.begin(), rule.exceptions.end(), date) != rule.exceptions.end();
         if (!excluded) {
             core::LocalDate target = date;
             bool moved = false;
@@ -148,8 +137,8 @@ core::Result<std::vector<RecurrenceOccurrence>> expandRecurrence(
             const auto begin = converter.toInstant(core::ZonedDateTime{target, rule.timeOfDay, rule.timeZoneId});
             if (begin) {
                 const core::Interval interval(*begin, *begin + length.value());
-                const bool inHorizon = !limits.horizon
-                    || (interval.begin() < limits.horizon->end() && interval.end() > limits.horizon->begin());
+                const bool inHorizon = !limits.horizon || (interval.begin() < limits.horizon->end() &&
+                                                           interval.end() > limits.horizon->begin());
                 if (inHorizon) {
                     occurrences.push_back(RecurrenceOccurrence{date, interval, moved});
                 }
@@ -161,9 +150,10 @@ core::Result<std::vector<RecurrenceOccurrence>> expandRecurrence(
         }
     }
 
-    std::stable_sort(occurrences.begin(), occurrences.end(), [](const RecurrenceOccurrence& a, const RecurrenceOccurrence& b) {
-        return a.interval.begin() < b.interval.begin();
-    });
+    std::stable_sort(occurrences.begin(), occurrences.end(),
+                     [](const RecurrenceOccurrence& a, const RecurrenceOccurrence& b) {
+                         return a.interval.begin() < b.interval.begin();
+                     });
     return occurrences;
 }
 
