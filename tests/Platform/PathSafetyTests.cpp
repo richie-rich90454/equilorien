@@ -1,7 +1,13 @@
 #include "Platform/Paths.h"
+#include "TempDirectory.h"
 #include "TestHarness.h"
 
+#include <filesystem>
+#include <fstream>
+#include <string>
+
 using namespace equilorien::platform;
+using equilorien::testing::TempDirectory;
 
 TEST(normalize_rejects_traversal)
 {
@@ -112,4 +118,50 @@ TEST(database_path_with_traversal_is_rejected)
     auto decision = validateDatabasePath(
         "C:/app/../secret.db", "C:/app", true, DatabaseAccessMode::ReadWrite);
     EXPECT_FALSE(decision.hasValue());
+}
+
+TEST(normalize_preserves_spaces_and_non_ascii_components)
+{
+    auto spaced = normalizePath("C:/Users/Ana Maria/My Documents/tasks.db");
+    EXPECT_TRUE(spaced.hasValue());
+    if (spaced) {
+        EXPECT_EQ(spaced.value(), std::string("C:/Users/Ana Maria/My Documents/tasks.db"));
+    }
+
+    // The parser is byte-oriented, so multi-byte UTF-8 components survive.
+    auto unicode = normalizePath("C:/用户/文档/数据库.db");
+    EXPECT_TRUE(unicode.hasValue());
+    if (unicode) {
+        EXPECT_EQ(unicode.value(), std::string("C:/用户/文档/数据库.db"));
+    }
+
+    auto joined = joinPath("C:/用户/文档", "数据库.db");
+    EXPECT_TRUE(joined.hasValue());
+    if (joined) {
+        EXPECT_EQ(joined.value(), std::string("C:/用户/文档/数据库.db"));
+    }
+}
+
+TEST(real_directories_with_spaces_and_non_ascii_are_usable)
+{
+    TempDirectory temp;
+    const std::filesystem::path nested =
+        temp.path() / "grades 2026" / std::filesystem::u8path("Mathematik Übungen");
+    std::error_code error;
+    std::filesystem::create_directories(nested, error);
+    EXPECT_FALSE(static_cast<bool>(error));
+
+    const std::filesystem::path file = nested / "noten liste.txt";
+    {
+        std::ofstream stream(file);
+        stream << "1,0";
+    }
+    EXPECT_TRUE(std::filesystem::exists(file));
+
+    const auto normalized = normalizePath(file.string());
+    EXPECT_TRUE(normalized.hasValue());
+    if (normalized) {
+        EXPECT_TRUE(normalized.value().find("grades 2026") != std::string::npos);
+        EXPECT_TRUE(normalized.value().find("noten liste.txt") != std::string::npos);
+    }
 }

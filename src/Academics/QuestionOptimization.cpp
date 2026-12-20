@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <bit>
+#include <cmath>
 #include <cstdint>
 #include <map>
 #include <set>
@@ -278,14 +279,17 @@ core::Result<QuestionOptimizationResult> optimizeQuestionWork(const QuestionOpti
         if (!byId.emplace(component.id, &component).second) {
             return invalid("duplicate assessment component id", component.id.value());
         }
-        if (component.points < 0.0) {
-            return invalid("points must not be negative", component.id.value());
+        if (!(component.points >= 0.0) || !std::isfinite(component.points)) {
+            return invalid("points must be a finite non-negative number", component.id.value());
         }
         if (component.estimatedTime.isNegative() || component.verificationEffort.isNegative()) {
             return invalid("durations must not be negative", component.id.value());
         }
+        if (!std::isfinite(component.learningValue)) {
+            return invalid("learning value must be finite", component.id.value());
+        }
         if (component.successLikelihood
-            && (*component.successLikelihood < 0.0 || *component.successLikelihood > 1.0)) {
+            && !(*component.successLikelihood >= 0.0 && *component.successLikelihood <= 1.0)) {
             return invalid("success likelihood must be in [0, 1]", component.id.value());
         }
         edges[component.id] = component.dependsOn;
@@ -310,7 +314,8 @@ core::Result<QuestionOptimizationResult> optimizeQuestionWork(const QuestionOpti
         if (byId.find(entry.id) == byId.end()) {
             return invalid("progress for unknown component", entry.id.value());
         }
-        if (entry.completedFraction < 0.0 || entry.completedFraction > 1.0) {
+        // Written as a positive range check so that NaN is rejected too.
+        if (!(entry.completedFraction >= 0.0 && entry.completedFraction <= 1.0)) {
             return invalid("completed fraction must be in [0, 1]", entry.id.value());
         }
         progressById[entry.id] = entry;

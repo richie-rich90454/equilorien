@@ -3,6 +3,7 @@
 #include "TestHarness.h"
 
 #include <algorithm>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -52,6 +53,24 @@ bool hasSelection(const QuestionOptimizationAlternative& alternative, const std:
 }
 
 } // namespace
+
+TEST(QuestionOptimizerRejectsNonFiniteInputs)
+{
+    QuestionOptimizationRequest request = calculusRequest();
+    request.components[0].points = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_FALSE(optimizeQuestionWork(request).hasValue());
+
+    request = calculusRequest();
+    request.components[0].successLikelihood = std::numeric_limits<double>::quiet_NaN();
+    EXPECT_FALSE(optimizeQuestionWork(request).hasValue());
+
+    request = calculusRequest();
+    ComponentProgress progress;
+    progress.id = request.components[0].id;
+    progress.completedFraction = std::numeric_limits<double>::quiet_NaN();
+    request.progress = {progress};
+    EXPECT_FALSE(optimizeQuestionWork(request).hasValue());
+}
 
 TEST(QuestionOptimizerFindsBestFeasibleCombination)
 {

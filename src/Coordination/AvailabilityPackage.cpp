@@ -1,9 +1,11 @@
 #include "Coordination/AvailabilityPackage.h"
 
 #include "Coordination/Json.h"
+#include "Core/Checked.h"
 
 #include <chrono>
 #include <cstdint>
+#include <optional>
 #include <string>
 
 namespace equilorien::coordination {
@@ -155,7 +157,11 @@ core::Result<AvailabilityPackage> parseAvailabilityPackage(std::string_view text
     }
 
     if (const JsonValue* generatedAt = root.find("generatedAt"); generatedAt != nullptr && generatedAt->isNumber()) {
-        package.generatedAt = Instant(std::chrono::seconds(static_cast<std::int64_t>(generatedAt->asNumber())));
+        const std::optional<std::int64_t> seconds = core::checkedToInt64(generatedAt->asNumber());
+        if (!seconds) {
+            return validation("generatedAt is out of range");
+        }
+        package.generatedAt = Instant(std::chrono::seconds(*seconds));
     }
 
     const std::string source = requireString(root, "source");
@@ -194,14 +200,17 @@ core::Result<AvailabilityPackage> parseAvailabilityPackage(std::string_view text
             if (begin == nullptr || end == nullptr || !begin->isNumber() || !end->isNumber()) {
                 return validation("entry begin and end are required numbers");
             }
-            const auto beginSeconds = static_cast<std::int64_t>(begin->asNumber());
-            const auto endSeconds = static_cast<std::int64_t>(end->asNumber());
-            if (beginSeconds >= endSeconds) {
+            const std::optional<std::int64_t> beginSeconds = core::checkedToInt64(begin->asNumber());
+            const std::optional<std::int64_t> endSeconds = core::checkedToInt64(end->asNumber());
+            if (!beginSeconds || !endSeconds) {
+                return validation("entry begin and end are out of range");
+            }
+            if (*beginSeconds >= *endSeconds) {
                 return validation("entry end must be after begin");
             }
             AvailabilityEntry entry;
-            entry.interval = Interval(Instant(std::chrono::seconds(beginSeconds)),
-                                      Instant(std::chrono::seconds(endSeconds)));
+            entry.interval = Interval(Instant(std::chrono::seconds(*beginSeconds)),
+                                      Instant(std::chrono::seconds(*endSeconds)));
             const std::string stateText = requireString(item, "state");
             const auto state = parseAvailabilityState(stateText);
             if (!state) {

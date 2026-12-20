@@ -1,5 +1,7 @@
 #include "Interoperability/Interchange.h"
 
+#include "Core/Checked.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -248,7 +250,11 @@ std::string toString(DurationUnit unit)
 core::Duration durationFromCount(double count, DurationUnit unit)
 {
     const double seconds = unit == DurationUnit::Minutes ? count * 60.0 : count;
-    return core::Duration::fromSeconds(static_cast<std::int64_t>(std::llround(seconds)));
+    // Counts arrive from imported documents: NaN, infinities and magnitudes
+    // beyond int64 must not reach llround (undefined behaviour). The caller
+    // rejects out-of-range counts; this saturates as a last line of defence.
+    const std::optional<std::int64_t> rounded = core::checkedRoundToInt64(seconds);
+    return core::Duration::fromSeconds(rounded.value_or(core::clampToSeconds(seconds)));
 }
 
 double countFromDuration(core::Duration duration, DurationUnit unit)
@@ -593,6 +599,10 @@ Result<PlanItem> PlanItem::fromJson(const JsonValue& value, DurationUnit unit)
     }
     if (*count < 0.0) {
         return Error{ErrorCode::Validation, "field 'duration' must not be negative", "plan item"};
+    }
+    const double seconds = unit == DurationUnit::Minutes ? *count * 60.0 : *count;
+    if (!std::isfinite(seconds) || seconds >= 9223372036854775808.0) {
+        return Error{ErrorCode::Validation, "field 'duration' is out of range", "plan item"};
     }
     item.duration = durationFromCount(*count, unit);
 

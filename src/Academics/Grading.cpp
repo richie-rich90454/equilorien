@@ -1,6 +1,7 @@
 #include "Academics/Grading.h"
 
 #include "Academics/Formula.h"
+#include "Core/Rational.h"
 
 #include <algorithm>
 #include <cmath>
@@ -18,6 +19,77 @@ core::Error gradingError(core::ErrorCode code, std::string message)
 {
     return core::makeError(code, std::move(message), "grading");
 }
+
+// Neumaier compensated summation: a plain running total loses the low bits of
+// every addend, and grade weights are exactly the kind of many-term sum where
+// that accumulates. The compensation keeps the final result correctly rounded
+// without changing any public API.
+class CompensatedSum {
+public:
+    void add(double value)
+    {
+        const double next = sum_ + value;
+        if (std::fabs(sum_) >= std::fabs(value)) {
+            compensation_ += (sum_ - next) + value;
+        } else {
+            compensation_ += (value - next) + sum_;
+        }
+        sum_ = next;
+    }
+
+    [[nodiscard]] double value() const noexcept { return sum_ + compensation_; }
+
+private:
+    double sum_{0.0};
+    double compensation_{0.0};
+};
+
+// Rounds an exact rational to the nearest integer with the requested tie rule.
+std::int64_t roundToInteger(const core::Rational& value, RoundingMode mode)
+{
+    switch (mode) {
+    case RoundingMode::None: return value.truncate();
+    case RoundingMode::HalfUp: return value.round(core::Rational::HalfRounding::AwayFromZero);
+    case RoundingMode::HalfEven: return value.round(core::Rational::HalfRounding::ToEven);
+    case RoundingMode::Floor: return value.floor();
+    case RoundingMode::Ceiling: return value.ceil();
+    case RoundingMode::TowardZero: return value.truncate();
+    }
+    return value.truncate();
+}
+
+// Sums non-negative weights without overflow by keeping the total in units of
+// the largest weight seen so far. A plain double sum reaches infinity for two
+// finite weights near 1e308, which used to make every share collapse to zero
+// and the whole grade disappear.
+class NormalizedSum {
+public:
+    void add(double weight)
+    {
+        if (!(weight > 0.0)) {
+            return;
+        }
+        if (weight > scale_) {
+            if (scale_ > 0.0) {
+                sum_ *= scale_ / weight;
+            }
+            scale_ = weight;
+        }
+        sum_ += weight / scale_;
+    }
+
+    [[nodiscard]] bool empty() const noexcept { return !(sum_ > 0.0); }
+
+    // Share of one weight in the sum, in [0, 1].
+    [[nodiscard]] double share(double weight) const noexcept
+    {
+        return empty() ? 0.0 : (weight / scale_) / sum_;
+    }
+
+private:
+    double scale_{0.0};
+    double sum_{0.0};
+};
 
 // One entry as it participates in one scenario. percent is in 0..100 (extra
 // credit can push the aggregate above 100, not a single percent).
@@ -58,6 +130,11 @@ std::optional<double> effectivePercent(const GradeEntry& entry)
     }
     if (entry.capPercent.has_value()) {
         percent = std::min(percent, *entry.capPercent);
+    }
+    // Reject NaN and infinities here as well as in validateBook: this helper is
+    // also reached from evaluateStandards, which does not validate the book.
+    if (!std::isfinite(percent)) {
+        return std::nullopt;
     }
     return percent;
 }
@@ -189,23 +266,25 @@ void assignLeaf(const std::vector<ScenarioEntry>& entries, const std::vector<boo
                 std::vector<WeightedComponent>& out)
 {
     std::vector<std::size_t> members;
-    double baseSum = 0.0;
-    double allSum = 0.0;
+    std::vector<double> weights;
+    NormalizedSum baseSum;
+    NormalizedSum allSum;
     for (std::size_t i = 0; i < entries.size(); ++i) {
         if (dropped[i] || !belongs(entries[i])) {
             continue;
         }
         members.push_back(i);
         const double w = std::max(0.0, baseWeight(entries[i]));
-        allSum += w;
+        weights.push_back(w);
+        allSum.add(w);
         if (!entries[i].extraCredit) {
-            baseSum += w;
+            baseSum.add(w);
         }
     }
     if (members.empty()) {
         return;
     }
-    if (baseSum <= 0.0 && allSum <= 0.0) {
+    if (baseSum.empty() && allSum.empty()) {
         // Every member declares a zero weight: fall back to equal shares
         // instead of silently producing no grade at all.
         const double share = baseShare / static_cast<double>(members.size());
@@ -214,13 +293,14 @@ void assignLeaf(const std::vector<ScenarioEntry>& entries, const std::vector<boo
         }
         return;
     }
-    for (const std::size_t i : members) {
-        const double w = std::max(0.0, baseWeight(entries[i]));
+    for (std::size_t k = 0; k < members.size(); ++k) {
+        const std::size_t i = members[k];
+        const double w = weights[k];
         double weight = 0.0;
-        if (baseSum > 0.0) {
-            weight = baseShare * w / baseSum;
-        } else if (allSum > 0.0) {
-            weight = allShare * w / allSum;
+        if (!baseSum.empty()) {
+            weight = baseShare * baseSum.share(w);
+        } else if (!allSum.empty()) {
+            weight = allShare * allSum.share(w);
         }
         if (weight > 0.0) {
             out.push_back(WeightedComponent{weight, entries[i].percent});
@@ -251,8 +331,8 @@ void assignCategory(const CategoryNode& node, const std::vector<std::string>& pa
         return;
     }
 
-    double baseChildSum = 0.0;
-    double allChildSum = 0.0;
+    NormalizedSum baseChildren;
+    NormalizedSum allChildren;
     std::vector<std::pair<const CategoryNode*, bool>> children;
     children.reserve(node.children.size());
     for (const CategoryNode& child : node.children) {
@@ -262,20 +342,20 @@ void assignCategory(const CategoryNode& node, const std::vector<std::string>& pa
         const bool counted = populated || context.policy.unpopulatedPolicy != UnpopulatedCategoryPolicy::Ignore;
         const double weight = std::max(0.0, child.weight.value());
         if (populated) {
-            allChildSum += weight;
+            allChildren.add(weight);
         }
         if (counted) {
-            baseChildSum += weight;
+            baseChildren.add(weight);
         }
         children.emplace_back(&child, populated);
     }
-    if (baseChildSum <= 0.0) {
-        baseChildSum = allChildSum;
+    if (baseChildren.empty()) {
+        baseChildren = allChildren;
     }
-    if (allChildSum <= 0.0) {
-        allChildSum = baseChildSum;
+    if (allChildren.empty()) {
+        allChildren = baseChildren;
     }
-    if (baseChildSum <= 0.0) {
+    if (baseChildren.empty()) {
         return;
     }
 
@@ -304,11 +384,11 @@ void assignCategory(const CategoryNode& node, const std::vector<std::string>& pa
                 percent = *context.expectedFallback;
                 break;
             }
-            context.out.push_back(WeightedComponent{baseShare * weight / baseChildSum, percent});
+            context.out.push_back(WeightedComponent{baseShare * baseChildren.share(weight), percent});
             continue;
         }
-        const double childBase = baseShare * weight / baseChildSum;
-        const double childAll = allChildSum > 0.0 ? allShare * weight / allChildSum : childBase;
+        const double childBase = baseShare * baseChildren.share(weight);
+        const double childAll = !allChildren.empty() ? allShare * allChildren.share(weight) : childBase;
         assignCategory(*child, childPath, childBase, childAll, context);
     }
 }
@@ -329,8 +409,8 @@ bool isMajor(AssessmentClassification classification)
 void assignMajorMinor(const GradingPolicy& policy, const std::vector<ScenarioEntry>& entries,
                       const std::vector<bool>& dropped, std::vector<WeightedComponent>& out)
 {
-    double baseGroupSum = 0.0;
-    double allGroupSum = 0.0;
+    NormalizedSum baseGroups;
+    NormalizedSum allGroups;
     for (const bool major : {true, false}) {
         const double groupWeight = major ? policy.majorWeight : policy.minorWeight;
         bool any = false;
@@ -345,25 +425,25 @@ void assignMajorMinor(const GradingPolicy& policy, const std::vector<ScenarioEnt
             }
         }
         if (any) {
-            allGroupSum += std::max(0.0, groupWeight);
+            allGroups.add(std::max(0.0, groupWeight));
         }
         if (anyBase) {
-            baseGroupSum += std::max(0.0, groupWeight);
+            baseGroups.add(std::max(0.0, groupWeight));
         }
     }
-    if (baseGroupSum <= 0.0) {
-        baseGroupSum = allGroupSum;
+    if (baseGroups.empty()) {
+        baseGroups = allGroups;
     }
-    if (allGroupSum <= 0.0) {
-        allGroupSum = baseGroupSum;
+    if (allGroups.empty()) {
+        allGroups = baseGroups;
     }
     for (const bool major : {true, false}) {
         const double groupWeight = std::max(0.0, major ? policy.majorWeight : policy.minorWeight);
         if (groupWeight <= 0.0) {
             continue;
         }
-        const double baseShare = baseGroupSum > 0.0 ? groupWeight / baseGroupSum : 0.0;
-        const double allShare = allGroupSum > 0.0 ? groupWeight / allGroupSum : baseShare;
+        const double baseShare = baseGroups.share(groupWeight);
+        const double allShare = !allGroups.empty() ? allGroups.share(groupWeight) : baseShare;
         assignLeaf(entries, dropped,
                    [major](const ScenarioEntry& entry) { return isMajor(entry.classification) == major; },
                    baseShare, allShare, [](const ScenarioEntry& entry) { return entry.maxScore; }, out);
@@ -373,8 +453,8 @@ void assignMajorMinor(const GradingPolicy& policy, const std::vector<ScenarioEnt
 void assignStandards(const StandardsBasedPolicy& standards, const std::vector<ScenarioEntry>& entries,
                      const std::vector<bool>& dropped, std::vector<WeightedComponent>& out)
 {
-    double baseStandardSum = 0.0;
-    double allStandardSum = 0.0;
+    NormalizedSum baseStandards;
+    NormalizedSum allStandards;
     for (const StandardDefinition& standard : standards.standards) {
         bool any = false;
         bool anyBase = false;
@@ -388,25 +468,25 @@ void assignStandards(const StandardsBasedPolicy& standards, const std::vector<Sc
             }
         }
         if (any) {
-            allStandardSum += std::max(0.0, standard.weight.value());
+            allStandards.add(std::max(0.0, standard.weight.value()));
         }
         if (anyBase) {
-            baseStandardSum += std::max(0.0, standard.weight.value());
+            baseStandards.add(std::max(0.0, standard.weight.value()));
         }
     }
-    if (baseStandardSum <= 0.0) {
-        baseStandardSum = allStandardSum;
+    if (baseStandards.empty()) {
+        baseStandards = allStandards;
     }
-    if (allStandardSum <= 0.0) {
-        allStandardSum = baseStandardSum;
+    if (allStandards.empty()) {
+        allStandards = baseStandards;
     }
     for (const StandardDefinition& standard : standards.standards) {
         const double standardWeight = std::max(0.0, standard.weight.value());
         if (standardWeight <= 0.0) {
             continue;
         }
-        const double baseShare = baseStandardSum > 0.0 ? standardWeight / baseStandardSum : 0.0;
-        const double allShare = allStandardSum > 0.0 ? standardWeight / allStandardSum : baseShare;
+        const double baseShare = baseStandards.share(standardWeight);
+        const double allShare = !allStandards.empty() ? allStandards.share(standardWeight) : baseShare;
         assignLeaf(entries, dropped,
                    [&standard](const ScenarioEntry& entry) { return entry.standard == standard.name; },
                    baseShare, allShare, [](const ScenarioEntry&) { return 1.0; }, out);
@@ -470,11 +550,11 @@ std::optional<double> aggregatePercent(const GradingPolicy& policy,
             std::vector<WeightedComponent> components;
             CategoryContext context{policy, entries, dropped, averageFallback, expectedFallback, components};
             assignCategory(*node, component.categoryPath, 1.0, 1.0, context);
-            double value = 0.0;
+            CompensatedSum value;
             for (const WeightedComponent& part : components) {
-                value += part.weight * part.percent;
+                value.add(part.weight * part.percent);
             }
-            variables[component.name] = value;
+            variables[component.name] = value.value();
         }
         const core::Result<Formula> formula = Formula::parse(policy.formula);
         if (!formula) {
@@ -492,11 +572,13 @@ std::optional<double> aggregatePercent(const GradingPolicy& policy,
     if (components.empty()) {
         return std::nullopt;
     }
-    double total = 0.0;
+    CompensatedSum total;
     for (const WeightedComponent& component : components) {
-        total += component.weight * component.percent;
+        total.add(component.weight * component.percent);
     }
-    return total;
+    // An overflowed aggregate is not a grade: report it as unavailable rather
+    // than returning an infinity that would render as a number.
+    return std::isfinite(total.value()) ? std::optional<double>(total.value()) : std::nullopt;
 }
 
 std::optional<double> aggregateWithFallback(const GradingPolicy& policy,
@@ -638,18 +720,18 @@ ScenarioBuild buildScenario(const Resolution& resolution, const CourseGradebook&
 std::optional<double> meanExpectedPercent(const std::vector<GradeEntry>& entries,
                                           const std::vector<std::size_t>& pending)
 {
-    double sum = 0.0;
+    CompensatedSum sum;
     std::size_t count = 0;
     for (const std::size_t index : pending) {
         if (entries[index].expectedPercent.has_value()) {
-            sum += *entries[index].expectedPercent;
+            sum.add(*entries[index].expectedPercent);
             ++count;
         }
     }
     if (count == 0) {
         return std::nullopt;
     }
-    return sum / static_cast<double>(count);
+    return sum.value() / static_cast<double>(count);
 }
 
 struct CoreEvaluation {
@@ -669,12 +751,42 @@ core::Status validateBook(const CourseGradebook& book)
     if (policy.dropLowestGlobal.has_value() && *policy.dropLowestGlobal < 0) {
         return gradingError(core::ErrorCode::InvalidArgument, "drop count must not be negative");
     }
+    // Non-finite inputs silently poison every aggregate, so they are rejected
+    // at the boundary instead of being propagated into the grade.
+    auto requireFinite = [](std::optional<double> value, const char* what) -> core::Status {
+        if (value.has_value() && !std::isfinite(*value)) {
+            return gradingError(core::ErrorCode::InvalidArgument, std::string(what) + " must be finite");
+        }
+        return {};
+    };
+    if (!std::isfinite(policy.majorWeight) || !std::isfinite(policy.minorWeight)) {
+        return gradingError(core::ErrorCode::InvalidArgument, "major and minor weights must be finite");
+    }
+    if (policy.rounding.mode != RoundingMode::None
+        && !(std::isfinite(policy.rounding.increment) && policy.rounding.increment > 0.0)) {
+        return gradingError(core::ErrorCode::InvalidArgument,
+                            "rounding increment must be finite and positive");
+    }
+    if (const core::Status status = requireFinite(book.targetPercent, "target percent"); !status) {
+        return status;
+    }
     const bool usesCategories = policy.kind == GradingKind::WeightedCategories
         || policy.kind == GradingKind::CustomFormula;
     for (const GradeEntry& entry : book.entries) {
-        if (!(entry.maxScore > 0.0)) {
+        if (!(entry.maxScore > 0.0) || !std::isfinite(entry.maxScore)) {
             return gradingError(core::ErrorCode::InvalidArgument,
                                 "assessment '" + entry.title + "' has a non-positive maximum score");
+        }
+        if (!std::isfinite(entry.score) || !std::isfinite(entry.weight.value())) {
+            return gradingError(core::ErrorCode::InvalidArgument,
+                                "assessment '" + entry.title + "' has a non-finite score or weight");
+        }
+        for (const std::optional<double>* field :
+             {&entry.expectedPercent, &entry.ceilingPercent, &entry.replacedPercent, &entry.capPercent,
+              &entry.targetPercent}) {
+            if (const core::Status status = requireFinite(*field, "assessment value"); !status) {
+                return status;
+            }
         }
         if (usesCategories) {
             if (entry.categoryPath.empty()) {
@@ -703,7 +815,7 @@ core::Status validateBook(const CourseGradebook& book)
                 return gradingError(core::ErrorCode::Conflict, "duplicate category '" + node.name + "'");
             }
             names.push_back(node.name);
-            if (node.weight.value() < 0.0) {
+            if (node.weight.value() < 0.0 || !std::isfinite(node.weight.value())) {
                 return gradingError(core::ErrorCode::InvalidArgument, "category weight must not be negative");
             }
             if (node.dropLowest.has_value() && *node.dropLowest < 0) {
@@ -791,6 +903,9 @@ std::optional<RequiredScore> computeRequiredScore(const CourseGradebook& book, c
     }
     double low = 0.0;
     double high = 100.0;
+    // Numeric estimate: the projected grade is monotone in the remaining
+    // percent for every supported policy, and 60 bisections reach the limit of
+    // double precision. The reported value is the conservative upper bound.
     for (int iteration = 0; iteration < 60; ++iteration) {
         const double middle = (low + high) / 2.0;
         const std::optional<double> value = gradeWithRemaining(book, resolution, middle, expectedAverage);
@@ -863,6 +978,21 @@ double applyRounding(double value, const RoundingPolicy& policy)
     if (policy.mode == RoundingMode::None || !(policy.increment > 0.0)) {
         return value;
     }
+    // Exact decimal path. A published grade is authoritative, so the rounding
+    // is done on the decimal value rather than on its binary approximation:
+    // 89.995 to 0.01 is 90.00, while floor(89.995 / 0.01 + 0.5) yields 89.99.
+    const std::optional<core::Rational> exactValue = core::Rational::fromDecimal(value);
+    const std::optional<core::Rational> increment = core::Rational::fromDecimal(policy.increment);
+    if (exactValue && increment && !increment->isZero()) {
+        if (const std::optional<core::Rational> scaled = core::Rational::divide(*exactValue, *increment)) {
+            const core::Rational rounded = core::Rational::integer(roundToInteger(*scaled, policy.mode));
+            if (const std::optional<core::Rational> result = core::Rational::multiply(rounded, *increment)) {
+                return result->toDouble();
+            }
+        }
+    }
+    // Fallback for non-finite values or magnitudes outside the exact decimal
+    // range: the ordinary floating-point computation (documented estimate).
     const double scaled = value / policy.increment;
     double rounded = scaled;
     switch (policy.mode) {
@@ -925,37 +1055,59 @@ core::Result<StandardsGrade> evaluateStandards(const StandardsBasedPolicy& polic
         return gradingError(core::ErrorCode::InvalidArgument, "no standards declared");
     }
     StandardsGrade result;
-    double weightedSum = 0.0;
-    double weightSum = 0.0;
+    CompensatedSum weightedSum;
+    CompensatedSum weightSum;
     for (const StandardDefinition& standard : policy.standards) {
-        double sum = 0.0;
+        if (!std::isfinite(standard.weight.value())) {
+            return gradingError(core::ErrorCode::InvalidArgument, "standard weight must be finite");
+        }
+        CompensatedSum sum;
+        std::optional<core::Rational> exactSum = core::Rational{};
         std::size_t count = 0;
         for (const GradeEntry& entry : entries) {
-            if (entry.standard != standard.name) {
-                continue;
-            }
-            if (entry.status != ScoreStatus::Graded) {
+            if (entry.standard != standard.name || entry.status != ScoreStatus::Graded) {
                 continue;
             }
             const std::optional<double> percent = effectivePercent(entry);
-            if (percent.has_value()) {
-                sum += *percent;
-                ++count;
+            if (!percent.has_value()) {
+                continue;
             }
+            sum.add(*percent);
+            const std::optional<core::Rational> exactPercent = core::Rational::fromDecimal(*percent);
+            if (exactSum && exactPercent) {
+                exactSum = core::Rational::add(*exactSum, *exactPercent);
+            } else {
+                exactSum = std::nullopt;
+            }
+            ++count;
         }
         if (count == 0) {
             continue;
         }
-        const double average = sum / static_cast<double>(count);
+        // The standard mean feeds the authoritative grade, so it is computed
+        // exactly when the decimal accumulation fits; the compensated sum is
+        // the fallback for out-of-range magnitudes.
+        double average = sum.value() / static_cast<double>(count);
+        if (exactSum) {
+            const std::optional<core::Rational> exactAverage = core::Rational::divide(
+                *exactSum, core::Rational::integer(static_cast<std::int64_t>(count)));
+            if (exactAverage) {
+                average = exactAverage->toDouble();
+            }
+        }
         result.standardScores.emplace_back(standard.name, average);
-        weightedSum += average * std::max(0.0, standard.weight.value());
-        weightSum += std::max(0.0, standard.weight.value());
+        const double weight = std::max(0.0, standard.weight.value());
+        weightedSum.add(average * weight);
+        weightSum.add(weight);
     }
-    if (weightSum > 0.0) {
-        result.overallPercent = weightedSum / weightSum;
+    if (weightSum.value() > 0.0) {
+        result.overallPercent = weightedSum.value() / weightSum.value();
     }
     const ProficiencyLevel* bestLevel = nullptr;
     for (const ProficiencyLevel& level : policy.proficiencyLevels) {
+        if (!std::isfinite(level.minimumPercent)) {
+            return gradingError(core::ErrorCode::InvalidArgument, "proficiency threshold must be finite");
+        }
         if (result.overallPercent + 1e-12 >= level.minimumPercent
             && (bestLevel == nullptr || level.minimumPercent > bestLevel->minimumPercent)) {
             bestLevel = &level;

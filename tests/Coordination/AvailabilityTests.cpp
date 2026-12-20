@@ -139,6 +139,22 @@ TEST(availability_package_round_trip)
     EXPECT_EQ(newerVersion.error().code, core::ErrorCode::Unsupported);
 }
 
+TEST(availability_package_rejects_out_of_range_timestamps)
+{
+    // A JSON number is a double: 1e300 cannot be represented as epoch seconds.
+    // It must be a validation error, not an undefined cast.
+    const auto hugeGeneratedAt = parseAvailabilityPackage(
+        "{\"format\":\"equilorien-availability\",\"schemaVersion\":1,\"generatedAt\":1e300}");
+    EXPECT_FALSE(hugeGeneratedAt.hasValue());
+    EXPECT_EQ(hugeGeneratedAt.error().code, core::ErrorCode::Validation);
+
+    const auto hugeEntry = parseAvailabilityPackage(
+        "{\"format\":\"equilorien-availability\",\"schemaVersion\":1,"
+        "\"entries\":[{\"begin\":0,\"end\":1e300,\"state\":\"unknown\"}]}");
+    EXPECT_FALSE(hugeEntry.hasValue());
+    EXPECT_EQ(hugeEntry.error().code, core::ErrorCode::Validation);
+}
+
 TEST(offline_form_is_self_contained)
 {
     OfflineFormOptions options;

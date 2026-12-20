@@ -3,6 +3,7 @@
 #include "Interoperability/Interchange.h"
 
 #include <chrono>
+#include <limits>
 #include <string>
 
 using namespace equilorien::interoperability;
@@ -37,6 +38,29 @@ PlanItem sampleItem()
     item.duration = core::Duration::fromMinutes(90);
     item.status = "planned";
     return item;
+}
+
+// Overwrites the first plan item's serialized duration with an arbitrary
+// number, so the importer sees a value it could never have produced itself.
+JsonValue withFirstDuration(JsonValue document, double value)
+{
+    if (JsonValue::Object* root = document.asObject()) {
+        for (auto& [key, child] : *root) {
+            if (key != "items") {
+                continue;
+            }
+            if (JsonValue::Array* items = child.asArray(); items != nullptr && !items->empty()) {
+                if (JsonValue::Object* item = (*items)[0].asObject()) {
+                    for (auto& [field, duration] : *item) {
+                        if (field == "duration") {
+                            duration = JsonValue(value);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return document;
 }
 
 } // namespace
@@ -195,4 +219,28 @@ TEST(interchangePlanUnitsAndItemValidation)
     duplicated.items.push_back(sampleItem());
     duplicated.items.push_back(sampleItem());
     EXPECT_FALSE(PlanDocument::fromJson(duplicated.toJson()).hasValue());
+}
+
+TEST(interchangeDurationCountIsRangeChecked)
+{
+    // A document may contain any JSON number; the importer must not pass it
+    // through to an unchecked integer cast.
+    PlanDocument plan;
+    plan.timeZone = "UTC";
+    plan.items.push_back(sampleItem());
+    const JsonValue json = withFirstDuration(plan.toJson(), 1e300);
+    const auto parsed = PlanDocument::fromJson(json);
+    EXPECT_FALSE(parsed.hasValue());
+    if (!parsed.hasValue()) {
+        EXPECT_EQ(parsed.error().code, core::ErrorCode::Validation);
+        EXPECT_TRUE(parsed.error().message.find("duration") != std::string::npos);
+    }
+
+    // The conversion itself stays defined for every double.
+    EXPECT_EQ(durationFromCount(90.0, DurationUnit::Seconds).seconds(), std::int64_t{90});
+    EXPECT_EQ(durationFromCount(-1.0, DurationUnit::Minutes).seconds(), std::int64_t{-60});
+    EXPECT_EQ(durationFromCount(1e300, DurationUnit::Seconds).seconds(),
+              std::numeric_limits<std::int64_t>::max());
+    EXPECT_EQ(durationFromCount(std::numeric_limits<double>::quiet_NaN(), DurationUnit::Minutes).seconds(),
+              std::int64_t{0});
 }
