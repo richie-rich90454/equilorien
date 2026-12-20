@@ -52,6 +52,45 @@ public:
     QString deferEntry(const QString &entryId) override;
     QStringList deferredEntries(const QDate &date) const override;
     QVector<QVector<int>> availabilityHeatmap(const QDate &weekStart) const override;
+
+    QList<SessionEntry> sessions(const QDate &from, const QDate &to) const override;
+    QString pauseActiveSession(double progressFraction) override;
+    QString extendEntry(const QString &entryId, int extraMinutes) override;
+    QString editEntryDuration(const QString &entryId, int minutes) override;
+    QString splitRemaining(const QString &entryId, int firstMinutes) override;
+    QString moveEntry(const QString &entryId, const QDate &date, const QTime &start) override;
+    QString lockEntry(const QString &entryId, bool locked) override;
+    QString createEvent(const QString &title, const QDate &date, const QTime &start, int minutes) override;
+    QString recordActualSession(const QString &sessionId, int minutes, double progressFraction) override;
+
+    QList<ReminderView> reminders(const QDate &from, const QDate &to) const override;
+    QString createReminder(const QString &responsibilityId, const QDateTime &when) override;
+    QString snoozeReminder(const QString &id, int minutes) override;
+    QString completeReminder(const QString &id) override;
+    bool responsibilityRemindersEnabled(const QString &responsibilityId) const override;
+    QString setResponsibilityRemindersEnabled(const QString &responsibilityId, bool enabled) override;
+    QPair<QTime, QTime> quietHours() const override;
+    QString setQuietHours(const QTime &start, const QTime &end) override;
+
+    QList<GradingCategoryView> gradingCategories(const QString &courseId) const override;
+    bool hasGradingPolicy(const QString &courseId) const override;
+    GradeSimulation simulateGrade(
+        const QString &courseId, double scorePercent, double weightPercent) const override;
+    QList<GradeSensitivityView> gradeSensitivity(const QString &courseId) const override;
+    PreparationPlanView preparationPlan(int availableMinutes) const override;
+
+    QString updateScenarioChange(const QString &scenarioId, int changeIndex, const QString &newValue) override;
+    QString resetScenario(const QString &id) override;
+    QString exportScenarioReport(const QString &id, const QString &path) const override;
+
+    QList<DecisionAlternativeView> decisionAlternatives() const override;
+
+    bool canUndo() const override;
+    bool canRedo() const override;
+    QString undoLabel() const override;
+    QString redoLabel() const override;
+    QString undo() override;
+    QString redo() override;
 };
 
 } // namespace equilorien::desktop

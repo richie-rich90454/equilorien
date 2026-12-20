@@ -64,6 +64,10 @@ set(EQUILORIEN_DESKTOP_SOURCES
     widgets/CommonWidgets.h
     widgets/CurveChart.cpp
     widgets/CurveChart.h
+    widgets/ReminderPanel.cpp
+    widgets/ReminderPanel.h
+    widgets/SessionPanel.cpp
+    widgets/SessionPanel.h
     widgets/WeekGridWidget.cpp
     widgets/WeekGridWidget.h
     widgets/WindowsOcr.cpp
@@ -98,7 +102,7 @@ if(EQUILORIEN_HAS_BACKEND)
     target_compile_definitions(equilorien_ui PUBLIC EQUILORIEN_HAS_BACKEND)
     # The workspace facade bridges to the domain modules for scenario,
     # coordination and calibration rules.
-    foreach(domain_module equilorien_scenarios equilorien_coordination equilorien_insights)
+    foreach(domain_module equilorien_scenarios equilorien_coordination equilorien_insights equilorien_decisions)
         if(TARGET ${domain_module})
             target_link_libraries(equilorien_ui PUBLIC ${domain_module})
         endif()

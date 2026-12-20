@@ -11,6 +11,8 @@ class QTimer;
 namespace equilorien::desktop {
 
 class MetricDisplay;
+class ReminderPanel;
+class SessionPanel;
 
 class TodayPage : public WorkspacePage {
     Q_OBJECT
@@ -18,6 +20,9 @@ public:
     explicit TodayPage(WorkspaceFacade *facade, QWidget *parent = nullptr);
 
     void refresh() override;
+
+signals:
+    void openResponsibilityRequested(const QString &responsibilityId);
 
 private:
     void updateDerived();
@@ -38,6 +43,8 @@ private:
     QPushButton *m_startButton = nullptr;
     QPushButton *m_deferButton = nullptr;
     QTimer *m_clock = nullptr;
+    SessionPanel *m_sessions = nullptr;
+    ReminderPanel *m_reminders = nullptr;
 
     QList<ScheduleEntry> m_entries;
     QList<ResponsibilitySummary> m_responsibilities;

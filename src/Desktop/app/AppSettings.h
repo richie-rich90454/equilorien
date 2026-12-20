@@ -26,6 +26,11 @@ public:
     QString databaseLocation() const;   // empty when never chosen
     void setDatabaseLocation(const QString &location);
 
+    // Keyboard shortcut overrides, stored per action id. An empty stored value
+    // means the action has no shortcut.
+    QString shortcut(const QString &action, const QString &fallback) const;
+    void setShortcut(const QString &action, const QString &sequence);
+
 private:
     QSettings m_settings;
 };

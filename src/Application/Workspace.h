@@ -69,6 +69,8 @@ public:
         core::Instant to,
         std::int64_t limit = 500) const;
     [[nodiscard]] core::Result<persistence::CalendarEventRecord> addEvent(persistence::CalendarEventRecord event);
+    [[nodiscard]] core::Status updateEvent(const persistence::CalendarEventRecord& event);
+    [[nodiscard]] core::Status removeEvent(const std::string& id);
 
     // --- scenarios ---------------------------------------------------------
     [[nodiscard]] core::Result<std::vector<persistence::ScenarioRecord>> listScenarios() const;
@@ -141,6 +143,43 @@ public:
         double progressFraction,
         const std::string& outcome);
     [[nodiscard]] core::Result<std::optional<persistence::ActualSessionRecord>> openActualSession() const;
+    [[nodiscard]] core::Result<std::optional<persistence::ActualSessionRecord>> actualSession(
+        const std::string& id) const;
+    [[nodiscard]] core::Status updateActualSession(const persistence::ActualSessionRecord& record);
+
+    // Planned sessions are the future allocation. Editing, moving, splitting and
+    // locking them never touches the recorded history.
+    [[nodiscard]] core::Result<persistence::PlannedSessionRecord> addPlannedSession(
+        persistence::PlannedSessionRecord record);
+    [[nodiscard]] core::Status updatePlannedSession(const persistence::PlannedSessionRecord& record);
+
+    // --- reminders ---------------------------------------------------------
+    struct ReminderRecord {
+        std::string id;
+        std::optional<std::string> responsibilityId;
+        std::optional<std::string> eventId;
+        core::Instant remindAt{};
+        std::string channel{"in_app"};
+        std::string status{"pending"};
+        core::Instant createdAt{};
+        core::Instant updatedAt{};
+    };
+    [[nodiscard]] core::Result<std::vector<ReminderRecord>> listReminders(
+        core::Instant from,
+        core::Instant to) const;
+    [[nodiscard]] core::Result<ReminderRecord> addReminder(ReminderRecord record);
+    [[nodiscard]] core::Status updateReminder(const ReminderRecord& record);
+    [[nodiscard]] core::Status removeReminder(const std::string& id);
+
+    // --- grading policy ----------------------------------------------------
+    struct GradingCategoryInfo {
+        std::string name;
+        double weight{0.0};
+        std::optional<int> dropLowest;
+    };
+    [[nodiscard]] core::Result<std::vector<GradingCategoryInfo>> listGradingCategories(
+        const std::string& courseId) const;
+    [[nodiscard]] core::Result<std::string> gradingPolicyType(const std::string& courseId) const;
 
     // --- calibration -------------------------------------------------------
     [[nodiscard]] core::Result<std::vector<persistence::CalibrationProposalRecord>>

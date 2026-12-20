@@ -14,6 +14,9 @@
 
 #include <algorithm>
 
+#include "widgets/ReminderPanel.h"
+#include "widgets/SessionPanel.h"
+
 namespace equilorien::desktop {
 namespace {
 
@@ -172,6 +175,21 @@ TodayPage::TodayPage(WorkspaceFacade *facade, QWidget *parent)
     cards->addWidget(actionCard, 1, 1);
 
     layout->addLayout(cards, 1);
+
+    auto *sessionCard = new SectionCard(tr("Sessions"), this);
+    sessionCard->setSubtitle(tr("Planned allocations are separate from the recorded history of what actually happened."));
+    m_sessions = new SessionPanel(m_facade, sessionCard);
+    connect(m_sessions, &SessionPanel::changed, this, &TodayPage::refresh);
+    sessionCard->contentLayout()->addWidget(m_sessions);
+    layout->addWidget(sessionCard);
+
+    auto *reminderCard = new SectionCard(tr("Reminders"), this);
+    m_reminders = new ReminderPanel(m_facade, reminderCard);
+    connect(m_reminders, &ReminderPanel::openResponsibility, this, &TodayPage::openResponsibilityRequested);
+    connect(m_reminders, &ReminderPanel::changed, m_sessions, &SessionPanel::refresh);
+    reminderCard->contentLayout()->addWidget(m_reminders);
+    layout->addWidget(reminderCard);
+
     layout->addStretch(0);
 
     m_clock = new QTimer(this);
@@ -188,6 +206,12 @@ void TodayPage::refresh()
     m_responsibilities = m_facade->responsibilities();
     updateDerived();
     updateDueList();
+    if (m_sessions != nullptr) {
+        m_sessions->refresh();
+    }
+    if (m_reminders != nullptr) {
+        m_reminders->refresh();
+    }
 }
 
 void TodayPage::updateDerived()

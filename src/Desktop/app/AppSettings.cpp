@@ -72,4 +72,16 @@ void AppSettings::setDatabaseLocation(const QString &location)
     m_settings.setValue(QStringLiteral("workspace/databaseLocation"), location);
 }
 
+QString AppSettings::shortcut(const QString &action, const QString &fallback) const
+{
+    return m_settings
+        .value(QStringLiteral("shortcuts/") + action, fallback)
+        .toString();
+}
+
+void AppSettings::setShortcut(const QString &action, const QString &sequence)
+{
+    m_settings.setValue(QStringLiteral("shortcuts/") + action, sequence);
+}
+
 } // namespace equilorien::desktop

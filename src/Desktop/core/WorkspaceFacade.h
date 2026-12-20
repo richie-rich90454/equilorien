@@ -3,6 +3,7 @@
 #include <QDate>
 #include <QDateTime>
 #include <QList>
+#include <QPair>
 #include <QString>
 #include <QStringList>
 #include <QTime>
@@ -34,6 +35,7 @@ struct ScheduleEntry {
     QTime start;           // invalid for all-day entries
     int durationMinutes = 0;
     QString kind;          // "responsibility", "assessment", "meeting", ...
+    bool locked = false;
 };
 
 struct ResponsibilitySummary {
@@ -108,6 +110,82 @@ struct AssessmentSummary {
     QString status;
     bool hasRecordedScore = false;
     double recordedScore = 0.0;
+};
+
+// One planned allocation or one recorded session. `actual` distinguishes the
+// two so the interface never mixes planned time with recorded history.
+struct SessionEntry {
+    QString id;
+    QString responsibilityId;
+    QString title;
+    QDate date;
+    QTime start;
+    int minutes = 0;
+    bool actual = false;
+    bool locked = false;
+    double progress = 0.0;
+    QString outcome;
+};
+
+struct ReminderView {
+    QString id;
+    QString responsibilityId;
+    QString title;
+    QDateTime remindAt;
+    QString status; // pending, snoozed, completed
+    QString channel;
+};
+
+struct GradingCategoryView {
+    QString name;
+    double weight = 0.0;
+    int dropLowest = 0;
+};
+
+struct GradeSimulation {
+    bool available = false;
+    bool hasCurrent = false;
+    double currentPercent = 0.0;
+    double simulatedPercent = 0.0;
+    QString detail;
+};
+
+struct GradeSensitivityView {
+    QString assessmentId;
+    QString title;
+    double deltaPercent = 0.0;
+    bool nonlinear = false;
+    bool hasEffectiveWeight = false;
+    double effectiveWeight = 0.0;
+};
+
+struct PreparationAllocationView {
+    QString assessmentId;
+    QString title;
+    int allocatedMinutes = 0;
+    double baseScore = 0.0;
+    double score = 0.0;
+    double courseGradePoints = 0.0;
+};
+
+struct PreparationPlanView {
+    QList<PreparationAllocationView> entries;
+    QString status;
+    QString statusDetail;
+    QStringList assumptions;
+    QStringList missingInformation;
+    QStringList alternativeSummaries;
+};
+
+struct DecisionAlternativeView {
+    QString runId;
+    QString optionId;
+    QString label;
+    bool hasScore = false;
+    double score = 0.0;
+    bool hasRank = false;
+    int rank = 0;
+    QString rationale;
 };
 
 class WorkspaceFacade {
@@ -190,6 +268,67 @@ public:
     // Postpones an entry for the rest of the day without changing the plan.
     virtual QString deferEntry(const QString &entryId) = 0;
     virtual QStringList deferredEntries(const QDate &date) const = 0;
+
+    // --- session management -------------------------------------------------
+    // Planned allocations and recorded sessions in one range. Callers tell
+    // them apart by SessionEntry::actual.
+    virtual QList<SessionEntry> sessions(const QDate &from, const QDate &to) const = 0;
+    // Ends the running session as paused so it can be resumed later. The
+    // recorded history keeps the elapsed time and the progress.
+    virtual QString pauseActiveSession(double progressFraction) = 0;
+    virtual QString extendEntry(const QString &entryId, int extraMinutes) = 0;
+    virtual QString editEntryDuration(const QString &entryId, int minutes) = 0;
+    // Shortens the entry to firstMinutes and creates a new planned entry for
+    // the remainder directly after it.
+    virtual QString splitRemaining(const QString &entryId, int firstMinutes) = 0;
+    virtual QString moveEntry(const QString &entryId, const QDate &date, const QTime &start) = 0;
+    virtual QString lockEntry(const QString &entryId, bool locked) = 0;
+    // Creates a plain calendar event. Used by calendar paste and quick entry.
+    virtual QString createEvent(const QString &title, const QDate &date, const QTime &start, int minutes) = 0;
+    // Corrects the recorded duration of a finished session.
+    virtual QString recordActualSession(const QString &sessionId, int minutes, double progressFraction) = 0;
+
+    // --- reminders ----------------------------------------------------------
+    // Reminders are stored in the workspace and delivered only while the
+    // application runs; there is no background daemon.
+    virtual QList<ReminderView> reminders(const QDate &from, const QDate &to) const = 0;
+    virtual QString createReminder(const QString &responsibilityId, const QDateTime &when) = 0;
+    virtual QString snoozeReminder(const QString &id, int minutes) = 0;
+    virtual QString completeReminder(const QString &id) = 0;
+    virtual bool responsibilityRemindersEnabled(const QString &responsibilityId) const = 0;
+    virtual QString setResponsibilityRemindersEnabled(const QString &responsibilityId, bool enabled) = 0;
+    // Invalid times mean quiet hours are off.
+    virtual QPair<QTime, QTime> quietHours() const = 0;
+    virtual QString setQuietHours(const QTime &start, const QTime &end) = 0;
+
+    // --- academics ----------------------------------------------------------
+    virtual QList<GradingCategoryView> gradingCategories(const QString &courseId) const = 0;
+    virtual bool hasGradingPolicy(const QString &courseId) const = 0;
+    // Evaluates the stored policy with one hypothetical entry added. It never
+    // writes: recorded grades stay untouched.
+    virtual GradeSimulation simulateGrade(
+        const QString &courseId, double scorePercent, double weightPercent) const = 0;
+    virtual QList<GradeSensitivityView> gradeSensitivity(const QString &courseId) const = 0;
+    virtual PreparationPlanView preparationPlan(int availableMinutes) const = 0;
+
+    // --- scenarios (extended) -----------------------------------------------
+    // Replaces the new value of one stored change, keeping its old value.
+    virtual QString updateScenarioChange(const QString &scenarioId, int changeIndex, const QString &newValue) = 0;
+    // Removes every stored change, returning the scenario to the baseline.
+    virtual QString resetScenario(const QString &id) = 0;
+    // Writes a human-readable report of the scenario and its changes.
+    virtual QString exportScenarioReport(const QString &id, const QString &path) const = 0;
+
+    // --- decisions ----------------------------------------------------------
+    virtual QList<DecisionAlternativeView> decisionAlternatives() const = 0;
+
+    // --- undo and redo ------------------------------------------------------
+    virtual bool canUndo() const = 0;
+    virtual bool canRedo() const = 0;
+    virtual QString undoLabel() const = 0;
+    virtual QString redoLabel() const = 0;
+    virtual QString undo() = 0;
+    virtual QString redo() = 0;
 
     // Seven rows (Monday..Sunday) by 24 hour columns. Each cell is 0..100
     // shared availability among participants with recorded data, or -1 when

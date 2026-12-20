@@ -3,9 +3,14 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QMap>
 #include <QStandardItem>
 #include <QVBoxLayout>
 
+#include <algorithm>
+#include <optional>
+
+#include "Decisions/OpportunityCost.h"
 #include "widgets/CurveChart.h"
 
 namespace equilorien::desktop {
@@ -69,10 +74,17 @@ DecisionsPage::DecisionsPage(WorkspaceFacade *facade, QWidget *parent)
     rightColumn->setSpacing(12);
 
     auto *alternativesCard = new SectionCard(tr("Alternatives"), this);
-    m_alternatives = new DataTable({tr("Alternative"), tr("Expected benefit"), tr("Cost"), tr("Confidence")},
+    m_alternatives = new DataTable({tr("Run and alternative"), tr("Score"), tr("Rank"), tr("Rationale")},
                                    tr("No alternatives yet."), alternativesCard);
     alternativesCard->contentLayout()->addWidget(m_alternatives);
     rightColumn->addWidget(alternativesCard);
+
+    auto *opportunityCard = new SectionCard(tr("Opportunity cost"), this);
+    opportunityCard->setSubtitle(tr("Computed by the Decisions opportunity-cost engine from scored alternatives. It is only as meaningful as the stored scores."));
+    m_opportunity = new DataTable({tr("Alternative"), tr("Displaced plan"), tr("Opportunity cost")},
+                                  tr("No scored alternatives to analyze."), opportunityCard);
+    opportunityCard->contentLayout()->addWidget(m_opportunity);
+    rightColumn->addWidget(opportunityCard);
 
     auto *sensitivityCard = new SectionCard(tr("Sensitivity notes"), this);
     m_sensitivity = note(tr("Open a workspace to analyze sensitivity."), sensitivityCard);
@@ -105,8 +117,71 @@ void DecisionsPage::refresh()
     }
 
     m_alternatives->clear();
+    for (const DecisionAlternativeView &alternative : m_facade->decisionAlternatives()) {
+        appendRow(m_alternatives,
+                  {tr("%1: %2").arg(alternative.runId.left(8), alternative.label),
+                   alternative.hasScore ? QString::number(alternative.score, 'f', 3) : notAvailable(),
+                   alternative.hasRank ? QString::number(alternative.rank) : notAvailable(),
+                   alternative.rationale.isEmpty() ? notAvailable() : alternative.rationale});
+    }
+
     m_curve->clear();
+    m_curve->setEmptyMessage(tr("No benefit model is stored in this workspace, so a marginal-benefit curve cannot be computed. The alternatives below are recorded scores, not marginal benefit."));
+    updateOpportunityCost();
     updateNotes();
+}
+
+void DecisionsPage::updateOpportunityCost()
+{
+    m_opportunity->clear();
+    std::vector<decisions::CandidatePlan> candidates;
+    QMap<QString, DecisionAlternativeView> byId;
+    for (const DecisionAlternativeView &alternative : m_facade->decisionAlternatives()) {
+        if (!alternative.hasScore) {
+            continue;
+        }
+        const QString key = alternative.runId + QLatin1Char(':') + alternative.optionId;
+        decisions::CandidatePlan candidate;
+        candidate.id = key.toStdString();
+        candidate.value = alternative.score;
+        candidate.availability = core::Availability::Known;
+        candidates.push_back(std::move(candidate));
+        byId.insert(key, alternative);
+    }
+    if (candidates.empty()) {
+        return;
+    }
+
+    // The best feasible plan here is the single highest-scored alternative.
+    // This is an exact best response over the supplied candidates, not a claim
+    // that a full planner was run.
+    const auto evaluator = [](const std::vector<decisions::CandidatePlan> &available)
+        -> std::optional<decisions::PlanEvaluation> {
+        if (available.empty()) {
+            return std::nullopt;
+        }
+        const auto best = std::max_element(
+            available.begin(), available.end(),
+            [](const decisions::CandidatePlan &a, const decisions::CandidatePlan &b) {
+                return a.value < b.value;
+            });
+        decisions::PlanEvaluation evaluation;
+        evaluation.value = best->value;
+        evaluation.selectedIds = {best->id};
+        evaluation.status = core::SolverStatus::ProvenOptimal;
+        evaluation.basis = "best single scored alternative";
+        return evaluation;
+    };
+
+    const decisions::OpportunityCostReport report =
+        decisions::computeOpportunityCosts(candidates, evaluator);
+    for (const decisions::OpportunityCostEntry &entry : report.entries) {
+        const DecisionAlternativeView alternative = byId.value(QString::fromStdString(entry.candidateId));
+        appendRow(m_opportunity,
+                  {alternative.label,
+                   entry.displacedPlan ? QString::number(entry.displacedPlan->value, 'f', 3) : notAvailable(),
+                   entry.opportunityCost ? QString::number(*entry.opportunityCost, 'f', 3) : notAvailable()});
+    }
 }
 
 void DecisionsPage::updateNotes()
@@ -126,10 +201,11 @@ void DecisionsPage::updateNotes()
         if (decisions.isEmpty()) {
             m_missing->addItem(tr("No saved decision alternatives."));
         }
-        m_missing->addItem(tr("Cost estimates and preferences are required before a marginal-benefit curve can be computed."));
+        m_missing->addItem(tr("No benefit model is stored, so marginal benefit cannot be estimated."));
+        m_missing->addItem(tr("No cost estimates or preference weights are stored for these alternatives."));
         m_sensitivity->setText(responsibilities.isEmpty()
             ? tr("Add responsibilities before comparing decisions.")
-            : tr("No sensitivity analysis has been produced yet. It needs alternatives, cost estimates and preferences."));
+            : tr("Sensitivity is limited to the recorded scores; no benefit model or preference weights are stored."));
     }
 }
 

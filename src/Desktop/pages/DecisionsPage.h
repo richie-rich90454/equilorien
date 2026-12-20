@@ -19,9 +19,11 @@ public:
 
 private:
     void updateNotes();
+    void updateOpportunityCost();
 
     DataTable *m_comparison = nullptr;
     DataTable *m_alternatives = nullptr;
+    DataTable *m_opportunity = nullptr;
     CurveChart *m_curve = nullptr;
     QLabel *m_sensitivity = nullptr;
     QListWidget *m_missing = nullptr;

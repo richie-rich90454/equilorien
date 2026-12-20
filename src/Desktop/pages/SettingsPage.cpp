@@ -9,6 +9,7 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
+#include <QKeySequenceEdit>
 #include <QLabel>
 #include <QLineEdit>
 #include <QLocale>
@@ -17,6 +18,7 @@
 #include <QSignalBlocker>
 #include <QStandardItem>
 #include <QTabWidget>
+#include <QTimeEdit>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -70,6 +72,7 @@ SettingsPage::SettingsPage(WorkspaceFacade *facade, ThemeManager *theme, AppSett
     tabs->addTab(buildAppearanceTab(), tr("Appearance"));
     tabs->addTab(buildWorkspaceTab(), tr("Workspace"));
     tabs->addTab(buildShortcutsTab(), tr("Shortcuts"));
+    tabs->addTab(buildRemindersTab(), tr("Reminders"));
     tabs->addTab(buildBackupsTab(), tr("Backups"));
     tabs->addTab(buildAboutTab(), tr("About"));
     layout->addWidget(tabs, 1);
@@ -210,17 +213,101 @@ QWidget *SettingsPage::buildShortcutsTab()
     layout->setContentsMargins(16, 16, 16, 16);
     layout->setSpacing(12);
 
-    layout->addWidget(note(tr("Shortcuts are fixed in this build. They work from anywhere in the main window."), page));
-    auto *table = new DataTable({tr("Action"), tr("Shortcut")},
-                                 tr("No shortcuts."), page);
-    appendRow(table, {tr("Open command palette"), tr("Ctrl+K")});
-    appendRow(table, {tr("Switch workspace"), tr("Ctrl+1 ... Ctrl+9")});
-    appendRow(table, {tr("Refresh current workspace"), tr("F5")});
-    appendRow(table, {tr("Toggle light or dark theme"), tr("Ctrl+Shift+T")});
-    appendRow(table, {tr("Quit Equilorien"), tr("Ctrl+Q")});
-    appendRow(table, {tr("Move in the calendar grid"), tr("Arrow keys, Page Up, Page Down")});
-    appendRow(table, {tr("Jump to today in the calendar grid"), tr("Home or T")});
-    layout->addWidget(table, 1);
+    layout->addWidget(note(tr("Shortcuts apply to the main window. Clear a shortcut field to disable it."), page));
+
+    struct ShortcutRow {
+        QString id;
+        QString label;
+        QString fallback;
+    };
+    const QList<ShortcutRow> rows{
+        {QStringLiteral("commandPalette"), tr("Open command palette"), QStringLiteral("Ctrl+K")},
+        {QStringLiteral("refresh"), tr("Refresh current workspace"), QStringLiteral("F5")},
+        {QStringLiteral("theme"), tr("Toggle light or dark theme"), QStringLiteral("Ctrl+Shift+T")},
+        {QStringLiteral("undo"), tr("Undo"), QStringLiteral("Ctrl+Z")},
+        {QStringLiteral("redo"), tr("Redo"), QStringLiteral("Ctrl+Shift+Z")},
+        {QStringLiteral("quit"), tr("Quit Equilorien"), QStringLiteral("Ctrl+Q")},
+    };
+
+    auto *form = new QFormLayout;
+    for (const ShortcutRow &row : rows) {
+        auto *editor = new QKeySequenceEdit(QKeySequence(m_settings->shortcut(row.id, row.fallback)), page);
+        editor->setObjectName(QStringLiteral("shortcut-") + row.id);
+        editor->setAccessibleName(row.label);
+        auto *reset = new QPushButton(tr("Reset"), page);
+        auto *line = new QWidget(page);
+        auto *lineLayout = new QHBoxLayout(line);
+        lineLayout->setContentsMargins(0, 0, 0, 0);
+        lineLayout->addWidget(editor, 1);
+        lineLayout->addWidget(reset);
+        form->addRow(row.label, line);
+        connect(editor, &QKeySequenceEdit::editingFinished, this, [this, editor, row] {
+            m_settings->setShortcut(row.id, editor->keySequence().toString(QKeySequence::PortableText));
+            emit shortcutsChanged();
+        });
+        connect(reset, &QPushButton::clicked, this, [this, editor, row] {
+            editor->setKeySequence(QKeySequence(row.fallback));
+            m_settings->setShortcut(row.id, row.fallback);
+            emit shortcutsChanged();
+        });
+    }
+    layout->addLayout(form);
+
+    m_shortcutNote = note(tr("Workspace navigation stays on Ctrl+1 ... Ctrl+9. Arrow keys move inside the calendar grid; Home or T jumps to today."), page);
+    layout->addWidget(m_shortcutNote);
+    layout->addStretch(1);
+    return page;
+}
+
+QWidget *SettingsPage::buildRemindersTab()
+{
+    auto *page = new QWidget(this);
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(12);
+
+    auto *quiet = new SectionCard(tr("Quiet hours"), page);
+    m_quietEnabled = new QCheckBox(tr("Do not deliver reminders during quiet hours"), quiet);
+    auto *times = new QHBoxLayout;
+    m_quietStart = new QTimeEdit(QTime(22, 0), quiet);
+    m_quietEnd = new QTimeEdit(QTime(7, 0), quiet);
+    m_quietStart->setAccessibleName(tr("Quiet hours start"));
+    m_quietEnd->setAccessibleName(tr("Quiet hours end"));
+    times->addWidget(new QLabel(tr("From"), quiet));
+    times->addWidget(m_quietStart);
+    times->addWidget(new QLabel(tr("to"), quiet));
+    times->addWidget(m_quietEnd);
+    times->addStretch(1);
+    quiet->contentLayout()->addWidget(m_quietEnabled);
+    quiet->contentLayout()->addLayout(times);
+    m_quietNote = note(QString(), quiet);
+    quiet->contentLayout()->addWidget(m_quietNote);
+    layout->addWidget(quiet);
+
+    layout->addWidget(new Banner(
+        tr("Reminders are in-app only. They stop when Equilorien exits; nothing runs in the background."),
+        Banner::Tone::Info, page));
+    layout->addWidget(note(
+        tr("Per-responsibility reminder preferences are available from the Reminders panel on the Today workspace."), page));
+    layout->addStretch(1);
+
+    auto storeQuietHours = [this] {
+        const bool enabled = m_quietEnabled->isChecked();
+        const QString error = m_facade->setQuietHours(
+            enabled ? m_quietStart->time() : QTime(),
+            enabled ? m_quietEnd->time() : QTime());
+        m_quietNote->setText(error.isEmpty()
+            ? (enabled ? tr("Quiet hours are stored in this workspace.") : tr("Quiet hours are off."))
+            : error);
+    };
+    connect(m_quietEnabled, &QCheckBox::toggled, this, [this, storeQuietHours](bool enabled) {
+        m_quietStart->setEnabled(enabled);
+        m_quietEnd->setEnabled(enabled);
+        storeQuietHours();
+    });
+    connect(m_quietStart, &QTimeEdit::timeChanged, this, [storeQuietHours](const QTime &) { storeQuietHours(); });
+    connect(m_quietEnd, &QTimeEdit::timeChanged, this, [storeQuietHours](const QTime &) { storeQuietHours(); });
+
     return page;
 }
 
@@ -316,6 +403,7 @@ void SettingsPage::refresh()
     }
 
     syncAppearanceCombos();
+    syncQuietHours();
 
     const bool workspaceOpen = status.isOpen;
     if (m_backupButton != nullptr) {
@@ -340,8 +428,7 @@ void SettingsPage::refresh()
 }
 
 void SettingsPage::syncAppearanceCombos()
-{
-    const QSignalBlocker themeBlocker(m_themeCombo);
+{    const QSignalBlocker themeBlocker(m_themeCombo);
     const QSignalBlocker densityBlocker(m_densityCombo);
     const QSignalBlocker languageBlocker(m_languageCombo);
 
@@ -350,6 +437,25 @@ void SettingsPage::syncAppearanceCombos()
     m_densityCombo->setCurrentIndex(std::max(0, m_densityCombo->findData(
         m_theme->density() == ThemeManager::Density::Compact ? QStringLiteral("compact") : QStringLiteral("comfortable"))));
     m_languageCombo->setCurrentIndex(std::max(0, m_languageCombo->findData(m_settings->language())));
+}
+
+void SettingsPage::syncQuietHours()
+{
+    if (m_quietEnabled == nullptr) {
+        return;
+    }
+    const QPair<QTime, QTime> hours = m_facade->quietHours();
+    const bool enabled = hours.first.isValid() && hours.second.isValid();
+    const QSignalBlocker enabledBlocker(m_quietEnabled);
+    const QSignalBlocker startBlocker(m_quietStart);
+    const QSignalBlocker endBlocker(m_quietEnd);
+    m_quietEnabled->setChecked(enabled);
+    m_quietStart->setEnabled(enabled);
+    m_quietEnd->setEnabled(enabled);
+    if (enabled) {
+        m_quietStart->setTime(hours.first);
+        m_quietEnd->setTime(hours.second);
+    }
 }
 
 } // namespace equilorien::desktop

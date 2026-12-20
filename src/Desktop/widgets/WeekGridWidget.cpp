@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace equilorien::desktop {
 namespace {
@@ -138,6 +139,30 @@ int WeekGridWidget::dayAt(double x) const
     return std::clamp(day, 0, m_dayCount - 1);
 }
 
+std::optional<QRectF> WeekGridWidget::entryRect(const ScheduleEntry &entry) const
+{
+    if (!entry.date.isValid() || !entry.start.isValid()
+        || entry.date < m_startDate
+        || entry.date >= m_startDate.addDays(m_dayCount)) {
+        return std::nullopt;
+    }
+    const QRectF grid = gridRect();
+    const double columnWidth = grid.width() / m_dayCount;
+    const int day = m_startDate.daysTo(entry.date);
+    const QRectF column(grid.left() + day * columnWidth + 2, grid.top(),
+                        std::max(1.0, columnWidth - 4), grid.height());
+    const int startMinutes = entry.start.hour() * 60 + entry.start.minute();
+    const double top = yForMinutes(startMinutes);
+    const double height = entry.durationMinutes > 0
+        ? std::max(14.0, (entry.durationMinutes / static_cast<double>(kMinutesPerDay)) * grid.height())
+        : 14.0;
+    QRectF block(column.left(), top, column.width(), height);
+    if (!block.intersects(grid)) {
+        return std::nullopt;
+    }
+    return block.intersected(grid.adjusted(0, 0, 0, -1));
+}
+
 void WeekGridWidget::paintEvent(QPaintEvent *)
 {
     QPainter painter(this);
@@ -204,37 +229,27 @@ void WeekGridWidget::paintEvent(QPaintEvent *)
 
     // Entries, clipped to the day they belong to.
     for (const ScheduleEntry &entry : m_entries) {
-        if (!entry.date.isValid() || !entry.start.isValid()
-            || entry.date < m_startDate
-            || entry.date >= m_startDate.addDays(m_dayCount)) {
+        const std::optional<QRectF> maybeBlock = entryRect(entry);
+        if (!maybeBlock) {
             continue;
         }
-        const int day = m_startDate.daysTo(entry.date);
-        const QRectF column(grid.left() + day * columnWidth + 2, grid.top(),
-                            std::max(1.0, columnWidth - 4), grid.height());
-        const int startMinutes = entry.start.hour() * 60 + entry.start.minute();
-        const double top = yForMinutes(startMinutes);
-        const double height = entry.durationMinutes > 0
-            ? std::max(14.0, (entry.durationMinutes / static_cast<double>(kMinutesPerDay)) * grid.height())
-            : 14.0;
-        QRectF block(column.left(), top, column.width(), height);
-        if (!block.intersects(grid)) {
-            continue;
-        }
-        block = block.intersected(grid.adjusted(0, 0, 0, -1));
+        const QRectF block = *maybeBlock;
 
         QColor fill = accent;
-        fill.setAlpha(38);
+        fill.setAlpha(entry.locked ? 22 : 38);
         QColor edge = accent;
-        edge.setAlpha(150);
-        painter.setPen(QPen(edge, 1.0));
+        edge.setAlpha(entry.locked ? 200 : 150);
+        painter.setPen(QPen(edge, entry.locked ? 1.6 : 1.0, entry.locked ? Qt::DashLine : Qt::SolidLine));
         painter.setBrush(fill);
         painter.drawRoundedRect(block.adjusted(0.5, 0.5, -0.5, -0.5), 4, 4);
 
         painter.setPen(text);
-        const QString label = entry.start.isValid()
+        const QString titleText = entry.start.isValid()
             ? QStringLiteral("%1  %2").arg(QLocale().toString(entry.start, QLocale::ShortFormat), entry.title)
             : entry.title;
+        const QString label = entry.locked
+            ? QCoreApplication::translate("WeekGridWidget", "%1 [locked]").arg(titleText)
+            : titleText;
         const QRectF textRect = block.adjusted(5, 2, -5, -2);
         painter.drawText(textRect, Qt::AlignLeft | Qt::AlignTop,
                          QFontMetricsF(font()).elidedText(label, Qt::ElideRight, textRect.width()));
@@ -329,7 +344,59 @@ void WeekGridWidget::mousePressEvent(QMouseEvent *event)
         setFocus(Qt::MouseFocusReason);
         update();
     }
+    if (event->button() == Qt::LeftButton) {
+        for (auto it = m_entries.crbegin(); it != m_entries.crend(); ++it) {
+            if (it->locked) {
+                continue;
+            }
+            const std::optional<QRectF> block = entryRect(*it);
+            if (!block || !block->contains(position)) {
+                continue;
+            }
+            m_dragId = it->id;
+            m_pressPosition = position;
+            m_dragDate = it->date;
+            m_dragStart = it->start;
+            m_dragMinutes = it->durationMinutes;
+            m_resizing = position.y() > block->bottom() - 6.0;
+            m_dragging = false;
+            break;
+        }
+    }
     QWidget::mousePressEvent(event);
+}
+
+void WeekGridWidget::mouseMoveEvent(QMouseEvent *event)
+{
+    if (!m_dragId.isEmpty() && (event->buttons() & Qt::LeftButton)) {
+        const QPointF delta = event->position() - m_pressPosition;
+        if (delta.x() * delta.x() + delta.y() * delta.y() > 16.0) {
+            m_dragging = true;
+            setCursor(m_resizing ? Qt::SizeVerCursor : Qt::ClosedHandCursor);
+        }
+    }
+    QWidget::mouseMoveEvent(event);
+}
+
+void WeekGridWidget::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (!m_dragId.isEmpty() && m_dragging) {
+        const QPointF position = event->position();
+        if (m_resizing) {
+            const int startMinutes = m_dragStart.hour() * 60 + m_dragStart.minute();
+            const int minutes = std::max(5, minutesAt(position.y()) - startMinutes);
+            emit entryResized(m_dragId, minutes);
+        } else {
+            const QDate date = m_startDate.addDays(dayAt(position.x()));
+            const int minutes = minutesAt(position.y());
+            emit entryMoved(m_dragId, date, QTime(minutes / 60, minutes % 60));
+        }
+    }
+    m_dragId.clear();
+    m_dragging = false;
+    m_resizing = false;
+    unsetCursor();
+    QWidget::mouseReleaseEvent(event);
 }
 
 void WeekGridWidget::focusInEvent(QFocusEvent *event)

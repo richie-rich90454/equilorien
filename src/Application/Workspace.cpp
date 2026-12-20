@@ -446,6 +446,32 @@ core::Result<persistence::CalendarEventRecord> Workspace::addEvent(persistence::
     return inserted;
 }
 
+core::Status Workspace::updateEvent(const persistence::CalendarEventRecord& event)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::CalendarEventRepository repository(*connection_);
+    const auto updated = repository.update(event);
+    if (updated) {
+        revision_ = revision_.next();
+    }
+    return updated;
+}
+
+core::Status Workspace::removeEvent(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::CalendarEventRepository repository(*connection_);
+    const auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
+}
+
 core::Result<std::string> Workspace::preference(const std::string& key, const std::string& fallback) const
 {
     persistence::PreferenceRepository repository(*connection_);
@@ -975,6 +1001,254 @@ core::Result<std::optional<persistence::ActualSessionRecord>> Workspace::openAct
         }
     }
     return std::optional<persistence::ActualSessionRecord>{};
+}
+
+core::Result<std::optional<persistence::ActualSessionRecord>> Workspace::actualSession(
+    const std::string& id) const
+{
+    persistence::ActualSessionRepository repository(*connection_);
+    return repository.get(id);
+}
+
+core::Status Workspace::updateActualSession(const persistence::ActualSessionRecord& record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::ActualSessionRepository repository(*connection_);
+    const auto updated = repository.update(record);
+    if (updated) {
+        revision_ = revision_.next();
+    }
+    return updated;
+}
+
+core::Result<persistence::PlannedSessionRecord> Workspace::addPlannedSession(
+    persistence::PlannedSessionRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    persistence::PlannedSessionRepository repository(*connection_);
+    auto inserted = repository.insert(std::move(record));
+    if (inserted) {
+        revision_ = revision_.next();
+    }
+    return inserted;
+}
+
+core::Status Workspace::updatePlannedSession(const persistence::PlannedSessionRecord& record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::PlannedSessionRepository repository(*connection_);
+    const auto updated = repository.update(record);
+    if (updated) {
+        revision_ = revision_.next();
+    }
+    return updated;
+}
+
+// --- reminders -------------------------------------------------------------
+
+core::Result<std::vector<Workspace::ReminderRecord>> Workspace::listReminders(
+    core::Instant from,
+    core::Instant to) const
+{
+    auto statement = connection_->prepare(
+        "SELECT id, responsibility_id, event_id, remind_at, channel, status, created_at, updated_at "
+        "FROM reminders WHERE remind_at >= ? AND remind_at < ? ORDER BY remind_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    if (const auto bound = statement.value().bind(1, static_cast<std::int64_t>(from.time_since_epoch().count())); !bound) {
+        return bound.error();
+    }
+    if (const auto bound = statement.value().bind(2, static_cast<std::int64_t>(to.time_since_epoch().count())); !bound) {
+        return bound.error();
+    }
+    std::vector<ReminderRecord> reminders;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == persistence::StepResult::Done) {
+            break;
+        }
+        ReminderRecord record;
+        record.id = statement.value().columnText(0);
+        record.responsibilityId = statement.value().columnTextOptional(1);
+        record.eventId = statement.value().columnTextOptional(2);
+        record.remindAt = core::Instant(std::chrono::seconds(statement.value().columnInt64(3)));
+        record.channel = statement.value().columnText(4);
+        record.status = statement.value().columnText(5);
+        record.createdAt = core::Instant(std::chrono::seconds(statement.value().columnInt64(6)));
+        record.updatedAt = core::Instant(std::chrono::seconds(statement.value().columnInt64(7)));
+        reminders.push_back(std::move(record));
+    }
+    return reminders;
+}
+
+core::Result<Workspace::ReminderRecord> Workspace::addReminder(ReminderRecord record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable.error();
+    }
+    if (record.responsibilityId.has_value() == record.eventId.has_value()) {
+        return core::makeError(
+            core::ErrorCode::Validation, "a reminder targets exactly one responsibility or event");
+    }
+    if (record.id.empty()) {
+        record.id = core::generateUuidV4();
+    }
+    auto statement = connection_->prepare(
+        "INSERT INTO reminders(id, responsibility_id, event_id, remind_at, channel, status) "
+        "VALUES(?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    auto& prepared = statement.value();
+    if (const auto bound = prepared.bind(1, record.id); !bound) {
+        return bound.error();
+    }
+    if (const auto bound = prepared.bind(2, record.responsibilityId); !bound) {
+        return bound.error();
+    }
+    if (const auto bound = prepared.bind(3, record.eventId); !bound) {
+        return bound.error();
+    }
+    if (const auto bound = prepared.bind(4, static_cast<std::int64_t>(record.remindAt.time_since_epoch().count())); !bound) {
+        return bound.error();
+    }
+    if (const auto bound = prepared.bind(5, record.channel); !bound) {
+        return bound.error();
+    }
+    if (const auto bound = prepared.bind(6, record.status); !bound) {
+        return bound.error();
+    }
+    const auto stepped = prepared.step();
+    if (!stepped) {
+        return stepped.error();
+    }
+    revision_ = revision_.next();
+    const auto nowSeconds = std::chrono::duration_cast<std::chrono::seconds>(now().time_since_epoch()).count();
+    record.createdAt = core::Instant(std::chrono::seconds(nowSeconds));
+    record.updatedAt = record.createdAt;
+    return record;
+}
+
+core::Status Workspace::updateReminder(const ReminderRecord& record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    auto statement = connection_->prepare(
+        "UPDATE reminders SET remind_at = ?, status = ?, channel = ?, updated_at = unixepoch() WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    auto& prepared = statement.value();
+    if (const auto bound = prepared.bind(1, static_cast<std::int64_t>(record.remindAt.time_since_epoch().count())); !bound) {
+        return bound;
+    }
+    if (const auto bound = prepared.bind(2, record.status); !bound) {
+        return bound;
+    }
+    if (const auto bound = prepared.bind(3, record.channel); !bound) {
+        return bound;
+    }
+    if (const auto bound = prepared.bind(4, record.id); !bound) {
+        return bound;
+    }
+    const auto stepped = prepared.step();
+    if (!stepped) {
+        return stepped.error();
+    }
+    if (connection_->changes() == 0) {
+        return core::makeError(core::ErrorCode::NotFound, "reminder not found", record.id);
+    }
+    revision_ = revision_.next();
+    return {};
+}
+
+core::Status Workspace::removeReminder(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    auto statement = connection_->prepare("DELETE FROM reminders WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (const auto bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    const auto stepped = statement.value().step();
+    if (!stepped) {
+        return stepped.error();
+    }
+    if (connection_->changes() == 0) {
+        return core::makeError(core::ErrorCode::NotFound, "reminder not found", id);
+    }
+    revision_ = revision_.next();
+    return {};
+}
+
+// --- grading policy --------------------------------------------------------
+
+core::Result<std::vector<Workspace::GradingCategoryInfo>> Workspace::listGradingCategories(
+    const std::string& courseId) const
+{
+    auto statement = connection_->prepare(
+        "SELECT gc.name, gc.weight, gc.drop_lowest FROM grading_categories gc "
+        "JOIN grading_policies gp ON gp.id = gc.policy_id "
+        "WHERE gp.course_id = ? ORDER BY gc.name");
+    if (!statement) {
+        return statement.error();
+    }
+    if (const auto bound = statement.value().bind(1, courseId); !bound) {
+        return bound.error();
+    }
+    std::vector<GradingCategoryInfo> categories;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == persistence::StepResult::Done) {
+            break;
+        }
+        GradingCategoryInfo info;
+        info.name = statement.value().columnText(0);
+        info.weight = statement.value().columnDouble(1);
+        if (!statement.value().columnIsNull(2)) {
+            info.dropLowest = static_cast<int>(statement.value().columnInt64(2));
+        }
+        categories.push_back(std::move(info));
+    }
+    return categories;
+}
+
+core::Result<std::string> Workspace::gradingPolicyType(const std::string& courseId) const
+{
+    auto statement = connection_->prepare(
+        "SELECT policy_type FROM grading_policies WHERE course_id = ? ORDER BY created_at DESC LIMIT 1");
+    if (!statement) {
+        return statement.error();
+    }
+    if (const auto bound = statement.value().bind(1, courseId); !bound) {
+        return bound.error();
+    }
+    const auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == persistence::StepResult::Done) {
+        return std::string{};
+    }
+    return statement.value().columnText(0);
 }
 
 // --- calibration -----------------------------------------------------------

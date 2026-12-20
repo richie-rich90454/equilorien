@@ -6,6 +6,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QStandardItem>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -94,9 +95,12 @@ QWidget *AcademicsPage::buildGradingTab()
     layout->setSpacing(12);
 
     auto *categories = new SectionCard(tr("Grading categories"), page);
-    auto *categoryTable = new DataTable({tr("Category"), tr("Weight"), tr("Recorded"), tr("Dropped")},
-                                        tr("No grading categories loaded."), categories);
-    categories->contentLayout()->addWidget(categoryTable);
+    m_gradingCourse = new QComboBox(categories);
+    m_gradingCourse->setAccessibleName(tr("Course whose grading categories are shown"));
+    categories->contentLayout()->addWidget(m_gradingCourse);
+    m_categoryTable = new DataTable({tr("Category"), tr("Weight"), tr("Drop lowest")},
+                                    tr("No grading policy is stored for this course."), categories);
+    categories->contentLayout()->addWidget(m_categoryTable);
     layout->addWidget(categories);
 
     auto *results = new SectionCard(tr("Recorded results"), page);
@@ -105,6 +109,8 @@ QWidget *AcademicsPage::buildGradingTab()
                                    tr("No recorded results yet."), results);
     results->contentLayout()->addWidget(m_resultsTable);
     layout->addWidget(results, 1);
+
+    connect(m_gradingCourse, &QComboBox::currentIndexChanged, this, [this](int) { refreshGrading(); });
     return page;
 }
 
@@ -130,16 +136,17 @@ QWidget *AcademicsPage::buildSensitivityTab()
     layout->setSpacing(12);
 
     auto *card = new SectionCard(tr("Grade sensitivity"), page);
-    card->setSubtitle(tr("Shows how much a result would have to change to move the projected grade. This is a model-based estimate."));
-    auto *metrics = new QHBoxLayout;
-    metrics->setSpacing(10);
-    metrics->addWidget(new MetricDisplay(tr("Current projection"), card));
-    metrics->addWidget(new MetricDisplay(tr("Goal"), card));
-    metrics->addWidget(new MetricDisplay(tr("Buffer to goal"), card));
-    card->contentLayout()->addLayout(metrics);
-    card->contentLayout()->addWidget(note(tr("Sensitivity needs recorded results and a grading policy from the workspace."), card));
+    card->setSubtitle(tr("How much one percentage point on an assessment moves the course grade, re-evaluated by the grading engine. This is a model-based estimate."));
+    m_sensitivityCourse = new QComboBox(card);
+    m_sensitivityCourse->setAccessibleName(tr("Course whose grade sensitivity is shown"));
+    card->contentLayout()->addWidget(m_sensitivityCourse);
+    m_sensitivityTable = new DataTable({tr("Assessment"), tr("Change per point"), tr("Effective weight"), tr("Method")},
+                                        tr("No recorded results to analyze for this course."), card);
+    card->contentLayout()->addWidget(m_sensitivityTable);
     layout->addWidget(card);
     layout->addStretch(1);
+
+    connect(m_sensitivityCourse, &QComboBox::currentIndexChanged, this, [this](int) { refreshSensitivity(); });
     return page;
 }
 
@@ -174,9 +181,14 @@ QWidget *AcademicsPage::buildSimulatorTab()
     card->contentLayout()->addLayout(form);
     m_simulatedMetric = new MetricDisplay(tr("Simulated grade"), card);
     card->contentLayout()->addWidget(m_simulatedMetric);
+    m_simulatorNote = note(QString(), card);
+    card->contentLayout()->addWidget(m_simulatorNote);
     card->contentLayout()->addWidget(m_simulateButton);
     layout->addWidget(card);
     layout->addStretch(1);
+
+    connect(m_simulateButton, &QPushButton::clicked, this, &AcademicsPage::runSimulation);
+    connect(m_simulatorCourse, &QComboBox::currentIndexChanged, this, [this](int) { updateSimulatorState(); });
     return page;
 }
 
@@ -188,11 +200,28 @@ QWidget *AcademicsPage::buildPreparationTab()
     layout->setSpacing(12);
 
     auto *card = new SectionCard(tr("Preparation allocation"), page);
-    card->setSubtitle(tr("Allocation is a model-based suggestion. Recorded preparation time stays separate."));
-    auto *table = new DataTable({tr("Course"), tr("Estimated need"), tr("Allocated"), tr("Unallocated")},
-                                tr("No preparation estimates yet."), card);
-    card->contentLayout()->addWidget(table);
+    card->setSubtitle(tr("Allocation is a model-based suggestion from Application::AcademicPlanner. Recorded preparation time stays separate."));
+    auto *controls = new QHBoxLayout;
+    m_preparationMinutes = new QSpinBox(card);
+    m_preparationMinutes->setRange(0, 24 * 60);
+    m_preparationMinutes->setValue(120);
+    m_preparationMinutes->setSuffix(tr(" min"));
+    m_preparationMinutes->setAccessibleName(tr("Available preparation minutes"));
+    m_planButton = new QPushButton(tr("Plan"), card);
+    controls->addWidget(new QLabel(tr("Available time"), card));
+    controls->addWidget(m_preparationMinutes);
+    controls->addWidget(m_planButton);
+    controls->addStretch(1);
+    card->contentLayout()->addLayout(controls);
+    m_preparationTable = new DataTable({tr("Assessment"), tr("Allocated"), tr("Score before"),
+                                        tr("Score after"), tr("Course-grade points")},
+                                       tr("No preparation estimates yet."), card);
+    card->contentLayout()->addWidget(m_preparationTable);
+    m_preparationNote = note(QString(), card);
+    card->contentLayout()->addWidget(m_preparationNote);
     layout->addWidget(card, 1);
+
+    connect(m_planButton, &QPushButton::clicked, this, &AcademicsPage::runPreparation);
     return page;
 }
 
@@ -201,7 +230,20 @@ void AcademicsPage::refresh()
     const QList<CourseSummary> courses = m_facade->courses();
 
     m_courseTable->clear();
-    m_simulatorCourse->clear();
+    {
+        const QSignalBlocker gradingBlocker(m_gradingCourse);
+        const QSignalBlocker simulatorBlocker(m_simulatorCourse);
+        const QSignalBlocker sensitivityBlocker(m_sensitivityCourse);
+        m_gradingCourse->clear();
+        m_simulatorCourse->clear();
+        m_sensitivityCourse->clear();
+        for (const CourseSummary &course : courses) {
+            const QString label = course.code.isEmpty() ? course.title : course.code;
+            m_gradingCourse->addItem(label, course.id);
+            m_simulatorCourse->addItem(label, course.id);
+            m_sensitivityCourse->addItem(label, course.id);
+        }
+    }
     int projected = 0;
     int goals = 0;
     int current = 0;
@@ -210,7 +252,6 @@ void AcademicsPage::refresh()
                                   course.hasCurrentGrade ? formatPercent(course.currentPercent, 1) : notAvailable(),
                                   course.hasProjection ? formatPercent(course.projectedPercent, 1) : notAvailable(),
                                   course.hasGoal ? formatPercent(course.goalPercent, 1) : notAvailable()});
-        m_simulatorCourse->addItem(course.code.isEmpty() ? course.title : course.code, course.id);
         projected += course.hasProjection ? 1 : 0;
         goals += course.hasGoal ? 1 : 0;
         current += course.hasCurrentGrade ? 1 : 0;
@@ -249,18 +290,108 @@ void AcademicsPage::refresh()
     }
 
     updateSimulatorState();
+    refreshGrading();
+    refreshSensitivity();
+}
+
+void AcademicsPage::refreshGrading()
+{
+    m_categoryTable->clear();
+    const QString courseId = m_gradingCourse->currentData().toString();
+    if (courseId.isEmpty()) {
+        m_categoryTable->setEmptyMessage(tr("No courses loaded."));
+        return;
+    }
+    const QList<GradingCategoryView> categories = m_facade->gradingCategories(courseId);
+    for (const GradingCategoryView &category : categories) {
+        appendRow(m_categoryTable, {category.name,
+                                    formatPercent(category.weight, 1),
+                                    category.dropLowest > 0 ? QString::number(category.dropLowest) : tr("None")});
+    }
+    m_categoryTable->setEmptyMessage(m_facade->hasGradingPolicy(courseId)
+        ? tr("The stored policy has no weighted categories.")
+        : tr("No grading policy is stored for this course."));
+}
+
+void AcademicsPage::refreshSensitivity()
+{
+    m_sensitivityTable->clear();
+    const QString courseId = m_sensitivityCourse->currentData().toString();
+    if (courseId.isEmpty()) {
+        return;
+    }
+    for (const GradeSensitivityView &view : m_facade->gradeSensitivity(courseId)) {
+        appendRow(m_sensitivityTable,
+                  {view.title,
+                   QStringLiteral("%1 pp").arg(view.deltaPercent, 0, 'f', 2),
+                   view.hasEffectiveWeight ? formatPercent(view.effectiveWeight, 1) : notAvailable(),
+                   view.nonlinear ? tr("Re-evaluated (nonlinear policy)") : tr("Exact effective weight")});
+    }
+}
+
+void AcademicsPage::runSimulation()
+{
+    const QString courseId = m_simulatorCourse->currentData().toString();
+    if (courseId.isEmpty()) {
+        return;
+    }
+    const GradeSimulation simulation =
+        m_facade->simulateGrade(courseId, m_simulatorScore->value(), m_simulatorWeight->value());
+    if (!simulation.available) {
+        m_simulatedMetric->setUnavailable(simulation.detail);
+        m_simulatorNote->setText(simulation.detail);
+        return;
+    }
+    m_simulatedMetric->setValue(formatPercent(simulation.simulatedPercent, 1),
+                                simulation.hasCurrent
+                                    ? tr("Recorded current grade: %1").arg(formatPercent(simulation.currentPercent, 1))
+                                    : tr("No recorded grade yet."));
+    m_simulatorNote->setText(simulation.detail);
+}
+
+void AcademicsPage::runPreparation()
+{
+    const PreparationPlanView plan = m_facade->preparationPlan(m_preparationMinutes->value());
+    m_preparationTable->clear();
+    for (const PreparationAllocationView &entry : plan.entries) {
+        appendRow(m_preparationTable,
+                  {entry.title,
+                   formatDuration(entry.allocatedMinutes),
+                   formatPercent(entry.baseScore * 100.0, 1),
+                   formatPercent(entry.score * 100.0, 1),
+                   QStringLiteral("%1 pp").arg(entry.courseGradePoints, 0, 'f', 2)});
+    }
+    QStringList notes;
+    if (!plan.status.isEmpty()) {
+        notes << tr("Solver: %1").arg(plan.status);
+    }
+    if (!plan.statusDetail.isEmpty()) {
+        notes << plan.statusDetail;
+    }
+    notes += plan.assumptions;
+    notes += plan.missingInformation;
+    m_preparationNote->setText(notes.isEmpty() ? tr("No allocation notes.") : notes.join(QLatin1Char('\n')));
 }
 
 void AcademicsPage::updateSimulatorState()
 {
     const bool hasCourses = m_simulatorCourse->count() > 0;
+    const QString courseId = m_simulatorCourse->currentData().toString();
+    const bool hasPolicy = hasCourses && m_facade->hasGradingPolicy(courseId);
     m_simulatorCourse->setEnabled(hasCourses);
-    m_simulatorScore->setEnabled(hasCourses);
-    m_simulatorWeight->setEnabled(hasCourses);
-    m_simulateButton->setEnabled(false);
-    m_simulatedMetric->setUnavailable(hasCourses
-        ? tr("Enter a score and weight once a grading policy is available.")
-        : tr("No courses loaded."));
+    m_simulatorScore->setEnabled(hasPolicy);
+    m_simulatorWeight->setEnabled(hasPolicy);
+    m_simulateButton->setEnabled(hasPolicy);
+    m_simulateButton->setToolTip(hasPolicy
+        ? tr("Recalculate with the stored grading policy.")
+        : tr("A grading policy from the workspace is required."));
+    if (!hasCourses) {
+        m_simulatedMetric->setUnavailable(tr("No courses loaded."));
+    } else if (!hasPolicy) {
+        m_simulatedMetric->setUnavailable(tr("No grading policy is stored for this course."));
+    } else {
+        m_simulatedMetric->setUnavailable(tr("Enter a score and weight, then Calculate."));
+    }
 }
 
 } // namespace equilorien::desktop

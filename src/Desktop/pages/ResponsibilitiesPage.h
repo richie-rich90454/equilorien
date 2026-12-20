@@ -22,6 +22,9 @@ public:
 
     void refresh() override;
 
+    // Brings one responsibility into view, clearing filters that hide it.
+    void selectResponsibility(const QString &id);
+
 private:
     void rebuildFilters();
     void applyFilters();

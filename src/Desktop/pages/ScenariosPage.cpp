@@ -1,10 +1,13 @@
 #include "pages/ScenariosPage.h"
 
 #include <QHBoxLayout>
+#include <QComboBox>
+#include <QFileDialog>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMap>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QSignalBlocker>
@@ -35,10 +38,14 @@ ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
     m_create->setProperty("primary", true);
     m_duplicate = new QPushButton(tr("Duplicate"), this);
     m_rename = new QPushButton(tr("Rename"), this);
+    m_edit = new QPushButton(tr("Edit change..."), this);
+    m_reset = new QPushButton(tr("Reset"), this);
+    m_export = new QPushButton(tr("Export report..."), this);
     m_compare = new QPushButton(tr("Compare"), this);
     m_apply = new QPushButton(tr("Apply"), this);
     m_discard = new QPushButton(tr("Discard"), this);
-    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_compare, m_apply, m_discard}) {
+    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_edit, m_reset, m_export,
+                                m_compare, m_apply, m_discard}) {
         toolbar->addWidget(button);
     }
     toolbar->addStretch(1);
@@ -75,7 +82,11 @@ ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
     rightLayout->addLayout(names);
 
     auto *comparisonCard = new SectionCard(tr("Side-by-side comparison"), right);
-    m_comparison = new DataTable({tr("Metric"), tr("Baseline"), tr("Scenario")},
+    m_compareWith = new QComboBox(comparisonCard);
+    m_compareWith->setAccessibleName(tr("Compare selected scenario with"));
+    m_compareWith->addItem(tr("Baseline plan"), QString());
+    comparisonCard->contentLayout()->addWidget(m_compareWith);
+    m_comparison = new DataTable({tr("Dimension"), tr("Selected"), tr("Compared with")},
                                  tr("Select a scenario to compare."), comparisonCard);
     m_comparisonNote = new QLabel(comparisonCard);
     m_comparisonNote->setObjectName(QStringLiteral("pageSubtitle"));
@@ -134,7 +145,11 @@ ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
         }
         refresh();
     });
+    connect(m_edit, &QPushButton::clicked, this, &ScenariosPage::editSelectedChange);
+    connect(m_reset, &QPushButton::clicked, this, &ScenariosPage::resetSelected);
+    connect(m_export, &QPushButton::clicked, this, &ScenariosPage::exportSelected);
     connect(m_compare, &QPushButton::clicked, this, &ScenariosPage::updateComparison);
+    connect(m_compareWith, &QComboBox::currentIndexChanged, this, [this](int) { updateComparison(); });
     connect(m_apply, &QPushButton::clicked, this, [this] {
         QListWidgetItem *item = m_list->currentItem();
         if (item == nullptr) {
@@ -189,7 +204,8 @@ void ScenariosPage::refresh()
 
     const QSignalBlocker blocker(m_list);
     m_list->clear();
-    for (const ScenarioSummary &scenario : m_facade->scenarios()) {
+    const QList<ScenarioSummary> stored = m_facade->scenarios();
+    for (const ScenarioSummary &scenario : stored) {
         auto *item = new QListWidgetItem(scenario.name, m_list);
         item->setData(Qt::UserRole, scenario.id);
         item->setData(Qt::UserRole + 1, scenario.changeCount);
@@ -203,6 +219,24 @@ void ScenariosPage::refresh()
     }
     if (m_list->currentItem() == nullptr && m_list->count() > 0) {
         m_list->setCurrentRow(0);
+    }
+
+    const QString compareId = m_compareWith->currentData().toString();
+    {
+        const QSignalBlocker compareBlocker(m_compareWith);
+        m_compareWith->clear();
+        m_compareWith->addItem(tr("Baseline plan"), QString());
+        const QString currentId = m_list->currentItem() != nullptr
+            ? m_list->currentItem()->data(Qt::UserRole).toString()
+            : QString();
+        for (const ScenarioSummary &scenario : stored) {
+            if (scenario.id == currentId) {
+                continue;
+            }
+            m_compareWith->addItem(scenario.name, scenario.id);
+        }
+        const int index = m_compareWith->findData(compareId);
+        m_compareWith->setCurrentIndex(index >= 0 ? index : 0);
     }
 
     const WorkspaceStatus status = m_facade->status();
@@ -230,6 +264,9 @@ void ScenariosPage::updateActions()
     m_create->setEnabled(canEdit);
     m_duplicate->setEnabled(canEdit && hasSelection);
     m_rename->setEnabled(canEdit && hasSelection);
+    m_edit->setEnabled(canEdit && hasChanges);
+    m_reset->setEnabled(canEdit && hasChanges);
+    m_export->setEnabled(hasSelection);
     m_compare->setEnabled(hasSelection);
     m_apply->setEnabled(canEdit && hasChanges && !alreadyApplied);
     m_discard->setEnabled(canEdit && hasSelection);
@@ -237,9 +274,15 @@ void ScenariosPage::updateActions()
     const QString tooltip = canEdit
         ? QString()
         : tr("Requires an open workspace adapter.");
-    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_apply, m_discard}) {
+    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_edit, m_reset, m_apply, m_discard}) {
         button->setToolTip(tooltip);
     }
+    m_edit->setToolTip(hasChanges ? tr("Change the new value of a stored change.")
+                                 : tr("The selected scenario has no stored changes."));
+    m_reset->setToolTip(hasChanges ? tr("Remove every stored change and return to the baseline.")
+                                  : tr("The selected scenario has no stored changes."));
+    m_export->setToolTip(hasSelection ? tr("Write a readable report of this scenario.")
+                                     : tr("Select a scenario first."));
     if (alreadyApplied) {
         m_apply->setToolTip(tr("This scenario was already applied."));
     } else {
@@ -259,23 +302,146 @@ void ScenariosPage::updateComparison()
         return;
     }
 
+    const QString selectedId = item->data(Qt::UserRole).toString();
     m_scenarioLabel->setText(item->text());
-    const QList<ScenarioChangeView> changes =
-        m_facade->scenarioChanges(item->data(Qt::UserRole).toString());
-    for (const ScenarioChangeView &change : changes) {
-        const QString metric = tr("%1 %2: %3").arg(change.entityKind, change.entityId, change.field);
+    const QList<ScenarioChangeView> selectedChanges = m_facade->scenarioChanges(selectedId);
+
+    auto appendRow = [this](const QString &dimension, const QString &left, const QString &right) {
         QList<QStandardItem *> row;
-        row << new QStandardItem(metric)
-            << new QStandardItem(change.oldValue.isEmpty() ? tr("(none)") : change.oldValue)
-            << new QStandardItem(change.newValue.isEmpty() ? tr("(none)") : change.newValue);
+        row << new QStandardItem(dimension)
+            << new QStandardItem(left.isEmpty() ? tr("(none)") : left)
+            << new QStandardItem(right.isEmpty() ? tr("(none)") : right);
         for (QStandardItem *cell : row) {
             cell->setEditable(false);
         }
         m_comparison->model()->appendRow(row);
+    };
+
+    const QString compareId = m_compareWith->currentData().toString();
+    if (compareId.isEmpty()) {
+        for (const ScenarioChangeView &change : selectedChanges) {
+            const QString dimension = tr("%1 %2: %3").arg(change.entityKind, change.entityId, change.field);
+            appendRow(dimension, change.oldValue, change.newValue);
+        }
+        m_comparisonNote->setText(selectedChanges.isEmpty()
+            ? tr("This scenario has no stored changes.")
+            : tr("%1 change(s) compared with the baseline plan.").arg(selectedChanges.size()));
+        return;
     }
-    m_comparisonNote->setText(changes.isEmpty()
-        ? tr("This scenario has no stored changes.")
-        : tr("%1 change(s) compared with the baseline plan.").arg(changes.size()));
+
+    const QList<ScenarioChangeView> otherChanges = m_facade->scenarioChanges(compareId);
+    auto keyOf = [](const ScenarioChangeView &change) {
+        return change.entityKind + QLatin1Char('\x1f') + change.entityId + QLatin1Char('\x1f')
+            + change.field;
+    };
+    QMap<QString, ScenarioChangeView> selectedByKey;
+    QMap<QString, ScenarioChangeView> otherByKey;
+    for (const ScenarioChangeView &change : selectedChanges) {
+        selectedByKey.insert(keyOf(change), change);
+    }
+    for (const ScenarioChangeView &change : otherChanges) {
+        otherByKey.insert(keyOf(change), change);
+    }
+    QMap<QString, ScenarioChangeView> all = selectedByKey;
+    for (auto it = otherByKey.constBegin(); it != otherByKey.constEnd(); ++it) {
+        all.insert(it.key(), it.value());
+    }
+
+    int differing = 0;
+    for (const ScenarioChangeView &change : all) {
+        const QString key = keyOf(change);
+        const ScenarioChangeView *selected = selectedByKey.contains(key) ? &selectedByKey[key] : nullptr;
+        const ScenarioChangeView *other = otherByKey.contains(key) ? &otherByKey[key] : nullptr;
+        // A change absent from a scenario means that scenario still has the
+        // baseline value recorded as the other scenario's old value.
+        const QString baseline = selected != nullptr ? selected->oldValue
+                                                     : (other != nullptr ? other->oldValue : QString());
+        const QString selectedValue = selected != nullptr ? selected->newValue : baseline;
+        const QString otherValue = other != nullptr ? other->newValue : baseline;
+        if (selectedValue == otherValue) {
+            continue;
+        }
+        ++differing;
+        appendRow(tr("%1 %2: %3").arg(change.entityKind, change.entityId, change.field),
+                  selectedValue, otherValue);
+    }
+    m_comparisonNote->setText(differing == 0
+        ? tr("The two scenarios do not differ on any stored dimension.")
+        : tr("%1 dimension(s) differ between the two scenarios.").arg(differing));
+}
+
+void ScenariosPage::editSelectedChange()
+{
+    QListWidgetItem *item = m_list->currentItem();
+    if (item == nullptr) {
+        return;
+    }
+    const QString id = item->data(Qt::UserRole).toString();
+    const QList<ScenarioChangeView> changes = m_facade->scenarioChanges(id);
+    if (changes.isEmpty()) {
+        return;
+    }
+    QStringList choices;
+    for (int index = 0; index < changes.size(); ++index) {
+        const ScenarioChangeView &change = changes[index];
+        choices << tr("%1. %2 %3: %4 -> %5")
+                       .arg(index + 1)
+                       .arg(change.entityKind, change.entityId, change.field,
+                            change.oldValue, change.newValue);
+    }
+    bool ok = false;
+    const QString choice = QInputDialog::getItem(
+        this, tr("Edit change"), tr("Change"), choices, 0, false, &ok);
+    if (!ok) {
+        return;
+    }
+    const int index = choices.indexOf(choice);
+    if (index < 0) {
+        return;
+    }
+    const QString value = QInputDialog::getText(
+        this, tr("Edit change"), tr("New value"), QLineEdit::Normal,
+        changes[index].newValue, &ok);
+    if (!ok) {
+        return;
+    }
+    const QString error = m_facade->updateScenarioChange(id, index, value);
+    m_comparisonNote->setText(error.isEmpty() ? tr("Change updated.") : error);
+    refresh();
+}
+
+void ScenariosPage::resetSelected()
+{
+    QListWidgetItem *item = m_list->currentItem();
+    if (item == nullptr) {
+        return;
+    }
+    if (QMessageBox::question(
+            this, tr("Reset scenario"),
+            tr("Remove every stored change from \"%1\" and return to the baseline?").arg(item->text()))
+        != QMessageBox::Yes) {
+        return;
+    }
+    const QString error = m_facade->resetScenario(item->data(Qt::UserRole).toString());
+    m_comparisonNote->setText(error.isEmpty() ? tr("Scenario reset to the baseline.") : error);
+    refresh();
+}
+
+void ScenariosPage::exportSelected()
+{
+    QListWidgetItem *item = m_list->currentItem();
+    if (item == nullptr) {
+        return;
+    }
+    const QString suggestion = item->text().simplified().replace(QLatin1Char(' '), QLatin1Char('-'))
+        + QStringLiteral("-report.txt");
+    const QString path = QFileDialog::getSaveFileName(
+        this, tr("Export scenario report"), suggestion, tr("Text files (*.txt);;All files (*)"));
+    if (path.isEmpty()) {
+        return;
+    }
+    const QString error = m_facade->exportScenarioReport(item->data(Qt::UserRole).toString(), path);
+    m_comparisonNote->setText(error.isEmpty() ? tr("Report written to %1.").arg(path) : error);
 }
 
 void ScenariosPage::notifyNotConnected(const QString &action)

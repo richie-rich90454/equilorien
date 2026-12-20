@@ -192,4 +192,168 @@ QVector<QVector<int>> NullWorkspaceFacade::availabilityHeatmap(const QDate &) co
     return {};
 }
 
+QList<SessionEntry> NullWorkspaceFacade::sessions(const QDate &, const QDate &) const
+{
+    return {};
+}
+
+QString NullWorkspaceFacade::pauseActiveSession(double)
+{
+    return QObject::tr("No session is running.");
+}
+
+QString NullWorkspaceFacade::extendEntry(const QString &, int)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::editEntryDuration(const QString &, int)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::splitRemaining(const QString &, int)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::moveEntry(const QString &, const QDate &, const QTime &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::lockEntry(const QString &, bool)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::createEvent(const QString &, const QDate &, const QTime &, int)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::recordActualSession(const QString &, int, double)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QList<ReminderView> NullWorkspaceFacade::reminders(const QDate &, const QDate &) const
+{
+    return {};
+}
+
+QString NullWorkspaceFacade::createReminder(const QString &, const QDateTime &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::snoozeReminder(const QString &, int)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::completeReminder(const QString &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+bool NullWorkspaceFacade::responsibilityRemindersEnabled(const QString &) const
+{
+    return false;
+}
+
+QString NullWorkspaceFacade::setResponsibilityRemindersEnabled(const QString &, bool)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QPair<QTime, QTime> NullWorkspaceFacade::quietHours() const
+{
+    return {QTime(), QTime()};
+}
+
+QString NullWorkspaceFacade::setQuietHours(const QTime &, const QTime &)
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QList<GradingCategoryView> NullWorkspaceFacade::gradingCategories(const QString &) const
+{
+    return {};
+}
+
+bool NullWorkspaceFacade::hasGradingPolicy(const QString &) const
+{
+    return false;
+}
+
+GradeSimulation NullWorkspaceFacade::simulateGrade(const QString &, double, double) const
+{
+    GradeSimulation simulation;
+    simulation.detail = QObject::tr("No workspace is open.");
+    return simulation;
+}
+
+QList<GradeSensitivityView> NullWorkspaceFacade::gradeSensitivity(const QString &) const
+{
+    return {};
+}
+
+PreparationPlanView NullWorkspaceFacade::preparationPlan(int) const
+{
+    PreparationPlanView plan;
+    plan.status = QObject::tr("No workspace is open.");
+    return plan;
+}
+
+QString NullWorkspaceFacade::updateScenarioChange(const QString &, int, const QString &)
+{
+    return QObject::tr("Scenarios are not available without a workspace.");
+}
+
+QString NullWorkspaceFacade::resetScenario(const QString &)
+{
+    return QObject::tr("Scenarios are not available without a workspace.");
+}
+
+QString NullWorkspaceFacade::exportScenarioReport(const QString &, const QString &) const
+{
+    return QObject::tr("Scenarios are not available without a workspace.");
+}
+
+QList<DecisionAlternativeView> NullWorkspaceFacade::decisionAlternatives() const
+{
+    return {};
+}
+
+bool NullWorkspaceFacade::canUndo() const
+{
+    return false;
+}
+
+bool NullWorkspaceFacade::canRedo() const
+{
+    return false;
+}
+
+QString NullWorkspaceFacade::undoLabel() const
+{
+    return {};
+}
+
+QString NullWorkspaceFacade::redoLabel() const
+{
+    return {};
+}
+
+QString NullWorkspaceFacade::undo()
+{
+    return QObject::tr("No workspace is open.");
+}
+
+QString NullWorkspaceFacade::redo()
+{
+    return QObject::tr("No workspace is open.");
+}
+
 } // namespace equilorien::desktop

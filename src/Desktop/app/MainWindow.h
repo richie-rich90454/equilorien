@@ -12,8 +12,10 @@ class QLabel;
 class QLineEdit;
 class QListWidget;
 class QListWidgetItem;
+class QShortcut;
 class QStackedWidget;
 class QSystemTrayIcon;
+class QAction;
 
 namespace equilorien::desktop {
 
@@ -76,6 +78,7 @@ private:
     void openWorkspaceDialog();
     void checkReminders();
     void quitCompletely();
+    void updateEditActions();
     WorkspacePage *currentPage() const;
 
     WorkspaceFacade *m_facade = nullptr;
@@ -90,6 +93,9 @@ private:
     QSet<QString> m_remindedEntries;
     QLabel *m_workspaceLabel = nullptr;
     QLabel *m_workspaceDot = nullptr;
+    QList<QShortcut *> m_shortcuts;
+    QAction *m_undoAction = nullptr;
+    QAction *m_redoAction = nullptr;
     bool m_forceQuit = false;
 };
 

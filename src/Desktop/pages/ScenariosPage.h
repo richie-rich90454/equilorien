@@ -5,6 +5,7 @@
 class QLabel;
 class QListWidget;
 class QPushButton;
+class QComboBox;
 
 namespace equilorien::desktop {
 
@@ -20,6 +21,9 @@ public:
 private:
     void updateActions();
     void updateComparison();
+    void editSelectedChange();
+    void resetSelected();
+    void exportSelected();
     void notifyNotConnected(const QString &action);
 
     QListWidget *m_list = nullptr;
@@ -28,9 +32,13 @@ private:
     QLabel *m_scenarioLabel = nullptr;
     QLabel *m_comparisonNote = nullptr;
     DataTable *m_comparison = nullptr;
+    QComboBox *m_compareWith = nullptr;
     QPushButton *m_create = nullptr;
     QPushButton *m_duplicate = nullptr;
     QPushButton *m_rename = nullptr;
+    QPushButton *m_edit = nullptr;
+    QPushButton *m_reset = nullptr;
+    QPushButton *m_export = nullptr;
     QPushButton *m_compare = nullptr;
     QPushButton *m_apply = nullptr;
     QPushButton *m_discard = nullptr;

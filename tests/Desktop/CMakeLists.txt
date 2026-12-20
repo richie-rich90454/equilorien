@@ -11,5 +11,14 @@ if(TARGET equilorien_ui)
             CXX_STANDARD_REQUIRED ON
         )
         add_test(NAME desktop_smoke COMMAND desktop_smoke -platform offscreen)
+
+        add_executable(desktop_features tst_desktop_features.cpp)
+        target_link_libraries(desktop_features PRIVATE equilorien_ui Qt6::Test)
+        set_target_properties(desktop_features PROPERTIES
+            AUTOMOC ON
+            CXX_STANDARD 20
+            CXX_STANDARD_REQUIRED ON
+        )
+        add_test(NAME desktop_features COMMAND desktop_features -platform offscreen)
     endif()
 endif()

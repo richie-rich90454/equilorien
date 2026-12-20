@@ -17,6 +17,7 @@
 #include <QMessageBox>
 #include <QStandardPaths>
 #include <QDate>
+#include <QLocale>
 #include <QTime>
 #include <QTimer>
 #include <QPainter>
@@ -28,8 +29,12 @@
 #include <QSystemTrayIcon>
 #include <QVBoxLayout>
 
+#include <map>
+#include <functional>
+
 #include "app/LocalizationManager.h"
 #include "app/ThemeManager.h"
+#include "core/ReminderEngine.h"
 #include "core/WorkspaceFacade.h"
 #include "pages/AcademicsPage.h"
 #include "pages/CalendarPage.h"
@@ -265,6 +270,28 @@ void MainWindow::buildUi()
     auto *quitAction = workspaceMenu->addAction(tr("Quit"));
     connect(quitAction, &QAction::triggered, this, &MainWindow::quitCompletely);
 
+    auto *editMenu = menuBar()->addMenu(tr("&Edit"));
+    m_undoAction = editMenu->addAction(tr("Undo"));
+    m_redoAction = editMenu->addAction(tr("Redo"));
+    connect(m_undoAction, &QAction::triggered, this, [this] {
+        const QString error = m_facade->undo();
+        if (!error.isEmpty()) {
+            QMessageBox::information(this, tr("Undo"), error);
+        }
+        refreshAllPages();
+        updateEditActions();
+    });
+    connect(m_redoAction, &QAction::triggered, this, [this] {
+        const QString error = m_facade->redo();
+        if (!error.isEmpty()) {
+            QMessageBox::information(this, tr("Redo"), error);
+        }
+        refreshAllPages();
+        updateEditActions();
+    });
+    connect(editMenu, &QMenu::aboutToShow, this, &MainWindow::updateEditActions);
+    updateEditActions();
+
     connect(m_nav, &QListWidget::currentRowChanged, this, [this](int row) {
         if (row >= 0) {
             m_stack->setCurrentIndex(row);
@@ -338,8 +365,15 @@ void MainWindow::buildPages()
         refreshWorkspaceStatus();
         refreshAllPages();
     });
-    m_pages = {new TodayPage(m_facade), new CalendarPage(m_facade),
-               new ResponsibilitiesPage(m_facade), new DecisionsPage(m_facade),
+    connect(settingsPage, &SettingsPage::shortcutsChanged, this, &MainWindow::installShortcuts);
+    auto *todayPage = new TodayPage(m_facade);
+    auto *responsibilitiesPage = new ResponsibilitiesPage(m_facade);
+    connect(todayPage, &TodayPage::openResponsibilityRequested, this, [this, responsibilitiesPage](const QString &id) {
+        navigateTo(2);
+        responsibilitiesPage->selectResponsibility(id);
+    });
+    m_pages = {todayPage, new CalendarPage(m_facade),
+               responsibilitiesPage, new DecisionsPage(m_facade),
                new AcademicsPage(m_facade), new ScenariosPage(m_facade),
                new CoordinationPage(m_facade), new InsightsPage(m_facade),
                settingsPage};
@@ -386,26 +420,61 @@ void MainWindow::createTray()
 
 void MainWindow::installShortcuts()
 {
-    auto addShortcut = [this](const QKeySequence &sequence, void (MainWindow::*slot)()) {
-        auto *shortcut = new QShortcut(sequence, this);
-        connect(shortcut, &QShortcut::activated, this, slot);
+    qDeleteAll(m_shortcuts);
+    m_shortcuts.clear();
+
+    auto add = [this](const QString &action, const QString &fallback, const std::function<void()> &handler) {
+        const QString sequence = m_settings.shortcut(action, fallback);
+        if (sequence.isEmpty()) {
+            return;
+        }
+        auto *shortcut = new QShortcut(QKeySequence(sequence), this);
+        connect(shortcut, &QShortcut::activated, this, handler);
+        m_shortcuts.push_back(shortcut);
     };
 
-    addShortcut(QKeySequence(QStringLiteral("Ctrl+K")), &MainWindow::openCommandPalette);
-    addShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+T")), &MainWindow::toggleTheme);
-    addShortcut(QKeySequence(QStringLiteral("Ctrl+Q")), &MainWindow::quitCompletely);
-
-    auto *refreshShortcut = new QShortcut(QKeySequence(QStringLiteral("F5")), this);
-    connect(refreshShortcut, &QShortcut::activated, this, [this] {
+    add(QStringLiteral("commandPalette"), QStringLiteral("Ctrl+K"), [this] { openCommandPalette(); });
+    add(QStringLiteral("theme"), QStringLiteral("Ctrl+Shift+T"), [this] { toggleTheme(); });
+    add(QStringLiteral("quit"), QStringLiteral("Ctrl+Q"), [this] { quitCompletely(); });
+    add(QStringLiteral("refresh"), QStringLiteral("F5"), [this] {
         if (WorkspacePage *page = currentPage()) {
             page->refresh();
         }
+        updateEditActions();
     });
 
     for (int index = 0; index < 9; ++index) {
         auto *shortcut = new QShortcut(QKeySequence(QStringLiteral("Ctrl+%1").arg(index + 1)), this);
         connect(shortcut, &QShortcut::activated, this, [this, index] { navigateTo(index); });
+        m_shortcuts.push_back(shortcut);
     }
+
+    if (m_undoAction != nullptr) {
+        m_undoAction->setShortcut(QKeySequence(m_settings.shortcut(
+            QStringLiteral("undo"), QStringLiteral("Ctrl+Z"))));
+    }
+    if (m_redoAction != nullptr) {
+        m_redoAction->setShortcut(QKeySequence(m_settings.shortcut(
+            QStringLiteral("redo"), QStringLiteral("Ctrl+Shift+Z"))));
+    }
+    updateEditActions();
+}
+
+void MainWindow::updateEditActions()
+{
+    if (m_undoAction == nullptr || m_redoAction == nullptr) {
+        return;
+    }
+    const bool undoable = m_facade->canUndo();
+    const bool redoable = m_facade->canRedo();
+    m_undoAction->setEnabled(undoable);
+    m_redoAction->setEnabled(redoable);
+    const QString undoLabel = m_facade->undoLabel();
+    const QString redoLabel = m_facade->redoLabel();
+    m_undoAction->setText(undoable && !undoLabel.isEmpty() ? tr("Undo %1").arg(undoLabel) : tr("Undo"));
+    m_redoAction->setText(redoable && !redoLabel.isEmpty() ? tr("Redo %1").arg(redoLabel) : tr("Redo"));
+    m_undoAction->setToolTip(undoable ? QString() : tr("Nothing to undo in this workspace."));
+    m_redoAction->setToolTip(redoable ? QString() : tr("Nothing to redo in this workspace."));
 }
 
 void MainWindow::openCommandPalette()
@@ -472,33 +541,43 @@ void MainWindow::refreshAllPages()
 
 void MainWindow::checkReminders()
 {
-    if (m_tray == nullptr || !m_facade->status().isOpen) {
+    if (!m_facade->status().isOpen) {
         return;
     }
-    const QDate today = QDate::currentDate();
-    const QTime now = QTime::currentTime();
-    const QList<ScheduleEntry> entries = m_facade->schedule(today, today);
-    for (const ScheduleEntry &entry : entries) {
-        if (!entry.date.isValid() || !entry.start.isValid()) {
-            continue;
+    const QDateTime now = QDateTime::currentDateTime();
+    QuietHours quiet;
+    const QPair<QTime, QTime> storedQuiet = m_facade->quietHours();
+    quiet.start = storedQuiet.first;
+    quiet.end = storedQuiet.second;
+
+    QSet<QString> muted;
+    std::map<std::string, QString> titles;
+    for (const ResponsibilitySummary &responsibility : m_facade->responsibilities()) {
+        if (!m_facade->responsibilityRemindersEnabled(responsibility.id)) {
+            muted.insert(responsibility.id);
         }
-        const int minutesUntil = now.secsTo(entry.start) / 60;
-        if (minutesUntil < 0 || minutesUntil > 10) {
-            continue;
-        }
-        const QString key = entry.id + QLatin1Char('|') + entry.date.toString(Qt::ISODate)
-            + QLatin1Char('|') + entry.start.toString(Qt::ISODate);
-        if (m_remindedEntries.contains(key)) {
-            continue;
-        }
+        titles[responsibility.id.toStdString()] = responsibility.title;
+    }
+
+    const QList<ReminderView> stored =
+        m_facade->reminders(now.date().addDays(-1), now.date().addDays(7));
+    const QList<DueReminder> due =
+        ReminderEngine::due(stored, now, quiet, muted, m_remindedEntries);
+    for (const DueReminder &reminder : due) {
+        const QString key = reminder.id + QLatin1Char('|') + reminder.remindAt.toString(Qt::ISODate);
         m_remindedEntries.insert(key);
+        if (m_tray == nullptr) {
+            continue;
+        }
+        const auto title = titles.find(reminder.responsibilityId.toStdString());
         m_tray->showMessage(
-            tr("Starting soon"),
-            tr("%1 at %2").arg(entry.title, entry.start.toString(QStringLiteral("HH:mm"))),
+            tr("Reminder"),
+            tr("%1 at %2").arg(title == titles.end() ? tr("Calendar event") : title->second,
+                               QLocale().toString(reminder.remindAt, QLocale::ShortFormat)),
             QSystemTrayIcon::Information,
             10000);
     }
-    // Keys are day-scoped, so old ones are only pruned to bound memory.
+    // Keys are pruned only to bound memory; a missed reminder is not repeated.
     if (m_remindedEntries.size() > 500) {
         m_remindedEntries.clear();
     }

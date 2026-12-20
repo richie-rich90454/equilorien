@@ -307,6 +307,43 @@ void ResponsibilitiesPage::refresh()
         : tr("Capture requires an open workspace adapter."));
 }
 
+void ResponsibilitiesPage::selectResponsibility(const QString &id)
+{
+    if (id.isEmpty()) {
+        return;
+    }
+    {
+        const QSignalBlocker blocker(m_search);
+        m_search->clear();
+        m_proxy->setFilterFixedString(QString());
+    }
+    {
+        const QSignalBlocker categoryBlocker(m_categoryFilter);
+        const QSignalBlocker statusBlocker(m_statusFilter);
+        m_categoryFilter->setCurrentIndex(0);
+        m_statusFilter->setCurrentIndex(0);
+    }
+    applyFilters();
+
+    for (int row = 0; row < m_model->rowCount(); ++row) {
+        const QStandardItem *item = m_model->item(row, TitleColumn);
+        if (item == nullptr || item->data(IdRole).toString() != id) {
+            continue;
+        }
+        const QModelIndex proxyIndex = m_proxy->mapFromSource(m_model->index(row, TitleColumn));
+        if (!proxyIndex.isValid()) {
+            return;
+        }
+        for (QAbstractItemView *view : {static_cast<QAbstractItemView *>(m_listView),
+                                       static_cast<QAbstractItemView *>(m_tableView),
+                                       static_cast<QAbstractItemView *>(m_treeView)}) {
+            view->setCurrentIndex(proxyIndex);
+            view->scrollTo(proxyIndex);
+        }
+        return;
+    }
+}
+
 void ResponsibilitiesPage::rebuildFilters()
 {
     const QString selectedCategory = m_categoryFilter->currentData().toString();
