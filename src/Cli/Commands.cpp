@@ -3,21 +3,30 @@
 #include "Allocation/Allocator.h"
 #include "Core/Time.h"
 #include "Core/Types.h"
+#include "Core/Uuid.h"
+#include "Interoperability/Csv.h"
 #include "Interoperability/Ics.h"
 #include "Interoperability/Interchange.h"
 #include "Interoperability/Json.h"
+#include "Persistence/Attachments.h"
 #include "Persistence/Connection.h"
 #include "Persistence/Database.h"
 #include "Persistence/Repositories.h"
+#include "Persistence/Statement.h"
+#include "Persistence/Transaction.h"
 #include "Responsibilities/Registry.h"
 #include "Scheduling/Entities.h"
 #include "Scheduling/Scheduler.h"
 #include "Scheduling/Validator.h"
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <functional>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -272,17 +281,27 @@ void printUsage(std::ostream& out)
         << "  equilorien-cli import-ics <ics-file> <database>\n"
         << "  equilorien-cli export-ics <database> <ics-file>\n"
         << "  equilorien-cli prepare-transfer <database> <destination>\n"
+        << "  equilorien-cli attachments-check <database>\n"
+        << "  equilorien-cli attachments-relocate <database> <source-root> <destination-root> [--copy]\n"
+        << "  equilorien-cli export-package <database> <destination-directory>\n"
+        << "  equilorien-cli import-csv <kind> <csv-file> <database> [--map <column>=<field>]...\n"
+        << "                  [--duplicates skip|keep] [--dry-run]\n"
+        << "  equilorien-cli export-csv <kind> <database> <csv-file>\n"
+        << "  equilorien-cli export-scenario <database> <scenario-id> <output-json>\n"
         << "  equilorien-cli export-document <kind> <input> <output>\n"
-        << "  equilorien-cli import-document <kind> <input>\n"
+        << "  equilorien-cli import-document <kind> <input> [--database <db>] [--participant <id>] [--id <uuid>]\n"
         << "\n"
         << "Every command accepts --json for machine-readable output.\n"
         << "Document kinds: workspace, availability, scenario, profile, plan.\n"
+        << "Record kinds (import-csv/export-csv): responsibility, participant,\n"
+        << "availability, grade-record.\n"
         << "export-document rewrites a versioned document in the canonical\n"
         << "current-version form; import-document validates it and prints a\n"
         << "summary without modifying any workspace.\n"
         << "\n"
         << "All commands are read-only except create-database, import-ics and\n"
         << "prepare-transfer (which only checkpoints the source WAL).\n"
+        << "export-package copies the database plus its external attachments.\n"
         << "Exit status: 0 success, 1 invalid input or failed check, 2 usage error.\n"
         << "\n"
         << "evaluate-scenario reads an equilorien-scenario JSON document whose\n"
@@ -866,6 +885,65 @@ int runCreateDatabase(const std::vector<std::string>& args)
     return 0;
 }
 
+namespace {
+
+std::string recurrenceIdOf(const interoperability::IcsEvent& event)
+{
+    return event.recurrenceId ? event.recurrenceId->property.value : std::string{};
+}
+
+std::string externalIdentityKey(const std::string& uid, const std::string& recurrenceId)
+{
+    return uid + '\x1f' + recurrenceId;
+}
+
+// Resolves an ICS event to a stored interval. All-day values carry no instant
+// by design and are stored at UTC midnight; timed values without a resolvable
+// zone are rejected rather than silently reinterpreted.
+std::optional<std::pair<core::Instant, core::Instant>> eventInterval(
+    const interoperability::IcsEvent& event, bool& unresolved)
+{
+    unresolved = false;
+    std::optional<core::Instant> start = event.start.instant;
+    std::optional<core::Instant> end;
+    if (!start) {
+        if (!event.start.dateOnly) {
+            unresolved = true;
+            return std::nullopt;
+        }
+        start = core::Instant(std::chrono::seconds(event.start.date.toEpochDays() * 86400));
+        end = *start + std::chrono::seconds(86400);
+    }
+    if (event.end && event.end->instant) {
+        end = event.end->instant;
+    } else if (event.duration) {
+        end = *start + std::chrono::seconds(event.duration->seconds());
+    } else if (!end) {
+        end = *start + std::chrono::hours(1);
+    }
+    return std::pair{*start, *end};
+}
+
+void applyEvent(persistence::CalendarEventRecord& record, const interoperability::IcsEvent& event,
+                core::Instant start, core::Instant end, const std::string& source)
+{
+    record.title = event.summary.empty() ? "(untitled event)" : event.summary;
+    record.description = event.description;
+    record.startsAt = start;
+    record.endsAt = end;
+    record.allDay = event.start.dateOnly;
+    record.location = event.location;
+    record.status = event.status.empty() ? "confirmed" : event.status;
+    record.externalUid = event.uid;
+    record.externalRecurrenceId = recurrenceIdOf(event);
+    record.externalSequence = event.sequence;
+    record.externalLastModified = event.lastModified;
+    record.externalDtstamp = event.dtstamp;
+    record.externalSource = event.source.empty() ? source : event.source;
+}
+
+} // namespace
+
 int runImportIcs(const std::vector<std::string>& args)
 {
     std::vector<std::string> rest = args;
@@ -907,58 +985,120 @@ int runImportIcs(const std::vector<std::string>& args)
     }
     persistence::CalendarEventRepository repository(connection.value());
 
+    // Identity is (UID, RECURRENCE-ID), not title and interval. Load what is
+    // already stored so a repeated import reconciles instead of duplicating.
+    const core::Instant rangeStart(std::chrono::seconds(0));
+    const core::Instant rangeEnd(std::chrono::seconds(7258118400LL)); // 2200-01-01
+    auto existingPage = repository.listInRange(rangeStart, rangeEnd, 1000000, 0);
+    if (!existingPage) {
+        return reportError(existingPage.error());
+    }
+    std::vector<interoperability::IcsExistingRecord> existing;
+    std::map<std::string, persistence::CalendarEventRecord> byIdentity;
+    for (const auto& record : existingPage.value().items) {
+        if (record.externalUid.empty()) {
+            continue;
+        }
+        interoperability::IcsExistingRecord known;
+        known.uid = record.externalUid;
+        known.sequence = record.externalSequence;
+        known.lastModified = record.externalLastModified;
+        known.dtstamp = record.externalDtstamp;
+        known.source = record.externalSource;
+        known.recurrenceId = record.externalRecurrenceId;
+        existing.push_back(std::move(known));
+        byIdentity.emplace(externalIdentityKey(record.externalUid, record.externalRecurrenceId), record);
+    }
+
+    const auto reconciled = interoperability::reconcileIcs(imported.value().events, existing);
+
+    auto transaction = persistence::Transaction::begin(connection.value());
+    if (!transaction) {
+        return reportError(transaction.error());
+    }
+
     int created = 0;
+    int updated = 0;
     int skipped = 0;
     int unresolved = 0;
-    for (const auto& event : imported.value().events) {
-        std::optional<core::Instant> start = event.start.instant;
-        std::optional<core::Instant> end;
-        if (!start) {
-            if (!event.start.dateOnly) {
-                ++unresolved;
-                continue;
-            }
-            // All-day values carry no instant by design; store them at UTC
-            // midnight of the calendar date.
-            start = core::Instant(std::chrono::seconds(event.start.date.toEpochDays() * 86400));
-            end = *start + std::chrono::seconds(86400);
+    int adopted = 0;
+    for (const auto& item : reconciled) {
+        const auto& event = item.event;
+        bool unresolvedTime = false;
+        const auto interval = eventInterval(event, unresolvedTime);
+        if (!interval) {
+            ++unresolved;
+            continue;
         }
-        if (event.end && event.end->instant) {
-            end = event.end->instant;
-        } else if (event.duration) {
-            end = *start + std::chrono::seconds(event.duration->seconds());
-        } else if (!end) {
-            end = *start + std::chrono::hours(1);
-        }
+        const auto [start, end] = *interval;
 
-        // Pragmatic external identity: an identical title and interval is the
-        // same event. The full UID/SEQUENCE reconciliation lives in the
-        // interoperability module and needs a UID column to be persisted.
-        const auto existing = repository.listInRange(*start, *end, 1000, 0);
-        if (!existing) {
-            return reportError(existing.error());
-        }
-        bool duplicate = false;
-        for (const auto& record : existing.value().items) {
-            if (record.title == event.summary && record.startsAt == *start && record.endsAt == *end) {
-                duplicate = true;
-                break;
-            }
-        }
-        if (duplicate) {
+        if (item.action == interoperability::IcsReconcileAction::Skip) {
             ++skipped;
             continue;
         }
 
+        if (item.action == interoperability::IcsReconcileAction::Update) {
+            const auto found = byIdentity.find(externalIdentityKey(event.uid, recurrenceIdOf(event)));
+            if (found == byIdentity.end()) {
+                ++skipped;
+                continue;
+            }
+            persistence::CalendarEventRecord record = found->second;
+            applyEvent(record, event, start, end, options.sourceName);
+            const auto result = repository.update(record);
+            if (!result) {
+                return reportError(result.error());
+            }
+            ++updated;
+            continue;
+        }
+
+        // Create. Before inserting, adopt a legacy row (imported before
+        // identity existed) that has the same title and interval, so upgrading
+        // does not duplicate the user's calendar.
+        bool adoptedExisting = false;
+        if (!event.uid.empty()) {
+            for (auto& record : existingPage.value().items) {
+                if (!record.externalUid.empty()) {
+                    continue;
+                }
+                if (record.title == (event.summary.empty() ? "(untitled event)" : event.summary)
+                    && record.startsAt == start && record.endsAt == end) {
+                    applyEvent(record, event, start, end, options.sourceName);
+                    const auto result = repository.update(record);
+                    if (!result) {
+                        return reportError(result.error());
+                    }
+                    adoptedExisting = true;
+                    ++adopted;
+                    break;
+                }
+            }
+        }
+        if (adoptedExisting) {
+            continue;
+        }
+
+        // Without a UID the event has no external identity; an identical title
+        // and interval is still treated as the same event.
+        if (event.uid.empty()) {
+            bool duplicate = false;
+            for (const auto& record : existingPage.value().items) {
+                if (record.title == (event.summary.empty() ? "(untitled event)" : event.summary)
+                    && record.startsAt == start && record.endsAt == end) {
+                    duplicate = true;
+                    break;
+                }
+            }
+            if (duplicate) {
+                ++skipped;
+                continue;
+            }
+        }
+
         persistence::CalendarEventRecord record;
         record.calendarId = calendar.value();
-        record.title = event.summary.empty() ? "(untitled event)" : event.summary;
-        record.description = event.description;
-        record.startsAt = *start;
-        record.endsAt = *end;
-        record.allDay = event.start.dateOnly;
-        record.location = event.location;
-        record.status = event.status.empty() ? "confirmed" : event.status;
+        applyEvent(record, event, start, end, options.sourceName);
         const auto inserted = repository.insert(record);
         if (!inserted) {
             return reportError(inserted.error());
@@ -966,10 +1106,16 @@ int runImportIcs(const std::vector<std::string>& args)
         ++created;
     }
 
+    if (const auto committed = transaction.value().commit(); !committed) {
+        return reportError(committed.error());
+    }
+
     if (json) {
         interoperability::JsonValue report = interoperability::JsonValue::object();
         report.set("events", static_cast<std::int64_t>(imported.value().events.size()));
         report.set("created", created);
+        report.set("updated", updated);
+        report.set("adopted", adopted);
         report.set("skipped", skipped);
         report.set("unresolved", unresolved);
         interoperability::JsonValue diagnostics = interoperability::JsonValue::array();
@@ -986,8 +1132,8 @@ int runImportIcs(const std::vector<std::string>& args)
         return 0;
     }
 
-    std::cout << "events=" << imported.value().events.size() << " created=" << created << " skipped=" << skipped
-              << " unresolved=" << unresolved << "\n";
+    std::cout << "events=" << imported.value().events.size() << " created=" << created << " updated=" << updated
+              << " adopted=" << adopted << " skipped=" << skipped << " unresolved=" << unresolved << "\n";
     for (const auto& diagnostic : imported.value().diagnostics) {
         std::cout << (diagnostic.severity == interoperability::IcsDiagnostic::Severity::Error ? "error " : "warning ")
                   << diagnostic.context << ": " << diagnostic.message << "\n";
@@ -1026,12 +1172,22 @@ int runExportIcs(const std::vector<std::string>& args)
     std::vector<interoperability::IcsEvent> events;
     for (const auto& record : page.value().items) {
         interoperability::IcsEvent event;
-        event.uid = record.id;
+        event.uid = record.externalUid.empty() ? record.id : record.externalUid;
+        event.sequence = record.externalSequence;
         event.summary = record.title;
         event.description = record.description;
         event.location = record.location;
         event.status = record.status;
-        event.dtstamp = interoperability::formatIcsUtc(record.updatedAt);
+        event.lastModified = record.externalLastModified;
+        event.dtstamp = record.externalDtstamp.empty() ? interoperability::formatIcsUtc(record.updatedAt)
+                                                       : record.externalDtstamp;
+        event.source = record.externalSource;
+        if (!record.externalRecurrenceId.empty()) {
+            interoperability::IcsRecurrenceDate recurrenceId;
+            recurrenceId.property.name = "RECURRENCE-ID";
+            recurrenceId.property.value = record.externalRecurrenceId;
+            event.recurrenceId = recurrenceId;
+        }
 
         const core::ZonedDateTime starts = converter.toLocal(record.startsAt, "UTC");
         event.start.dateOnly = record.allDay;
@@ -1082,6 +1238,8 @@ int runPrepareTransfer(const std::vector<std::string>& args)
     if (!package) {
         return reportError(package.error());
     }
+    const auto attachments = persistence::checkAttachments(rest[0]);
+    const std::size_t externalAttachments = attachments.hasValue() ? attachments.value().externalCount : 0;
     if (json) {
         interoperability::JsonValue report = interoperability::JsonValue::object();
         report.set("source", rest[0]);
@@ -1091,6 +1249,11 @@ int runPrepareTransfer(const std::vector<std::string>& args)
         report.set("user_version", package.value().status.userVersion);
         report.set("integrity_checked", package.value().status.integrityChecked);
         report.set("integrity_ok", package.value().status.integrityOk);
+        report.set("external_attachments", static_cast<std::int64_t>(externalAttachments));
+        if (externalAttachments > 0) {
+            report.set("attachments_warning",
+                       "the database copy omits external attachments; use export-package to include them");
+        }
         printJson(report);
         return 0;
     }
@@ -1098,7 +1261,642 @@ int runPrepareTransfer(const std::vector<std::string>& args)
               << " application_id=" << package.value().status.applicationId
               << " user_version=" << package.value().status.userVersion
               << " integrity=" << (package.value().status.integrityOk ? "ok" : "failed") << "\n";
+    if (externalAttachments > 0) {
+        std::cerr << "warning: " << externalAttachments
+                  << " external attachment(s) are not part of the database copy; use export-package to include them\n";
+    }
     return package.value().status.integrityOk ? 0 : 1;
+}
+
+int runAttachmentsCheck(const std::vector<std::string>& args)
+{
+    std::vector<std::string> rest = args;
+    const bool json = takeJsonFlag(rest);
+    if (rest.size() != 1) {
+        return usageError("attachments-check expects exactly one database path");
+    }
+    const auto report = persistence::checkAttachments(rest.front());
+    if (!report) {
+        return reportError(report.error());
+    }
+    const auto& value = report.value();
+    if (json) {
+        interoperability::JsonValue document = interoperability::JsonValue::object();
+        document.set("database", rest.front());
+        document.set("attachments", static_cast<std::int64_t>(value.entries.size()));
+        document.set("external", static_cast<std::int64_t>(value.externalCount));
+        document.set("embedded", static_cast<std::int64_t>(value.embeddedCount));
+        document.set("missing", static_cast<std::int64_t>(value.missingCount));
+        document.set("moving_database_only_would_omit", value.movingDatabaseOnlyWouldOmit);
+        interoperability::JsonValue entries = interoperability::JsonValue::array();
+        for (const auto& entry : value.entries) {
+            const char* status = entry.status == persistence::AttachmentFileStatus::Present ? "present"
+                : entry.status == persistence::AttachmentFileStatus::Embedded        ? "embedded"
+                                                                                    : "missing";
+            entries.push(interoperability::JsonValue::object()
+                             .set("id", entry.attachmentId)
+                             .set("responsibility", entry.responsibilityId)
+                             .set("fileName", entry.fileName)
+                             .set("reference", entry.reference)
+                             .set("resolvedPath", entry.resolvedPath)
+                             .set("status", status));
+        }
+        document.set("entries", entries);
+        printJson(document);
+        return value.ok() ? 0 : 1;
+    }
+    for (const auto& entry : value.entries) {
+        const char* status = entry.status == persistence::AttachmentFileStatus::Present ? "present"
+            : entry.status == persistence::AttachmentFileStatus::Embedded        ? "embedded"
+                                                                                : "missing";
+        std::cout << status << " " << entry.fileName << " ref=" << entry.reference;
+        if (!entry.resolvedPath.empty()) {
+            std::cout << " path=" << entry.resolvedPath;
+        }
+        std::cout << "\n";
+    }
+    std::cout << "attachments=" << value.entries.size() << " external=" << value.externalCount
+              << " embedded=" << value.embeddedCount << " missing=" << value.missingCount << "\n";
+    if (value.movingDatabaseOnlyWouldOmit) {
+        std::cerr << "warning: some external attachments live outside the database directory; "
+                     "moving only the database would omit them (use export-package)\n";
+    }
+    return value.ok() ? 0 : 1;
+}
+
+int runAttachmentsRelocate(const std::vector<std::string>& args)
+{
+    std::vector<std::string> rest = args;
+    const bool json = takeJsonFlag(rest);
+    bool copy = false;
+    rest.erase(std::remove_if(rest.begin(), rest.end(),
+                             [&copy](const std::string& value) {
+                                 if (value == "--copy") {
+                                     copy = true;
+                                     return true;
+                                 }
+                                 return false;
+                             }),
+               rest.end());
+    if (rest.size() != 3) {
+        return usageError("attachments-relocate expects <database> <source-root> <destination-root> [--copy]");
+    }
+    const auto result = persistence::relocateAttachments(rest[0], rest[1], rest[2], copy);
+    if (!result) {
+        return reportError(result.error());
+    }
+    if (json) {
+        interoperability::JsonValue report = interoperability::JsonValue::object();
+        report.set("moved", static_cast<std::int64_t>(result.value().movedFiles));
+        report.set("rewritten", static_cast<std::int64_t>(result.value().rewrittenReferences));
+        report.set("copied", copy);
+        interoperability::JsonValue missing = interoperability::JsonValue::array();
+        for (const auto& reference : result.value().missing) {
+            missing.push(reference);
+        }
+        report.set("missing", missing);
+        printJson(report);
+        return result.value().missing.empty() ? 0 : 1;
+    }
+    std::cout << (copy ? "copied=" : "moved=") << result.value().movedFiles
+              << " rewritten=" << result.value().rewrittenReferences
+              << " missing=" << result.value().missing.size() << "\n";
+    for (const auto& reference : result.value().missing) {
+        std::cerr << "warning: attachment file not found: " << reference << "\n";
+    }
+    return result.value().missing.empty() ? 0 : 1;
+}
+
+int runExportPackage(const std::vector<std::string>& args)
+{
+    std::vector<std::string> rest = args;
+    const bool json = takeJsonFlag(rest);
+    if (rest.size() != 2) {
+        return usageError("export-package expects <database> <destination-directory>");
+    }
+    const auto result = persistence::exportPackage(rest[0], rest[1]);
+    if (!result) {
+        return reportError(result.error());
+    }
+    if (json) {
+        interoperability::JsonValue report = interoperability::JsonValue::object();
+        report.set("database", result.value().databasePath);
+        report.set("manifest", result.value().manifestPath);
+        report.set("attachments", static_cast<std::int64_t>(result.value().attachments.size()));
+        report.set("missing", static_cast<std::int64_t>(result.value().missingCount));
+        printJson(report);
+        return result.value().missingCount == 0 ? 0 : 1;
+    }
+    std::cout << "package=" << rest[1] << " database=" << result.value().databasePath
+              << " manifest=" << result.value().manifestPath
+              << " attachments=" << result.value().attachments.size()
+              << " missing=" << result.value().missingCount << "\n";
+    return result.value().missingCount == 0 ? 0 : 1;
+}
+
+namespace {
+
+std::optional<interoperability::CsvRecordKind> parseRecordKind(const std::string& name)
+{
+    if (name == "responsibility" || name == "responsibilities") {
+        return interoperability::CsvRecordKind::Responsibility;
+    }
+    if (name == "participant" || name == "participants") {
+        return interoperability::CsvRecordKind::Participant;
+    }
+    if (name == "availability") {
+        return interoperability::CsvRecordKind::Availability;
+    }
+    if (name == "grade-record" || name == "grade-records" || name == "grades") {
+        return interoperability::CsvRecordKind::GradeRecord;
+    }
+    return std::nullopt;
+}
+
+std::string formatIsoInstant(core::Instant instant)
+{
+    const std::int64_t seconds = instant.time_since_epoch().count();
+    const std::int64_t days = core::floorDiv(seconds, 86400);
+    const std::int64_t remainder = seconds - days * 86400;
+    const core::LocalDate date = core::LocalDate::fromEpochDays(days);
+    char buffer[48];
+    std::snprintf(buffer, sizeof(buffer), "%sT%02d:%02d:%02dZ", date.toIsoString().c_str(),
+                  static_cast<int>(remainder / 3600), static_cast<int>((remainder % 3600) / 60),
+                  static_cast<int>(remainder % 60));
+    return buffer;
+}
+
+std::optional<core::Instant> parseIsoInstant(const std::string& text)
+{
+    if (text.empty()) {
+        return std::nullopt;
+    }
+    std::string value = text;
+    if (value.back() == 'Z' || value.back() == 'z') {
+        value.pop_back();
+    }
+    const std::size_t separator = value.find_first_of("T ");
+    if (separator == std::string::npos) {
+        return std::nullopt;
+    }
+    const auto date = core::LocalDate::parseIso(value.substr(0, separator));
+    if (!date) {
+        return std::nullopt;
+    }
+    const std::string timeText = value.substr(separator + 1);
+    int parts[3] = {0, 0, 0};
+    std::size_t part = 0;
+    std::size_t begin = 0;
+    while (begin <= timeText.size() && part < 3) {
+        const std::size_t colon = timeText.find(':', begin);
+        const std::string piece = timeText.substr(begin, colon == std::string::npos ? std::string::npos : colon - begin);
+        if (piece.size() != 2 || !std::isdigit(static_cast<unsigned char>(piece[0]))
+            || !std::isdigit(static_cast<unsigned char>(piece[1]))) {
+            return std::nullopt;
+        }
+        parts[part++] = (piece[0] - '0') * 10 + (piece[1] - '0');
+        if (colon == std::string::npos) {
+            break;
+        }
+        begin = colon + 1;
+    }
+    if (parts[0] > 23 || parts[1] > 59 || parts[2] > 59) {
+        return std::nullopt;
+    }
+    return core::Instant(std::chrono::seconds(
+        date->toEpochDays() * 86400 + parts[0] * 3600 + parts[1] * 60 + parts[2]));
+}
+
+std::optional<double> parseDoubleText(const std::string& text)
+{
+    if (text.empty()) {
+        return std::nullopt;
+    }
+    char* end = nullptr;
+    const double value = std::strtod(text.c_str(), &end);
+    if (end == nullptr || *end != '\0') {
+        return std::nullopt;
+    }
+    return value;
+}
+
+std::string fieldValue(const interoperability::CsvRecordFields& fields, const std::string& name)
+{
+    for (const auto& field : fields) {
+        if (field.first == name) {
+            return field.second;
+        }
+    }
+    return {};
+}
+
+core::Status applyCsvRecord(persistence::Connection& connection, interoperability::CsvRecordKind kind,
+                            const interoperability::CsvRecordFields& fields)
+{
+    const auto text = [&fields](const std::string& name) { return fieldValue(fields, name); };
+    const auto optionalText = [&text](const std::string& name) -> std::optional<std::string> {
+        const std::string value = text(name);
+        return value.empty() ? std::nullopt : std::optional<std::string>(value);
+    };
+
+    switch (kind) {
+    case interoperability::CsvRecordKind::Responsibility: {
+        persistence::ResponsibilityRecord record;
+        record.id = text("id");
+        record.title = text("title");
+        if (const std::string status = text("status"); !status.empty()) {
+            record.status = status;
+        }
+        if (const auto deadline = parseIsoInstant(text("deadline"))) {
+            record.deadline = deadline;
+        }
+        record.description = text("description");
+        record.notes = text("notes");
+        persistence::ResponsibilityRepository repository(connection);
+        auto inserted = repository.insert(record);
+        return inserted ? core::Status{} : inserted.error();
+    }
+    case interoperability::CsvRecordKind::Participant: {
+        persistence::ParticipantRecord record;
+        record.id = text("id");
+        record.name = text("name");
+        record.email = text("email");
+        if (const std::string zone = text("timeZone"); !zone.empty()) {
+            record.timeZone = zone;
+        }
+        persistence::ParticipantRepository repository(connection);
+        auto inserted = repository.insert(record);
+        return inserted ? core::Status{} : inserted.error();
+    }
+    case interoperability::CsvRecordKind::Availability: {
+        persistence::ParticipantAvailabilityRecord record;
+        record.id = text("id");
+        record.participantId = text("participantId");
+        const auto start = parseIsoInstant(text("startsAt"));
+        const auto end = parseIsoInstant(text("endsAt"));
+        if (!start || !end) {
+            return core::makeError(core::ErrorCode::Validation, "availability needs valid start and end instants");
+        }
+        record.startsAt = *start;
+        record.endsAt = *end;
+        if (const std::string status = text("status"); !status.empty()) {
+            record.status = status;
+        }
+        if (const std::string source = text("source"); !source.empty()) {
+            record.source = source;
+        }
+        if (const std::string privacy = text("privacy"); !privacy.empty()) {
+            record.privacy = privacy;
+        }
+        persistence::ParticipantAvailabilityRepository repository(connection);
+        auto inserted = repository.insert(record);
+        return inserted ? core::Status{} : inserted.error();
+    }
+    case interoperability::CsvRecordKind::GradeRecord: {
+        persistence::GradeRecordRecord record;
+        record.id = text("id");
+        record.courseId = text("courseId");
+        record.assessmentId = optionalText("assessmentId");
+        record.pointsEarned = parseDoubleText(text("pointsEarned")).value_or(0.0);
+        record.pointsPossible = parseDoubleText(text("pointsPossible")).value_or(0.0);
+        record.percentage = parseDoubleText(text("percentage"));
+        record.letterGrade = text("letterGrade");
+        if (const auto recordedAt = parseIsoInstant(text("recordedAt"))) {
+            record.recordedAt = *recordedAt;
+        }
+        record.exempt = text("exempt") == "true";
+        record.extraCredit = text("extraCredit") == "true";
+        persistence::GradeRecordRepository repository(connection);
+        auto inserted = repository.insert(record);
+        return inserted ? core::Status{} : inserted.error();
+    }
+    }
+    return core::makeError(core::ErrorCode::Internal, "unknown record kind");
+}
+
+void printRowIssues(const interoperability::CsvRecordPreview& preview)
+{
+    for (const auto& row : preview.rows) {
+        for (const auto& issue : row.issues) {
+            std::cerr << "row " << issue.rowNumber << " " << issue.field << ": " << issue.message << "\n";
+        }
+    }
+}
+
+core::Result<std::vector<interoperability::CsvRecordFields>> existingCsvRecords(
+    persistence::Connection& connection, interoperability::CsvRecordKind kind)
+{
+    std::vector<interoperability::CsvRecordFields> records;
+    const core::Instant from(std::chrono::seconds(0));
+    const core::Instant to(std::chrono::seconds(7258118400LL));
+    switch (kind) {
+    case interoperability::CsvRecordKind::Responsibility: {
+        persistence::ResponsibilityRepository repository(connection);
+        const auto page = repository.list({}, 100000, 0);
+        if (!page) {
+            return page.error();
+        }
+        for (const auto& record : page.value().items) {
+            records.push_back({{"title", record.title}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::Participant: {
+        persistence::ParticipantRepository repository(connection);
+        const auto listed = repository.list();
+        if (!listed) {
+            return listed.error();
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"name", record.name}, {"email", record.email}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::Availability: {
+        persistence::ParticipantAvailabilityRepository repository(connection);
+        const auto listed = repository.listOverlapping(from, to);
+        if (!listed) {
+            return listed.error();
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"participantId", record.participantId},
+                               {"startsAt", formatIsoInstant(record.startsAt)},
+                               {"endsAt", formatIsoInstant(record.endsAt)}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::GradeRecord: {
+        persistence::GradeRecordRepository repository(connection);
+        const auto listed = repository.listAll();
+        if (!listed) {
+            return listed.error();
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"courseId", record.courseId},
+                               {"assessmentId", record.assessmentId.value_or("")},
+                               {"recordedAt", formatIsoInstant(record.recordedAt)}});
+        }
+        break;
+    }
+    }
+    return records;
+}
+
+} // namespace
+
+int runImportCsv(const std::vector<std::string>& args)
+{
+    std::vector<std::string> rest = args;
+    const bool json = takeJsonFlag(rest);
+
+    std::vector<interoperability::CsvFieldMapping> mappings;
+    std::vector<std::string> positional;
+    bool dryRun = false;
+    bool keepDuplicates = false;
+    for (std::size_t i = 0; i < rest.size(); ++i) {
+        if (rest[i] == "--dry-run") {
+            dryRun = true;
+        } else if (rest[i] == "--map" && i + 1 < rest.size()) {
+            const std::string spec = rest[++i];
+            const std::size_t equals = spec.find('=');
+            if (equals == std::string::npos) {
+                return usageError("--map expects <column>=<field>");
+            }
+            mappings.push_back({spec.substr(equals + 1), -1, spec.substr(0, equals)});
+        } else if (rest[i] == "--duplicates" && i + 1 < rest.size()) {
+            const std::string policy = rest[++i];
+            if (policy == "keep") {
+                keepDuplicates = true;
+            } else if (policy != "skip") {
+                return usageError("unsupported duplicate policy '" + policy + "' (use skip or keep)");
+            }
+        } else {
+            positional.push_back(rest[i]);
+        }
+    }
+    if (positional.size() != 3) {
+        return usageError("import-csv expects <kind> <csv-file> <database>");
+    }
+    const auto kind = parseRecordKind(positional[0]);
+    if (!kind) {
+        return usageError("unknown record kind '" + positional[0] + "'");
+    }
+    const auto text = readTextFile(positional[1]);
+    if (!text) {
+        return reportError(text.error());
+    }
+    const auto table = interoperability::parseCsv(text.value());
+    if (!table) {
+        return reportError(table.error());
+    }
+
+    interoperability::CsvRecordImportOptions options;
+    options.kind = *kind;
+    options.mapping = mappings;
+
+    const auto status = persistence::inspectDatabase(positional[2]);
+    if (!status) {
+        return reportError(status.error());
+    }
+    if (status.value().kind != persistence::DatabaseKind::CurrentEquilorien) {
+        std::cerr << "error: not a current Equilorien database: " << persistence::toString(status.value().kind) << "\n";
+        return 1;
+    }
+    {
+        auto readOnly = persistence::Connection::open(positional[2], persistence::OpenMode::ReadOnly);
+        if (!readOnly) {
+            return reportError(readOnly.error());
+        }
+        auto existing = existingCsvRecords(readOnly.value(), *kind);
+        if (!existing) {
+            return reportError(existing.error());
+        }
+        options.existing = std::move(existing.value());
+    }
+    const auto preview = interoperability::previewRecords(table.value(), options, table.value().rows.size());
+    if (!preview) {
+        return reportError(preview.error());
+    }
+    const auto& value = preview.value();
+
+    if (value.invalidRows > 0) {
+        printRowIssues(value);
+        std::cerr << "error: " << value.invalidRows << " invalid row(s); nothing was imported\n";
+        return 1;
+    }
+    if (dryRun) {
+        if (json) {
+            interoperability::JsonValue report = interoperability::JsonValue::object();
+            report.set("kind", interoperability::toString(*kind));
+            report.set("rows", static_cast<std::int64_t>(value.totalDataRows));
+            report.set("duplicates", static_cast<std::int64_t>(value.duplicateRows));
+            report.set("dryRun", true);
+            printJson(report);
+            return 0;
+        }
+        std::cout << "kind=" << interoperability::toString(*kind) << " rows=" << value.totalDataRows
+                  << " duplicates=" << value.duplicateRows << " dry-run=yes\n";
+        return 0;
+    }
+
+    auto connection = persistence::Connection::open(positional[2], persistence::OpenMode::ReadWrite);
+    if (!connection) {
+        return reportError(connection.error());
+    }
+    auto transaction = persistence::Transaction::begin(connection.value());
+    if (!transaction) {
+        return reportError(transaction.error());
+    }
+
+    int imported = 0;
+    int skipped = 0;
+    for (const auto& row : value.rows) {
+        if (row.duplicate && !keepDuplicates) {
+            ++skipped;
+            continue;
+        }
+        if (const auto applied = applyCsvRecord(connection.value(), *kind, row.fields); !applied) {
+            return reportError(applied.error());
+        }
+        ++imported;
+    }
+    if (const auto committed = transaction.value().commit(); !committed) {
+        return reportError(committed.error());
+    }
+
+    if (json) {
+        interoperability::JsonValue report = interoperability::JsonValue::object();
+        report.set("kind", interoperability::toString(*kind));
+        report.set("rows", static_cast<std::int64_t>(value.totalDataRows));
+        report.set("imported", imported);
+        report.set("skipped", skipped);
+        report.set("duplicates", static_cast<std::int64_t>(value.duplicateRows));
+        printJson(report);
+        return 0;
+    }
+    std::cout << "kind=" << interoperability::toString(*kind) << " rows=" << value.totalDataRows
+              << " imported=" << imported << " skipped=" << skipped
+              << " duplicates=" << value.duplicateRows << "\n";
+    return 0;
+}
+
+int runExportCsv(const std::vector<std::string>& args)
+{
+    std::vector<std::string> rest = args;
+    const bool json = takeJsonFlag(rest);
+    if (rest.size() != 3) {
+        return usageError("export-csv expects <kind> <database> <csv-file>");
+    }
+    const auto kind = parseRecordKind(rest[0]);
+    if (!kind) {
+        return usageError("unknown record kind '" + rest[0] + "'");
+    }
+    const auto status = persistence::inspectDatabase(rest[1]);
+    if (!status) {
+        return reportError(status.error());
+    }
+    if (status.value().kind != persistence::DatabaseKind::CurrentEquilorien) {
+        std::cerr << "error: not a current Equilorien database: " << persistence::toString(status.value().kind) << "\n";
+        return 1;
+    }
+    auto connection = persistence::Connection::open(rest[1], persistence::OpenMode::ReadOnly);
+    if (!connection) {
+        return reportError(connection.error());
+    }
+
+    std::vector<interoperability::CsvRecordFields> records;
+    const core::Instant from(std::chrono::seconds(0));
+    const core::Instant to(std::chrono::seconds(7258118400LL));
+    switch (*kind) {
+    case interoperability::CsvRecordKind::Responsibility: {
+        persistence::ResponsibilityRepository repository(connection.value());
+        const auto page = repository.list({}, 100000, 0);
+        if (!page) {
+            return reportError(page.error());
+        }
+        for (const auto& record : page.value().items) {
+            records.push_back({{"id", record.id},
+                               {"title", record.title},
+                               {"status", record.status},
+                               {"deadline", record.deadline ? formatIsoInstant(*record.deadline) : std::string{}},
+                               {"description", record.description},
+                               {"notes", record.notes}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::Participant: {
+        persistence::ParticipantRepository repository(connection.value());
+        const auto listed = repository.list();
+        if (!listed) {
+            return reportError(listed.error());
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"id", record.id},
+                               {"name", record.name},
+                               {"email", record.email},
+                               {"timeZone", record.timeZone}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::Availability: {
+        persistence::ParticipantAvailabilityRepository repository(connection.value());
+        const auto listed = repository.listOverlapping(from, to);
+        if (!listed) {
+            return reportError(listed.error());
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"id", record.id},
+                               {"participantId", record.participantId},
+                               {"startsAt", formatIsoInstant(record.startsAt)},
+                               {"endsAt", formatIsoInstant(record.endsAt)},
+                               {"status", record.status},
+                               {"source", record.source},
+                               {"privacy", record.privacy}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::GradeRecord: {
+        persistence::GradeRecordRepository repository(connection.value());
+        const auto listed = repository.listAll();
+        if (!listed) {
+            return reportError(listed.error());
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"id", record.id},
+                               {"courseId", record.courseId},
+                               {"assessmentId", record.assessmentId.value_or("")},
+                               {"pointsEarned", std::to_string(record.pointsEarned)},
+                               {"pointsPossible", std::to_string(record.pointsPossible)},
+                               {"percentage", record.percentage ? std::to_string(*record.percentage) : std::string{}},
+                               {"letterGrade", record.letterGrade},
+                               {"recordedAt", formatIsoInstant(record.recordedAt)},
+                               {"exempt", record.exempt ? "true" : "false"},
+                               {"extraCredit", record.extraCredit ? "true" : "false"}});
+        }
+        break;
+    }
+    }
+
+    const std::string output = interoperability::exportRecords(*kind, records);
+    std::ofstream file(rest[2], std::ios::binary);
+    if (!file) {
+        return reportError(core::makeError(core::ErrorCode::Io, "cannot open output file", rest[2]));
+    }
+    file << output;
+    if (!file) {
+        return reportError(core::makeError(core::ErrorCode::Io, "write failed", rest[2]));
+    }
+    if (json) {
+        interoperability::JsonValue report = interoperability::JsonValue::object();
+        report.set("kind", interoperability::toString(*kind));
+        report.set("records", static_cast<std::int64_t>(records.size()));
+        report.set("path", rest[2]);
+        printJson(report);
+        return 0;
+    }
+    std::cout << "kind=" << interoperability::toString(*kind) << " records=" << records.size()
+              << " path=" << rest[2] << "\n";
+    return 0;
 }
 
 namespace {
@@ -1173,6 +1971,280 @@ core::Result<interoperability::JsonValue> canonicalize(DocumentKind kind, const 
     return core::makeError(core::ErrorCode::InvalidArgument, "unknown document kind");
 }
 
+using PreferenceWriter = std::function<core::Status(const std::string&, const std::string&)>;
+
+PreferenceWriter preferenceWriter(persistence::PreferenceRepository& repository)
+{
+    return [&repository](const std::string& key, const std::string& value) -> core::Status {
+        persistence::PreferenceRecord record;
+        record.key = key;
+        record.value = value;
+        return repository.upsert(record);
+    };
+}
+
+core::Status storeDocumentPreferences(const std::string& prefix, const std::vector<std::pair<std::string, std::string>>& fields,
+                                      const PreferenceWriter& write)
+{
+    for (const auto& field : fields) {
+        if (field.second.empty()) {
+            continue;
+        }
+        if (core::Status stored = write(prefix + field.first, field.second); !stored) {
+            return stored;
+        }
+    }
+    return core::Status{};
+}
+
+core::Status applyDocumentToWorkspace(const std::string& databasePath, const std::string& participantId,
+                                      const std::string& recordId, DocumentKind kind,
+                                      const interoperability::JsonValue& value)
+{
+    auto status = persistence::inspectDatabase(databasePath);
+    if (!status) {
+        return status.error();
+    }
+    if (status.value().kind != persistence::DatabaseKind::CurrentEquilorien) {
+        return core::makeError(core::ErrorCode::InvalidArgument,
+                               "not a current Equilorien database: " + std::string(persistence::toString(status.value().kind)),
+                               databasePath);
+    }
+    auto connection = persistence::Connection::open(databasePath, persistence::OpenMode::ReadWrite);
+    if (!connection) {
+        return connection.error();
+    }
+    auto transaction = persistence::Transaction::begin(connection.value());
+    if (!transaction) {
+        return transaction.error();
+    }
+    persistence::PreferenceRepository preferences(connection.value());
+    const PreferenceWriter write = preferenceWriter(preferences);
+
+    switch (kind) {
+    case DocumentKind::Workspace: {
+        const auto document = interoperability::WorkspaceDocument::fromJson(value);
+        if (!document) {
+            return document.error();
+        }
+        std::string modules;
+        for (const std::string& module : document.value().modules) {
+            modules += (modules.empty() ? "" : ",") + module;
+        }
+        if (core::Status stored = storeDocumentPreferences(
+                "interchange.workspace.",
+                {{"name", document.value().name},
+                 {"timeZone", document.value().timeZone},
+                 {"units", document.value().units},
+                 {"modules", modules},
+                 {"settings", interoperability::serializeJson(document.value().settings)}},
+                write);
+            !stored) {
+            return stored;
+        }
+        break;
+    }
+    case DocumentKind::Profile: {
+        const auto document = interoperability::ProfileDocument::fromJson(value);
+        if (!document) {
+            return document.error();
+        }
+        if (core::Status stored = storeDocumentPreferences(
+                "interchange.profile.",
+                {{"displayName", document.value().displayName},
+                 {"timeZone", document.value().timeZone},
+                 {"units", document.value().units},
+                 {"preferences", interoperability::serializeJson(document.value().preferences)}},
+                write);
+            !stored) {
+            return stored;
+        }
+        break;
+    }
+    case DocumentKind::Availability: {
+        const auto document = interoperability::AvailabilityDocument::fromJson(value);
+        if (!document) {
+            return document.error();
+        }
+        if (participantId.empty()) {
+            return core::makeError(core::ErrorCode::InvalidArgument,
+                                   "an availability document cannot be mapped without --participant <id>");
+        }
+        if (document.value().timeZone != "UTC") {
+            return core::makeError(
+                core::ErrorCode::Unsupported,
+                "time zone '" + document.value().timeZone
+                    + "' cannot be resolved without a time-zone database; only UTC is supported here");
+        }
+        {
+            auto exists = connection.value().prepare(
+                "SELECT COUNT(*) FROM participants WHERE id = ? AND archived_at IS NULL");
+            if (!exists) {
+                return exists.error();
+            }
+            if (core::Status bound = exists.value().bind(1, participantId); !bound) {
+                return bound;
+            }
+            auto row = exists.value().step();
+            if (!row) {
+                return row.error();
+            }
+            if (exists.value().columnInt64(0) == 0) {
+                return core::makeError(core::ErrorCode::NotFound, "no such participant", participantId);
+            }
+        }
+        const core::FixedOffsetZoneConverter converter;
+        persistence::ParticipantAvailabilityRepository repository(connection.value());
+        for (const auto& window : document.value().windows) {
+            const auto start = converter.toInstant(core::ZonedDateTime{window.date, window.start, "UTC"});
+            const auto end = converter.toInstant(core::ZonedDateTime{window.date, window.end, "UTC"});
+            if (!start || !end || *end <= *start) {
+                return core::makeError(core::ErrorCode::Validation,
+                                       "availability window on " + window.date.toIsoString()
+                                           + " has an invalid interval");
+            }
+            persistence::ParticipantAvailabilityRecord record;
+            record.participantId = participantId;
+            record.startsAt = *start;
+            record.endsAt = *end;
+            record.source = "interchange";
+            record.recurrenceDescriptor = window.recurrence;
+            auto inserted = repository.insert(record);
+            if (!inserted) {
+                return inserted.error();
+            }
+        }
+        break;
+    }
+    case DocumentKind::Scenario: {
+        const auto document = interoperability::ScenarioDocument::fromJson(value);
+        if (!document) {
+            return document.error();
+        }
+        persistence::ScenarioRepository scenarios(connection.value());
+        persistence::ScenarioRecord record;
+        record.id = recordId;
+        record.name = document.value().name;
+        record.description = "Imported equilorien-scenario";
+        auto inserted = scenarios.insert(record);
+        if (!inserted) {
+            return inserted.error();
+        }
+        persistence::ScenarioChangeRepository changes(connection.value());
+        for (const auto& field : {std::pair{"assumptions", &document.value().assumptions},
+                                  std::pair{"objectives", &document.value().objectives}}) {
+            persistence::ScenarioChangeRecord change;
+            change.scenarioId = inserted.value().id;
+            change.entityKind = "interchange";
+            change.entityId = field.first;
+            change.changeKind = "set";
+            change.payload = interoperability::serializeJson(*field.second);
+            auto stored = changes.insert(change);
+            if (!stored) {
+                return stored.error();
+            }
+        }
+        break;
+    }
+    case DocumentKind::Plan: {
+        const auto document = interoperability::PlanDocument::fromJson(value);
+        if (!document) {
+            return document.error();
+        }
+        if (document.value().timeZone != "UTC") {
+            return core::makeError(
+                core::ErrorCode::Unsupported,
+                "time zone '" + document.value().timeZone
+                    + "' cannot be resolved without a time-zone database; only UTC is supported here");
+        }
+        if (document.value().items.empty()) {
+            return core::makeError(core::ErrorCode::Validation, "plan document has no items to map");
+        }
+        const std::string planId = core::generateUuidV4();
+        {
+            auto insertPlan = connection.value().prepare(
+                "INSERT INTO plans(id, name, status, solver_status) VALUES(?, ?, 'draft', 'feasible_heuristic')");
+            if (!insertPlan) {
+                return insertPlan.error();
+            }
+            const std::string name = document.value().scenarioId.empty()
+                ? "Imported plan"
+                : "Imported plan " + document.value().scenarioId;
+            if (core::Status bound = insertPlan.value().bind(1, planId); !bound) {
+                return bound;
+            }
+            if (core::Status bound = insertPlan.value().bind(2, name); !bound) {
+                return bound;
+            }
+            if (auto row = insertPlan.value().step(); !row) {
+                return row.error();
+            }
+        }
+        std::int64_t sequence = 0;
+        for (const auto& item : document.value().items) {
+            if (!item.startsAt) {
+                return core::makeError(core::ErrorCode::Validation,
+                                       "plan item '" + item.id
+                                           + "' has no scheduled time and cannot be mapped into a plan");
+            }
+            {
+                auto exists = connection.value().prepare(
+                    "SELECT COUNT(*) FROM responsibilities WHERE id = ? AND deleted_at IS NULL");
+                if (!exists) {
+                    return exists.error();
+                }
+                if (core::Status bound = exists.value().bind(1, item.id); !bound) {
+                    return bound;
+                }
+                if (auto row = exists.value().step(); !row) {
+                    return row.error();
+                }
+                if (exists.value().columnInt64(0) == 0) {
+                    return core::makeError(
+                        core::ErrorCode::Validation,
+                        "plan item '" + item.id + "' does not reference an existing responsibility");
+                }
+            }
+            auto insertEntry = connection.value().prepare(
+                "INSERT INTO plan_entries(id, plan_id, responsibility_id, starts_at, ends_at, "
+                "planned_minutes, sequence) VALUES(?, ?, ?, ?, ?, ?, ?)");
+            if (!insertEntry) {
+                return insertEntry.error();
+            }
+            const std::int64_t startSeconds = item.startsAt->time_since_epoch().count();
+            const std::int64_t endSeconds = startSeconds + item.duration.seconds();
+            const std::string entryId = core::generateUuidV4();
+            if (core::Status bound = insertEntry.value().bind(1, entryId); !bound) {
+                return bound;
+            }
+            if (core::Status bound = insertEntry.value().bind(2, planId); !bound) {
+                return bound;
+            }
+            if (core::Status bound = insertEntry.value().bind(3, item.id); !bound) {
+                return bound;
+            }
+            if (core::Status bound = insertEntry.value().bind(4, startSeconds); !bound) {
+                return bound;
+            }
+            if (core::Status bound = insertEntry.value().bind(5, endSeconds); !bound) {
+                return bound;
+            }
+            if (core::Status bound = insertEntry.value().bind(6, item.duration.minutes()); !bound) {
+                return bound;
+            }
+            if (core::Status bound = insertEntry.value().bind(7, sequence++); !bound) {
+                return bound;
+            }
+            if (auto row = insertEntry.value().step(); !row) {
+                return row.error();
+            }
+        }
+        break;
+    }
+    }
+    return transaction.value().commit();
+}
+
 } // namespace
 
 int runExportDocument(const std::vector<std::string>& args)
@@ -1224,14 +2296,30 @@ int runImportDocument(const std::vector<std::string>& args)
 {
     std::vector<std::string> rest = args;
     const bool json = takeJsonFlag(rest);
-    if (rest.size() != 2) {
-        return usageError("import-document expects <kind> <input>");
+
+    std::string databasePath;
+    std::string participantId;
+    std::string recordId;
+    std::vector<std::string> positional;
+    for (std::size_t i = 0; i < rest.size(); ++i) {
+        if (rest[i] == "--database" && i + 1 < rest.size()) {
+            databasePath = rest[++i];
+        } else if (rest[i] == "--participant" && i + 1 < rest.size()) {
+            participantId = rest[++i];
+        } else if (rest[i] == "--id" && i + 1 < rest.size()) {
+            recordId = rest[++i];
+        } else {
+            positional.push_back(rest[i]);
+        }
     }
-    const auto kind = parseDocumentKind(rest[0]);
+    if (positional.size() != 2) {
+        return usageError("import-document expects <kind> <input> [--database <db>] [--participant <id>]");
+    }
+    const auto kind = parseDocumentKind(positional[0]);
     if (!kind) {
-        return usageError("unknown document kind '" + rest[0] + "'");
+        return usageError("unknown document kind '" + positional[0] + "'");
     }
-    const auto document = readJsonFile(rest[1]);
+    const auto document = readJsonFile(positional[1]);
     if (!document) {
         return reportError(document.error());
     }
@@ -1240,10 +2328,28 @@ int runImportDocument(const std::vector<std::string>& args)
         return reportError(canonical.error());
     }
 
+    if (!databasePath.empty()) {
+        const auto applied = applyDocumentToWorkspace(databasePath, participantId, recordId, *kind, canonical.value());
+        if (!applied) {
+            return reportError(applied.error());
+        }
+        if (json) {
+            interoperability::JsonValue report = interoperability::JsonValue::object();
+            report.set("kind", documentKindName(*kind));
+            report.set("input", positional[1]);
+            report.set("database", databasePath);
+            report.set("applied", true);
+            printJson(report);
+            return 0;
+        }
+        std::cout << "kind=" << documentKindName(*kind) << " applied=yes database=" << databasePath << "\n";
+        return 0;
+    }
+
     if (json) {
         interoperability::JsonValue report = interoperability::JsonValue::object();
         report.set("kind", documentKindName(*kind));
-        report.set("input", rest[1]);
+        report.set("input", positional[1]);
         report.set("valid", true);
         report.set("document", canonical.value());
         printJson(report);
@@ -1273,6 +2379,78 @@ int runImportDocument(const std::vector<std::string>& args)
     if (const auto* windows = value.find("windows"); windows != nullptr && windows->asArray() != nullptr) {
         std::cout << "windows=" << windows->asArray()->size() << "\n";
     }
+    return 0;
+}
+
+int runExportScenario(const std::vector<std::string>& args)
+{
+    std::vector<std::string> rest = args;
+    const bool json = takeJsonFlag(rest);
+    if (rest.size() != 3) {
+        return usageError("export-scenario expects <database> <scenario-id> <output-json>");
+    }
+    const auto status = persistence::inspectDatabase(rest[0]);
+    if (!status) {
+        return reportError(status.error());
+    }
+    if (status.value().kind != persistence::DatabaseKind::CurrentEquilorien) {
+        std::cerr << "error: not a current Equilorien database: " << persistence::toString(status.value().kind) << "\n";
+        return 1;
+    }
+    auto connection = persistence::Connection::open(rest[0], persistence::OpenMode::ReadOnly);
+    if (!connection) {
+        return reportError(connection.error());
+    }
+    persistence::ScenarioRepository scenarios(connection.value());
+    const auto scenario = scenarios.get(rest[1]);
+    if (!scenario) {
+        return reportError(scenario.error());
+    }
+    if (!scenario.value()) {
+        return reportError(core::makeError(core::ErrorCode::NotFound, "no such scenario", rest[1]));
+    }
+
+    interoperability::ScenarioDocument document;
+    document.name = scenario.value()->name;
+    document.timeZone = "UTC";
+    persistence::ScenarioChangeRepository changes(connection.value());
+    const auto stored = changes.listForScenario(rest[1]);
+    if (!stored) {
+        return reportError(stored.error());
+    }
+    for (const auto& change : stored.value()) {
+        if (change.entityKind != "interchange") {
+            continue;
+        }
+        const auto parsed = interoperability::parseJson(change.payload);
+        if (!parsed) {
+            continue; // a malformed payload is not a document field
+        }
+        if (change.entityId == "assumptions") {
+            document.assumptions = parsed.value();
+        } else if (change.entityId == "objectives") {
+            document.objectives = parsed.value();
+        }
+    }
+
+    const interoperability::JsonValue value = document.toJson();
+    std::ofstream output(rest[2], std::ios::binary);
+    if (!output) {
+        return reportError(core::makeError(core::ErrorCode::Io, "cannot open output file", rest[2]));
+    }
+    output << interoperability::serializeJson(value, true) << "\n";
+    if (!output) {
+        return reportError(core::makeError(core::ErrorCode::Io, "write failed", rest[2]));
+    }
+    if (json) {
+        interoperability::JsonValue report = interoperability::JsonValue::object();
+        report.set("scenario", rest[1]);
+        report.set("name", document.name);
+        report.set("path", rest[2]);
+        printJson(report);
+        return 0;
+    }
+    std::cout << "scenario=" << rest[1] << " name=" << document.name << " path=" << rest[2] << "\n";
     return 0;
 }
 

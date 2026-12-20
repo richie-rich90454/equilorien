@@ -18,6 +18,12 @@ int runCreateDatabase(const std::vector<std::string>& args);
 int runImportIcs(const std::vector<std::string>& args);
 int runExportIcs(const std::vector<std::string>& args);
 int runPrepareTransfer(const std::vector<std::string>& args);
+int runAttachmentsCheck(const std::vector<std::string>& args);
+int runAttachmentsRelocate(const std::vector<std::string>& args);
+int runExportPackage(const std::vector<std::string>& args);
+int runImportCsv(const std::vector<std::string>& args);
+int runExportCsv(const std::vector<std::string>& args);
+int runExportScenario(const std::vector<std::string>& args);
 int runExportDocument(const std::vector<std::string>& args);
 int runImportDocument(const std::vector<std::string>& args);
 

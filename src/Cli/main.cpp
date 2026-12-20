@@ -50,6 +50,24 @@ int main(int argc, char** argv)
     if (command == "prepare-transfer") {
         return equilorien::cli::runPrepareTransfer(rest);
     }
+    if (command == "attachments-check") {
+        return equilorien::cli::runAttachmentsCheck(rest);
+    }
+    if (command == "attachments-relocate") {
+        return equilorien::cli::runAttachmentsRelocate(rest);
+    }
+    if (command == "export-package") {
+        return equilorien::cli::runExportPackage(rest);
+    }
+    if (command == "import-csv") {
+        return equilorien::cli::runImportCsv(rest);
+    }
+    if (command == "export-csv") {
+        return equilorien::cli::runExportCsv(rest);
+    }
+    if (command == "export-scenario") {
+        return equilorien::cli::runExportScenario(rest);
+    }
     if (command == "export-document") {
         return equilorien::cli::runExportDocument(rest);
     }
