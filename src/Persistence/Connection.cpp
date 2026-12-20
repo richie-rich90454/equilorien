@@ -324,7 +324,7 @@ bool Connection::hasPendingWalFrames() const
         return false;
     }
     std::error_code ec;
-    const auto size = std::filesystem::file_size(path_ + "-wal", ec);
+    const auto size = std::filesystem::file_size(detail::pathFromUtf8(path_ + "-wal"), ec);
     return !ec && size > 0;
 }
 

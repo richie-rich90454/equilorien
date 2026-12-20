@@ -108,12 +108,12 @@ core::Result<DatabaseStatus> inspectDatabase(const std::string& path, int busyTi
 {
     DatabaseStatus status;
     std::error_code ec;
-    if (!fs::exists(path, ec) || ec) {
+    if (!fs::exists(detail::pathFromUtf8(path), ec) || ec) {
         status.kind = DatabaseKind::Missing;
         status.detail = "no database file at path";
         return status;
     }
-    if (!fs::is_regular_file(path, ec)) {
+    if (!fs::is_regular_file(detail::pathFromUtf8(path), ec)) {
         status.kind = DatabaseKind::Unreadable;
         status.detail = "path is not a regular file";
         return status;
@@ -181,7 +181,7 @@ core::Result<DatabaseStatus> inspectDatabase(const std::string& path, int busyTi
 core::Status createNewDatabase(const std::string& path, int busyTimeoutMs)
 {
     std::error_code ec;
-    if (fs::exists(path, ec)) {
+    if (fs::exists(detail::pathFromUtf8(path), ec)) {
         return core::makeError(core::ErrorCode::Conflict,
                                "a file already exists at this path; refusing to overwrite", path);
     }
@@ -197,7 +197,7 @@ core::Status createNewDatabase(const std::string& path, int busyTimeoutMs)
     auto fail = [&](core::Status status) -> core::Status {
         db.close();
         std::error_code ignored;
-        fs::remove(path, ignored);
+        fs::remove(detail::pathFromUtf8(path), ignored);
         return status;
     };
 
@@ -262,13 +262,14 @@ core::Result<std::optional<std::string>> migrateToLatest(const std::string& path
     Connection& db = connection.value();
 
     // A backup before migrating: even a rollback bug then cannot lose data.
+    const fs::path databasePath = detail::pathFromUtf8(path);
     const std::string backupDirectory = options.backupDirectory.empty()
-        ? fs::path(path).parent_path().string()
+        ? detail::pathToUtf8(databasePath.parent_path())
         : options.backupDirectory;
-    const fs::path backupPath = fs::path(backupDirectory)
-        / (fs::path(path).filename().string() + ".pre-migration-v" + std::to_string(status.userVersion)
+    const fs::path backupPath = detail::pathFromUtf8(backupDirectory)
+        / (detail::pathToUtf8(databasePath.filename()) + ".pre-migration-v" + std::to_string(status.userVersion)
            + "-" + timestampSuffix() + ".db");
-    if (core::Status backedUp = backupDatabase(path, backupPath.string()); !backedUp) {
+    if (core::Status backedUp = backupDatabase(path, detail::pathToUtf8(backupPath)); !backedUp) {
         return backedUp.error();
     }
 
@@ -286,7 +287,7 @@ core::Result<std::optional<std::string>> migrateToLatest(const std::string& path
 core::Status backupDatabase(const std::string& sourcePath, const std::string& destinationPath)
 {
     std::error_code ec;
-    if (fs::exists(destinationPath, ec)) {
+    if (fs::exists(detail::pathFromUtf8(destinationPath), ec)) {
         return core::makeError(core::ErrorCode::Conflict,
                                "backup destination already exists; refusing to overwrite", destinationPath);
     }
@@ -307,7 +308,7 @@ core::Status backupDatabase(const std::string& sourcePath, const std::string& de
 
     if (core::Status copied = source.value().backupTo(destination.value()); !copied) {
         destination.value().close();
-        fs::remove(destinationPath, ec);
+        fs::remove(detail::pathFromUtf8(destinationPath), ec);
         return copied;
     }
     return core::Status{};
@@ -357,8 +358,8 @@ core::Result<DatabaseStatus> previewRestore(const std::string& backupPath)
 core::Status restoreToNewLocation(const std::string& backupPath, const std::string& targetPath)
 {
     std::error_code ec;
-    if (fs::exists(targetPath, ec)) {
-        const auto size = fs::file_size(targetPath, ec);
+    if (fs::exists(detail::pathFromUtf8(targetPath), ec)) {
+        const auto size = fs::file_size(detail::pathFromUtf8(targetPath), ec);
         if (ec || size != 0) {
             return core::makeError(core::ErrorCode::Conflict,
                                    "restore target already contains data; refusing to overwrite", targetPath);
@@ -379,18 +380,18 @@ core::Status restoreToNewLocation(const std::string& backupPath, const std::stri
     }
     if (core::Status copied = source.value().backupTo(destination.value()); !copied) {
         destination.value().close();
-        fs::remove(targetPath, ec);
+        fs::remove(detail::pathFromUtf8(targetPath), ec);
         return copied;
     }
     auto check = destination.value().integrityCheck();
     if (!check) {
         destination.value().close();
-        fs::remove(targetPath, ec);
+        fs::remove(detail::pathFromUtf8(targetPath), ec);
         return check.error();
     }
     if (check.value() != "ok") {
         destination.value().close();
-        fs::remove(targetPath, ec);
+        fs::remove(detail::pathFromUtf8(targetPath), ec);
         return core::makeError(core::ErrorCode::Database, "restored database failed integrity check: "
                                                               + check.value(),
                                targetPath);
