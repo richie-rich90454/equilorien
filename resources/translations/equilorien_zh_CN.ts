@@ -461,12 +461,12 @@ Do you want to choose a writable settings directory?</source>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="119" />
         <source>Assessment</source>
-        <translation type="unfinished" />
+        <translation>考核</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
         <source>Score</source>
-        <translation type="unfinished" />
+        <translation>分数</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
@@ -477,12 +477,12 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="105" />
         <source>No recorded results yet.</source>
-        <translation type="unfinished" />
+        <translation>尚无已记录成绩。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="118" />
         <source>Upcoming assessments come from the workspace schedule. Nothing is inferred.</source>
-        <translation type="unfinished" />
+        <translation>即将到来的考核来自工作区日程。不会进行推断。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="119" />
@@ -497,129 +497,129 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="120" />
         <source>No upcoming assessments in the next 90 days.</source>
-        <translation type="unfinished" />
+        <translation>未来 90 天内没有即将到来的考核。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="132" />
         <source>Grade sensitivity</source>
-        <translation type="unfinished" />
+        <translation>成绩敏感度</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="133" />
         <source>Shows how much a result would have to change to move the projected grade. This is a model-based estimate.</source>
-        <translation type="unfinished" />
+        <translation>显示成绩需要变化多少才能影响预测成绩。这是基于模型的估计。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="136" />
         <source>Current projection</source>
-        <translation type="unfinished" />
+        <translation>当前预测</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="138" />
         <source>Buffer to goal</source>
-        <translation type="unfinished" />
+        <translation>距目标余量</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="140" />
         <source>Sensitivity needs recorded results and a grading policy from the workspace.</source>
-        <translation type="unfinished" />
+        <translation>敏感度需要工作区中的已记录成绩和评分规则。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="154" />
         <source>Simulator - nothing entered here changes recorded grades or the real plan.</source>
-        <translation type="unfinished" />
+        <translation>模拟器 - 此处输入的任何内容都不会改变已记录成绩或真实计划。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="157" />
         <source>What-if grade</source>
-        <translation type="unfinished" />
+        <translation>假设成绩</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="168" />
         <source>Calculate</source>
-        <translation type="unfinished" />
+        <translation>计算</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="170" />
         <source>A grading policy from the workspace is required.</source>
-        <translation type="unfinished" />
+        <translation>需要工作区中的评分规则。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="172" />
         <source>Hypothetical score</source>
-        <translation type="unfinished" />
+        <translation>假设分数</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="175" />
         <source>Simulated grade</source>
-        <translation type="unfinished" />
+        <translation>模拟成绩</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="190" />
         <source>Preparation allocation</source>
-        <translation type="unfinished" />
+        <translation>备考分配</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="191" />
         <source>Allocation is a model-based suggestion. Recorded preparation time stays separate.</source>
-        <translation type="unfinished" />
+        <translation>分配是基于模型的建议。已记录的备考时间保持独立。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
         <source>Estimated need</source>
-        <translation type="unfinished" />
+        <translation>预计需求</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
         <source>Allocated</source>
-        <translation type="unfinished" />
+        <translation>已分配</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
         <source>Unallocated</source>
-        <translation type="unfinished" />
+        <translation>未分配</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="193" />
         <source>No preparation estimates yet.</source>
-        <translation type="unfinished" />
+        <translation>尚无备考估计。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="220" />
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="221" />
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="263" />
         <source>No courses loaded.</source>
-        <translation type="unfinished" />
+        <translation>未加载课程。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="222" />
         <source>No results loaded.</source>
-        <translation type="unfinished" />
+        <translation>未加载成绩。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="224" />
         <source>Projections exist for %1 of %2 courses; see the table.</source>
-        <translation type="unfinished" />
+        <translation>%2 门课程中有 %1 门有预测；请参见表格。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="225" />
         <source>Goals exist for %1 of %2 courses; see the table.</source>
-        <translation type="unfinished" />
+        <translation>%2 门课程中有 %1 门有目标；请参见表格。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="227" />
         <source>%1 of %2 courses</source>
-        <translation type="unfinished" />
+        <translation>%2 门课程中的 %1 门</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="228" />
         <source>Courses with a recorded grade.</source>
-        <translation type="unfinished" />
+        <translation>有已记录成绩的课程。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="230" />
         <source>No recorded results loaded.</source>
-        <translation type="unfinished" />
+        <translation>未加载已记录成绩。</translation>
     </message>
     <message>
         <source>All day</source>
@@ -628,7 +628,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="262" />
         <source>Enter a score and weight once a grading policy is available.</source>
-        <translation type="unfinished" />
+        <translation>有评分规则后请输入分数和权重。</translation>
     </message>
 </context>
 <context>
@@ -641,7 +641,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="40" />
         <source>Previous period</source>
-        <translation type="unfinished" />
+        <translation>上一时段</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="41" />
@@ -651,12 +651,12 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="43" />
         <source>Next period</source>
-        <translation type="unfinished" />
+        <translation>下一时段</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="45" />
         <source>Calendar view</source>
-        <translation type="unfinished" />
+        <translation>日历视图</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="46" />
@@ -711,37 +711,37 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="227" />
         <source>No scheduled entries</source>
-        <translation type="unfinished" />
+        <translation>没有计划条目</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="229" />
         <source>1 scheduled entry</source>
-        <translation type="unfinished" />
+        <translation>1 个计划条目</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="231" />
         <source>%1 scheduled entries</source>
-        <translation type="unfinished" />
+        <translation>%1 个计划条目</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="243" />
         <source>Open a workspace to see scheduled entries.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以查看计划条目。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="245" />
         <source>No scheduled entries in this month.</source>
-        <translation type="unfinished" />
+        <translation>本月没有计划条目。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="247" />
         <source>1 scheduled entry in this month.</source>
-        <translation type="unfinished" />
+        <translation>本月有 1 个计划条目。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="249" />
         <source>%1 scheduled entries in this month.</source>
-        <translation type="unfinished" />
+        <translation>本月有 %1 个计划条目。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="267" />
@@ -759,17 +759,17 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="78" />
         <source>Command palette</source>
-        <translation type="unfinished" />
+        <translation>命令面板</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="87" />
         <source>Search commands...</source>
-        <translation type="unfinished" />
+        <translation>搜索命令...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="93" />
         <source>Commands</source>
-        <translation type="unfinished" />
+        <translation>命令</translation>
     </message>
 </context>
 <context>
@@ -782,76 +782,76 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="57" />
         <source>Shared availability, meetings, group allocation and tutor matching.</source>
-        <translation type="unfinished" />
+        <translation>共享可用时间、会议、小组分配和导师匹配。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="59" />
         <source>Coordination uses recorded availability and explicit allocations. Empty panels mean no data, not a guess.</source>
-        <translation type="unfinished" />
+        <translation>协调使用已记录的可用时间和明确分配。空白面板表示没有数据，而不是猜测。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="64" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="117" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="122" />
         <source>Add participant</source>
-        <translation type="unfinished" />
+        <translation>添加参与者</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="66" />
         <source>Import availability text</source>
-        <translation type="unfinished" />
+        <translation>导入可用时间文本</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="70" />
         <source>From timetable image...</source>
-        <translation type="unfinished" />
+        <translation>从课程表图片...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="117" />
         <source>Name</source>
-        <translation type="unfinished" />
+        <translation>姓名</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
         <source>Role</source>
-        <translation type="unfinished" />
+        <translation>角色</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="122" />
         <source>Time zone</source>
-        <translation type="unfinished" />
+        <translation>时区</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
         <source>Availability windows</source>
-        <translation type="unfinished" />
+        <translation>可用时间窗</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="82" />
         <source>No participants yet.</source>
-        <translation type="unfinished" />
+        <translation>尚无参与者。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="83" />
         <source>Participants</source>
-        <translation type="unfinished" />
+        <translation>参与者</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="86" />
         <source>Darker cells mean more shared availability. Unknown cells stay neutral.</source>
-        <translation type="unfinished" />
+        <translation>颜色越深表示共享可用时间越多。未知单元格保持中性。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="87" />
         <source>Availability</source>
-        <translation type="unfinished" />
+        <translation>可用时间</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
         <source>Option</source>
-        <translation type="unfinished" />
+        <translation>选项</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
@@ -861,17 +861,17 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
         <source>Attendees</source>
-        <translation type="unfinished" />
+        <translation>参加者</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
         <source>Conflicts</source>
-        <translation type="unfinished" />
+        <translation>冲突</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="90" />
         <source>No meeting options yet.</source>
-        <translation type="unfinished" />
+        <translation>尚无会议选项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="91" />
@@ -1927,7 +1927,7 @@ Do you want to choose a writable settings directory?</source>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="126" />
         <source>Name</source>
-        <translation type="unfinished" />
+        <translation>姓名</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />

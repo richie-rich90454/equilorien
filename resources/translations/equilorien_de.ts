@@ -461,12 +461,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="119" />
         <source>Assessment</source>
-        <translation type="unfinished" />
+        <translation>Leistungsnachweis</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
         <source>Score</source>
-        <translation type="unfinished" />
+        <translation>Punktzahl</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="104" />
@@ -477,12 +477,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="105" />
         <source>No recorded results yet.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine erfassten Ergebnisse.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="118" />
         <source>Upcoming assessments come from the workspace schedule. Nothing is inferred.</source>
-        <translation type="unfinished" />
+        <translation>Anstehende Leistungsnachweise stammen aus dem Zeitplan des Arbeitsbereichs. Es wird nichts abgeleitet.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="119" />
@@ -497,129 +497,129 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="120" />
         <source>No upcoming assessments in the next 90 days.</source>
-        <translation type="unfinished" />
+        <translation>Keine anstehenden Leistungsnachweise in den nächsten 90 Tagen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="132" />
         <source>Grade sensitivity</source>
-        <translation type="unfinished" />
+        <translation>Notensensitivität</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="133" />
         <source>Shows how much a result would have to change to move the projected grade. This is a model-based estimate.</source>
-        <translation type="unfinished" />
+        <translation>Zeigt, wie stark sich ein Ergebnis ändern müsste, um die prognostizierte Note zu bewegen. Dies ist eine modellbasierte Schätzung.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="136" />
         <source>Current projection</source>
-        <translation type="unfinished" />
+        <translation>Aktuelle Prognose</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="138" />
         <source>Buffer to goal</source>
-        <translation type="unfinished" />
+        <translation>Puffer zum Ziel</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="140" />
         <source>Sensitivity needs recorded results and a grading policy from the workspace.</source>
-        <translation type="unfinished" />
+        <translation>Die Sensitivität benötigt erfasste Ergebnisse und eine Bewertungsrichtlinie aus dem Arbeitsbereich.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="154" />
         <source>Simulator - nothing entered here changes recorded grades or the real plan.</source>
-        <translation type="unfinished" />
+        <translation>Simulator - nichts, was hier eingegeben wird, ändert erfasste Noten oder den echten Plan.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="157" />
         <source>What-if grade</source>
-        <translation type="unfinished" />
+        <translation>Was-wäre-wenn-Note</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="168" />
         <source>Calculate</source>
-        <translation type="unfinished" />
+        <translation>Berechnen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="170" />
         <source>A grading policy from the workspace is required.</source>
-        <translation type="unfinished" />
+        <translation>Eine Bewertungsrichtlinie aus dem Arbeitsbereich ist erforderlich.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="172" />
         <source>Hypothetical score</source>
-        <translation type="unfinished" />
+        <translation>Hypothetische Punktzahl</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="175" />
         <source>Simulated grade</source>
-        <translation type="unfinished" />
+        <translation>Simulierte Note</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="190" />
         <source>Preparation allocation</source>
-        <translation type="unfinished" />
+        <translation>Vorbereitungszuweisung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="191" />
         <source>Allocation is a model-based suggestion. Recorded preparation time stays separate.</source>
-        <translation type="unfinished" />
+        <translation>Die Zuweisung ist ein modellbasierter Vorschlag. Erfasste Vorbereitungszeit bleibt getrennt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
         <source>Estimated need</source>
-        <translation type="unfinished" />
+        <translation>Geschätzter Bedarf</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
         <source>Allocated</source>
-        <translation type="unfinished" />
+        <translation>Zugewiesen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="192" />
         <source>Unallocated</source>
-        <translation type="unfinished" />
+        <translation>Nicht zugewiesen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="193" />
         <source>No preparation estimates yet.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Vorbereitungsschätzungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="220" />
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="221" />
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="263" />
         <source>No courses loaded.</source>
-        <translation type="unfinished" />
+        <translation>Keine Kurse geladen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="222" />
         <source>No results loaded.</source>
-        <translation type="unfinished" />
+        <translation>Keine Ergebnisse geladen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="224" />
         <source>Projections exist for %1 of %2 courses; see the table.</source>
-        <translation type="unfinished" />
+        <translation>Für %1 von %2 Kursen liegen Prognosen vor; siehe Tabelle.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="225" />
         <source>Goals exist for %1 of %2 courses; see the table.</source>
-        <translation type="unfinished" />
+        <translation>Für %1 von %2 Kursen liegen Ziele vor; siehe Tabelle.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="227" />
         <source>%1 of %2 courses</source>
-        <translation type="unfinished" />
+        <translation>%1 von %2 Kursen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="228" />
         <source>Courses with a recorded grade.</source>
-        <translation type="unfinished" />
+        <translation>Kurse mit erfasster Note.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="230" />
         <source>No recorded results loaded.</source>
-        <translation type="unfinished" />
+        <translation>Keine erfassten Ergebnisse geladen.</translation>
     </message>
     <message>
         <source>All day</source>
@@ -628,7 +628,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="262" />
         <source>Enter a score and weight once a grading policy is available.</source>
-        <translation type="unfinished" />
+        <translation>Geben Sie eine Punktzahl und Gewichtung ein, sobald eine Bewertungsrichtlinie verfügbar ist.</translation>
     </message>
 </context>
 <context>
@@ -641,7 +641,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="40" />
         <source>Previous period</source>
-        <translation type="unfinished" />
+        <translation>Vorheriger Zeitraum</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="41" />
@@ -651,12 +651,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="43" />
         <source>Next period</source>
-        <translation type="unfinished" />
+        <translation>Nächster Zeitraum</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="45" />
         <source>Calendar view</source>
-        <translation type="unfinished" />
+        <translation>Kalenderansicht</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="46" />
@@ -711,37 +711,37 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="227" />
         <source>No scheduled entries</source>
-        <translation type="unfinished" />
+        <translation>Keine geplanten Einträge</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="229" />
         <source>1 scheduled entry</source>
-        <translation type="unfinished" />
+        <translation>1 geplanter Eintrag</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="231" />
         <source>%1 scheduled entries</source>
-        <translation type="unfinished" />
+        <translation>%1 geplante Einträge</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="243" />
         <source>Open a workspace to see scheduled entries.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um geplante Einträge zu sehen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="245" />
         <source>No scheduled entries in this month.</source>
-        <translation type="unfinished" />
+        <translation>Keine geplanten Einträge in diesem Monat.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="247" />
         <source>1 scheduled entry in this month.</source>
-        <translation type="unfinished" />
+        <translation>1 geplanter Eintrag in diesem Monat.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="249" />
         <source>%1 scheduled entries in this month.</source>
-        <translation type="unfinished" />
+        <translation>%1 geplante Einträge in diesem Monat.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CalendarPage.cpp" line="267" />
@@ -759,17 +759,17 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="78" />
         <source>Command palette</source>
-        <translation type="unfinished" />
+        <translation>Befehlspalette</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="87" />
         <source>Search commands...</source>
-        <translation type="unfinished" />
+        <translation>Befehle suchen...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="93" />
         <source>Commands</source>
-        <translation type="unfinished" />
+        <translation>Befehle</translation>
     </message>
 </context>
 <context>
@@ -782,76 +782,76 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="57" />
         <source>Shared availability, meetings, group allocation and tutor matching.</source>
-        <translation type="unfinished" />
+        <translation>Gemeinsame Verfügbarkeit, Besprechungen, Gruppenzuweisung und Tutor-Zuordnung.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="59" />
         <source>Coordination uses recorded availability and explicit allocations. Empty panels mean no data, not a guess.</source>
-        <translation type="unfinished" />
+        <translation>Die Koordination nutzt erfasste Verfügbarkeit und ausdrückliche Zuweisungen. Leere Bereiche bedeuten keine Daten, nicht eine Vermutung.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="64" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="117" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="122" />
         <source>Add participant</source>
-        <translation type="unfinished" />
+        <translation>Teilnehmende Person hinzufügen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="66" />
         <source>Import availability text</source>
-        <translation type="unfinished" />
+        <translation>Verfügbarkeitstext importieren</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="70" />
         <source>From timetable image...</source>
-        <translation type="unfinished" />
+        <translation>Aus Stundenplan-Bild...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="117" />
         <source>Name</source>
-        <translation type="unfinished" />
+        <translation>Name</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
         <source>Role</source>
-        <translation type="unfinished" />
+        <translation>Rolle</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="122" />
         <source>Time zone</source>
-        <translation type="unfinished" />
+        <translation>Zeitzone</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="81" />
         <source>Availability windows</source>
-        <translation type="unfinished" />
+        <translation>Verfügbarkeitsfenster</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="82" />
         <source>No participants yet.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Teilnehmenden.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="83" />
         <source>Participants</source>
-        <translation type="unfinished" />
+        <translation>Teilnehmende</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="86" />
         <source>Darker cells mean more shared availability. Unknown cells stay neutral.</source>
-        <translation type="unfinished" />
+        <translation>Dunklere Zellen bedeuten mehr gemeinsame Verfügbarkeit. Unbekannte Zellen bleiben neutral.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="87" />
         <source>Availability</source>
-        <translation type="unfinished" />
+        <translation>Verfügbarkeit</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
         <source>Option</source>
-        <translation type="unfinished" />
+        <translation>Option</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
@@ -861,17 +861,17 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
         <source>Attendees</source>
-        <translation type="unfinished" />
+        <translation>Teilnehmende</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="89" />
         <source>Conflicts</source>
-        <translation type="unfinished" />
+        <translation>Konflikte</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="90" />
         <source>No meeting options yet.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Besprechungsoptionen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="91" />
@@ -1927,7 +1927,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="126" />
         <source>Name</source>
-        <translation type="unfinished" />
+        <translation>Name</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
