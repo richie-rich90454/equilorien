@@ -8,6 +8,7 @@ lrelease (or the CMake translation target) afterwards.
 
 from __future__ import annotations
 
+import json
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -148,17 +149,28 @@ def fill(path: Path, translations: dict[str, str]) -> tuple[int, int]:
     return filled, total
 
 
+def load_extra(language: str) -> dict[str, str]:
+    """Reviewed batches live as JSON files under tools/translations/<language>/."""
+    directory = Path(__file__).resolve().parent / "translations" / language
+    combined: dict[str, str] = {}
+    if directory.exists():
+        for path in sorted(directory.glob("*.json")):
+            combined.update(json.loads(path.read_text(encoding="utf-8")))
+    return combined
+
+
 def main() -> int:
     base = Path(__file__).resolve().parent.parent / "resources" / "translations"
-    for name, catalog in (
-        ("equilorien_de.ts", GERMAN),
-        ("equilorien_zh_CN.ts", CHINESE),
+    for name, catalog, language in (
+        ("equilorien_de.ts", GERMAN, "de"),
+        ("equilorien_zh_CN.ts", CHINESE, "zh"),
     ):
         path = base / name
         if not path.exists():
             print(f"missing {path}", file=sys.stderr)
             return 1
-        filled, total = fill(path, catalog)
+        merged = {**catalog, **load_extra(language)}
+        filled, total = fill(path, merged)
         print(f"{name}: {filled} of {total} messages translated")
     return 0
 
