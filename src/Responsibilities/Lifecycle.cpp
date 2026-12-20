@@ -172,6 +172,20 @@ const char* toString(DependencyType type)
     return "unknown";
 }
 
+const char* toString(ConstraintKind kind)
+{
+    switch (kind) {
+    case ConstraintKind::TimeWindow: return "time-window";
+    case ConstraintKind::Resource: return "resource";
+    case ConstraintKind::Eligibility: return "eligibility";
+    case ConstraintKind::Approval: return "approval";
+    case ConstraintKind::Location: return "location";
+    case ConstraintKind::Policy: return "policy";
+    case ConstraintKind::Other: return "other";
+    }
+    return "unknown";
+}
+
 bool isOrderingDependency(DependencyType type)
 {
     // These types impose a direction on work. A cycle among them is impossible.

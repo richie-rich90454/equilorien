@@ -1,7 +1,11 @@
 add_library(equilorien_responsibilities STATIC
     Dependencies.cpp
     Dependencies.h
+    Goal.cpp
+    Goal.h
     Lifecycle.cpp
+    ModelFamilies.cpp
+    ModelFamilies.h
     Profile.cpp
     Profile.h
     Progress.cpp

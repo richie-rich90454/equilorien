@@ -1,11 +1,18 @@
 add_executable(equilorien_academics_tests
     TestMain.cpp
+    CommunicationTests.cpp
     EntitiesTests.cpp
+    EssayTests.cpp
     FormulaTests.cpp
+    GoalsTests.cpp
+    GradingPolicyFormsTests.cpp
     GradingTests.cpp
     ObjectivesTests.cpp
     PreparationTests.cpp
+    QuestionOptimizationTests.cpp
     RecoveryTests.cpp
+    ResearchTests.cpp
+    SpacingTests.cpp
     TopicsTests.cpp
 )
 

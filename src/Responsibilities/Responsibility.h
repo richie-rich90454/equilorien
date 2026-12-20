@@ -92,6 +92,48 @@ struct Dependency {
     bool hard{true};
 };
 
+// Something the responsibility needs in order to happen. Quantity and unit are
+// kept together because "2" alone is meaningless.
+struct ResourceRequirement {
+    std::string id;
+    std::string name;
+    double quantity{1.0};
+    std::string unit;
+    bool required{true};
+    std::optional<core::Instant> availableFrom;
+};
+
+enum class ConstraintKind {
+    TimeWindow,
+    Resource,
+    Eligibility,
+    Approval,
+    Location,
+    Policy,
+    Other
+};
+
+// A requirement that limits when or how the work may be done. A hard
+// constraint is blocking; a soft one is a preference.
+struct Constraint {
+    std::string id;
+    ConstraintKind kind{ConstraintKind::Other};
+    std::string description;
+    bool hard{true};
+    std::optional<core::Instant> notBefore;
+    std::optional<core::Instant> notAfter;
+};
+
+// A document or reference kept with the responsibility. The content lives
+// elsewhere; this records what it is and where it came from.
+struct Attachment {
+    std::string id;
+    std::string name;
+    std::string uri;
+    std::string mediaType;
+    std::optional<core::Instant> addedAt;
+};
+
 // The universal responsibility entity. Only the title is mandatory at
 // creation; everything else may be enriched later.
 struct Responsibility {
@@ -121,6 +163,14 @@ struct Responsibility {
 
     SchedulingBehavior scheduling{SchedulingBehavior::Flexible};
     std::string notes;
+
+    // Enrichable universal fields. They are empty until the user supplies
+    // them, and an empty list means "not declared", not "none required".
+    std::vector<ResourceRequirement> resources;
+    std::vector<Constraint> constraints;
+    std::vector<Attachment> attachments;
+    // Where each piece of information came from (user, import, observation).
+    std::vector<core::Provenance> provenance;
 
     [[nodiscard]] bool isOpen() const
     {
@@ -152,6 +202,7 @@ struct LifecycleTransition {
 
 [[nodiscard]] const char* toString(LifecycleState state);
 [[nodiscard]] const char* toString(DependencyType type);
+[[nodiscard]] const char* toString(ConstraintKind kind);
 [[nodiscard]] bool isOrderingDependency(DependencyType type);
 
 } // namespace equilorien::responsibilities

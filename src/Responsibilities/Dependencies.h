@@ -28,6 +28,33 @@ struct DependencyCycle {
     bool impossibleOrderingCycle{false};
 };
 
+// What is known about when a responsibility started and finished. Missing
+// timestamps mean the lag cannot be checked yet, not that it is satisfied.
+struct DependencyTiming {
+    std::optional<core::Instant> startedAt;
+    std::optional<core::Instant> finishedAt;
+};
+
+struct LagViolation {
+    DependencyId dependencyId;
+    ResponsibilityId prerequisite;
+    ResponsibilityId dependent;
+    core::Duration actualLag;
+    core::Duration maximumLag;
+};
+
+// The actual lag between the two events the dependency type relates, or
+// nullopt when the timestamps are not available or the type is an association
+// without an ordering lag.
+[[nodiscard]] std::optional<core::Duration> actualDependencyLag(
+    const Dependency& dependency, const DependencyTiming& prerequisite,
+    const DependencyTiming& dependent);
+
+// A maximum lag is a real constraint: exceeding it is an error, while being
+// inside it (including a negative lag) is fine.
+[[nodiscard]] core::Status checkMaximumLag(const Dependency& dependency, core::Duration actualLag);
+
+
 class DependencyGraph {
 public:
     // Validates the edge locally (distinct endpoints, unique id, non-negative
@@ -58,6 +85,11 @@ public:
     // stored state says.
     [[nodiscard]] bool canReceiveWorkSession(
         ResponsibilityId id, const std::map<ResponsibilityId, LifecycleState>& states) const;
+
+    // Every dependency whose maximum lag is exceeded by the recorded timing.
+    // Dependencies with missing timestamps are skipped, not assumed compliant.
+    [[nodiscard]] std::vector<LagViolation> maximumLagViolations(
+        const std::map<ResponsibilityId, DependencyTiming>& timings) const;
 
 private:
     std::vector<Dependency> dependencies_;

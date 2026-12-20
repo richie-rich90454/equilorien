@@ -1,11 +1,15 @@
 add_executable(equilorien_responsibilities_tests
+    DependencyLagTests.cpp
     DependencyTests.cpp
+    GoalTests.cpp
     LifecycleTests.cpp
     main.cpp
+    ModelFamilyTests.cpp
     ProfileTests.cpp
     ProgressTests.cpp
     RegistryTests.cpp
     TestSupport.h
+    UniversalFieldsTests.cpp
     ValidationTests.cpp
 )
 

@@ -1,6 +1,7 @@
 #include "Responsibilities/Dependencies.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <set>
 #include <string>
@@ -306,6 +307,70 @@ bool DependencyGraph::canReceiveWorkSession(ResponsibilityId id,
     const std::map<ResponsibilityId, BlockedState> blocked = blockedStates(states);
     const auto entry = blocked.find(id);
     return entry == blocked.end() || !entry->second.blocked;
+}
+
+std::optional<core::Duration> actualDependencyLag(
+    const Dependency& dependency, const DependencyTiming& prerequisite,
+    const DependencyTiming& dependent)
+{
+    std::optional<core::Instant> from;
+    std::optional<core::Instant> to;
+    switch (dependency.type) {
+    case DependencyType::FinishToStart:
+    case DependencyType::SoftPrerequisite:
+    case DependencyType::RecoveryAttempt:
+        from = prerequisite.finishedAt;
+        to = dependent.startedAt;
+        break;
+    case DependencyType::StartToStart:
+        from = prerequisite.startedAt;
+        to = dependent.startedAt;
+        break;
+    case DependencyType::FinishToFinish:
+        from = prerequisite.finishedAt;
+        to = dependent.finishedAt;
+        break;
+    default:
+        return std::nullopt;
+    }
+    if (!from || !to) {
+        return std::nullopt;
+    }
+    return core::Duration::fromSeconds(
+        std::chrono::duration_cast<std::chrono::seconds>(*to - *from).count());
+}
+
+core::Status checkMaximumLag(const Dependency& dependency, core::Duration actualLag)
+{
+    if (!dependency.maximumLag || actualLag <= *dependency.maximumLag) {
+        return {};
+    }
+    return core::makeError(core::ErrorCode::Conflict,
+        "maximum dependency lag exceeded", dependency.id.value());
+}
+
+std::vector<LagViolation> DependencyGraph::maximumLagViolations(
+    const std::map<ResponsibilityId, DependencyTiming>& timings) const
+{
+    std::vector<LagViolation> violations;
+    for (const Dependency& dependency : dependencies_) {
+        if (!dependency.maximumLag) {
+            continue;
+        }
+        const auto prerequisite = timings.find(dependency.prerequisite);
+        const auto dependent = timings.find(dependency.dependent);
+        if (prerequisite == timings.end() || dependent == timings.end()) {
+            continue;
+        }
+        const std::optional<core::Duration> lag =
+            actualDependencyLag(dependency, prerequisite->second, dependent->second);
+        if (lag && *lag > *dependency.maximumLag) {
+            violations.push_back(
+                {dependency.id, dependency.prerequisite, dependency.dependent, *lag,
+                    *dependency.maximumLag});
+        }
+    }
+    return violations;
 }
 
 } // namespace equilorien::responsibilities
