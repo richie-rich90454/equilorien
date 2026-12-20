@@ -1,6 +1,8 @@
 add_library(equilorien_core STATIC
+    Checked.h
     Log.cpp
     Log.h
+    Rational.h
     Result.h
     Time.cpp
     Time.h

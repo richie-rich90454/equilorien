@@ -2,11 +2,21 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <limits>
 
 namespace equilorien::core {
 
 std::int64_t floorDiv(std::int64_t value, std::int64_t divisor)
 {
+    if (divisor == 0) {
+        // No quotient exists; return 0 instead of trapping. Callers inside
+        // date arithmetic always pass a positive constant divisor.
+        return 0;
+    }
+    if (value == std::numeric_limits<std::int64_t>::min() && divisor == -1) {
+        // The exact quotient 2^63 is not representable: saturate.
+        return std::numeric_limits<std::int64_t>::max();
+    }
     std::int64_t quotient = value / divisor;
     std::int64_t remainder = value % divisor;
     if ((remainder != 0) && ((remainder < 0) != (divisor < 0))) {

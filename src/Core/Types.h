@@ -12,6 +12,49 @@
 
 namespace equilorien::core {
 
+// Converts seconds expressed as a double to the int64 range without undefined
+// behaviour: NaN maps to zero and out-of-range magnitudes saturate. A plain
+// static_cast<int64_t> is UB for NaN, infinities and values outside the range.
+constexpr std::int64_t clampToSeconds(double value)
+{
+    constexpr double lower = -9223372036854775808.0; // -2^63
+    constexpr double upper = 9223372036854775808.0;  // 2^63 (double(INT64_MAX) rounds here)
+    if (value != value) {
+        return 0;
+    }
+    if (value <= lower) {
+        return std::numeric_limits<std::int64_t>::min();
+    }
+    if (value >= upper) {
+        return std::numeric_limits<std::int64_t>::max();
+    }
+    return static_cast<std::int64_t>(value);
+}
+
+// Saturating int64 arithmetic, used by Duration so extreme values cannot wrap
+// into the opposite sign (signed overflow is undefined behaviour).
+constexpr std::int64_t saturatedAdd(std::int64_t a, std::int64_t b)
+{
+    if (b > 0 && a > std::numeric_limits<std::int64_t>::max() - b) {
+        return std::numeric_limits<std::int64_t>::max();
+    }
+    if (b < 0 && a < std::numeric_limits<std::int64_t>::min() - b) {
+        return std::numeric_limits<std::int64_t>::min();
+    }
+    return a + b;
+}
+
+constexpr std::int64_t saturatedSubtract(std::int64_t a, std::int64_t b)
+{
+    if (b > 0 && a < std::numeric_limits<std::int64_t>::min() + b) {
+        return std::numeric_limits<std::int64_t>::min();
+    }
+    if (b < 0 && a > std::numeric_limits<std::int64_t>::max() + b) {
+        return std::numeric_limits<std::int64_t>::max();
+    }
+    return a - b;
+}
+
 // ---------------------------------------------------------------------------
 // Strongly typed identifiers
 // ---------------------------------------------------------------------------
@@ -49,7 +92,7 @@ public:
 
     static constexpr Duration fromMinutes(double minutes)
     {
-        return Duration(std::chrono::seconds(static_cast<std::int64_t>(minutes * 60.0 + (minutes < 0 ? -0.5 : 0.5))));
+        return Duration(std::chrono::seconds(clampToSeconds(minutes * 60.0 + (minutes < 0 ? -0.5 : 0.5))));
     }
     static constexpr Duration fromSeconds(std::int64_t seconds) { return Duration(std::chrono::seconds(seconds)); }
     static constexpr Duration zero() { return Duration{}; }
@@ -62,20 +105,25 @@ public:
 
     constexpr Duration& operator+=(const Duration& other)
     {
-        value_ += other.value_;
+        value_ = std::chrono::seconds(saturatedAdd(value_.count(), other.value_.count()));
         return *this;
     }
     constexpr Duration& operator-=(const Duration& other)
     {
-        value_ -= other.value_;
+        value_ = std::chrono::seconds(saturatedSubtract(value_.count(), other.value_.count()));
         return *this;
     }
-    friend constexpr Duration operator+(Duration a, const Duration b) { return Duration(a.value_ + b.value_); }
-    friend constexpr Duration operator-(Duration a, const Duration b) { return Duration(a.value_ - b.value_); }
+    friend constexpr Duration operator+(Duration a, const Duration b)
+    {
+        return Duration(std::chrono::seconds(saturatedAdd(a.value_.count(), b.value_.count())));
+    }
+    friend constexpr Duration operator-(Duration a, const Duration b)
+    {
+        return Duration(std::chrono::seconds(saturatedSubtract(a.value_.count(), b.value_.count())));
+    }
     friend constexpr Duration operator*(Duration a, double factor)
     {
-        return Duration(
-            std::chrono::seconds(static_cast<std::int64_t>(static_cast<double>(a.value_.count()) * factor)));
+        return Duration(std::chrono::seconds(clampToSeconds(static_cast<double>(a.value_.count()) * factor)));
     }
     friend constexpr auto operator<=>(const Duration&, const Duration&) = default;
     friend constexpr bool operator==(const Duration&, const Duration&) = default;

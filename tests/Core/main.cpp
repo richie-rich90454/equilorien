@@ -6,6 +6,7 @@
 #include "Core/Uuid.h"
 
 #include <chrono>
+#include <limits>
 #include <set>
 #include <string>
 
@@ -145,12 +146,64 @@ TEST(fixed_offset_conversion_roundtrips)
     EXPECT_EQ(back.time.minute, 30);
 }
 
+TEST(fixed_offset_handles_negative_offsets_and_day_boundaries)
+{
+    const FixedOffsetZoneConverter converter{std::chrono::minutes{-300}};
+    const ZonedDateTime midnight{LocalDate{2026, 1, 1}, LocalTime{0, 30, 0}, "UTC-5"};
+    const auto instant = converter.toInstant(midnight);
+    EXPECT_TRUE(instant.has_value());
+    if (!instant.has_value()) {
+        return;
+    }
+    const ZonedDateTime back = converter.toLocal(*instant, "UTC-5");
+    EXPECT_EQ(back.date.toIsoString(), std::string("2026-01-01"));
+    EXPECT_EQ(back.time.hour, 0);
+    EXPECT_EQ(back.time.minute, 30);
+
+    // A local time just before midnight maps to an earlier instant.
+    const ZonedDateTime previous{LocalDate{2025, 12, 31}, LocalTime{23, 45, 0}, "UTC-5"};
+    const auto previousInstant = converter.toInstant(previous);
+    EXPECT_TRUE(previousInstant.has_value());
+    if (previousInstant.has_value()) {
+        EXPECT_TRUE(*previousInstant < *instant);
+        EXPECT_EQ(converter.toLocal(*previousInstant, "UTC-5").date.toIsoString(),
+                  std::string("2025-12-31"));
+    }
+}
+
 TEST(floor_division_handles_negatives)
 {
     EXPECT_EQ(floorDiv(7, 3), std::int64_t{2});
     EXPECT_EQ(floorDiv(-7, 3), std::int64_t{-3});
     EXPECT_EQ(floorDiv(7, -3), std::int64_t{-3});
     EXPECT_EQ(floorDiv(-7, -3), std::int64_t{2});
+}
+
+TEST(duration_conversion_saturates_instead_of_overflowing)
+{
+    // A plain static_cast<int64_t> would be undefined for these inputs.
+    EXPECT_TRUE(Duration::fromMinutes(std::numeric_limits<double>::infinity()).seconds()
+                == std::numeric_limits<std::int64_t>::max());
+    EXPECT_TRUE(Duration::fromMinutes(-std::numeric_limits<double>::infinity()).seconds()
+                == std::numeric_limits<std::int64_t>::min());
+    EXPECT_TRUE(Duration::fromMinutes(std::nan("")).isZero());
+    EXPECT_TRUE(Duration::fromMinutes(1e300).seconds() == std::numeric_limits<std::int64_t>::max());
+    EXPECT_TRUE((Duration::fromMinutes(1) * 1e300).seconds() == std::numeric_limits<std::int64_t>::max());
+    EXPECT_TRUE((Duration::fromMinutes(1) * std::nan("")).isZero());
+    EXPECT_NEAR(Duration::fromMinutes(2.5).minutes(), 2.5, 1e-9);
+
+    // Addition and subtraction saturate instead of wrapping.
+    const Duration largest = Duration::fromSeconds(std::numeric_limits<std::int64_t>::max());
+    const Duration smallest = Duration::fromSeconds(std::numeric_limits<std::int64_t>::min());
+    EXPECT_EQ((largest + Duration::fromSeconds(1)).seconds(), std::numeric_limits<std::int64_t>::max());
+    EXPECT_EQ((smallest - Duration::fromSeconds(1)).seconds(), std::numeric_limits<std::int64_t>::min());
+}
+
+TEST(floor_division_guard_cases)
+{
+    EXPECT_EQ(floorDiv(5, 0), std::int64_t{0});
+    EXPECT_EQ(floorDiv(std::numeric_limits<std::int64_t>::min(), -1),
+              std::numeric_limits<std::int64_t>::max());
 }
 
 TEST(uuid_generation_is_valid_and_unique)
