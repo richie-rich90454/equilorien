@@ -28,3 +28,4 @@ Thumbs.db
 .DS_Store
 dist/
 aqtinstall.log
+PLAN.md
