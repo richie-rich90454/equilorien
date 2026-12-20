@@ -2454,84 +2454,84 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="141" />
         <source>Use confirmed entries</source>
-        <translation type="unfinished" />
+        <translation>使用已确认条目</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="165" />
         <source>Choose a timetable image</source>
-        <translation type="unfinished" />
+        <translation>选择课程表图片</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="167" />
         <source>Images (*.png *.jpg *.jpeg *.bmp *.tif *.tiff)</source>
-        <translation type="unfinished" />
+        <translation>图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff)</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="175" />
         <source>OCR unavailable</source>
-        <translation type="unfinished" />
+        <translation>OCR 不可用</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="176" />
         <source>No local OCR engine (tesseract) was found. The image is never uploaded; paste the timetable text into the field instead.</source>
-        <translation type="unfinished" />
+        <translation>未找到本地 OCR 引擎（tesseract）。图片绝不会被上传；请改为将课程表文本粘贴到字段中。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="185" />
         <source>The OCR process did not finish.</source>
-        <translation type="unfinished" />
+        <translation>OCR 进程未完成。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="190" />
         <source>The OCR process produced no text: %1</source>
-        <translation type="unfinished" />
+        <translation>OCR 进程未产生文本：%1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="195" />
         <source>OCR text loaded from %1. Review it before recognizing.</source>
-        <translation type="unfinished" />
+        <translation>已从 %1 加载 OCR 文本。识别前请检查。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="210" />
         <source>There is nothing to recognize.</source>
-        <translation type="unfinished" />
+        <translation>没有可识别的内容。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="228" />
         <source>%1 candidate(s) proposed. Confirm only the entries you trust.</source>
-        <translation type="unfinished" />
+        <translation>已提出 %1 个候选项。请仅确认你信任的条目。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="229" />
         <source>%1 candidate(s) proposed. %2</source>
-        <translation type="unfinished" />
+        <translation>已提出 %1 个候选项。%2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="277" />
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="296" />
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="316" />
         <source>Select an entry first.</source>
-        <translation type="unfinished" />
+        <translation>请先选择条目。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="286" />
         <source>Entry confirmed.</source>
-        <translation type="unfinished" />
+        <translation>条目已确认。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="305" />
         <source>Entry rejected.</source>
-        <translation type="unfinished" />
+        <translation>条目已拒绝。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="331" />
         <source>Edits applied. The entry is proposed again and must be confirmed.</source>
-        <translation type="unfinished" />
+        <translation>已应用编辑。条目重新变为提议状态，必须再次确认。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="337" />
         <source>Confirm at least one complete entry before importing.</source>
-        <translation type="unfinished" />
+        <translation>导入前请至少确认一个完整条目。</translation>
     </message>
 </context>
 <context>
@@ -2544,59 +2544,59 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="87" />
         <source>Refresh</source>
-        <translation type="unfinished" />
+        <translation>刷新</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="95" />
         <source>Now</source>
-        <translation type="unfinished" />
+        <translation>现在</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="96" />
         <source>Next</source>
-        <translation type="unfinished" />
+        <translation>下一个</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="97" />
         <source>Usable time remaining</source>
-        <translation type="unfinished" />
+        <translation>剩余可用时间</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="98" />
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="129" />
         <source>Due soon</source>
-        <translation type="unfinished" />
+        <translation>即将到期</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="109" />
         <source>Right now</source>
-        <translation type="unfinished" />
+        <translation>当前</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="110" />
         <source>No schedule loaded.</source>
-        <translation type="unfinished" />
+        <translation>未加载日程。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="118" />
         <source>Plan realism</source>
-        <translation type="unfinished" />
+        <translation>计划现实性</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="119" />
         <source>A simple load check against the time left today, not an optimizer result.</source>
-        <translation type="unfinished" />
+        <translation>对照今天剩余时间的简单负荷检查，不是优化器结果。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="123" />
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="243" />
         <source>No plan to assess.</source>
-        <translation type="unfinished" />
+        <translation>没有可评估的计划。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="140" />
         <source>Recommended next action</source>
-        <translation type="unfinished" />
+        <translation>建议的下一步</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="144" />
@@ -2607,148 +2607,148 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="146" />
         <source>Defer</source>
-        <translation type="unfinished" />
+        <translation>推迟</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="223" />
         <source>Now: %1 (%2)</source>
-        <translation type="unfinished" />
+        <translation>当前：%1（%2）</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="225" />
         <source>No current entry.</source>
-        <translation type="unfinished" />
+        <translation>没有当前条目。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="226" />
         <source>Nothing is scheduled right now.</source>
-        <translation type="unfinished" />
+        <translation>当前没有安排。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="227" />
         <source>Open a workspace to see what you are doing now.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以查看当前事项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="232" />
         <source>Next: %1 at %2</source>
-        <translation type="unfinished" />
+        <translation>下一个：%1，%2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="234" />
         <source>Nothing scheduled ahead.</source>
-        <translation type="unfinished" />
+        <translation>前方没有安排。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="235" />
         <source>Nothing else is scheduled in the next seven days.</source>
-        <translation type="unfinished" />
+        <translation>未来七天内没有其他安排。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="236" />
         <source>Open a workspace to see what comes next.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以查看接下来的事项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="240" />
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="241" />
         <source>Needs an open workspace.</source>
-        <translation type="unfinished" />
+        <translation>需要已打开的工作区。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="250" />
         <source>No scheduled entries; assumes the rest of the day is free.</source>
-        <translation type="unfinished" />
+        <translation>没有计划条目；假定当天其余时间空闲。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="251" />
         <source>Remaining time today minus scheduled entries.</source>
-        <translation type="unfinished" />
+        <translation>今天剩余时间减去已安排条目。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="260" />
         <source>Within seven days.</source>
-        <translation type="unfinished" />
+        <translation>七天内。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="266" />
         <source>No scheduled entries, so there is nothing to assess.</source>
-        <translation type="unfinished" />
+        <translation>没有计划条目，因此无可评估内容。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="268" />
         <source>Overloaded: the remaining schedule is longer than the time left today.</source>
-        <translation type="unfinished" />
+        <translation>过载：剩余日程长于今天剩余时间。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="270" />
         <source>Tight: most of the remaining time is scheduled.</source>
-        <translation type="unfinished" />
+        <translation>紧张：大部分剩余时间已被安排。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="272" />
         <source>Realistic: there is slack in the remaining day.</source>
-        <translation type="unfinished" />
+        <translation>现实：当天剩余时间还有余量。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="279" />
         <source>Finish</source>
-        <translation type="unfinished" />
+        <translation>结束</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="281" />
         <source>Finish the running session and record its actual duration.</source>
-        <translation type="unfinished" />
+        <translation>结束当前会话并记录实际时长。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="283" />
         <source>A running session cannot be deferred.</source>
-        <translation type="unfinished" />
+        <translation>运行中的会话无法推迟。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="285" />
         <source>Session in progress since %1.</source>
-        <translation type="unfinished" />
+        <translation>会话自 %1 起进行中。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="288" />
         <source>an unknown time</source>
-        <translation type="unfinished" />
+        <translation>未知时间</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="330" />
         <source>Start a real session and record its actual duration.</source>
-        <translation type="unfinished" />
+        <translation>开始真实会话并记录实际时长。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="331" />
         <source>Only responsibilities and planned sessions can be started.</source>
-        <translation type="unfinished" />
+        <translation>只能开始责任事项和计划会话。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="334" />
         <source>Postpone this entry for the rest of the day without changing the plan.</source>
-        <translation type="unfinished" />
+        <translation>将本条推迟到今天结束，不改变计划。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="337" />
         <source>Start %1 (%2).</source>
-        <translation type="unfinished" />
+        <translation>开始 %1（%2）。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="340" />
         <source>Nothing scheduled or due to recommend.</source>
-        <translation type="unfinished" />
+        <translation>没有可推荐的计划或到期事项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="341" />
         <source>Open a workspace to receive a recommendation.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以获取建议。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="355" />
         <source>%1 - due today</source>
-        <translation type="unfinished" />
+        <translation>%1 - 今天到期</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="356" />
@@ -2758,12 +2758,12 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="362" />
         <source>No responsibilities are due in the next seven days.</source>
-        <translation type="unfinished" />
+        <translation>未来七天内没有到期的责任事项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="363" />
         <source>Open a workspace to see what is due.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以查看到期事项。</translation>
     </message>
 </context>
 </TS>

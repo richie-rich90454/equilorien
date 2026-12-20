@@ -2454,84 +2454,84 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="141" />
         <source>Use confirmed entries</source>
-        <translation type="unfinished" />
+        <translation>Bestätigte Einträge verwenden</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="165" />
         <source>Choose a timetable image</source>
-        <translation type="unfinished" />
+        <translation>Stundenplan-Bild auswählen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="167" />
         <source>Images (*.png *.jpg *.jpeg *.bmp *.tif *.tiff)</source>
-        <translation type="unfinished" />
+        <translation>Bilder (*.png *.jpg *.jpeg *.bmp *.tif *.tiff)</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="175" />
         <source>OCR unavailable</source>
-        <translation type="unfinished" />
+        <translation>OCR nicht verfügbar</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="176" />
         <source>No local OCR engine (tesseract) was found. The image is never uploaded; paste the timetable text into the field instead.</source>
-        <translation type="unfinished" />
+        <translation>Keine lokale OCR-Engine (tesseract) gefunden. Das Bild wird niemals hochgeladen; fügen Sie stattdessen den Stundenplantext in das Feld ein.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="185" />
         <source>The OCR process did not finish.</source>
-        <translation type="unfinished" />
+        <translation>Der OCR-Prozess wurde nicht abgeschlossen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="190" />
         <source>The OCR process produced no text: %1</source>
-        <translation type="unfinished" />
+        <translation>Der OCR-Prozess lieferte keinen Text: %1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="195" />
         <source>OCR text loaded from %1. Review it before recognizing.</source>
-        <translation type="unfinished" />
+        <translation>OCR-Text aus %1 geladen. Prüfen Sie ihn vor dem Erkennen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="210" />
         <source>There is nothing to recognize.</source>
-        <translation type="unfinished" />
+        <translation>Es gibt nichts zu erkennen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="228" />
         <source>%1 candidate(s) proposed. Confirm only the entries you trust.</source>
-        <translation type="unfinished" />
+        <translation>%1 Kandidat(en) vorgeschlagen. Bestätigen Sie nur die Einträge, denen Sie vertrauen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="229" />
         <source>%1 candidate(s) proposed. %2</source>
-        <translation type="unfinished" />
+        <translation>%1 Kandidat(en) vorgeschlagen. %2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="277" />
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="296" />
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="316" />
         <source>Select an entry first.</source>
-        <translation type="unfinished" />
+        <translation>Wählen Sie zuerst einen Eintrag aus.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="286" />
         <source>Entry confirmed.</source>
-        <translation type="unfinished" />
+        <translation>Eintrag bestätigt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="305" />
         <source>Entry rejected.</source>
-        <translation type="unfinished" />
+        <translation>Eintrag abgelehnt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="331" />
         <source>Edits applied. The entry is proposed again and must be confirmed.</source>
-        <translation type="unfinished" />
+        <translation>Änderungen übernommen. Der Eintrag ist wieder vorgeschlagen und muss erneut bestätigt werden.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="337" />
         <source>Confirm at least one complete entry before importing.</source>
-        <translation type="unfinished" />
+        <translation>Bestätigen Sie vor dem Import mindestens einen vollständigen Eintrag.</translation>
     </message>
 </context>
 <context>
@@ -2544,59 +2544,59 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="87" />
         <source>Refresh</source>
-        <translation type="unfinished" />
+        <translation>Aktualisieren</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="95" />
         <source>Now</source>
-        <translation type="unfinished" />
+        <translation>Jetzt</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="96" />
         <source>Next</source>
-        <translation type="unfinished" />
+        <translation>Als Nächstes</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="97" />
         <source>Usable time remaining</source>
-        <translation type="unfinished" />
+        <translation>Verbleibende nutzbare Zeit</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="98" />
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="129" />
         <source>Due soon</source>
-        <translation type="unfinished" />
+        <translation>Bald fällig</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="109" />
         <source>Right now</source>
-        <translation type="unfinished" />
+        <translation>Gerade jetzt</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="110" />
         <source>No schedule loaded.</source>
-        <translation type="unfinished" />
+        <translation>Kein Zeitplan geladen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="118" />
         <source>Plan realism</source>
-        <translation type="unfinished" />
+        <translation>Planrealismus</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="119" />
         <source>A simple load check against the time left today, not an optimizer result.</source>
-        <translation type="unfinished" />
+        <translation>Eine einfache Auslastungsprüfung gegen die verbleibende Zeit heute, kein Optimierungsergebnis.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="123" />
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="243" />
         <source>No plan to assess.</source>
-        <translation type="unfinished" />
+        <translation>Kein Plan zu bewerten.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="140" />
         <source>Recommended next action</source>
-        <translation type="unfinished" />
+        <translation>Empfohlene nächste Aktion</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="144" />
@@ -2607,148 +2607,148 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="146" />
         <source>Defer</source>
-        <translation type="unfinished" />
+        <translation>Aufschieben</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="223" />
         <source>Now: %1 (%2)</source>
-        <translation type="unfinished" />
+        <translation>Jetzt: %1 (%2)</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="225" />
         <source>No current entry.</source>
-        <translation type="unfinished" />
+        <translation>Kein aktueller Eintrag.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="226" />
         <source>Nothing is scheduled right now.</source>
-        <translation type="unfinished" />
+        <translation>Derzeit ist nichts geplant.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="227" />
         <source>Open a workspace to see what you are doing now.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um zu sehen, was gerade ansteht.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="232" />
         <source>Next: %1 at %2</source>
-        <translation type="unfinished" />
+        <translation>Als Nächstes: %1 um %2</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="234" />
         <source>Nothing scheduled ahead.</source>
-        <translation type="unfinished" />
+        <translation>Nichts weiter geplant.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="235" />
         <source>Nothing else is scheduled in the next seven days.</source>
-        <translation type="unfinished" />
+        <translation>In den nächsten sieben Tagen ist nichts weiter geplant.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="236" />
         <source>Open a workspace to see what comes next.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um zu sehen, was als Nächstes kommt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="240" />
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="241" />
         <source>Needs an open workspace.</source>
-        <translation type="unfinished" />
+        <translation>Erfordert einen geöffneten Arbeitsbereich.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="250" />
         <source>No scheduled entries; assumes the rest of the day is free.</source>
-        <translation type="unfinished" />
+        <translation>Keine geplanten Einträge; der Rest des Tages gilt als frei.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="251" />
         <source>Remaining time today minus scheduled entries.</source>
-        <translation type="unfinished" />
+        <translation>Verbleibende Zeit heute abzüglich geplanter Einträge.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="260" />
         <source>Within seven days.</source>
-        <translation type="unfinished" />
+        <translation>Innerhalb von sieben Tagen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="266" />
         <source>No scheduled entries, so there is nothing to assess.</source>
-        <translation type="unfinished" />
+        <translation>Keine geplanten Einträge, daher gibt es nichts zu bewerten.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="268" />
         <source>Overloaded: the remaining schedule is longer than the time left today.</source>
-        <translation type="unfinished" />
+        <translation>Überlastet: Der verbleibende Plan ist länger als die verbleibende Zeit heute.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="270" />
         <source>Tight: most of the remaining time is scheduled.</source>
-        <translation type="unfinished" />
+        <translation>Eng: Der größte Teil der verbleibenden Zeit ist verplant.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="272" />
         <source>Realistic: there is slack in the remaining day.</source>
-        <translation type="unfinished" />
+        <translation>Realistisch: Es gibt Spielraum im verbleibenden Tag.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="279" />
         <source>Finish</source>
-        <translation type="unfinished" />
+        <translation>Beenden</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="281" />
         <source>Finish the running session and record its actual duration.</source>
-        <translation type="unfinished" />
+        <translation>Beenden Sie die laufende Sitzung und erfassen Sie ihre tatsächliche Dauer.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="283" />
         <source>A running session cannot be deferred.</source>
-        <translation type="unfinished" />
+        <translation>Eine laufende Sitzung kann nicht aufgeschoben werden.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="285" />
         <source>Session in progress since %1.</source>
-        <translation type="unfinished" />
+        <translation>Sitzung läuft seit %1.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="288" />
         <source>an unknown time</source>
-        <translation type="unfinished" />
+        <translation>einer unbekannten Zeit</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="330" />
         <source>Start a real session and record its actual duration.</source>
-        <translation type="unfinished" />
+        <translation>Starten Sie eine echte Sitzung und erfassen Sie ihre tatsächliche Dauer.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="331" />
         <source>Only responsibilities and planned sessions can be started.</source>
-        <translation type="unfinished" />
+        <translation>Nur Verantwortlichkeiten und geplante Sitzungen können gestartet werden.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="334" />
         <source>Postpone this entry for the rest of the day without changing the plan.</source>
-        <translation type="unfinished" />
+        <translation>Diesen Eintrag für den Rest des Tages aufschieben, ohne den Plan zu ändern.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="337" />
         <source>Start %1 (%2).</source>
-        <translation type="unfinished" />
+        <translation>%1 starten (%2).</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="340" />
         <source>Nothing scheduled or due to recommend.</source>
-        <translation type="unfinished" />
+        <translation>Nichts Geplantes oder Fälliges zu empfehlen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="341" />
         <source>Open a workspace to receive a recommendation.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um eine Empfehlung zu erhalten.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="355" />
         <source>%1 - due today</source>
-        <translation type="unfinished" />
+        <translation>%1 - heute fällig</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="356" />
@@ -2758,12 +2758,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="362" />
         <source>No responsibilities are due in the next seven days.</source>
-        <translation type="unfinished" />
+        <translation>In den nächsten sieben Tagen sind keine Verantwortlichkeiten fällig.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="363" />
         <source>Open a workspace to see what is due.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um zu sehen, was fällig ist.</translation>
     </message>
 </context>
 </TS>
