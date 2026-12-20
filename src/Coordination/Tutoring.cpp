@@ -1,5 +1,6 @@
 #include "Coordination/Tutoring.h"
 
+#include "Coordination/Matching.h"
 #include "Coordination/TimeUtils.h"
 
 #include <algorithm>
@@ -38,6 +39,29 @@ int loadFor(const std::map<ParticipantId, int>& loads, const ParticipantId& tuto
 {
     const auto it = loads.find(tutor);
     return it == loads.end() ? 0 : it->second;
+}
+
+// Enforces the participant's maximum concurrent obligations against the
+// commitments the world already knows about. A participant with no record in
+// the world cannot be checked and is allowed.
+bool concurrencyAllows(const Participant* participant, const Interval& interval,
+                       const TimeZoneConverter& converter)
+{
+    if (participant == nullptr || participant->maxConcurrentObligations < 0) {
+        return true;
+    }
+    int hardObligations = 0;
+    for (const auto& hit : commitmentsOverlapping(*participant, interval, converter)) {
+        if (!hit.negotiable && !hit.approvedToMove) {
+            ++hardObligations;
+        }
+    }
+    return hardObligations + 1 <= participant->maxConcurrentObligations;
+}
+
+bool hasAssignmentCapacity(const Participant* participant)
+{
+    return participant == nullptr || participant->assignmentCapacity > 0;
 }
 
 std::vector<Duration> durationOptions(Duration preferred, Duration minimum, std::chrono::minutes step)
@@ -131,7 +155,15 @@ TutoringPlan allocateTutoring(const TutoringRequest& request, const Coordination
             }
             capacityExists = true;
 
+            const Participant* tutorParticipant = world.findParticipant(tutor.id);
+            const Participant* studentParticipant = world.findParticipant(student.id);
+            if (!hasAssignmentCapacity(tutorParticipant) || !hasAssignmentCapacity(studentParticipant)) {
+                problemsByStudent[student.id].push_back("participant assignment capacity is exhausted");
+                continue;
+            }
+
             std::optional<Candidate> best;
+            bool concurrencyBlocked = false;
             int feasibleStarts = 0;
             const auto durations = durationOptions(student.preferredDuration, student.minimumDuration,
                                                   request.granularity);
@@ -146,6 +178,11 @@ TutoringPlan allocateTutoring(const TutoringRequest& request, const Coordination
                         const AvailabilityState tutorState = world.availabilityOf(tutor.id, interval, converter);
                         const AvailabilityState studentState = world.availabilityOf(student.id, interval, converter);
                         if (!isSchedulingUsable(tutorState) || !isSchedulingUsable(studentState)) {
+                            continue;
+                        }
+                        if (!concurrencyAllows(tutorParticipant, interval, converter)
+                            || !concurrencyAllows(studentParticipant, interval, converter)) {
+                            concurrencyBlocked = true;
                             continue;
                         }
                         if (!startFeasible) {
@@ -206,6 +243,8 @@ TutoringPlan allocateTutoring(const TutoringRequest& request, const Coordination
                     best->reasons.push_back("only one mutually available slot for this tutor");
                 }
                 candidatesByStudent[student.id].push_back(std::move(*best));
+            } else if (concurrencyBlocked) {
+                problemsByStudent[student.id].push_back("maximum concurrent obligations would be exceeded");
             }
         }
 
@@ -218,38 +257,127 @@ TutoringPlan allocateTutoring(const TutoringRequest& request, const Coordination
         }
     }
 
-    std::vector<Candidate> flat;
-    for (auto& [student, candidates] : candidatesByStudent) {
-        (void)student;
-        for (auto& candidate : candidates) {
-            flat.push_back(candidate);
+    // Global min-cost assignment: student -> (tutor, start) -> tutor -> sink.
+    // The middle layer makes a tutor time-exclusive and the last edge enforces
+    // the weekly workload. The model is still a relaxation of the real
+    // timetable, so the overall plan stays a heuristic.
+    std::vector<ParticipantId> studentOrder;
+    for (const auto& student : request.students) {
+        if (!candidatesByStudent[student.id].empty()) {
+            studentOrder.push_back(student.id);
         }
     }
-    std::sort(flat.begin(), flat.end(), [](const Candidate& left, const Candidate& right) {
-        if (left.score != right.score) {
-            return left.score > right.score;
+
+    std::set<std::pair<ParticipantId, Instant>> timeKeys;
+    for (const auto& student : request.students) {
+        for (const auto& candidate : candidatesByStudent[student.id]) {
+            timeKeys.insert({candidate.tutor, candidate.interval.begin()});
+        }
+    }
+
+    std::map<ParticipantId, int> studentNode;
+    std::map<std::pair<ParticipantId, Instant>, int> timeNode;
+    std::map<ParticipantId, int> tutorNode;
+    int nextNode = 1;
+    for (const auto& id : studentOrder) {
+        studentNode[id] = nextNode++;
+    }
+    for (const auto& key : timeKeys) {
+        timeNode[key] = nextNode++;
+    }
+    for (const auto& tutor : request.tutors) {
+        if (tutorNode.find(tutor.id) == tutorNode.end()) {
+            tutorNode[tutor.id] = nextNode++;
+        }
+    }
+    const int source = 0;
+    const int sink = nextNode;
+    MinCostFlow network(sink + 1);
+
+    for (const auto& id : studentOrder) {
+        network.addEdge(source, studentNode[id], 1, 0);
+    }
+
+    struct MatchedEdge {
+        int edge;
+        Candidate candidate;
+    };
+    std::vector<MatchedEdge> candidateEdges;
+    for (const auto& id : studentOrder) {
+        for (const auto& candidate : candidatesByStudent[id]) {
+            const int time = timeNode.at({candidate.tutor, candidate.interval.begin()});
+            const long long cost = -static_cast<long long>(candidate.score * 100.0);
+            const int edge = network.addEdge(studentNode[id], time, 1, cost);
+            candidateEdges.push_back(MatchedEdge{edge, candidate});
+        }
+    }
+    const auto concurrentCapacity = [&world](const ParticipantId& id) {
+        const Participant* participant = world.findParticipant(id);
+        if (participant == nullptr) {
+            return 1; // physical exclusivity when nothing else was declared
+        }
+        if (participant->maxConcurrentObligations < 0) {
+            return 1024; // unlimited
+        }
+        return participant->maxConcurrentObligations;
+    };
+    for (const auto& key : timeKeys) {
+        network.addEdge(timeNode.at(key), tutorNode.at(key.first), concurrentCapacity(key.first), 0);
+    }
+    for (const auto& tutor : request.tutors) {
+        const int capacity = tutor.maxWeeklySessions - loadFor(loads, tutor.id);
+        if (capacity > 0) {
+            network.addEdge(tutorNode.at(tutor.id), sink, capacity, 0);
+        }
+    }
+
+    const FlowResult flow = network.solve(source, sink, static_cast<int>(studentOrder.size()));
+    plan.matchingOptimal = flow.optimal;
+    plan.matchingCost = flow.cost;
+    plan.bound = flow.bound;
+
+    std::vector<Candidate> matched;
+    for (const auto& entry : candidateEdges) {
+        if (flow.flowPerEdge[static_cast<std::size_t>(entry.edge)] > 0) {
+            matched.push_back(entry.candidate);
+        }
+    }
+    std::sort(matched.begin(), matched.end(), [](const Candidate& left, const Candidate& right) {
+        if (left.interval.begin() != right.interval.begin()) {
+            return left.interval.begin() < right.interval.begin();
         }
         if (left.tutor != right.tutor) {
             return left.tutor < right.tutor;
         }
-        return left.interval.begin() < right.interval.begin();
+        return left.student < right.student;
     });
 
     std::set<ParticipantId> assignedStudents;
-    for (const auto& candidate : flat) {
-        if (assignedStudents.count(candidate.student) != 0) {
-            continue;
-        }
-        const TutorProfile* tutor = nullptr;
-        for (const auto& profile : request.tutors) {
-            if (profile.id == candidate.tutor) {
-                tutor = &profile;
-                break;
+    std::vector<TutoringAssignment> accepted;
+    const auto overlapsFor = [](const std::vector<TutoringAssignment>& assignments, const ParticipantId& id,
+                                const Interval& interval) {
+        int count = 0;
+        for (const auto& assignment : assignments) {
+            if ((assignment.tutor == id || assignment.student == id) && assignment.interval.overlaps(interval)) {
+                ++count;
             }
         }
-        if (tutor == nullptr || loadFor(loads, candidate.tutor) >= tutor->maxWeeklySessions) {
+        return count;
+    };
+    for (const auto& candidate : matched) {
+        // The flow model already makes (tutor, start) exclusive; different
+        // starts that still overlap are checked here, together with the
+        // participant's maximum concurrent obligations.
+        const bool conflict =
+            overlapsFor(accepted, candidate.tutor, candidate.interval) + 1 > concurrentCapacity(candidate.tutor)
+            || overlapsFor(accepted, candidate.student, candidate.interval) + 1
+                   > concurrentCapacity(candidate.student);
+        if (conflict) {
+            problemsByStudent[candidate.student].push_back(
+                "matched globally but its slot exceeds concurrent capacity or overlaps another assignment");
             continue;
         }
+
         TutoringAssignment assignment;
         assignment.tutor = candidate.tutor;
         assignment.student = candidate.student;
@@ -279,6 +407,7 @@ TutoringPlan allocateTutoring(const TutoringRequest& request, const Coordination
 
         loads[candidate.tutor] = loadFor(loads, candidate.tutor) + 1;
         assignedStudents.insert(candidate.student);
+        accepted.push_back(assignment);
         plan.assignments.push_back(std::move(assignment));
     }
 

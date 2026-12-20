@@ -66,6 +66,7 @@ struct Participant {
     std::vector<Interval> unavailablePeriods;
     std::vector<NegotiableCommitment> negotiableCommitments;
     int assignmentCapacity{1};
+    // Negative means unlimited, 0 means no new obligation, positive is the cap.
     int maxConcurrentObligations{1};
     std::vector<LocationConstraint> locationConstraints;
     ContactInformation contact;

@@ -276,8 +276,27 @@ TimeWindowSet freeWindows(const SchedulingInput& input)
     return computeFreeWindows(availability, busy, input.minimumWindowLength);
 }
 
-core::Result<Plan> buildSchedule(const SchedulingInput& input)
+core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverBudget* budget,
+                                    std::optional<std::uint64_t> currentRevision)
 {
+    if (currentRevision && *currentRevision != input.sourceRevision) {
+        Plan stale;
+        stale.context = input.context;
+        stale.sourceRevision = input.sourceRevision;
+        stale.status = core::SolverStatus::Stale;
+        stale.explanation = "The result was computed for source revision "
+                            + std::to_string(input.sourceRevision) + " but revision "
+                            + std::to_string(*currentRevision) + " is current.";
+        return stale;
+    }
+    if (budget != nullptr && budget->cancelled()) {
+        Plan cancelled;
+        cancelled.context = input.context;
+        cancelled.sourceRevision = input.sourceRevision;
+        cancelled.status = core::SolverStatus::Cancelled;
+        cancelled.explanation = "The planning run was cancelled before it started.";
+        return cancelled;
+    }
     if (input.horizon.isUnbounded() || input.horizon.isEmpty()) {
         return core::makeError(core::ErrorCode::InvalidArgument, "scheduling horizon must be a bounded interval", "scheduling");
     }
@@ -365,10 +384,32 @@ core::Result<Plan> buildSchedule(const SchedulingInput& input)
     }
 
     Plan plan;
+    plan.context = input.context;
+    plan.sourceRevision = input.sourceRevision;
     std::set<std::string> incomplete;
     std::map<std::string, Duration> remainingAfter;
 
-    for (const auto& activityId : order.value()) {
+    bool cancelledByToken = false;
+    bool outOfTime = false;
+    std::size_t position = 0;
+    const std::vector<std::string>& activityOrder = order.value();
+    if (budget != nullptr) {
+        budget->report(SolverProgress{"construct", 0, static_cast<int>(activityOrder.size()), 0.0, false});
+    }
+    for (; position < activityOrder.size(); ++position) {
+        if (budget != nullptr) {
+            if (budget->cancelled()) {
+                cancelledByToken = true;
+                break;
+            }
+            const core::Instant now(std::chrono::duration_cast<std::chrono::seconds>(
+                std::chrono::system_clock::now().time_since_epoch()));
+            if (budget->expiredAt(now)) {
+                outOfTime = true;
+                break;
+            }
+        }
+        const std::string& activityId = activityOrder[position];
         const Activity& activity = *activities.at(activityId);
 
         Duration remaining = activity.remainingEffort;
@@ -476,6 +517,26 @@ core::Result<Plan> buildSchedule(const SchedulingInput& input)
         }
     }
 
+    if (cancelledByToken || outOfTime) {
+        for (; position < activityOrder.size(); ++position) {
+            const Activity& activity = *activities.at(activityOrder[position]);
+            Duration remaining = activity.remainingEffort;
+            const auto lockedIt = lockedEffort.find(activity.id);
+            if (lockedIt != lockedEffort.end()) {
+                remaining = remaining - lockedIt->second;
+            }
+            if (remaining.isNegative()) {
+                remaining = Duration::zero();
+            }
+            remainingAfter[activity.id] = remaining;
+            if (remaining > Duration::zero()) {
+                plan.unallocated.push_back(UnallocatedActivity{
+                    activity.id, remaining,
+                    cancelledByToken ? "solver cancelled" : "solver budget expired"});
+            }
+        }
+    }
+
     bool anyProven = false;
     bool anyUnallocated = false;
     for (const auto& unallocated : plan.unallocated) {
@@ -487,17 +548,56 @@ core::Result<Plan> buildSchedule(const SchedulingInput& input)
         }
     }
 
-    if (!anyUnallocated) {
+    if (cancelledByToken) {
+        plan.status = core::SolverStatus::Cancelled;
+        plan.explanation = "Cancelled during construction. The best partial candidate is retained.";
+    } else if (outOfTime) {
+        plan.status = plan.sessions.empty() ? core::SolverStatus::NoFeasibleWithinLimit
+                                            : core::SolverStatus::FeasibleWithBound;
+        plan.explanation = "The solver deadline expired. The best partial candidate is retained and is "
+                           "not proven optimal.";
+    } else if (!anyUnallocated) {
         plan.status = core::SolverStatus::FeasibleHeuristic;
     } else {
         plan.status = anyProven ? core::SolverStatus::Infeasible : core::SolverStatus::NoFeasibleWithinLimit;
     }
-    plan.softCost = evaluatePlanCost(input, plan);
+
+    const PlanObjective evaluated = evaluatePlanObjective(input, plan);
+    plan.objective = evaluated.result;
+    plan.unsatisfiedSoft = evaluated.violations;
+    plan.softCost = evaluated.result.value;
+    plan.assumptions.push_back("Availability is taken only from the provided windows; unknown is not free.");
+    plan.assumptions.push_back("Fixed events, locked entries and hard protected windows are excluded from free time.");
+    if (!input.constraints.empty()) {
+        plan.assumptions.push_back("Soft constraints contribute only when their penalty is defined.");
+    }
+    if (budget != nullptr) {
+        budget->report(SolverProgress{"construct", static_cast<int>(position),
+                                      static_cast<int>(activityOrder.size()), plan.softCost, true});
+    }
     return plan;
+}
+
+core::Result<Plan> buildSchedule(const SchedulingInput& input)
+{
+    return buildScheduleImpl(input, nullptr, std::nullopt);
+}
+
+core::Result<Plan> buildSchedule(const SchedulingInput& input, const SolverBudget& budget,
+                                 std::optional<std::uint64_t> currentRevision)
+{
+    return buildScheduleImpl(input, &budget, currentRevision);
 }
 
 double evaluatePlanCost(const SchedulingInput& input, const Plan& plan)
 {
+    return evaluatePlanObjective(input, plan).result.value;
+}
+
+PlanObjective evaluatePlanObjective(const SchedulingInput& input, const Plan& plan)
+{
+    PlanObjective outcome;
+    outcome.result.name = "soft-cost";
     double cost = 0.0;
 
     const auto activityById = [&input](const std::string& id) -> const Activity* {
@@ -545,7 +645,12 @@ double evaluatePlanCost(const SchedulingInput& input, const Plan& plan)
                 }
                 const auto end = lastEnd(entity);
                 if (end && *end > *activity->deadline) {
-                    cost += minutesBetween(*activity->deadline, *end) * penalty;
+                    const double minutes = minutesBetween(*activity->deadline, *end);
+                    cost += minutes * penalty;
+                    outcome.violations.push_back(SoftConstraintViolation{
+                        constraint.id, entity, minutes * penalty,
+                        "activity '" + entity + "' ends " + std::to_string(static_cast<int>(minutes))
+                            + " minutes after its soft deadline"});
                 }
             }
             break;
@@ -558,7 +663,11 @@ double evaluatePlanCost(const SchedulingInput& input, const Plan& plan)
                 }
                 for (const auto& session : plan.sessions) {
                     if (const auto overlap = session.interval.intersection(window->interval)) {
-                        cost += static_cast<double>(overlap->duration().seconds()) / 60.0 * penalty;
+                        const double minutes = static_cast<double>(overlap->duration().seconds()) / 60.0;
+                        cost += minutes * penalty;
+                        outcome.violations.push_back(SoftConstraintViolation{
+                            constraint.id, session.id, minutes * penalty,
+                            "session '" + session.id + "' overlaps soft protected window '" + window->id + "'"});
                     }
                 }
             }
@@ -592,6 +701,10 @@ double evaluatePlanCost(const SchedulingInput& input, const Plan& plan)
                     const double excess = session.effort.minutes() - maxMinutes;
                     if (excess > 0.0) {
                         cost += excess * penalty;
+                        outcome.violations.push_back(SoftConstraintViolation{
+                            constraint.id, session.id, excess * penalty,
+                            "session '" + session.id + "' exceeds the soft maximum by "
+                                + std::to_string(static_cast<int>(excess)) + " minutes"});
                     }
                 }
             }
@@ -608,7 +721,11 @@ double evaluatePlanCost(const SchedulingInput& input, const Plan& plan)
                                       Instant(std::chrono::seconds(std::stoll(end->second))));
                 for (const auto& session : plan.sessions) {
                     if (const auto overlap = session.interval.intersection(window)) {
-                        cost += static_cast<double>(overlap->duration().seconds()) / 60.0 * penalty;
+                        const double minutes = static_cast<double>(overlap->duration().seconds()) / 60.0;
+                        cost += minutes * penalty;
+                        outcome.violations.push_back(SoftConstraintViolation{
+                            constraint.id, session.id, minutes * penalty,
+                            "session '" + session.id + "' overlaps the custom soft window"});
                     }
                 }
             } catch (...) {
@@ -620,7 +737,8 @@ double evaluatePlanCost(const SchedulingInput& input, const Plan& plan)
             break;
         }
     }
-    return cost;
+    outcome.result.value = cost;
+    return outcome;
 }
 
 } // namespace equilorien::scheduling

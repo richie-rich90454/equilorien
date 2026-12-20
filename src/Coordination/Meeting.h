@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Coordination/Availability.h"
+#include "Coordination/Fairness.h"
 #include "Coordination/Ids.h"
 #include "Coordination/World.h"
 #include "Core/Result.h"
@@ -50,6 +51,11 @@ struct MeetingRequest {
     std::chrono::minutes granularity{15};
     // Accumulated burden used by the fair objective, in declared units.
     std::map<ParticipantId, double> historicalBurden;
+    // Which fairness policy the Fair mode optimises.
+    FairnessObjective fairnessObjective{FairnessObjective::MinMax};
+    // Optional per-participant cap on accumulated burden. A candidate that
+    // pushes an attending participant over the cap is rejected.
+    BurdenLimits maximumBurden;
     int maxAlternatives{3};
 };
 

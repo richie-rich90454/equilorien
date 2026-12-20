@@ -3,6 +3,8 @@ add_library(equilorien_coordination STATIC
     Availability.h
     AvailabilityPackage.cpp
     AvailabilityPackage.h
+    BranchAndBound.cpp
+    BranchAndBound.h
     ClubGroups.cpp
     ClubGroups.h
     Fairness.cpp
@@ -12,6 +14,8 @@ add_library(equilorien_coordination STATIC
     Ingestion.h
     Json.cpp
     Json.h
+    Matching.cpp
+    Matching.h
     Meeting.cpp
     Meeting.h
     OfflineForm.cpp

@@ -5,6 +5,8 @@ add_executable(equilorien_scheduling_tests
     SchedulerTests.cpp
     ValidatorTests.cpp
     RepairTests.cpp
+    SolverPolicyTests.cpp
+    LocalSearchTests.cpp
 )
 
 target_link_libraries(equilorien_scheduling_tests

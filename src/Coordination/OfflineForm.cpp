@@ -75,6 +75,15 @@ std::string privacyOptions(PrivacyRestriction selected)
 
 std::string generateOfflineAvailabilityForm(const OfflineFormOptions& options)
 {
+    // A form carrying the participant's identity is itself a sharing artifact.
+    // When the data is not shareable (or private) the identity is omitted and
+    // the form is marked as local-only.
+    const bool externallyShareable =
+        options.shareable && options.privacy != PrivacyRestriction::Private;
+    const std::string participantIdValue = externallyShareable ? options.participantId : std::string{};
+    const std::string displayNameValue = externallyShareable ? options.participantDisplayName : std::string{};
+    const std::string ownerLabel = displayNameValue.empty() ? std::string("you") : displayNameValue;
+
     const int maxDays = std::max(1, options.maxDays);
     LocalDate rangeBegin = options.rangeBegin;
     LocalDate rangeEnd = options.rangeEnd;
@@ -129,16 +138,15 @@ std::string generateOfflineAvailabilityForm(const OfflineFormOptions& options)
          << ".row label{display:flex;flex-direction:column;gap:4px}\n"
          << "</style>\n</head>\n<body>\n<main>\n"
          << "<h1>" << escapeHtml(options.title) << "</h1>\n"
-         << "<p>This form belongs to " << escapeHtml(options.participantDisplayName.empty() ? std::string("you")
-                                                                                          : options.participantDisplayName)
+         << "<p>This form belongs to " << escapeHtml(ownerLabel)
          << ". It runs entirely on this computer: no account, no network request, no data leaves the machine.</p>\n"
-         << "<section><h2>How to fill it in</h2><ul>" << instructions.str() << "</ul></section>\n"
+         << (!externallyShareable ? std::string("<p class=\"notice\">This form is local-only: the availability is private or marked not shareable, so no participant identity is embedded and the form must not be forwarded.</p>\n") : std::string{}) << "<section><h2>How to fill it in</h2><ul>" << instructions.str() << "</ul></section>\n"
          << "<form id=\"availability-form\" onsubmit=\"return false\">\n"
          << "<section><div class=\"row\">\n"
          << "<label>Display name<input id=\"display-name\" type=\"text\" value=\""
-         << escapeHtml(options.participantDisplayName) << "\"></label>\n"
+         << escapeHtml(displayNameValue) << "\"></label>\n"
          << "<label>Participant id<input id=\"participant-id\" type=\"text\" value=\""
-         << escapeHtml(options.participantId) << "\"></label>\n"
+         << escapeHtml(participantIdValue) << "\"></label>\n"
          << "<label>Time zone<input id=\"time-zone\" type=\"text\" value=\"" << escapeHtml(options.timeZoneId)
          << "\"></label>\n"
          << "<label>Request id<input id=\"request-id\" type=\"text\" value=\"" << escapeHtml(options.requestId)

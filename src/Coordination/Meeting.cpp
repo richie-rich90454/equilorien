@@ -63,6 +63,24 @@ bool locationAllows(const Participant& participant, const std::optional<std::str
     return true;
 }
 
+// A participant may not take on more concurrent obligations than declared.
+// Negotiable commitments are not counted as hard: they would have to be
+// approved before they could move, which the negotiation path reports instead.
+bool withinConcurrency(const Participant& participant, const Interval& interval,
+                       const TimeZoneConverter& converter)
+{
+    if (participant.maxConcurrentObligations < 0) {
+        return true; // negative means unlimited
+    }
+    int hardObligations = 0;
+    for (const auto& hit : commitmentsOverlapping(participant, interval, converter)) {
+        if (!hit.negotiable && !hit.approvedToMove) {
+            ++hardObligations;
+        }
+    }
+    return hardObligations + 1 <= participant.maxConcurrentObligations;
+}
+
 struct Evaluation {
     bool feasible{false};
     std::vector<ParticipantId> attending;
@@ -72,6 +90,9 @@ struct Evaluation {
     double preferenceSum{0.0};
     double burdenSum{0.0};
     double maximumBurden{0.0};
+    double burdenVariance{0.0};
+    std::map<ParticipantId, double> accumulatedBurden;
+    bool capExceeded{false};
     int attendingRequired{0};
     int attendingOptional{0};
     bool needsNegotiation{false};
@@ -125,8 +146,15 @@ Evaluation evaluateSlot(const MeetingRequest& request, const CoordinationWorld& 
         result.preferenceSum += preferenceScore(state);
         const double sessionBurden = declaredStateBurden(state);
         const double accumulated = burdenFor(request.historicalBurden, id) + sessionBurden;
+        result.accumulatedBurden[id] = accumulated;
         result.burdenSum += accumulated;
         result.maximumBurden = std::max(result.maximumBurden, accumulated);
+        const auto limit = request.maximumBurden.find(id);
+        if (limit != request.maximumBurden.end() && accumulated > limit->second) {
+            result.capExceeded = true;
+            result.reasons.push_back(id.value() + " would reach burden " + std::to_string(accumulated)
+                                     + " above the cap " + std::to_string(limit->second));
+        }
     };
 
     for (const auto& required : request.required) {
@@ -137,13 +165,19 @@ Evaluation evaluateSlot(const MeetingRequest& request, const CoordinationWorld& 
             continue;
         }
         const AvailabilityState state = world.availabilityOf(required.id, checked, converter);
-        if (isSchedulingUsable(state) && locationAllows(*participant, request.location)) {
+        const bool concurrent = withinConcurrency(*participant, checked, converter);
+        if (isSchedulingUsable(state) && locationAllows(*participant, request.location) && concurrent) {
             recordAttending(required.id, state);
             ++result.attendingRequired;
         } else {
             result.absent.push_back(required.id);
-            result.reasons.push_back(participant->displayName + " is " + toString(state) + " [" + participant->timeZoneId
-                                      + "]");
+            if (!concurrent) {
+                result.reasons.push_back(participant->displayName
+                                          + " would exceed their maximum concurrent obligations");
+            } else {
+                result.reasons.push_back(participant->displayName + " is " + toString(state) + " ["
+                                          + participant->timeZoneId + "]");
+            }
             if (state == AvailabilityState::Negotiable) {
                 for (const auto& hit : commitmentsOverlapping(*participant, interval, converter)) {
                     if (hit.approvedToMove) {
@@ -166,12 +200,38 @@ Evaluation evaluateSlot(const MeetingRequest& request, const CoordinationWorld& 
             continue;
         }
         const AvailabilityState state = world.availabilityOf(id, checked, converter);
-        if (isSchedulingUsable(state) && locationAllows(*participant, request.location)) {
+        if (isSchedulingUsable(state) && locationAllows(*participant, request.location)
+            && withinConcurrency(*participant, checked, converter)) {
             recordAttending(id, state);
             ++result.attendingOptional;
         } else {
             result.absent.push_back(id);
         }
+    }
+
+    {
+        std::set<ParticipantId> everyone;
+        for (const auto& required : request.required) {
+            everyone.insert(required.id);
+        }
+        for (const auto& id : request.optional) {
+            everyone.insert(id);
+        }
+        double total = 0.0;
+        for (const auto& id : everyone) {
+            const auto it = result.accumulatedBurden.find(id);
+            total += it != result.accumulatedBurden.end() ? it->second : burdenFor(request.historicalBurden, id);
+        }
+        const double count = static_cast<double>(everyone.size());
+        const double mean = count > 0.0 ? total / count : 0.0;
+        double variance = 0.0;
+        for (const auto& id : everyone) {
+            const auto it = result.accumulatedBurden.find(id);
+            const double burden = it != result.accumulatedBurden.end() ? it->second
+                                                                       : burdenFor(request.historicalBurden, id);
+            variance += (burden - mean) * (burden - mean);
+        }
+        result.burdenVariance = count > 0.0 ? variance / count : 0.0;
     }
 
     const int requiredCount = static_cast<int>(request.required.size());
@@ -196,6 +256,10 @@ Evaluation evaluateSlot(const MeetingRequest& request, const CoordinationWorld& 
                           || (result.attendingRequired + negotiationCount >= quorum && negotiationCount > 0);
         result.needsNegotiation = result.attendingRequired < requiredCount && negotiationCount > 0;
         break;
+    }
+
+    if (result.capExceeded) {
+        result.feasible = false;
     }
 
     if (result.feasible) {
@@ -268,11 +332,12 @@ Evaluation evaluateSlot(const MeetingRequest& request, const CoordinationWorld& 
     return result;
 }
 
-double scoreFor(SchedulingMode mode, const Evaluation& evaluation, const Interval& interval, const Interval& window)
+double scoreFor(const MeetingRequest& request, const Evaluation& evaluation, const Interval& interval,
+                const Interval& window)
 {
     const double offsetSeconds =
         std::chrono::duration<double>(interval.begin() - window.begin()).count();
-    switch (mode) {
+    switch (request.mode) {
     case SchedulingMode::FullAttendance:
     case SchedulingMode::Quorum:
     case SchedulingMode::AlternativeGroups:
@@ -281,6 +346,14 @@ double scoreFor(SchedulingMode mode, const Evaluation& evaluation, const Interva
     case SchedulingMode::LeastDisruptive:
         return -evaluation.burdenSum * 10.0 + evaluation.preferenceSum * 0.1;
     case SchedulingMode::Fair:
+        switch (request.fairnessObjective) {
+        case FairnessObjective::MinMax:
+            return -evaluation.maximumBurden * 10.0 + evaluation.preferenceSum * 0.1;
+        case FairnessObjective::MinSum:
+            return -evaluation.burdenSum * 10.0 + evaluation.preferenceSum * 0.1;
+        case FairnessObjective::MinInequality:
+            return -evaluation.burdenVariance * 10.0 + evaluation.preferenceSum * 0.1;
+        }
         return -evaluation.maximumBurden * 10.0 + evaluation.preferenceSum * 0.1;
     case SchedulingMode::Urgent:
         return -offsetSeconds + evaluation.attendingRequired * 100.0 + evaluation.preferenceSum * 5.0;
@@ -392,7 +465,7 @@ MeetingPlan optimizeMeeting(const MeetingRequest& request, const CoordinationWor
             candidate.room = evaluation.room;
             candidate.needsNegotiation = evaluation.needsNegotiation;
             candidate.reasons = evaluation.reasons;
-            candidate.score = scoreFor(request.mode, evaluation, interval, request.searchWindow);
+            candidate.score = scoreFor(request, evaluation, interval, request.searchWindow);
             candidates.push_back(std::move(candidate));
             break; // the longest feasible duration at this start
         }

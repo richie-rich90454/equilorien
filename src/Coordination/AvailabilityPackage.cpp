@@ -236,4 +236,70 @@ AvailabilitySubmission toSubmission(const AvailabilityPackage& package, std::str
     return submission;
 }
 
+const char* toString(ShareAudience audience)
+{
+    switch (audience) {
+    case ShareAudience::Owner: return "owner";
+    case ShareAudience::Organizer: return "organizer";
+    case ShareAudience::Group: return "group";
+    case ShareAudience::Public: return "public";
+    }
+    return "owner";
+}
+
+ShareDecision shareAvailabilityPackage(const AvailabilityPackage& package, ShareAudience audience)
+{
+    ShareDecision decision;
+    decision.package = package;
+    decision.package.entries = package.entries;
+    if (audience == ShareAudience::Owner) {
+        decision.allowed = true;
+        decision.reason = "the owner may always read their own availability";
+        return decision;
+    }
+
+    std::string refusal;
+    if (!package.shareable) {
+        refusal = "the package is marked not shareable";
+    } else {
+        switch (package.privacy) {
+        case PrivacyRestriction::Private:
+            refusal = "the package is private";
+            break;
+        case PrivacyRestriction::OrganizerOnly:
+            if (audience == ShareAudience::Group || audience == ShareAudience::Public) {
+                refusal = "the package is restricted to the organizer";
+            }
+            break;
+        case PrivacyRestriction::SharedWithGroup:
+            if (audience == ShareAudience::Public) {
+                refusal = "the package is only shared with the group";
+            }
+            break;
+        case PrivacyRestriction::Public:
+            break;
+        }
+    }
+
+    if (refusal.empty()) {
+        decision.allowed = true;
+        decision.reason = std::string("shared with ") + toString(audience);
+        return decision;
+    }
+
+    decision.allowed = false;
+    decision.reason = refusal;
+    decision.package.entries.clear();
+    decision.package.participant = ParticipantId{};
+    decision.package.participantDisplayName.clear();
+    decision.package.privacy = PrivacyRestriction::Private;
+    decision.package.shareable = false;
+    return decision;
+}
+
+std::string serializeSharedAvailabilityPackage(const AvailabilityPackage& package, ShareAudience audience)
+{
+    return serializeAvailabilityPackage(shareAvailabilityPackage(package, audience).package);
+}
+
 } // namespace equilorien::coordination

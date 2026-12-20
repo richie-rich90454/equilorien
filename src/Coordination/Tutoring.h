@@ -60,6 +60,13 @@ struct TutoringPlan {
     core::SolverStatus status{core::SolverStatus::NoFeasibleWithinLimit};
     std::vector<TutoringAssignment> assignments;
     std::vector<std::string> unassignedExplanations;
+    // Result of the min-cost assignment model. matchingOptimal is true only
+    // when the flow solver reached an exact optimum for that model; the model
+    // itself is a relaxation of the real timetable, so the plan stays a
+    // heuristic overall.
+    bool matchingOptimal{false};
+    long long matchingCost{0};
+    std::string bound;
 };
 
 [[nodiscard]] TutoringPlan allocateTutoring(const TutoringRequest& request, const CoordinationWorld& world,

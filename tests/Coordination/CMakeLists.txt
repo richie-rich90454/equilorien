@@ -3,8 +3,13 @@ add_executable(equilorien_coordination_tests
     AvailabilityTests.cpp
     MeetingTests.cpp
     FairnessTests.cpp
+    FairnessObjectivesTests.cpp
     TutoringTests.cpp
     GroupsAndRoomsTests.cpp
+    RoomAllocationTests.cpp
+    MatchingTests.cpp
+    BranchAndBoundTests.cpp
+    PrivacyAndCapacityTests.cpp
     ReconciliationTests.cpp
 )
 

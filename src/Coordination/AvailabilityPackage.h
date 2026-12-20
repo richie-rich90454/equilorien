@@ -44,4 +44,26 @@ struct AvailabilityPackage {
 // Connects a response package to the rest of the coordination model.
 [[nodiscard]] AvailabilitySubmission toSubmission(const AvailabilityPackage& package, std::string submissionId);
 
+// Who will receive a package. The owner is the participant it belongs to.
+enum class ShareAudience { Owner, Organizer, Group, Public };
+[[nodiscard]] const char* toString(ShareAudience audience);
+
+struct ShareDecision {
+    bool allowed{false};
+    std::string reason;
+    // The package that may actually be shared. When sharing is not allowed it
+    // is redacted: no availability entries, no participant identity.
+    AvailabilityPackage package;
+};
+
+// Applies the shareable flag and the privacy restriction. Local consumption by
+// the owner is always allowed; anything else needs shareable and a privacy
+// level that covers the audience.
+[[nodiscard]] ShareDecision shareAvailabilityPackage(const AvailabilityPackage& package, ShareAudience audience);
+
+// Convenience: applies the decision and serializes the (possibly redacted)
+// package.
+[[nodiscard]] std::string serializeSharedAvailabilityPackage(const AvailabilityPackage& package,
+                                                             ShareAudience audience);
+
 } // namespace equilorien::coordination

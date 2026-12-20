@@ -1,11 +1,14 @@
 add_library(equilorien_scheduling STATIC
     Entities.h
+    LocalSearch.cpp
+    LocalSearch.h
     Recurrence.cpp
     Recurrence.h
     Repair.cpp
     Repair.h
     Scheduler.cpp
     Scheduler.h
+    SolverBudget.h
     TimeWindows.cpp
     TimeWindows.h
     Validator.cpp
