@@ -25,3 +25,25 @@ the product unusable.
 The user sees which kind of answer they received. The threshold example
 (A needs three blocks before a large payoff) is a permanent test showing why
 greedy is not universal: greedy scores 6, the exact solver scores 12.
+
+## Arithmetic precision
+The same honesty applies to numbers, not only to algorithms:
+
+- **Exact rational arithmetic** (`Core/Rational.h`, overflow-checked) is used
+  where a value is authoritative and small differences change the answer:
+  rounding a grade to its published increment, and the per-standard mean.
+  Decimal inputs are captured on a fixed decimal grid (`fromDecimal`) so that
+  89.995 rounds to 90.00 at a 0.01 increment instead of 89.99.
+- **Compensated summation** (Neumaier) is used for weighted aggregates, where
+  many small addends would otherwise lose their low bits.
+- **Checked integer arithmetic** (`Core/Checked.h`) and saturating `Duration`
+  arithmetic keep extreme but valid inputs from wrapping into the opposite sign.
+- **Floating point remains appropriate** for predictions, projected and
+  expected grades, nonlinear model evaluation, sensitivity estimates and the
+  bisection that finds a required score. These are estimates by construction and
+  the API already reports them as such (or reports unavailability); they are
+  never presented as exact.
+
+Non-finite inputs (NaN, infinities) are rejected at the boundaries of grading,
+question optimisation and document import instead of being propagated into a
+result.
