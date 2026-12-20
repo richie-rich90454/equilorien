@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security report
+    url: https://github.com/richie-rich90454/equilorien/security/advisories/new
+    about: Please report vulnerabilities privately, not as a public issue.
+  - name: Questions and ideas
+    url: https://github.com/richie-rich90454/equilorien/discussions
+    about: Ask a question or discuss an idea.
