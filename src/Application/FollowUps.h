@@ -28,9 +28,8 @@ enum class FollowUpState {
 // The next occurrence after `dueAt`. Returns nullopt for a one-off follow-up, an
 // unsupported recurrence or a non-positive interval. Monthly recurrence keeps
 // the day of month and clamps it to the last day of a shorter month.
-[[nodiscard]] std::optional<core::Instant> nextFollowUpOccurrence(core::Instant dueAt,
-                                                                 std::string_view recurrence,
-                                                                 int interval);
+[[nodiscard]] std::optional<core::Instant> nextFollowUpOccurrence(core::Instant dueAt, std::string_view recurrence,
+                                                                  int interval);
 
 // Whether a state change is meaningful. The same state is always allowed
 // (rescheduling keeps the state); completed is terminal.
@@ -47,7 +46,6 @@ struct FollowUpItem {
 
 // Open follow-ups whose due time has passed, oldest first. A dismissed or
 // completed follow-up is never delivered again.
-[[nodiscard]] std::vector<FollowUpItem> dueFollowUps(const std::vector<FollowUpItem>& followUps,
-                                                     core::Instant now);
+[[nodiscard]] std::vector<FollowUpItem> dueFollowUps(const std::vector<FollowUpItem>& followUps, core::Instant now);
 
 } // namespace equilorien::application

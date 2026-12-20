@@ -173,12 +173,11 @@ public:
     // --- follow-ups --------------------------------------------------------
     // A follow-up keeps an explicit state across restarts. Completing a
     // recurring follow-up stores the next occurrence in the same transaction.
-    [[nodiscard]] core::Result<std::vector<persistence::FollowUpRecord>>
-    listFollowUps(core::Instant from, core::Instant to) const;
+    [[nodiscard]] core::Result<std::vector<persistence::FollowUpRecord>> listFollowUps(core::Instant from,
+                                                                                       core::Instant to) const;
     [[nodiscard]] core::Result<std::vector<persistence::FollowUpRecord>> listOpenFollowUps() const;
     [[nodiscard]] core::Result<persistence::FollowUpRecord> addFollowUp(persistence::FollowUpRecord record);
-    [[nodiscard]] core::Status transitionFollowUp(const std::string& id, const std::string& state,
-                                                  core::Instant at);
+    [[nodiscard]] core::Status transitionFollowUp(const std::string& id, const std::string& state, core::Instant at);
     [[nodiscard]] core::Status rescheduleFollowUp(const std::string& id, core::Instant dueAt);
     [[nodiscard]] core::Status removeFollowUp(const std::string& id);
 

@@ -38,8 +38,7 @@ bool isSupportedRecurrence(std::string_view recurrence)
     return recurrence.empty() || recurrence == "daily" || recurrence == "weekly" || recurrence == "monthly";
 }
 
-std::optional<core::Instant> nextFollowUpOccurrence(core::Instant dueAt, std::string_view recurrence,
-                                                    int interval)
+std::optional<core::Instant> nextFollowUpOccurrence(core::Instant dueAt, std::string_view recurrence, int interval)
 {
     if (interval <= 0 || !isSupportedRecurrence(recurrence) || recurrence.empty()) {
         return std::nullopt;
@@ -57,13 +56,11 @@ std::optional<core::Instant> nextFollowUpOccurrence(core::Instant dueAt, std::st
     const std::chrono::year_month_day ymd{dayPoint};
     const auto timeOfDay = point - dayPoint;
     const std::chrono::year_month_day firstOfTarget =
-        std::chrono::year_month_day{ymd.year(), ymd.month(), std::chrono::day{1}}
-        + std::chrono::months{interval};
-    const unsigned lastDay = static_cast<unsigned>(
-        (firstOfTarget.year() / firstOfTarget.month() / std::chrono::last).day());
+        std::chrono::year_month_day{ymd.year(), ymd.month(), std::chrono::day{1}} + std::chrono::months{interval};
+    const unsigned lastDay =
+        static_cast<unsigned>((firstOfTarget.year() / firstOfTarget.month() / std::chrono::last).day());
     const unsigned day = std::min<unsigned>(static_cast<unsigned>(ymd.day()), lastDay);
-    const std::chrono::year_month_day target{firstOfTarget.year(), firstOfTarget.month(),
-                                             std::chrono::day{day}};
+    const std::chrono::year_month_day target{firstOfTarget.year(), firstOfTarget.month(), std::chrono::day{day}};
     const std::chrono::sys_days targetDays{target};
     return core::Instant((std::chrono::sys_seconds(targetDays.time_since_epoch()) + timeOfDay).time_since_epoch());
 }
@@ -75,15 +72,11 @@ bool canTransition(FollowUpState from, FollowUpState to)
     }
     switch (from) {
     case FollowUpState::Pending:
-        return to == FollowUpState::Acknowledged || to == FollowUpState::Dismissed
-            || to == FollowUpState::Completed;
+        return to == FollowUpState::Acknowledged || to == FollowUpState::Dismissed || to == FollowUpState::Completed;
     case FollowUpState::Acknowledged:
-        return to == FollowUpState::Dismissed || to == FollowUpState::Completed
-            || to == FollowUpState::Pending;
-    case FollowUpState::Dismissed:
-        return to == FollowUpState::Pending;
-    case FollowUpState::Completed:
-        return false;
+        return to == FollowUpState::Dismissed || to == FollowUpState::Completed || to == FollowUpState::Pending;
+    case FollowUpState::Dismissed: return to == FollowUpState::Pending;
+    case FollowUpState::Completed: return false;
     }
     return false;
 }
