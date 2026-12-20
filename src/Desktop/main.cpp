@@ -94,11 +94,11 @@ int main(int argc, char *argv[])
 
     equilorien::desktop::AppSettings settings;
     std::unique_ptr<equilorien::desktop::WorkspaceFacade> facade;
+    const QStringList arguments = application.arguments();
 
 #ifdef EQUILORIEN_HAS_BACKEND
     auto backend = std::make_unique<equilorien::desktop::ApplicationWorkspaceFacade>();
     QString databasePath;
-    const QStringList arguments = application.arguments();
     const int flag = arguments.indexOf(QStringLiteral("--database"));
     if (flag >= 0 && flag + 1 < arguments.size()) {
         databasePath = arguments.at(flag + 1);
@@ -130,5 +130,35 @@ int main(int argc, char *argv[])
 
     equilorien::desktop::MainWindow window(facade.get());
     window.show();
+
+    // Headless screenshot mode: renders each workspace and exits. Used to
+    // produce the committed documentation images.
+    const int screenshotFlag = arguments.indexOf(QStringLiteral("--screenshot"));
+    if (screenshotFlag >= 0 && screenshotFlag + 1 < arguments.size()) {
+        const QString directory = arguments.at(screenshotFlag + 1);
+        QDir().mkpath(directory);
+        const QStringList names{
+            QStringLiteral("today"),
+            QStringLiteral("calendar"),
+            QStringLiteral("responsibilities"),
+            QStringLiteral("decisions"),
+            QStringLiteral("academics"),
+            QStringLiteral("scenarios"),
+            QStringLiteral("coordination"),
+            QStringLiteral("insights"),
+            QStringLiteral("settings")};
+        for (int index = 0; index < window.workspaceCount(); ++index) {
+            window.navigateTo(index);
+            application.processEvents();
+            const QString name = QStringLiteral("%1-%2.png")
+                                     .arg(index + 1, 2, 10, QLatin1Char('0'))
+                                     .arg(names.value(index, QString::number(index)));
+            if (!window.grab().save(directory + QLatin1Char('/') + name)) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+
     return application.exec();
 }
