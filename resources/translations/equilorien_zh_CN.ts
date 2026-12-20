@@ -2068,17 +2068,17 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="72" />
         <source>Shortcuts</source>
-        <translation type="unfinished" />
+        <translation>快捷键</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="73" />
         <source>Backups</source>
-        <translation type="unfinished" />
+        <translation>备份</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="74" />
         <source>About</source>
-        <translation type="unfinished" />
+        <translation>关于</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="93" />
@@ -2093,12 +2093,12 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="96" />
         <source>Comfortable</source>
-        <translation type="unfinished" />
+        <translation>舒适</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="97" />
         <source>Compact</source>
-        <translation type="unfinished" />
+        <translation>紧凑</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="98" />
@@ -2108,7 +2108,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="99" />
         <source>Density</source>
-        <translation type="unfinished" />
+        <translation>密度</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="103" />
@@ -2118,32 +2118,32 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="109" />
         <source>Translations load from the translations folder next to the application. Missing catalogs fall back to English.</source>
-        <translation type="unfinished" />
+        <translation>翻译从应用程序旁的 translations 文件夹加载。缺少的目录会回退到英文。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="135" />
         <source>Language applied. Some open views keep their current text until they are reopened.</source>
-        <translation type="unfinished" />
+        <translation>语言已应用。部分已打开视图会保留当前文本，直到重新打开。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="136" />
         <source>No translation catalog was found; English text is shown.</source>
-        <translation type="unfinished" />
+        <translation>未找到翻译目录；显示英文文本。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="149" />
         <source>Workspace database</source>
-        <translation type="unfinished" />
+        <translation>工作区数据库</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="153" />
         <source>Choose...</source>
-        <translation type="unfinished" />
+        <translation>选择...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="180" />
         <source>Location</source>
-        <translation type="unfinished" />
+        <translation>位置</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="160" />
@@ -2160,67 +2160,67 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="183" />
         <source>Portable mode keeps settings, logs, cache and backups beside the application. The database location remains yours to choose.</source>
-        <translation type="unfinished" />
+        <translation>便携模式将设置、日志、缓存和备份保留在应用程序旁。数据库位置仍由你选择。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="187" />
         <source>Window behavior</source>
-        <translation type="unfinished" />
+        <translation>窗口行为</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="188" />
         <source>Keep running in the system tray when the window is closed</source>
-        <translation type="unfinished" />
+        <translation>关闭窗口时继续在系统托盘中运行</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="192" />
         <source>Quit from the tray menu exits completely. Closing the window quits unless the option above is enabled.</source>
-        <translation type="unfinished" />
+        <translation>从托盘菜单退出会完全结束程序。除非启用上述选项，关闭窗口即退出。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="193" />
         <source>The system tray is not available on this desktop, so closing the window quits.</source>
-        <translation type="unfinished" />
+        <translation>此桌面不支持系统托盘，因此关闭窗口将退出。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="213" />
         <source>Shortcuts are fixed in this build. They work from anywhere in the main window.</source>
-        <translation type="unfinished" />
+        <translation>此版本的快捷键固定。它们在主窗口任意位置都有效。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="214" />
         <source>Action</source>
-        <translation type="unfinished" />
+        <translation>操作</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="214" />
         <source>Shortcut</source>
-        <translation type="unfinished" />
+        <translation>快捷键</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="215" />
         <source>No shortcuts.</source>
-        <translation type="unfinished" />
+        <translation>没有快捷键。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="216" />
         <source>Open command palette</source>
-        <translation type="unfinished" />
+        <translation>打开命令面板</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="216" />
         <source>Ctrl+K</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+K</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="217" />
         <source>Switch workspace</source>
-        <translation type="unfinished" />
+        <translation>切换工作区</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="217" />
         <source>Ctrl+1 ... Ctrl+9</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+1 ... Ctrl+9</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="218" />
@@ -2230,7 +2230,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="218" />
         <source>F5</source>
-        <translation type="unfinished" />
+        <translation>F5</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="219" />
@@ -2240,7 +2240,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="219" />
         <source>Ctrl+Shift+T</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+Shift+T</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="220" />
@@ -2250,32 +2250,32 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="220" />
         <source>Ctrl+Q</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+Q</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="221" />
         <source>Move in the calendar grid</source>
-        <translation type="unfinished" />
+        <translation>在日历网格中移动</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="221" />
         <source>Arrow keys, Page Up, Page Down</source>
-        <translation type="unfinished" />
+        <translation>方向键、Page Up、Page Down</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="222" />
         <source>Jump to today in the calendar grid</source>
-        <translation type="unfinished" />
+        <translation>在日历网格中跳到今天</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="222" />
         <source>Home or T</source>
-        <translation type="unfinished" />
+        <translation>Home 或 T</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="234" />
         <source>Backups are written next to the workspace database. Restoring a backup is an explicit action.</source>
-        <translation type="unfinished" />
+        <translation>备份写入工作区数据库旁。恢复备份是明确的操作。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="235" />
@@ -2285,88 +2285,88 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="237" />
         <source>Restore to new location...</source>
-        <translation type="unfinished" />
+        <translation>恢复到新位置...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="248" />
         <source>Backup</source>
-        <translation type="unfinished" />
+        <translation>备份</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="255" />
         <source>Choose a backup</source>
-        <translation type="unfinished" />
+        <translation>选择备份</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="263" />
         <source>Restore to new location</source>
-        <translation type="unfinished" />
+        <translation>恢复到新位置</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="271" />
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="273" />
         <source>Restore</source>
-        <translation type="unfinished" />
+        <translation>恢复</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="273" />
         <source>The backup was restored to %1.</source>
-        <translation type="unfinished" />
+        <translation>备份已恢复到 %1。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="324" />
         <source>Write a consistent backup next to the database.</source>
-        <translation type="unfinished" />
+        <translation>在数据库旁写入一致的备份。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="325" />
         <source>Open a workspace to create a backup.</source>
-        <translation type="unfinished" />
+        <translation>打开工作区以创建备份。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
         <source>File</source>
-        <translation type="unfinished" />
+        <translation>文件</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
         <source>Created</source>
-        <translation type="unfinished" />
+        <translation>创建时间</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
         <source>Size</source>
-        <translation type="unfinished" />
+        <translation>大小</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="278" />
         <source>No backups yet.</source>
-        <translation type="unfinished" />
+        <translation>尚无备份。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="293" />
         <source>Universal personal planning, decision optimization and resource allocation.</source>
-        <translation type="unfinished" />
+        <translation>通用个人规划、决策优化和资源分配。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="294" />
         <source>Version %1</source>
-        <translation type="unfinished" />
+        <translation>版本 %1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="297" />
         <source>Qt %1 (built with %2). The desktop shell uses Qt 6 Widgets only.</source>
-        <translation type="unfinished" />
+        <translation>Qt %1（使用 %2 构建）。桌面外壳仅使用 Qt 6 Widgets。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="299" />
         <source>No data is shown unless a workspace provides it.</source>
-        <translation type="unfinished" />
+        <translation>除非工作区提供数据，否则不显示任何数据。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="311" />
         <source>%1 (not open)</source>
-        <translation type="unfinished" />
+        <translation>%1（未打开）</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="314" />
@@ -2379,27 +2379,27 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="87" />
         <source>Import timetable</source>
-        <translation type="unfinished" />
+        <translation>导入课程表</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="94" />
         <source>Recognition proposes entries; nothing is imported until you confirm it. The image is processed locally and is never uploaded.</source>
-        <translation type="unfinished" />
+        <translation>识别仅提出条目；在你确认之前不会导入任何内容。图片在本地处理，绝不上传。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="100" />
         <source>Paste OCR text of a timetable here, or load an image when a local OCR engine is installed. Day headers like "Monday" and rows like "08:00" or "16:30-17:30" are recognized.</source>
-        <translation type="unfinished" />
+        <translation>在此粘贴课程表的 OCR 文本，或在安装了本地 OCR 引擎时加载图片。可识别“Monday”等日期表头和“08:00”或“16:30-17:30”等时间行。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="106" />
         <source>Load image...</source>
-        <translation type="unfinished" />
+        <translation>加载图片...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="107" />
         <source>Recognize</source>
-        <translation type="unfinished" />
+        <translation>识别</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
@@ -2409,12 +2409,12 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
         <source>Start</source>
-        <translation type="unfinished" />
+        <translation>开始</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
         <source>End</source>
-        <translation type="unfinished" />
+        <translation>结束</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
@@ -2424,7 +2424,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
         <source>Flags</source>
-        <translation type="unfinished" />
+        <translation>标记</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
@@ -2434,7 +2434,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="124" />
         <source>Confirm</source>
-        <translation type="unfinished" />
+        <translation>确认</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="125" />
@@ -2444,7 +2444,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="126" />
         <source>Apply edits</source>
-        <translation type="unfinished" />
+        <translation>应用编辑</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="140" />
@@ -2602,7 +2602,7 @@ Do you want to choose a writable settings directory?</source>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="144" />
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="290" />
         <source>Start</source>
-        <translation type="unfinished" />
+        <translation>开始</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="146" />

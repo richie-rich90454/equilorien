@@ -2068,17 +2068,17 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="72" />
         <source>Shortcuts</source>
-        <translation type="unfinished" />
+        <translation>Tastenkürzel</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="73" />
         <source>Backups</source>
-        <translation type="unfinished" />
+        <translation>Sicherungen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="74" />
         <source>About</source>
-        <translation type="unfinished" />
+        <translation>Über</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="93" />
@@ -2093,12 +2093,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="96" />
         <source>Comfortable</source>
-        <translation type="unfinished" />
+        <translation>Komfortabel</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="97" />
         <source>Compact</source>
-        <translation type="unfinished" />
+        <translation>Kompakt</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="98" />
@@ -2108,7 +2108,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="99" />
         <source>Density</source>
-        <translation type="unfinished" />
+        <translation>Dichte</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="103" />
@@ -2118,32 +2118,32 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="109" />
         <source>Translations load from the translations folder next to the application. Missing catalogs fall back to English.</source>
-        <translation type="unfinished" />
+        <translation>Übersetzungen werden aus dem Ordner „translations“ neben der Anwendung geladen. Fehlende Kataloge fallen auf Englisch zurück.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="135" />
         <source>Language applied. Some open views keep their current text until they are reopened.</source>
-        <translation type="unfinished" />
+        <translation>Sprache angewendet. Einige geöffnete Ansichten behalten ihren aktuellen Text, bis sie erneut geöffnet werden.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="136" />
         <source>No translation catalog was found; English text is shown.</source>
-        <translation type="unfinished" />
+        <translation>Es wurde kein Übersetzungskatalog gefunden; englischer Text wird angezeigt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="149" />
         <source>Workspace database</source>
-        <translation type="unfinished" />
+        <translation>Arbeitsbereich-Datenbank</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="153" />
         <source>Choose...</source>
-        <translation type="unfinished" />
+        <translation>Auswählen...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="180" />
         <source>Location</source>
-        <translation type="unfinished" />
+        <translation>Speicherort</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="160" />
@@ -2160,67 +2160,67 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="183" />
         <source>Portable mode keeps settings, logs, cache and backups beside the application. The database location remains yours to choose.</source>
-        <translation type="unfinished" />
+        <translation>Der portable Modus hält Einstellungen, Protokolle, Cache und Sicherungen neben der Anwendung. Den Datenbankspeicherort wählen weiterhin Sie.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="187" />
         <source>Window behavior</source>
-        <translation type="unfinished" />
+        <translation>Fensterverhalten</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="188" />
         <source>Keep running in the system tray when the window is closed</source>
-        <translation type="unfinished" />
+        <translation>Beim Schließen des Fensters im Infobereich weiterlaufen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="192" />
         <source>Quit from the tray menu exits completely. Closing the window quits unless the option above is enabled.</source>
-        <translation type="unfinished" />
+        <translation>„Beenden“ im Infobereich-Menü beendet die Anwendung vollständig. Das Schließen des Fensters beendet sie, sofern die obige Option nicht aktiviert ist.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="193" />
         <source>The system tray is not available on this desktop, so closing the window quits.</source>
-        <translation type="unfinished" />
+        <translation>Der Infobereich ist auf diesem Desktop nicht verfügbar, daher beendet das Schließen des Fensters die Anwendung.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="213" />
         <source>Shortcuts are fixed in this build. They work from anywhere in the main window.</source>
-        <translation type="unfinished" />
+        <translation>Tastenkürzel sind in diesem Build festgelegt. Sie funktionieren überall im Hauptfenster.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="214" />
         <source>Action</source>
-        <translation type="unfinished" />
+        <translation>Aktion</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="214" />
         <source>Shortcut</source>
-        <translation type="unfinished" />
+        <translation>Tastenkürzel</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="215" />
         <source>No shortcuts.</source>
-        <translation type="unfinished" />
+        <translation>Keine Tastenkürzel.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="216" />
         <source>Open command palette</source>
-        <translation type="unfinished" />
+        <translation>Befehlspalette öffnen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="216" />
         <source>Ctrl+K</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+K</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="217" />
         <source>Switch workspace</source>
-        <translation type="unfinished" />
+        <translation>Arbeitsbereich wechseln</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="217" />
         <source>Ctrl+1 ... Ctrl+9</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+1 ... Ctrl+9</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="218" />
@@ -2230,7 +2230,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="218" />
         <source>F5</source>
-        <translation type="unfinished" />
+        <translation>F5</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="219" />
@@ -2240,7 +2240,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="219" />
         <source>Ctrl+Shift+T</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+Shift+T</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="220" />
@@ -2250,32 +2250,32 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="220" />
         <source>Ctrl+Q</source>
-        <translation type="unfinished" />
+        <translation>Ctrl+Q</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="221" />
         <source>Move in the calendar grid</source>
-        <translation type="unfinished" />
+        <translation>Im Kalenderraster bewegen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="221" />
         <source>Arrow keys, Page Up, Page Down</source>
-        <translation type="unfinished" />
+        <translation>Pfeiltasten, Bild auf, Bild ab</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="222" />
         <source>Jump to today in the calendar grid</source>
-        <translation type="unfinished" />
+        <translation>Im Kalenderraster zu heute springen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="222" />
         <source>Home or T</source>
-        <translation type="unfinished" />
+        <translation>Pos1 oder T</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="234" />
         <source>Backups are written next to the workspace database. Restoring a backup is an explicit action.</source>
-        <translation type="unfinished" />
+        <translation>Sicherungen werden neben der Arbeitsbereich-Datenbank geschrieben. Das Wiederherstellen einer Sicherung ist eine ausdrückliche Aktion.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="235" />
@@ -2285,88 +2285,88 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="237" />
         <source>Restore to new location...</source>
-        <translation type="unfinished" />
+        <translation>An neuen Ort wiederherstellen...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="248" />
         <source>Backup</source>
-        <translation type="unfinished" />
+        <translation>Sicherung</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="255" />
         <source>Choose a backup</source>
-        <translation type="unfinished" />
+        <translation>Sicherung auswählen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="263" />
         <source>Restore to new location</source>
-        <translation type="unfinished" />
+        <translation>An neuen Ort wiederherstellen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="271" />
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="273" />
         <source>Restore</source>
-        <translation type="unfinished" />
+        <translation>Wiederherstellen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="273" />
         <source>The backup was restored to %1.</source>
-        <translation type="unfinished" />
+        <translation>Die Sicherung wurde nach %1 wiederhergestellt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="324" />
         <source>Write a consistent backup next to the database.</source>
-        <translation type="unfinished" />
+        <translation>Eine konsistente Sicherung neben der Datenbank schreiben.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="325" />
         <source>Open a workspace to create a backup.</source>
-        <translation type="unfinished" />
+        <translation>Öffnen Sie einen Arbeitsbereich, um eine Sicherung zu erstellen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
         <source>File</source>
-        <translation type="unfinished" />
+        <translation>Datei</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
         <source>Created</source>
-        <translation type="unfinished" />
+        <translation>Erstellt</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="277" />
         <source>Size</source>
-        <translation type="unfinished" />
+        <translation>Größe</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="278" />
         <source>No backups yet.</source>
-        <translation type="unfinished" />
+        <translation>Noch keine Sicherungen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="293" />
         <source>Universal personal planning, decision optimization and resource allocation.</source>
-        <translation type="unfinished" />
+        <translation>Universelle persönliche Planung, Entscheidungsoptimierung und Ressourcenzuweisung.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="294" />
         <source>Version %1</source>
-        <translation type="unfinished" />
+        <translation>Version %1</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="297" />
         <source>Qt %1 (built with %2). The desktop shell uses Qt 6 Widgets only.</source>
-        <translation type="unfinished" />
+        <translation>Qt %1 (gebaut mit %2). Die Desktop-Oberfläche verwendet nur Qt 6 Widgets.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="299" />
         <source>No data is shown unless a workspace provides it.</source>
-        <translation type="unfinished" />
+        <translation>Es werden keine Daten angezeigt, wenn kein Arbeitsbereich sie liefert.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="311" />
         <source>%1 (not open)</source>
-        <translation type="unfinished" />
+        <translation>%1 (nicht geöffnet)</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="314" />
@@ -2379,27 +2379,27 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="87" />
         <source>Import timetable</source>
-        <translation type="unfinished" />
+        <translation>Stundenplan importieren</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="94" />
         <source>Recognition proposes entries; nothing is imported until you confirm it. The image is processed locally and is never uploaded.</source>
-        <translation type="unfinished" />
+        <translation>Die Erkennung schlägt Einträge vor; nichts wird importiert, bis Sie es bestätigen. Das Bild wird lokal verarbeitet und niemals hochgeladen.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="100" />
         <source>Paste OCR text of a timetable here, or load an image when a local OCR engine is installed. Day headers like "Monday" and rows like "08:00" or "16:30-17:30" are recognized.</source>
-        <translation type="unfinished" />
+        <translation>Fügen Sie hier OCR-Text eines Stundenplans ein oder laden Sie ein Bild, wenn eine lokale OCR-Engine installiert ist. Tagesüberschriften wie „Montag“ und Zeilen wie „08:00“ oder „16:30-17:30“ werden erkannt.</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="106" />
         <source>Load image...</source>
-        <translation type="unfinished" />
+        <translation>Bild laden...</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="107" />
         <source>Recognize</source>
-        <translation type="unfinished" />
+        <translation>Erkennen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
@@ -2409,12 +2409,12 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
         <source>Start</source>
-        <translation type="unfinished" />
+        <translation>Beginn</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
         <source>End</source>
-        <translation type="unfinished" />
+        <translation>Ende</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
@@ -2424,7 +2424,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
         <source>Flags</source>
-        <translation type="unfinished" />
+        <translation>Hinweise</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="116" />
@@ -2434,7 +2434,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="124" />
         <source>Confirm</source>
-        <translation type="unfinished" />
+        <translation>Bestätigen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="125" />
@@ -2444,7 +2444,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="126" />
         <source>Apply edits</source>
-        <translation type="unfinished" />
+        <translation>Änderungen übernehmen</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="140" />
@@ -2602,7 +2602,7 @@ Möchten Sie ein beschreibbares Einstellungsverzeichnis auswählen?</translation
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="144" />
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="290" />
         <source>Start</source>
-        <translation type="unfinished" />
+        <translation>Beginn</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/TodayPage.cpp" line="146" />
