@@ -132,7 +132,18 @@ enum class MetricKind {
     ParticipantInconvenience,
     FairnessHistory,
     ConsecutivePostponements,
-    DiminishingReturns
+    DiminishingReturns,
+    InterruptionCost,
+    ExternalProcessingTime,
+    Recurrence,
+    PartialCreditBehavior,
+    RecoveryEffort,
+    ConfidenceInEstimates,
+    FutureWorkload,
+    AvailabilityOfAlternatives,
+    RiskConcentration,
+    DelegationPossibilities,
+    CostOfChangingCommitments
 };
 
 struct MetricDefinition {

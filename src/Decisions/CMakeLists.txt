@@ -1,14 +1,20 @@
 add_library(equilorien_decisions STATIC
+    AdvancedMetrics.cpp
+    AdvancedMetrics.h
     Comparison.cpp
     Comparison.h
     Consequences.cpp
     Consequences.h
+    DecisionEngine.cpp
+    DecisionEngine.h
     Explanation.cpp
     Explanation.h
     MarginalBenefit.cpp
     MarginalBenefit.h
     Metrics.cpp
     Metrics.h
+    MinimumInput.cpp
+    MinimumInput.h
     Models.h
     OpportunityCost.cpp
     OpportunityCost.h

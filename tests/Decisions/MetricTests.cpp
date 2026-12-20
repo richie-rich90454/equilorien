@@ -8,7 +8,7 @@ using namespace equilorien::decisions;
 
 TEST(metric_registry_is_complete)
 {
-    const int count = static_cast<int>(MetricKind::DiminishingReturns) + 1;
+    const int count = static_cast<int>(MetricKind::CostOfChangingCommitments) + 1;
     EXPECT_EQ(metricRegistry().size(), static_cast<std::size_t>(count));
 
     std::set<std::string> ids;

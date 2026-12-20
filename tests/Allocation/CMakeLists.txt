@@ -1,3 +1,3 @@
-add_executable(equilorien_allocation_tests main.cpp properties.cpp)
+add_executable(equilorien_allocation_tests grouped.cpp main.cpp properties.cpp)
 target_link_libraries(equilorien_allocation_tests PRIVATE equilorien_allocation equilorien_test_support)
 add_test(NAME allocation COMMAND equilorien_allocation_tests)

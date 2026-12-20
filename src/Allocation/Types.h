@@ -17,6 +17,11 @@ namespace equilorien::allocation {
 // persistence layer or on a particular benefit model.
 using BenefitFunction = std::function<double(const struct AllocationCandidate&, core::Duration)>;
 
+// Evaluates the shared benefit of a preparation group from the group's total
+// effort. The benefit is defined on the total, not as a sum of independent
+// per-candidate benefits, so overlapping preparation is never double counted.
+using GroupBenefitFunction = std::function<double(const std::string& groupId, core::Duration groupTotal)>;
+
 struct AllocationCandidate {
     std::string id;
     std::string label;
@@ -49,11 +54,24 @@ struct AllocationProblem {
 struct AllocationEntry {
     std::string candidateId;
     core::Duration allocated;
+    // For a grouped candidate this is its reporting share of the group benefit
+    // (proportional to its effort); the authoritative group value is in
+    // AllocationResult::groups. It is never an independent benefit added on top
+    // of the group benefit.
     double benefit{0.0};
+};
+
+// The benefit of one shared-preparation group, counted exactly once.
+struct AllocationGroupEntry {
+    std::string groupId;
+    core::Duration allocated;
+    double benefit{0.0};
+    std::vector<std::string> candidateIds;
 };
 
 struct AllocationResult {
     std::vector<AllocationEntry> entries;
+    std::vector<AllocationGroupEntry> groups;
     double objectiveValue{0.0};
     core::SolverStatus status{core::SolverStatus::InvalidInput};
     std::string statusDetail;

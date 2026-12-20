@@ -3,6 +3,7 @@ add_library(equilorien_allocation STATIC
     Alternatives.h
     Allocator.h
     DynamicProgram.cpp
+    GroupedAllocator.cpp
     MarginalAllocator.cpp
     MinimumSacrifice.cpp
     MinimumSacrifice.h

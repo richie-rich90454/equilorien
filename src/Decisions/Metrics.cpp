@@ -62,6 +62,17 @@ const std::vector<MetricDefinition>& metricRegistry()
         define(MetricKind::FairnessHistory, "fairness-history", "Fairness history", "ordinal", "ordinal", false),
         define(MetricKind::ConsecutivePostponements, "consecutive-postponements", "Consecutive postponements", "count", "count", true),
         define(MetricKind::DiminishingReturns, "diminishing-returns", "Diminishing returns", "rate", "benefit per minute per minute", false),
+        define(MetricKind::InterruptionCost, "interruption-cost", "Interruption cost", "duration", "minutes", true),
+        define(MetricKind::ExternalProcessingTime, "external-processing-time", "External processing time", "duration", "minutes", true),
+        define(MetricKind::Recurrence, "recurrence", "Recurrence", "count", "occurrences", true),
+        define(MetricKind::PartialCreditBehavior, "partial-credit-behavior", "Partial-credit behavior", "fraction", "fraction-0-1", true),
+        define(MetricKind::RecoveryEffort, "recovery-effort", "Recovery effort", "duration", "minutes", true),
+        define(MetricKind::ConfidenceInEstimates, "confidence-in-estimates", "Confidence in estimates", "relative-precision", "relative-precision-0-1", true),
+        define(MetricKind::FutureWorkload, "future-workload", "Future workload", "duration", "minutes", true),
+        define(MetricKind::AvailabilityOfAlternatives, "availability-of-alternatives", "Availability of alternatives", "count", "count", true),
+        define(MetricKind::RiskConcentration, "risk-concentration", "Risk concentration", "concentration-index", "index-0-1", true),
+        define(MetricKind::DelegationPossibilities, "delegation-possibilities", "Delegation possibilities", "count", "delegable-components", true),
+        define(MetricKind::CostOfChangingCommitments, "cost-of-changing-commitments", "Cost of changing commitments", "duration", "minutes", true),
     };
     return registry;
 }

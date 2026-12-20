@@ -233,12 +233,25 @@ enum class MetricSource {
     BuiltInAssumption
 };
 
+// An interval around a value with no implied distribution. It records how
+// much the value could move, not how likely each point is.
+struct MetricUncertainty {
+    double lower{0.0};
+    double upper{0.0};
+    std::string basis;
+};
+
 struct Provenance {
     MetricSource source{MetricSource::User};
     std::string author;
     std::optional<Instant> observedAt;
     std::string modelVersion;
     bool userOverridden{false};
+    // What the number means and where it applies. A metric without a declared
+    // unit is not comparable with one that has a different unit.
+    std::string unit;
+    std::string context;
+    std::optional<MetricUncertainty> uncertainty;
 };
 
 // A value that remembers whether it is actually known.

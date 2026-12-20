@@ -26,4 +26,27 @@ namespace equilorien::allocation {
     const BenefitFunction& benefit,
     std::size_t maxStates = 2'000'000);
 
+// Group-aware greedy allocation by successive marginal benefit.
+//
+// Candidates sharing a groupId draw on one underlying investment: the group's
+// benefit is GroupBenefitFunction(groupId, group total), evaluated once. The
+// greedy choice is reported as a heuristic, never as an optimum, because a
+// shared benefit need not be concave in every candidate's increments.
+[[nodiscard]] AllocationResult solveGroupedMarginal(
+    const AllocationProblem& problem,
+    const BenefitFunction& benefit,
+    const GroupBenefitFunction& groupBenefit);
+
+// Exact grouped multiple-choice knapsack over discretized effort levels.
+//
+// Group members are collapsed into achievable group totals, each carrying the
+// shared group benefit once; the totals are then combined with the ordinary
+// candidates by dynamic programming. Exact for the modeled discrete problem
+// when the state space is within maxStates, otherwise NoFeasibleWithinLimit.
+[[nodiscard]] AllocationResult solveGroupedDynamicProgram(
+    const AllocationProblem& problem,
+    const BenefitFunction& benefit,
+    const GroupBenefitFunction& groupBenefit,
+    std::size_t maxStates = 2'000'000);
+
 } // namespace equilorien::allocation
