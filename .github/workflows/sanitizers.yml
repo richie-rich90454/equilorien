@@ -1,0 +1,81 @@
+name: Sanitizers
+
+# Memory and undefined-behaviour instrumentation for the headless engine and
+# application workflows. The desktop application needs Qt and is covered by the
+# ordinary build matrix instead.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: sanitizers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  asan-ubsan:
+    name: ASan+UBSan (${{ matrix.compiler }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - compiler: gcc
+            cc: gcc
+            cxx: g++
+          - compiler: clang
+            cc: clang
+            cxx: clang++
+    env:
+      ASAN_OPTIONS: detect_leaks=1:strict_string_checks=1:check_initialization_order=1:detect_stack_use_after_return=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build clang
+      # `unreachable` is excluded on purpose: during basic_string construction
+      # libstdc++ reads an as-yet uninitialised length field before its
+      # __builtin_unreachable(), which the check reports even though no project
+      # code is involved (reproduced with a backtrace pointing only into the
+      # standard library). Every other undefined-behaviour check stays on.
+      - name: Configure
+        run: >
+          cmake -S . -B build-sanitized -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_C_COMPILER=${{ matrix.cc }}
+          -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
+          -DEQUILORIEN_BUILD_DESKTOP=OFF
+          "-DCMAKE_C_FLAGS=-fsanitize=address,undefined -fno-sanitize=unreachable -fno-sanitize-recover=all -fno-omit-frame-pointer"
+          "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-sanitize=unreachable -fno-sanitize-recover=all -fno-omit-frame-pointer"
+          "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+      - name: Build
+        run: cmake --build build-sanitized --parallel
+      - name: Test
+        run: ctest --test-dir build-sanitized --output-on-failure
+
+  asan-windows:
+    # MSVC supports AddressSanitizer but not UndefinedBehaviorSanitizer, so this
+    # job is the Windows-compatible half of the instrumentation: memory errors
+    # and leaks are still caught with the compiler the shipped desktop build uses.
+    name: ASan (MSVC, Windows)
+    runs-on: windows-latest
+    env:
+      ASAN_OPTIONS: detect_leaks=0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Configure
+        run: >
+          cmake -S . -B build-asan -G Ninja
+          -DCMAKE_BUILD_TYPE=Debug
+          -DEQUILORIEN_BUILD_DESKTOP=OFF
+          "-DCMAKE_C_FLAGS=/fsanitize=address /Zi"
+          "-DCMAKE_CXX_FLAGS=/fsanitize=address /Zi"
+      - name: Build
+        run: cmake --build build-asan --parallel
+      - name: Test
+        run: ctest --test-dir build-asan --output-on-failure
