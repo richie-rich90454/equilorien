@@ -170,7 +170,8 @@ CourseRecord readCourse(const Statement& statement)
 // --- calendar events --------------------------------------------------------
 constexpr const char* kCalendarEventColumns =
     "id, calendar_id, title, description, starts_at, ends_at, all_day, location, status, "
-    "created_at, updated_at, deleted_at, revision";
+    "created_at, updated_at, deleted_at, revision, external_uid, external_recurrence_id, "
+    "external_sequence, external_last_modified, external_dtstamp, external_source";
 
 CalendarEventRecord readCalendarEvent(const Statement& statement)
 {
@@ -188,6 +189,12 @@ CalendarEventRecord readCalendarEvent(const Statement& statement)
     record.updatedAt = fromEpochSeconds(statement.columnInt64(10));
     record.deletedAt = optionalInstant(statement.columnInt64Optional(11));
     record.revision = statement.columnInt64(12);
+    record.externalUid = statement.columnText(13);
+    record.externalRecurrenceId = statement.columnText(14);
+    record.externalSequence = statement.columnInt64(15);
+    record.externalLastModified = statement.columnText(16);
+    record.externalDtstamp = statement.columnText(17);
+    record.externalSource = statement.columnText(18);
     return record;
 }
 
@@ -682,15 +689,18 @@ core::Result<CalendarEventRecord> CalendarEventRepository::insert(CalendarEventR
 
     auto statement = connection_->prepare(
         "INSERT INTO calendar_events(id, calendar_id, title, description, starts_at, ends_at, "
-        "all_day, location, status, created_at, updated_at, deleted_at, revision) "
-        "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)");
+        "all_day, location, status, created_at, updated_at, deleted_at, revision, external_uid, "
+        "external_recurrence_id, external_sequence, external_last_modified, external_dtstamp, "
+        "external_source) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)");
     if (!statement) {
         return statement.error();
     }
     Binder binder(statement.value());
     binder(record.id)(record.calendarId)(record.title)(record.description)(toEpochSeconds(record.startsAt))
         (toEpochSeconds(record.endsAt))(record.allDay)(record.location)(record.status)
-        (toEpochSeconds(record.createdAt))(toEpochSeconds(record.updatedAt))(record.deletedAt);
+        (toEpochSeconds(record.createdAt))(toEpochSeconds(record.updatedAt))(record.deletedAt)
+        (record.externalUid)(record.externalRecurrenceId)(record.externalSequence)
+        (record.externalLastModified)(record.externalDtstamp)(record.externalSource);
     if (!binder.ok()) {
         return binder.error();
     }
@@ -709,6 +719,34 @@ core::Result<std::optional<CalendarEventRecord>> CalendarEventRepository::get(co
         return statement.error();
     }
     if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<CalendarEventRecord>{};
+    }
+    return std::optional<CalendarEventRecord>{readCalendarEvent(statement.value())};
+}
+
+core::Result<std::optional<CalendarEventRecord>> CalendarEventRepository::findByExternalIdentity(
+    const std::string& calendarId, const std::string& uid, const std::string& recurrenceId) const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kCalendarEventColumns
+                                          + " FROM calendar_events WHERE calendar_id = ? AND external_uid = ? "
+                                            "AND external_recurrence_id = ? AND deleted_at IS NULL");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, calendarId); !bound) {
+        return bound.error();
+    }
+    if (core::Status bound = statement.value().bind(2, uid); !bound) {
+        return bound.error();
+    }
+    if (core::Status bound = statement.value().bind(3, recurrenceId); !bound) {
         return bound.error();
     }
     auto row = statement.value().step();
@@ -779,7 +817,9 @@ core::Status CalendarEventRepository::update(CalendarEventRecord record)
     record.updatedAt = now();
     auto statement = connection_->prepare(
         "UPDATE calendar_events SET calendar_id = ?, title = ?, description = ?, starts_at = ?, "
-        "ends_at = ?, all_day = ?, location = ?, status = ?, updated_at = ?, revision = revision + 1 "
+        "ends_at = ?, all_day = ?, location = ?, status = ?, updated_at = ?, revision = revision + 1, "
+        "external_uid = ?, external_recurrence_id = ?, external_sequence = ?, external_last_modified = ?, "
+        "external_dtstamp = ?, external_source = ? "
         "WHERE id = ? AND revision = ? AND deleted_at IS NULL");
     if (!statement) {
         return statement.error();
@@ -787,7 +827,9 @@ core::Status CalendarEventRepository::update(CalendarEventRecord record)
     Binder binder(statement.value());
     binder(record.calendarId)(record.title)(record.description)(toEpochSeconds(record.startsAt))
         (toEpochSeconds(record.endsAt))(record.allDay)(record.location)(record.status)
-        (toEpochSeconds(record.updatedAt))(record.id)(record.revision);
+        (toEpochSeconds(record.updatedAt))(record.externalUid)(record.externalRecurrenceId)
+        (record.externalSequence)(record.externalLastModified)(record.externalDtstamp)
+        (record.externalSource)(record.id)(record.revision);
     if (!binder.ok()) {
         return binder.error();
     }
@@ -1522,6 +1564,34 @@ GradeRecordRepository::listRecordedByCourse(const std::string& courseId) const
         return statement.error();
     }
     if (core::Status bound = statement.value().bind(1, courseId); !bound) {
+        return bound.error();
+    }
+    std::vector<GradeRecordRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readGradeRecord(statement.value()));
+    }
+    return records;
+}
+
+core::Result<std::vector<GradeRecordRecord>> GradeRecordRepository::listAll(std::int64_t limit,
+                                                                            std::int64_t offset) const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kGradeRecordColumns
+                                          + " FROM grade_records ORDER BY recorded_at, id LIMIT ? OFFSET ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, limit); !bound) {
+        return bound.error();
+    }
+    if (core::Status bound = statement.value().bind(2, offset); !bound) {
         return bound.error();
     }
     std::vector<GradeRecordRecord> records;

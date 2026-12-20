@@ -73,6 +73,10 @@ public:
 
     core::Result<CalendarEventRecord> insert(CalendarEventRecord record);
     core::Result<std::optional<CalendarEventRecord>> get(const std::string& id) const;
+    // Looks up a live event by its external ICS identity.
+    core::Result<std::optional<CalendarEventRecord>> findByExternalIdentity(
+        const std::string& calendarId, const std::string& uid,
+        const std::string& recurrenceId = {}) const;
     core::Result<Page<CalendarEventRecord>> listInRange(core::Instant from, core::Instant to,
                                                        std::int64_t limit = 100, std::int64_t offset = 0) const;
     core::Status update(CalendarEventRecord record);
@@ -124,6 +128,8 @@ public:
     core::Result<GradeRecordRecord> insert(GradeRecordRecord record);
     core::Result<std::optional<GradeRecordRecord>> get(const std::string& id) const;
     core::Result<std::vector<GradeRecordRecord>> listRecordedByCourse(const std::string& courseId) const;
+    core::Result<std::vector<GradeRecordRecord>> listAll(std::int64_t limit = 100000,
+                                                        std::int64_t offset = 0) const;
     core::Status remove(const std::string& id);
 
 private:

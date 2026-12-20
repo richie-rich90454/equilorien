@@ -1,4 +1,6 @@
 add_library(equilorien_persistence STATIC
+    Attachments.cpp
+    Attachments.h
     Connection.cpp
     Connection.h
     Database.cpp

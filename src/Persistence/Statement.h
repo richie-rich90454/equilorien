@@ -45,6 +45,8 @@ public:
     core::Status bind(int index, const char* value);
     core::Status bind(int index, const std::optional<std::string>& value);
     core::Status bind(int index, const std::optional<std::int64_t>& value);
+    // Binary-safe: the bytes are copied by SQLite (SQLITE_TRANSIENT).
+    core::Status bindBlob(int index, const void* data, int size);
     core::Status bindNull(int index);
     template <typename T>
     core::Status bindOptional(int index, const std::optional<T>& value)
@@ -64,6 +66,8 @@ public:
     [[nodiscard]] std::string columnText(int index) const;
     [[nodiscard]] std::optional<std::string> columnTextOptional(int index) const;
     [[nodiscard]] std::optional<std::int64_t> columnInt64Optional(int index) const;
+    // Binary-safe column text (BLOB columns included). Empty on NULL.
+    [[nodiscard]] std::string columnBlob(int index) const;
 
     [[nodiscard]] int parameterCount() const;
 

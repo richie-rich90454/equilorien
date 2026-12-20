@@ -1021,4 +1021,26 @@ ALTER TABLE calibration_proposals ADD COLUMN revision INTEGER NOT NULL DEFAULT 1
 )sql";
 }
 
+const char* schemaV3Sql()
+{
+    // Additive only. Migration 2 stays frozen.
+    return R"sql(
+ALTER TABLE calendar_events ADD COLUMN external_uid TEXT NOT NULL DEFAULT '';
+ALTER TABLE calendar_events ADD COLUMN external_recurrence_id TEXT NOT NULL DEFAULT '';
+ALTER TABLE calendar_events ADD COLUMN external_sequence INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE calendar_events ADD COLUMN external_last_modified TEXT NOT NULL DEFAULT '';
+ALTER TABLE calendar_events ADD COLUMN external_dtstamp TEXT NOT NULL DEFAULT '';
+ALTER TABLE calendar_events ADD COLUMN external_source TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX ux_calendar_events_external_identity
+    ON calendar_events (calendar_id, external_uid, external_recurrence_id)
+    WHERE external_uid <> '' AND deleted_at IS NULL;
+
+ALTER TABLE responsibility_attachments ADD COLUMN content_kind TEXT NOT NULL DEFAULT 'external';
+ALTER TABLE responsibility_attachments ADD COLUMN embedded_content BLOB;
+ALTER TABLE responsibility_attachments ADD COLUMN updated_at INTEGER;
+ALTER TABLE responsibility_attachments ADD COLUMN revision INTEGER NOT NULL DEFAULT 1;
+CREATE INDEX ix_responsibility_attachments_deleted ON responsibility_attachments (deleted_at);
+)sql";
+}
+
 } // namespace equilorien::persistence

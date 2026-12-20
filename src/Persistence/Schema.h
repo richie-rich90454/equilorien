@@ -11,4 +11,8 @@ namespace equilorien::persistence {
 // no existing table, column or constraint is changed or removed.
 [[nodiscard]] const char* schemaV2Sql();
 
+// SQL for schema version 3: external calendar identity for reconciled ICS
+// imports and attachment storage detail. Purely additive.
+[[nodiscard]] const char* schemaV3Sql();
+
 } // namespace equilorien::persistence

@@ -119,6 +119,15 @@ core::Status Statement::bind(int index, const std::optional<std::int64_t>& value
     return value ? bind(index, *value) : bindNull(index);
 }
 
+core::Status Statement::bindBlob(int index, const void* data, int size)
+{
+    if (stmt_ == nullptr) {
+        return core::makeError(core::ErrorCode::InvalidArgument, "statement is not valid", "bind");
+    }
+    const int rc = sqlite3_bind_blob(stmt_, index, data, size, SQLITE_TRANSIENT);
+    return rc == SQLITE_OK ? core::Status{} : detail::sqliteError(rc, db_, "bind blob");
+}
+
 core::Status Statement::bindNull(int index)
 {
     if (stmt_ == nullptr) {
@@ -199,6 +208,19 @@ std::optional<std::int64_t> Statement::columnInt64Optional(int index) const
         return std::nullopt;
     }
     return columnInt64(index);
+}
+
+std::string Statement::columnBlob(int index) const
+{
+    if (stmt_ == nullptr) {
+        return {};
+    }
+    const auto* data = static_cast<const char*>(sqlite3_column_blob(stmt_, index));
+    const int bytes = sqlite3_column_bytes(stmt_, index);
+    if (data == nullptr || bytes <= 0) {
+        return {};
+    }
+    return std::string(data, static_cast<std::size_t>(bytes));
 }
 
 int Statement::parameterCount() const

@@ -1,5 +1,6 @@
 #include "Persistence/Connection.h"
 #include "Persistence/Database.h"
+#include "Persistence/Schema.h"
 #include "Persistence/Statement.h"
 
 #include "TestHarness.h"
@@ -133,4 +134,62 @@ TEST(successfulCustomMigrationUpdatesVersion)
     // The extra version is newer than this build supports, and that is reported honestly.
     EXPECT_TRUE(inspected.value().kind == DatabaseKind::NewerEquilorien);
     EXPECT_EQ(inspected.value().userVersion, kCurrentSchemaVersion + 1);
+}
+
+TEST(migratesVersionTwoToCurrentAdditively)
+{
+    testing::TempDir dir;
+    const std::string path = dir.file("v2.db");
+    {
+        auto connection = Connection::open(path, OpenMode::Create);
+        EXPECT_TRUE(connection.hasValue());
+        EXPECT_TRUE(connection.value().setApplicationId(kApplicationId).ok());
+        EXPECT_TRUE(connection.value().setUserVersion(0).ok());
+        EXPECT_TRUE(connection.value().execute(schemaV1Sql()).ok());
+        EXPECT_TRUE(connection.value().execute(schemaV2Sql()).ok());
+        EXPECT_TRUE(connection.value().setUserVersion(2).ok());
+        EXPECT_TRUE(connection.value()
+                        .execute("INSERT INTO preferences(key, value) VALUES('kept', 'across migration')")
+                        .ok());
+        EXPECT_TRUE(connection.value()
+                        .execute("INSERT INTO calendars(id, name, is_default) VALUES('cal-1', 'Default', 1)")
+                        .ok());
+        EXPECT_TRUE(connection.value()
+                        .execute("INSERT INTO calendar_events(id, calendar_id, title, starts_at, ends_at) "
+                                 "VALUES('event-1', 'cal-1', 'Existing event', 100, 200)")
+                        .ok());
+    }
+
+    const auto migrated = migrateToLatest(path);
+    EXPECT_TRUE(migrated.hasValue());
+
+    auto connection = Connection::open(path, OpenMode::ReadOnly);
+    EXPECT_TRUE(connection.hasValue());
+    EXPECT_EQ(connection.value().userVersion().value(), std::int64_t{kCurrentSchemaVersion});
+
+    // Existing rows survive untouched.
+    auto preference = connection.value().queryInt64("SELECT COUNT(*) FROM preferences WHERE key = 'kept'");
+    EXPECT_TRUE(preference.hasValue());
+    EXPECT_EQ(preference.value(), std::int64_t{1});
+    auto event = connection.value().queryInt64("SELECT COUNT(*) FROM calendar_events WHERE title = 'Existing event'");
+    EXPECT_TRUE(event.hasValue());
+    EXPECT_EQ(event.value(), std::int64_t{1});
+
+    // New identity columns exist and default to "no external identity".
+    EXPECT_TRUE(connection.value().prepare("SELECT external_uid, external_recurrence_id, external_sequence, "
+                                           "external_last_modified, external_dtstamp, external_source "
+                                           "FROM calendar_events")
+                    .hasValue());
+    auto identity = connection.value().queryInt64(
+        "SELECT COUNT(*) FROM calendar_events WHERE external_uid = '' AND external_sequence = 0");
+    EXPECT_TRUE(identity.hasValue());
+    EXPECT_EQ(identity.value(), std::int64_t{1});
+
+    // Attachment detail columns exist.
+    EXPECT_TRUE(connection.value().prepare("SELECT content_kind, embedded_content, updated_at, revision "
+                                           "FROM responsibility_attachments")
+                    .hasValue());
+    auto recorded = connection.value().queryInt64("SELECT COUNT(*) FROM schema_migrations WHERE version = 3");
+    EXPECT_TRUE(recorded.hasValue());
+    EXPECT_EQ(recorded.value(), std::int64_t{1});
 }

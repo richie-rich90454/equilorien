@@ -69,8 +69,36 @@ struct CalendarEventRecord {
     bool allDay{false};
     std::string location;
     std::string status{"confirmed"};
+    // External identity from an ICS import. Empty when the record was created
+    // locally. (calendarId, externalUid, externalRecurrenceId) identifies it.
+    std::string externalUid;
+    std::string externalRecurrenceId;
+    std::int64_t externalSequence{0};
+    std::string externalLastModified;
+    std::string externalDtstamp;
+    std::string externalSource;
     core::Instant createdAt{};
     core::Instant updatedAt{};
+    std::optional<core::Instant> deletedAt;
+    std::int64_t revision{1};
+};
+
+// --- attachments ------------------------------------------------------------
+// An external file is referenced by a path relative to the database directory
+// whenever possible, so the workspace stays portable. Embedded content is kept
+// in the database itself (binary-safe std::string).
+struct AttachmentRecord {
+    std::string id;
+    std::string responsibilityId;
+    std::string fileName;
+    std::string mimeType{"application/octet-stream"};
+    std::int64_t sizeBytes{0};
+    std::string storagePath;
+    std::string checksum;
+    std::string contentKind{"external"}; // external, embedded
+    std::optional<std::string> embeddedContent;
+    core::Instant createdAt{};
+    std::optional<core::Instant> updatedAt;
     std::optional<core::Instant> deletedAt;
     std::int64_t revision{1};
 };

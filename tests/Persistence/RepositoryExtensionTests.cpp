@@ -570,3 +570,90 @@ TEST(unicodeTextRoundTripsThroughRepositories)
     EXPECT_EQ(fetched.value()->name, std::string("Zoë Ångström 日本語 🚀"));
     EXPECT_EQ(fetched.value()->timeZone, std::string("Asia/Tokyo"));
 }
+
+TEST(calendarEventExternalIdentityRoundTripsAndLookupIsScoped)
+{
+    Fixture fixture;
+    Connection& connection = fixture.connection();
+    CalendarEventRepository repository(connection);
+    const std::string calendarId = defaultCalendarId(connection).value();
+
+    CalendarEventRecord record;
+    record.calendarId = calendarId;
+    record.title = "Lecture";
+    record.startsAt = at(1'700'000'000);
+    record.endsAt = at(1'700'003'600);
+    record.externalUid = "uid-1@example.test";
+    record.externalRecurrenceId = "20260110T090000Z";
+    record.externalSequence = 3;
+    record.externalLastModified = "20260101T000000Z";
+    record.externalDtstamp = "20260101T000100Z";
+    record.externalSource = "timetable.ics";
+
+    auto inserted = repository.insert(record);
+    EXPECT_TRUE(inserted.hasValue());
+    if (!inserted.hasValue()) {
+        return;
+    }
+    EXPECT_EQ(inserted.value().externalUid, std::string("uid-1@example.test"));
+    EXPECT_EQ(inserted.value().externalSequence, std::int64_t{3});
+
+    auto found = repository.findByExternalIdentity(calendarId, "uid-1@example.test", "20260110T090000Z");
+    EXPECT_TRUE(found.hasValue());
+    if (found.hasValue()) {
+        EXPECT_TRUE(found.value().has_value());
+        EXPECT_EQ(found.value()->externalSource, std::string("timetable.ics"));
+    }
+
+    // The recurrence id is part of the identity: the master event is distinct.
+    auto master = repository.findByExternalIdentity(calendarId, "uid-1@example.test", "");
+    EXPECT_TRUE(master.hasValue());
+    if (master.hasValue()) {
+        EXPECT_FALSE(master.value().has_value());
+    }
+
+    // A different calendar never matches.
+    auto other = repository.findByExternalIdentity("no-such-calendar", "uid-1@example.test", "20260110T090000Z");
+    EXPECT_TRUE(other.hasValue());
+    if (other.hasValue()) {
+        EXPECT_FALSE(other.value().has_value());
+    }
+
+    // The unique identity index rejects a second live row with the same key.
+    CalendarEventRecord duplicate = record;
+    duplicate.id.clear();
+    const auto rejected = repository.insert(duplicate);
+    EXPECT_FALSE(rejected.hasValue());
+}
+
+TEST(calendarEventUpdatePersistsExternalRevisionFields)
+{
+    Fixture fixture;
+    Connection& connection = fixture.connection();
+    CalendarEventRepository repository(connection);
+
+    CalendarEventRecord record;
+    record.title = "Original";
+    record.startsAt = at(1'700'000'000);
+    record.endsAt = at(1'700'003'600);
+    record.externalUid = "uid-2";
+    auto inserted = repository.insert(record);
+    EXPECT_TRUE(inserted.hasValue());
+    if (!inserted.hasValue()) {
+        return;
+    }
+
+    CalendarEventRecord updated = inserted.value();
+    updated.title = "Revised";
+    updated.externalSequence = 2;
+    updated.externalLastModified = "20260202T000000Z";
+    EXPECT_TRUE(repository.update(updated).ok());
+
+    auto reread = repository.get(inserted.value().id);
+    EXPECT_TRUE(reread.hasValue());
+    if (reread.hasValue() && reread.value().has_value()) {
+        EXPECT_EQ(reread.value()->title, std::string("Revised"));
+        EXPECT_EQ(reread.value()->externalSequence, std::int64_t{2});
+        EXPECT_EQ(reread.value()->externalLastModified, std::string("20260202T000000Z"));
+    }
+}
