@@ -3,6 +3,8 @@ add_library(equilorien_decisions STATIC
     AdvancedMetrics.h
     Comparison.cpp
     Comparison.h
+    Confidence.cpp
+    Confidence.h
     Consequences.cpp
     Consequences.h
     DecisionEngine.cpp
