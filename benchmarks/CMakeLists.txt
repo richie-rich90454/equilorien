@@ -1,7 +1,5 @@
-# Benchmarks are an optional target: the repository root does not add this
-# directory by default. Configure with
-#   cmake ... -DCMAKE_PROJECT_INCLUDE=benchmarks/CMakeLists.txt
-# or add `add_subdirectory(benchmarks)` to the root CMakeLists.txt.
+# Benchmarks are an optional target: the repository root adds this directory
+# only when configured with -DEQUILORIEN_BUILD_BENCHMARKS=ON (default OFF).
 
 add_executable(equilorien-benchmarks ${CMAKE_CURRENT_LIST_DIR}/benchmark.cpp)
 

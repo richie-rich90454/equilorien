@@ -21,6 +21,7 @@ endif()
 option(EQUILORIEN_BUILD_DESKTOP "Build the Qt Widgets desktop application" ON)
 option(EQUILORIEN_BUILD_CLI "Build the headless command-line tool" ON)
 option(EQUILORIEN_BUILD_TESTS "Build the test suite" ON)
+option(EQUILORIEN_BUILD_BENCHMARKS "Build the planning-core benchmarks" OFF)
 
 # Modules are added as they exist so that the project can be built incrementally
 # while parallel work is in progress.
@@ -62,4 +63,8 @@ if(EQUILORIEN_BUILD_TESTS)
     target_include_directories(equilorien_test_support INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
     target_link_libraries(equilorien_test_support INTERFACE equilorien_core)
     add_subdirectory(tests)
+endif()
+
+if(EQUILORIEN_BUILD_BENCHMARKS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/CMakeLists.txt)
+    add_subdirectory(benchmarks)
 endif()
