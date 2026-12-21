@@ -1,0 +1,16 @@
+{
+  "features": [
+    {
+      "id": "demo.alpha",
+      "specificationRef": "PLAN-1",
+      "video": "docs/demos/alpha.mp4",
+      "chapter": "Alpha",
+      "startSeconds": 0,
+      "endSeconds": 10,
+      "scenario": "Do alpha in the Alpha screen.",
+      "expectedBehavior": "Alpha is completed and reported.",
+      "evidence": ["docs/demos/alpha-notes.md"],
+      "verified": true
+    }
+  ]
+}

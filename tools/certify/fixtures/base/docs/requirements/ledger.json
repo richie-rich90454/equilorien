@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "specification": {
+    "path": "PLAN.md",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "requirements": [
+    {
+      "id": "PLAN-1",
+      "source": {
+        "reference": "PLAN.md §1",
+        "sections": ["1"],
+        "paraphrase": "Alpha must be done."
+      },
+      "optionality": "must",
+      "implementation": ["src/alpha.cpp"],
+      "ui_entry_points": ["Alpha screen"],
+      "evidence": {
+        "automated": [{"file": "tests/AlphaTests.cpp", "test": "alpha_test_name"}],
+        "audit": [],
+        "demonstration": ["demo.alpha"]
+      },
+      "disposition": "complete",
+      "limitations": "",
+      "claims": []
+    },
+    {
+      "id": "PLAN-1.1",
+      "source": {
+        "reference": "PLAN.md §1.1",
+        "sections": ["1.1"],
+        "paraphrase": "Alpha must be detailed."
+      },
+      "optionality": "must",
+      "implementation": ["src/alpha.cpp"],
+      "ui_entry_points": [],
+      "evidence": {
+        "automated": [],
+        "audit": [{"document": "docs/audit.md", "reference": "§1.1"}],
+        "demonstration": []
+      },
+      "disposition": "complete",
+      "limitations": "",
+      "claims": []
+    }
+  ]
+}
