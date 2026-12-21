@@ -294,13 +294,17 @@ void printUsage(std::ostream& out)
         << "Every command accepts --json for machine-readable output.\n"
         << "Document kinds: workspace, availability, scenario, profile, plan.\n"
         << "Record kinds (import-csv/export-csv): responsibility, participant,\n"
-        << "availability, grade-record.\n"
+        << "availability, grade-record, assessment, calendar-entry, resource,\n"
+        << "historical-session.\n"
         << "export-document rewrites a versioned document in the canonical\n"
         << "current-version form; import-document validates it and prints a\n"
         << "summary without modifying any workspace.\n"
         << "\n"
-        << "All commands are read-only except create-database, import-ics and\n"
-        << "prepare-transfer (which only checkpoints the source WAL).\n"
+        << "Commands that modify a workspace: import-ics, import-csv,\n"
+        << "import-document with --database, and attachments-relocate.\n"
+        << "create-database creates a new file; prepare-transfer checkpoints the\n"
+        << "source WAL and writes a verified copy; export commands only write the\n"
+        << "files you name.\n"
         << "export-package copies the database plus its external attachments.\n"
         << "Exit status: 0 success, 1 invalid input or failed check, 2 usage error.\n"
         << "\n"
@@ -1570,6 +1574,93 @@ core::Status applyCsvRecord(persistence::Connection& connection, interoperabilit
         auto inserted = repository.insert(record);
         return inserted ? core::Status{} : inserted.error();
     }
+    case interoperability::CsvRecordKind::Assessment: {
+        persistence::AssessmentRecord record;
+        record.id = text("id");
+        record.courseId = text("courseId");
+        record.title = text("title");
+        if (const std::string kindText = text("kind"); !kindText.empty()) {
+            record.kind = kindText;
+        }
+        record.classification = text("classification");
+        record.category = text("category");
+        if (const auto due = parseIsoInstant(text("dueAt"))) {
+            record.dueAt = due;
+        }
+        record.maxPoints = parseDoubleText(text("maxPoints"));
+        record.weight = parseDoubleText(text("weight")).value_or(0.0);
+        record.preparedness = parseDoubleText(text("preparedness"));
+        record.expectedPercentage = parseDoubleText(text("expectedPercentage"));
+        record.targetPercentage = parseDoubleText(text("targetPercentage"));
+        record.ceilingPercentage = parseDoubleText(text("ceilingPercentage"));
+        record.preparationMinutes = static_cast<std::int64_t>(parseDoubleText(text("preparationMinutes")).value_or(0.0));
+        record.extraCredit = text("extraCredit") == "true";
+        record.recordedScore = parseDoubleText(text("recordedScore"));
+        persistence::AssessmentRepository repository(connection);
+        auto inserted = repository.insert(record);
+        return inserted ? core::Status{} : inserted.error();
+    }
+    case interoperability::CsvRecordKind::CalendarEntry: {
+        const auto start = parseIsoInstant(text("startsAt"));
+        const auto end = parseIsoInstant(text("endsAt"));
+        if (!start || !end) {
+            return core::makeError(core::ErrorCode::Validation,
+                                   "calendar entry needs valid start and end instants");
+        }
+        persistence::CalendarEventRecord record;
+        record.id = text("id");
+        record.title = text("title");
+        if (const std::string calendar = text("calendarId"); !calendar.empty()) {
+            record.calendarId = calendar;
+        } else {
+            const auto defaultCalendar = persistence::defaultCalendarId(connection, true);
+            if (!defaultCalendar) {
+                return defaultCalendar.error();
+            }
+            record.calendarId = defaultCalendar.value();
+        }
+        record.startsAt = *start;
+        record.endsAt = *end;
+        record.allDay = text("allDay") == "true";
+        record.location = text("location");
+        if (const std::string status = text("status"); !status.empty()) {
+            record.status = status;
+        }
+        persistence::CalendarEventRepository repository(connection);
+        auto inserted = repository.insert(record);
+        return inserted ? core::Status{} : inserted.error();
+    }
+    case interoperability::CsvRecordKind::Resource: {
+        persistence::ResourceRecord record;
+        record.id = text("id");
+        record.name = text("name");
+        record.capacity = static_cast<int>(parseDoubleText(text("capacity")).value_or(1.0));
+        record.location = text("location");
+        record.features = text("features");
+        record.setupMinutes = static_cast<int>(parseDoubleText(text("setupMinutes")).value_or(0.0));
+        persistence::ResourceRepository repository(connection);
+        auto inserted = repository.insert(record);
+        return inserted ? core::Status{} : inserted.error();
+    }
+    case interoperability::CsvRecordKind::HistoricalSession: {
+        const auto start = parseIsoInstant(text("startedAt"));
+        if (!start) {
+            return core::makeError(core::ErrorCode::Validation, "session needs a valid start instant");
+        }
+        persistence::ActualSessionRecord record;
+        record.id = text("id");
+        record.responsibilityId = text("responsibilityId");
+        record.startedAt = *start;
+        if (const auto end = parseIsoInstant(text("endedAt"))) {
+            record.endedAt = end;
+        }
+        record.minutes = static_cast<std::int64_t>(parseDoubleText(text("minutes")).value_or(0.0));
+        record.progressFraction = parseDoubleText(text("progressFraction")).value_or(0.0);
+        record.outcome = text("outcome");
+        persistence::ActualSessionRepository repository(connection);
+        auto inserted = repository.insert(record);
+        return inserted ? core::Status{} : inserted.error();
+    }
     }
     return core::makeError(core::ErrorCode::Internal, "unknown record kind");
 }
@@ -1635,6 +1726,62 @@ core::Result<std::vector<interoperability::CsvRecordFields>> existingCsvRecords(
             records.push_back({{"courseId", record.courseId},
                                {"assessmentId", record.assessmentId.value_or("")},
                                {"recordedAt", formatIsoInstant(record.recordedAt)}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::Assessment: {
+        persistence::CourseRepository courses(connection);
+        const auto listedCourses = courses.list(100000, 0);
+        if (!listedCourses) {
+            return listedCourses.error();
+        }
+        persistence::AssessmentRepository repository(connection);
+        for (const auto& course : listedCourses.value().items) {
+            const auto listed = repository.listByCourse(course.id);
+            if (!listed) {
+                return listed.error();
+            }
+            for (const auto& record : listed.value()) {
+                records.push_back({{"courseId", record.courseId},
+                                   {"title", record.title},
+                                   {"dueAt", record.dueAt ? formatIsoInstant(*record.dueAt) : std::string{}}});
+            }
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::CalendarEntry: {
+        persistence::CalendarEventRepository repository(connection);
+        const auto listed = repository.listInRange(from, to, 100000, 0);
+        if (!listed) {
+            return listed.error();
+        }
+        for (const auto& record : listed.value().items) {
+            records.push_back({{"title", record.title},
+                               {"startsAt", formatIsoInstant(record.startsAt)},
+                               {"endsAt", formatIsoInstant(record.endsAt)}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::Resource: {
+        persistence::ResourceRepository repository(connection);
+        const auto listed = repository.list();
+        if (!listed) {
+            return listed.error();
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"name", record.name}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::HistoricalSession: {
+        persistence::ActualSessionRepository repository(connection);
+        const auto listed = repository.listInRange(from, to);
+        if (!listed) {
+            return listed.error();
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"responsibilityId", record.responsibilityId},
+                               {"startedAt", formatIsoInstant(record.startedAt)}});
         }
         break;
     }
@@ -1869,6 +2016,96 @@ int runExportCsv(const std::vector<std::string>& args)
                                {"recordedAt", formatIsoInstant(record.recordedAt)},
                                {"exempt", record.exempt ? "true" : "false"},
                                {"extraCredit", record.extraCredit ? "true" : "false"}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::Assessment: {
+        persistence::CourseRepository courses(connection.value());
+        const auto listedCourses = courses.list(100000, 0);
+        if (!listedCourses) {
+            return reportError(listedCourses.error());
+        }
+        persistence::AssessmentRepository repository(connection.value());
+        for (const auto& course : listedCourses.value().items) {
+            const auto listed = repository.listByCourse(course.id);
+            if (!listed) {
+                return reportError(listed.error());
+            }
+            for (const auto& record : listed.value()) {
+                records.push_back(
+                    {{"id", record.id},
+                     {"courseId", record.courseId},
+                     {"title", record.title},
+                     {"kind", record.kind},
+                     {"classification", record.classification},
+                     {"category", record.category},
+                     {"dueAt", record.dueAt ? formatIsoInstant(*record.dueAt) : std::string{}},
+                     {"maxPoints", record.maxPoints ? std::to_string(*record.maxPoints) : std::string{}},
+                     {"weight", std::to_string(record.weight)},
+                     {"preparedness", record.preparedness ? std::to_string(*record.preparedness) : std::string{}},
+                     {"expectedPercentage",
+                      record.expectedPercentage ? std::to_string(*record.expectedPercentage) : std::string{}},
+                     {"targetPercentage",
+                      record.targetPercentage ? std::to_string(*record.targetPercentage) : std::string{}},
+                     {"ceilingPercentage",
+                      record.ceilingPercentage ? std::to_string(*record.ceilingPercentage) : std::string{}},
+                     {"preparationMinutes", std::to_string(record.preparationMinutes)},
+                     {"extraCredit", record.extraCredit ? "true" : "false"},
+                     {"recordedScore",
+                      record.recordedScore ? std::to_string(*record.recordedScore) : std::string{}}});
+            }
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::CalendarEntry: {
+        persistence::CalendarEventRepository repository(connection.value());
+        const auto listed = repository.listInRange(from, to, 100000, 0);
+        if (!listed) {
+            return reportError(listed.error());
+        }
+        for (const auto& record : listed.value().items) {
+            records.push_back({{"id", record.id},
+                               {"calendarId", record.calendarId},
+                               {"title", record.title},
+                               {"startsAt", formatIsoInstant(record.startsAt)},
+                               {"endsAt", formatIsoInstant(record.endsAt)},
+                               {"allDay", record.allDay ? "true" : "false"},
+                               {"location", record.location},
+                               {"status", record.status}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::Resource: {
+        persistence::ResourceRepository repository(connection.value());
+        const auto listed = repository.list();
+        if (!listed) {
+            return reportError(listed.error());
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back({{"id", record.id},
+                               {"name", record.name},
+                               {"capacity", std::to_string(record.capacity)},
+                               {"location", record.location},
+                               {"features", record.features},
+                               {"setupMinutes", std::to_string(record.setupMinutes)}});
+        }
+        break;
+    }
+    case interoperability::CsvRecordKind::HistoricalSession: {
+        persistence::ActualSessionRepository repository(connection.value());
+        const auto listed = repository.listInRange(from, to);
+        if (!listed) {
+            return reportError(listed.error());
+        }
+        for (const auto& record : listed.value()) {
+            records.push_back(
+                {{"id", record.id},
+                 {"responsibilityId", record.responsibilityId},
+                 {"startedAt", formatIsoInstant(record.startedAt)},
+                 {"endedAt", record.endedAt ? formatIsoInstant(*record.endedAt) : std::string{}},
+                 {"minutes", std::to_string(record.minutes)},
+                 {"progressFraction", std::to_string(record.progressFraction)},
+                 {"outcome", record.outcome}});
         }
         break;
     }
