@@ -8,6 +8,7 @@ add_executable(equilorien_coordination_tests
     GroupsAndRoomsTests.cpp
     RoomAllocationTests.cpp
     MatchingTests.cpp
+    MatchingReferenceTests.cpp
     BranchAndBoundTests.cpp
     PrivacyAndCapacityTests.cpp
     ReconciliationTests.cpp

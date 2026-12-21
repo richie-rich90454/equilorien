@@ -1,3 +1,3 @@
-add_executable(equilorien_core_tests main.cpp CheckedRationalTests.cpp)
+add_executable(equilorien_core_tests main.cpp CheckedRationalTests.cpp AdversarialArithmeticTests.cpp)
 target_link_libraries(equilorien_core_tests PRIVATE equilorien_core equilorien_test_support)
 add_test(NAME core COMMAND equilorien_core_tests)
