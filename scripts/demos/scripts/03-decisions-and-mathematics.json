@@ -1,0 +1,82 @@
+{
+  "id": "03-decisions-and-mathematics",
+  "title": "Decisions and mathematics",
+  "persona": "decision-uncertainty",
+  "anchor": "2026-12-21",
+  "database": "artifacts/demos/db/03-decisions-and-mathematics.db",
+  "chapters": [
+    {
+      "id": "comparison",
+      "title": "Comparison",
+      "caption": "A student choosing between hard options under uncertainty. The Decisions workspace compares responsibilities with the metrics that were actually recorded.",
+      "actions": [
+        { "navigate": 3, "hold": 8 },
+        { "scroll": 400, "hold": 6 }
+      ]
+    },
+    {
+      "id": "marginal-curve",
+      "title": "Marginal benefit",
+      "caption": "A marginal-benefit curve answers how much another 15 minutes is worth. The basis is shown, and missing data yields a reason instead of a made-up curve.",
+      "actions": [
+        { "scroll": 800, "hold": 3 },
+        { "combo": { "index": 1, "text": "capstone" }, "hold": 6 },
+        { "scroll": 1100, "hold": 6 }
+      ]
+    },
+    {
+      "id": "opportunity-cost",
+      "title": "Opportunity cost",
+      "caption": "Opportunity cost names what is given up. Time spent on one option is not available to another, and the table keeps that trade-off visible.",
+      "actions": [
+        { "scroll": 1500, "hold": 8 }
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "title": "Sensitivity and missing inputs",
+      "caption": "Sensitivity lists the assumptions that would change the recommendation. Missing inputs are stated as missing - the interface never pretends to know them.",
+      "actions": [
+        { "scroll": 1900, "hold": 8 }
+      ]
+    },
+    {
+      "id": "scenarios",
+      "title": "Scenarios",
+      "caption": "Scenarios are isolated overlays on the baseline. Creating, duplicating and comparing them never changes the real plan.",
+      "actions": [
+        { "navigate": 5, "hold": 6 },
+        { "click": "Compare", "hold": 7 },
+        { "scroll": 300, "hold": 5 }
+      ]
+    },
+    {
+      "id": "scenario-effects",
+      "title": "Consequences",
+      "caption": "Showing consequences separates the direct change from what it propagates to, what can be inferred, and what cannot be known.",
+      "actions": [
+        { "navigate": 5, "hold": 3 },
+        { "click": "Show consequences", "hold": 8 }
+      ]
+    },
+    {
+      "id": "scenario-apply",
+      "title": "Validated apply",
+      "caption": "Applying is a separate, validated step. A scenario recorded against an older baseline is refused with a conflict instead of overwriting newer work.",
+      "actions": [
+        { "navigate": 5, "hold": 3 },
+        { "selectRow": { "listIndex": 1, "text": "Take the internship" }, "hold": 2 },
+        { "click": "Apply", "confirm": true, "hold": 8 }
+      ]
+    },
+    {
+      "id": "calibration",
+      "title": "Calibration",
+      "caption": "Insights compares estimates with recorded history. A proposal is accepted, modified or rejected by the user; an invalid transition is refused.",
+      "actions": [
+        { "navigate": 7, "hold": 10 },
+        { "scroll": 400, "hold": 6 }
+      ]
+    }
+  ]
+}

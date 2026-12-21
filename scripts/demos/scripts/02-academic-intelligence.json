@@ -1,0 +1,113 @@
+{
+  "id": "02-academic-intelligence",
+  "title": "Academic intelligence",
+  "persona": "exam-preparation",
+  "anchor": "2026-12-21",
+  "database": "artifacts/demos/db/02-academic-intelligence.db",
+  "chapters": [
+    {
+      "id": "courses",
+      "title": "Courses",
+      "caption": "An exam-preparation student with three finals in three days. Courses show the recorded grade and, only when a policy or goal exists, a projection.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 0, "hold": 7 },
+        { "caption": "Every number here comes from stored records. Unknown values are shown as not available, never guessed.", "hold": 5 }
+      ]
+    },
+    {
+      "id": "grading",
+      "title": "Grading",
+      "caption": "Grading categories are the stored weights. Selecting a course shows its categories and drop-lowest rules exactly as recorded.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 1, "hold": 7 }
+      ]
+    },
+    {
+      "id": "assessments",
+      "title": "Assessments",
+      "caption": "Upcoming finals keep their weight, preparation estimate and preparedness. A recorded score appears only after the assessment happened.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 2, "hold": 8 }
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "title": "Sensitivity",
+      "caption": "Sensitivity answers: which assessment can still move the course grade, and by how much? Nonlinear effects are flagged instead of hidden.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 3, "hold": 8 },
+        { "scroll": 300, "hold": 5 }
+      ]
+    },
+    {
+      "id": "simulator",
+      "title": "Simulator",
+      "caption": "The simulator adds one hypothetical score to the stored policy. It is an estimate and it never overwrites a recorded grade.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 4, "hold": 4 },
+        { "spin": { "type": "double", "index": 0, "value": 82 }, "hold": 2 },
+        { "spin": { "type": "double", "index": 1, "value": 150 }, "hold": 2 },
+        { "click": "Calculate", "hold": 7 }
+      ]
+    },
+    {
+      "id": "preparation",
+      "title": "Preparation",
+      "caption": "The preparation planner allocates a 120-minute budget across the finals, places sessions in the calendar, validates the plan independently and revises it.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 5, "hold": 4 },
+        { "spin": { "type": "int", "index": 0, "value": 120 }, "hold": 2 },
+        { "click": "Run validated plan", "hold": 10 },
+        { "scroll": 400, "hold": 5 }
+      ]
+    },
+    {
+      "id": "goals-topics",
+      "title": "Goals and topics",
+      "caption": "Goals set a target, a floor and an importance per course. Topic mastery feeds shared preparation between courses.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 6, "hold": 7 },
+        { "scroll": 500, "hold": 6 }
+      ]
+    },
+    {
+      "id": "preferences",
+      "title": "Preferences",
+      "caption": "Preference questions turn vague intentions into explicit statements: pairwise choices, minimum acceptable outcomes and protected time.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 7, "hold": 8 }
+      ]
+    },
+    {
+      "id": "counterfactuals",
+      "title": "Counterfactuals",
+      "caption": "A counterfactual re-runs the real plan under one changed assumption and reports the evidence, or says plainly why it cannot answer.",
+      "actions": [
+        { "navigate": 4, "hold": 2 },
+        { "tab": 8, "hold": 6 },
+        { "click": "Run analysis", "hold": 8 },
+        { "scroll": 300, "hold": 5 }
+      ]
+    },
+    {
+      "id": "sessions",
+      "title": "Sessions and recovery",
+      "caption": "Back on Today, the recommended action starts a real session. Planned time and recorded history stay in separate tables.",
+      "actions": [
+        { "navigate": 0, "hold": 4 },
+        { "click": "Start", "hold": 5 },
+        { "caption": "The running session is recorded from its real start. Finishing stores the actual elapsed time and progress.", "hold": 3 },
+        { "click": "Finish", "hold": 7 },
+        { "caption": "When a session overruns, the user can request a revised plan. The preview explains what would move before anything is written.", "hold": 5 }
+      ]
+    }
+  ]
+}

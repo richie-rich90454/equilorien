@@ -1,0 +1,113 @@
+{
+  "id": "01-product-overview",
+  "title": "Product overview",
+  "persona": "high-school",
+  "anchor": "2026-12-21",
+  "database": "artifacts/demos/db/01-product-overview.db",
+  "chapters": [
+    {
+      "id": "today",
+      "title": "Today",
+      "caption": "Equilorien is a personal planning and decision workspace. The Today page answers one question: what deserves attention now?",
+      "actions": [
+        { "navigate": 0, "hold": 4 },
+        { "caption": "Now, next, usable time and what is due soon are read from the real workspace. Plan realism compares the remaining schedule with the time left today.", "hold": 6 },
+        { "caption": "The recommended next action prefers what is scheduled now, then what comes next, then the nearest deadline.", "hold": 5 },
+        { "click": "Refresh", "hold": 2 }
+      ]
+    },
+    {
+      "id": "calendar",
+      "title": "Calendar",
+      "caption": "The Calendar workspace holds every commitment, assessment and planned session on one timeline.",
+      "actions": [
+        { "navigate": 1, "hold": 5 },
+        { "caption": "Views range from a single day to a year, with agenda, workload and academic views. Entries are real stored records, not placeholders.", "hold": 5 },
+        { "combo": { "index": 0, "text": "Week" }, "hold": 4 }
+      ]
+    },
+    {
+      "id": "responsibilities",
+      "title": "Responsibilities",
+      "caption": "Responsibilities is the inbox for everything you owe: tasks, assessments, meetings, projects and personal commitments.",
+      "actions": [
+        { "navigate": 2, "hold": 5 },
+        { "caption": "The same data can be read as a list, a table or a tree, filtered by category and status, and sorted by due date, title or importance.", "hold": 4 },
+        { "combo": { "name": "View mode", "text": "Table" }, "hold": 4 },
+        { "combo": { "name": "Sort order", "text": "Importance" }, "hold": 4 },
+        { "caption": "Quick capture parses a title, a #category and !high importance without opening the full editor.", "hold": 2 },
+        { "capture": "Chemistry review #academics !high", "hold": 4 },
+        { "search": "Chemistry", "hold": 4 },
+        { "search": "", "hold": 2 }
+      ]
+    },
+    {
+      "id": "academics",
+      "title": "Academics",
+      "caption": "Academics connects courses, recorded grades, assessments, preparation and goals.",
+      "actions": [
+        { "navigate": 4, "hold": 4 },
+        { "tab": 0, "hold": 4 },
+        { "caption": "Grading categories and recorded results feed the projected grade. A course with no policy stays honest and shows no projection.", "tab": 1, "hold": 5 },
+        { "caption": "Upcoming assessments keep their preparation estimate, weight and preparedness.", "tab": 2, "hold": 5 },
+        { "caption": "Sensitivity shows how much each assessment can still move the course grade.", "tab": 3, "hold": 5 },
+        { "caption": "The simulator evaluates a hypothetical score without touching recorded grades.", "tab": 4, "hold": 5 },
+        { "caption": "The preparation planner allocates a time budget, places the work in the calendar and validates the result before calling it executable.", "tab": 5, "hold": 6 },
+        { "caption": "Goals, topic mastery and spacing preferences shape later recommendations.", "tab": 6, "hold": 4 },
+        { "caption": "Preference questions record what the user actually cares about.", "tab": 7, "hold": 4 },
+        { "caption": "Counterfactuals answer 'what if' questions against the real plan.", "tab": 8, "hold": 4 }
+      ]
+    },
+    {
+      "id": "decisions",
+      "title": "Decisions",
+      "caption": "Decisions compares competing responsibilities instead of ranking them by an arbitrary priority number.",
+      "actions": [
+        { "navigate": 3, "hold": 6 },
+        { "caption": "Marginal-benefit curves show where more effort stops paying off, and sensitivity lists the assumptions that would change the recommendation.", "hold": 6 }
+      ]
+    },
+    {
+      "id": "scenarios",
+      "title": "Scenarios",
+      "caption": "Scenarios are safe what-if overlays. Nothing is applied until the change set is validated and the user confirms.",
+      "actions": [
+        { "navigate": 5, "hold": 6 },
+        { "caption": "A scenario records changes against a baseline revision, so a stale scenario is reported as a conflict instead of overwriting newer work.", "hold": 6 }
+      ]
+    },
+    {
+      "id": "coordination",
+      "title": "Coordination",
+      "caption": "Coordination plans with other people: shared availability, meeting times, tutoring matches, club groups and shared rooms.",
+      "actions": [
+        { "navigate": 6, "hold": 6 },
+        { "caption": "Every stored participant has declared availability, roles and skills. The heatmap shows only what is actually known.", "hold": 5 }
+      ]
+    },
+    {
+      "id": "insights",
+      "title": "Insights",
+      "caption": "Insights compares estimates with recorded history and proposes calibration changes for the user to accept, modify or reject.",
+      "actions": [
+        { "navigate": 7, "hold": 6 }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "caption": "Settings keeps preferences, workspace location, shortcuts, reminders, backups and diagnostics.",
+      "actions": [
+        { "navigate": 8, "hold": 6 }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Wrap-up",
+      "caption": "One workspace for responsibilities, time, decisions, people and history - with the reasoning shown, and the user in control.",
+      "actions": [
+        { "navigate": 0, "hold": 6 }
+      ]
+    }
+  ]
+}

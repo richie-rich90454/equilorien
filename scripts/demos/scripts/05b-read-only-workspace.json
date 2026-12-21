@@ -1,0 +1,22 @@
+{
+  "id": "05b-read-only-workspace",
+  "title": "Read-only workspace",
+  "persona": "high-school",
+  "anchor": "2026-12-21",
+  "readOnly": true,
+  "database": "artifacts/demos/db/05b-read-only-workspace.db",
+  "chapters": [
+    {
+      "id": "read-only",
+      "title": "Read-only workspace",
+      "caption": "A supplement: the same workspace opened without write access. Reading works; capability-gated actions are disabled and the facade refuses writes instead of reporting a false success.",
+      "actions": [
+        { "navigate": 0, "hold": 6 },
+        { "navigate": 2, "hold": 6 },
+        { "caption": "Capture is disabled because the workspace cannot edit. New responsibility is not capability-gated in this build; if it were used, the facade would still refuse the write and report the error.", "hold": 6 },
+        { "navigate": 4, "hold": 6 },
+        { "navigate": 6, "hold": 6 }
+      ]
+    }
+  ]
+}

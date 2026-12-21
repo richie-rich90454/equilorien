@@ -1,0 +1,99 @@
+{
+  "id": "04-scheduling-and-coordination",
+  "title": "Scheduling and coordination",
+  "persona": "club-leader,tutoring-coordinator",
+  "anchor": "2026-12-21",
+  "database": "artifacts/demos/db/04-scheduling-and-coordination.db",
+  "chapters": [
+    {
+      "id": "calendar-views",
+      "title": "Calendar views",
+      "caption": "A club leader coordinating members. The calendar renders the same stored commitments as a workweek, a month and an agenda.",
+      "actions": [
+        { "navigate": 1, "hold": 5 },
+        { "combo": { "index": 0, "text": "Workweek" }, "hold": 5 },
+        { "combo": { "index": 0, "text": "Month" }, "hold": 5 },
+        { "combo": { "index": 0, "text": "Agenda" }, "hold": 5 }
+      ]
+    },
+    {
+      "id": "agenda-workload",
+      "title": "Workload",
+      "caption": "The workload view distributes stored minutes over the range. It visualizes real entries; an empty range stays empty.",
+      "actions": [
+        { "navigate": 1, "hold": 2 },
+        { "combo": { "index": 0, "text": "Workload" }, "hold": 7 },
+        { "combo": { "index": 0, "text": "Week" }, "hold": 5 }
+      ]
+    },
+    {
+      "id": "availability",
+      "title": "Availability",
+      "caption": "Coordination starts with declared availability. The heatmap shows shared availability only where participants recorded data; unknown cells stay unknown.",
+      "actions": [
+        { "navigate": 6, "hold": 3 },
+        { "tab": 1, "hold": 8 }
+      ]
+    },
+    {
+      "id": "meeting",
+      "title": "Meeting optimization",
+      "caption": "Find times runs the multi-person optimizer over the stored windows. Feasible alternatives are ranked; an infeasible request says so instead of inventing a slot.",
+      "actions": [
+        { "navigate": 6, "hold": 3 },
+        { "tab": 2, "hold": 4 },
+        { "click": "Find times", "hold": 10 },
+        { "scroll": 400, "hold": 6 }
+      ]
+    },
+    {
+      "id": "profiles",
+      "title": "Profiles",
+      "caption": "Every participant has declared roles, skills, weekly commitments and tutoring preferences. Empty means not declared, never a default guess.",
+      "actions": [
+        { "navigate": 6, "hold": 3 },
+        { "tab": 0, "hold": 8 }
+      ]
+    },
+    {
+      "id": "tutoring",
+      "title": "Tutoring allocation",
+      "caption": "Tutoring requests are matched to tutors by availability, skills and preferences with a min-cost model. The solver status says what the bound proves.",
+      "actions": [
+        { "navigate": 6, "hold": 3 },
+        { "tab": 3, "hold": 4 },
+        { "click": "Find matches", "hold": 10 },
+        { "scroll": 300, "hold": 6 }
+      ]
+    },
+    {
+      "id": "club-groups",
+      "title": "Club groups",
+      "caption": "Group formation respects size limits, a required leader skill and shared availability. Unassigned members are reported, not silently dropped.",
+      "actions": [
+        { "navigate": 6, "hold": 3 },
+        { "tab": 4, "hold": 4 },
+        { "click": "Form groups", "hold": 10 },
+        { "scroll": 300, "hold": 5 }
+      ]
+    },
+    {
+      "id": "rooms",
+      "title": "Shared rooms",
+      "caption": "Rooms are shared resources with capacity, features, setup time and availability windows. Allocation carries its reasons per option.",
+      "actions": [
+        { "navigate": 6, "hold": 3 },
+        { "tab": 5, "hold": 9 }
+      ]
+    },
+    {
+      "id": "conflicts",
+      "title": "Conflicts and fairness",
+      "caption": "Stored conflicts - overlapping bookings, double-booked tutoring, clashing commitments - are listed as facts. Fairness shows accumulated declared burden per person.",
+      "actions": [
+        { "navigate": 6, "hold": 3 },
+        { "tab": 6, "hold": 9 }
+      ]
+    }
+  ]
+}

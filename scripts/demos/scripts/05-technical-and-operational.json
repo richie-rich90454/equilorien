@@ -1,0 +1,100 @@
+{
+  "id": "05-technical-and-operational",
+  "title": "Technical and operational",
+  "persona": "research-team,disruption-recovery",
+  "anchor": "2026-12-21",
+  "database": "artifacts/demos/db/05-technical-and-operational.db",
+  "chapters": [
+    {
+      "id": "shortcuts",
+      "title": "Appearance",
+      "caption": "Theme and density apply immediately and persist. The same switch is available from the keyboard.",
+      "actions": [
+        { "navigate": 8, "hold": 4 },
+        { "combo": { "index": 0, "text": "Dark" }, "hold": 5 },
+        { "combo": { "index": 1, "text": "Compact" }, "hold": 5 },
+        { "combo": { "index": 0, "text": "Light" }, "hold": 3 },
+        { "combo": { "index": 1, "text": "Comfortable" }, "hold": 3 }
+      ]
+    },
+    {
+      "id": "settings-workspace",
+      "title": "Workspace",
+      "caption": "The workspace tab shows the real database in use, the tray behavior and where the data lives. Nothing is copied or moved without asking.",
+      "actions": [
+        { "navigate": 8, "hold": 2 },
+        { "tab": 1, "hold": 9 }
+      ]
+    },
+    {
+      "id": "settings-shortcuts",
+      "title": "Shortcuts",
+      "caption": "Every global action has an editable shortcut. An override is stored, and reset restores the documented default.",
+      "actions": [
+        { "navigate": 8, "hold": 2 },
+        { "tab": 2, "hold": 8 },
+        { "scroll": 400, "hold": 5 }
+      ]
+    },
+    {
+      "id": "settings-reminders",
+      "title": "Reminders",
+      "caption": "Reminders are delivered only while Equilorien runs. Quiet hours suppress delivery inside the chosen interval; invalid times mean they are off.",
+      "actions": [
+        { "navigate": 8, "hold": 2 },
+        { "tab": 3, "hold": 8 }
+      ]
+    },
+    {
+      "id": "settings-backups",
+      "title": "Backups",
+      "caption": "A backup is a consistent copy written beside the database with a timestamp. Restoring targets a new location, never silently over the open file.",
+      "actions": [
+        { "navigate": 8, "hold": 2 },
+        { "tab": 4, "hold": 4 },
+        { "click": "Back up now", "hold": 8 }
+      ]
+    },
+    {
+      "id": "settings-diagnostics",
+      "title": "Diagnostics",
+      "caption": "Diagnostics are local-only. The report excludes workspace content, and it is written only to a path the user chooses.",
+      "actions": [
+        { "navigate": 8, "hold": 2 },
+        { "tab": 5, "hold": 9 }
+      ]
+    },
+    {
+      "id": "settings-about",
+      "title": "About",
+      "caption": "Version, license and build information. Equilorien is local-first and works without an account, a server or a network connection.",
+      "actions": [
+        { "navigate": 8, "hold": 2 },
+        { "tab": 6, "hold": 9 }
+      ]
+    },
+    {
+      "id": "localization",
+      "title": "Localization",
+      "caption": "The interface is translatable into English, German and Simplified Chinese. Applying a language updates newly created views; open views keep their text until reopened, and the note says so.",
+      "actions": [
+        { "navigate": 8, "hold": 2 },
+        { "tab": 0, "hold": 3 },
+        { "combo": { "index": 2, "text": "Deutsch" }, "hold": 6 },
+        { "combo": { "index": 2, "text": "English" }, "hold": 4 }
+      ]
+    },
+    {
+      "id": "undo",
+      "title": "Undo and redo",
+      "caption": "Locking a planned session is a real command. Undo reverts exactly that command and redo restores it; the labels name the action.",
+      "actions": [
+        { "navigate": 0, "hold": 4 },
+        { "selectRow": { "name": "Planned sessions", "row": 0 }, "hold": 2 },
+        { "click": "Lock", "hold": 5 },
+        { "trigger": "Undo", "hold": 6 },
+        { "trigger": "Redo", "hold": 6 }
+      ]
+    }
+  ]
+}

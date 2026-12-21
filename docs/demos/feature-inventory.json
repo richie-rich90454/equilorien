@@ -1,0 +1,689 @@
+{
+  "schemaVersion": 1,
+  "product": "Equilorien 0.1.0 desktop",
+  "source": "Derived from PLAN.md parts XV-XVIII, src/Desktop (9 workspaces, menus, editors, dialogs), src/Cli/Commands.cpp",
+  "features": [
+    {
+      "id": "nav.primary",
+      "title": "Primary navigation between the nine workspaces",
+      "specificationRef": "PLAN.md §89",
+      "video": "01-product-overview",
+      "chapter": "today",
+      "scenario": "A student moves between Today, Calendar, Responsibilities, Decisions, Academics, Scenarios, Coordination, Insights and Settings.",
+      "expectedBehavior": "The sidebar selects a workspace and the stacked page refreshes; Ctrl+1..9 selects the same pages.",
+      "evidence": "artifacts/demos/clips/01-product-overview/today.mp4"
+    },
+    {
+      "id": "today.metrics",
+      "title": "Today metrics: now, next, usable time, due soon",
+      "specificationRef": "PLAN.md §59",
+      "video": "01-product-overview",
+      "chapter": "today",
+      "scenario": "A seeded student has a club meeting today and six responsibilities due within a week.",
+      "expectedBehavior": "The cards show the next entry, remaining usable time and the number due within seven days, read from the workspace.",
+      "evidence": "artifacts/demos/clips/01-product-overview/today.mp4"
+    },
+    {
+      "id": "today.plan-realism",
+      "title": "Plan realism check",
+      "specificationRef": "PLAN.md §59",
+      "video": "01-product-overview",
+      "chapter": "today",
+      "scenario": "The scheduled remainder is compared with the time left today.",
+      "expectedBehavior": "A load percentage and an honest label (realistic, tight or overloaded) appear; it is labelled as a load check, not an optimizer result.",
+      "evidence": "artifacts/demos/clips/01-product-overview/today.mp4"
+    },
+    {
+      "id": "today.recommended-action",
+      "title": "Recommended next action with start/defer",
+      "specificationRef": "PLAN.md §59, §64",
+      "video": "01-product-overview",
+      "chapter": "today",
+      "scenario": "The recommendation prefers what is happening now, then what is next, then the nearest deadline.",
+      "expectedBehavior": "The recommendation names the entry and its time; Start and Defer are enabled only when the recommendation is startable or deferable, and disabled with a tooltip otherwise.",
+      "evidence": "artifacts/demos/clips/01-product-overview/today.mp4"
+    },
+    {
+      "id": "today.sessions",
+      "title": "Planned allocations versus recorded history",
+      "specificationRef": "PLAN.md §64",
+      "video": "02-academic-intelligence",
+      "chapter": "sessions",
+      "scenario": "A planned preparation session is started, finished and its recorded duration is shown separately.",
+      "expectedBehavior": "Starting records the real start; finishing stores elapsed minutes and progress; the two tables never mix planned and actual time.",
+      "evidence": "artifacts/demos/clips/02-academic-intelligence/sessions.mp4"
+    },
+    {
+      "id": "today.revised-plan",
+      "title": "Request a revised plan after an overrun",
+      "specificationRef": "PLAN.md §65-§70",
+      "video": "02-academic-intelligence",
+      "chapter": "sessions",
+      "scenario": "A session overruns and the user asks for a minimally disruptive repair.",
+      "expectedBehavior": "A preview lists moved and added sessions with the disruption; nothing is written until the user applies it.",
+      "evidence": "artifacts/demos/clips/02-academic-intelligence/sessions.mp4"
+    },
+    {
+      "id": "today.reminders",
+      "title": "Reminders and follow-ups",
+      "specificationRef": "PLAN.md §63",
+      "video": "01-product-overview",
+      "chapter": "today",
+      "scenario": "A reminder is stored for a responsibility due today.",
+      "expectedBehavior": "The reminders panel lists stored reminders with their time and lets the user open the responsibility; delivery exists only while the application runs.",
+      "evidence": "artifacts/demos/clips/01-product-overview/today.mp4"
+    },
+    {
+      "id": "calendar.views",
+      "title": "Twelve calendar views (day to year, agenda, workload, academic, multi-person)",
+      "specificationRef": "PLAN.md §61",
+      "video": "01-product-overview",
+      "chapter": "calendar",
+      "scenario": "The same stored commitments are read as a week grid and other representations.",
+      "expectedBehavior": "Switching the view re-renders the same underlying entries without changing them.",
+      "evidence": "artifacts/demos/clips/01-product-overview/calendar.mp4"
+    },
+    {
+      "id": "calendar.filters",
+      "title": "Calendar search and kind filter",
+      "specificationRef": "PLAN.md §61",
+      "video": "01-product-overview",
+      "chapter": "calendar",
+      "scenario": "The user narrows the visible entries by text and kind.",
+      "expectedBehavior": "Only matching stored entries remain visible; the range hint keeps the visible range explicit.",
+      "evidence": "artifacts/demos/clips/01-product-overview/calendar.mp4"
+    },
+    {
+      "id": "calendar.recurrence",
+      "title": "Recurrence series with exceptions",
+      "specificationRef": "PLAN.md §62",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "agenda-workload",
+      "scenario": "A weekly series exists with one excluded occurrence.",
+      "expectedBehavior": "Occurrences are generated by the rule; excluded or moved occurrences are listed and can be restored.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/agenda-workload.mp4"
+    },
+    {
+      "id": "calendar.conflicts",
+      "title": "Conflict marking in the calendar",
+      "specificationRef": "PLAN.md §51, §53",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "availability",
+      "scenario": "Two commitments overlap.",
+      "expectedBehavior": "Overlapping entries are marked as conflicts; the plan is not silently reordered.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/availability.mp4"
+    },
+    {
+      "id": "responsibilities.views",
+      "title": "Responsibilities list, table and tree representations",
+      "specificationRef": "PLAN.md §90",
+      "video": "01-product-overview",
+      "chapter": "responsibilities",
+      "scenario": "The same responsibilities are read as a list, table and tree.",
+      "expectedBehavior": "The view selector changes only the representation; the model is identical.",
+      "evidence": "artifacts/demos/clips/01-product-overview/responsibilities.mp4"
+    },
+    {
+      "id": "responsibilities.filters",
+      "title": "Search, category and status filters, and sorting",
+      "specificationRef": "PLAN.md §90",
+      "video": "01-product-overview",
+      "chapter": "responsibilities",
+      "scenario": "The user searches for one course and switches the sort order.",
+      "expectedBehavior": "The proxy model filters and sorts rows; the empty state explains when nothing matches.",
+      "evidence": "artifacts/demos/clips/01-product-overview/responsibilities.mp4"
+    },
+    {
+      "id": "responsibilities.quick-capture",
+      "title": "Quick capture with parsed title, category and importance",
+      "specificationRef": "PLAN.md §92",
+      "video": "01-product-overview",
+      "chapter": "responsibilities",
+      "scenario": "The user types 'Chemistry review #academics !high' and captures it.",
+      "expectedBehavior": "A responsibility is stored and appears in the list with a confirmation; the parser only extracts recognized elements.",
+      "evidence": "artifacts/demos/clips/01-product-overview/responsibilities.mp4"
+    },
+    {
+      "id": "responsibilities.editor",
+      "title": "Adaptive responsibility editor driven by profiles",
+      "specificationRef": "PLAN.md §91",
+      "video": "05-technical-and-operational",
+      "chapter": "editor",
+      "scenario": "A new responsibility is created from a profile with essential and advanced fields.",
+      "expectedBehavior": "The editor shows only the fields of the chosen profile; validation errors are shown and nothing is saved on failure.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/editor.mp4"
+    },
+    {
+      "id": "responsibilities.bulk-edit",
+      "title": "Multi-select and bulk edit",
+      "specificationRef": "PLAN.md §90",
+      "video": "05-technical-and-operational",
+      "chapter": "editor",
+      "scenario": "Several rows are selected and their status and category are changed together.",
+      "expectedBehavior": "Bulk edit is enabled only with a selection and applies the same validated change to every selected row.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/editor.mp4"
+    },
+    {
+      "id": "responsibilities.details",
+      "title": "Responsibility details and profile values",
+      "specificationRef": "PLAN.md §90, §91.1",
+      "video": "05-technical-and-operational",
+      "chapter": "editor",
+      "scenario": "A stored profile responsibility is opened.",
+      "expectedBehavior": "Stored values are shown per field; unknown values stay unknown instead of being guessed.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/editor.mp4"
+    },
+    {
+      "id": "decisions.comparison",
+      "title": "Responsibility comparison and alternatives",
+      "specificationRef": "PLAN.md §93",
+      "video": "01-product-overview",
+      "chapter": "decisions",
+      "scenario": "Competing responsibilities with recorded importance and urgency.",
+      "expectedBehavior": "The comparison table shows the stored metrics per responsibility; alternatives are listed separately.",
+      "evidence": "artifacts/demos/clips/01-product-overview/decisions.mp4"
+    },
+    {
+      "id": "decisions.marginal-curve",
+      "title": "Marginal-benefit curve and model editor",
+      "specificationRef": "PLAN.md §93, §26",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "marginal-curve",
+      "scenario": "A stored benefit model is sampled over a responsibility's remaining effort.",
+      "expectedBehavior": "The curve shows marginal and cumulative benefit per point; the basis is displayed and unavailable data yields an explicit reason, never a fabricated curve.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/marginal-curve.mp4"
+    },
+    {
+      "id": "decisions.opportunity-cost",
+      "title": "Opportunity cost analysis",
+      "specificationRef": "PLAN.md §41, §93",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "opportunity-cost",
+      "scenario": "Effort given to one responsibility is not available to another.",
+      "expectedBehavior": "The table lists what is forgone per alternative and flags when the comparison cannot be computed.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/opportunity-cost.mp4"
+    },
+    {
+      "id": "decisions.sensitivity",
+      "title": "Sensitive assumptions and missing inputs",
+      "specificationRef": "PLAN.md §47, §13",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "sensitivity",
+      "scenario": "Some metrics are unknown.",
+      "expectedBehavior": "Missing inputs are listed explicitly and the sensitivity note says which assumption would change the recommendation.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/sensitivity.mp4"
+    },
+    {
+      "id": "academics.courses",
+      "title": "Course overview with recorded grade",
+      "specificationRef": "PLAN.md §94",
+      "video": "01-product-overview",
+      "chapter": "academics",
+      "scenario": "Four courses with recorded grades.",
+      "expectedBehavior": "The current grade comes from recorded results; a projection only appears when a policy or goal exists.",
+      "evidence": "artifacts/demos/clips/01-product-overview/academics.mp4"
+    },
+    {
+      "id": "academics.grading",
+      "title": "Grading categories and recorded results",
+      "specificationRef": "PLAN.md §15, §94",
+      "video": "01-product-overview",
+      "chapter": "academics",
+      "scenario": "A course is selected to inspect its categories.",
+      "expectedBehavior": "Categories with weights and drop-lowest rules are listed exactly as stored; no policy means no invented weights.",
+      "evidence": "artifacts/demos/clips/01-product-overview/academics.mp4"
+    },
+    {
+      "id": "academics.assessments",
+      "title": "Upcoming assessments with preparation estimates",
+      "specificationRef": "PLAN.md §94",
+      "video": "01-product-overview",
+      "chapter": "academics",
+      "scenario": "Four assessments are due within the week.",
+      "expectedBehavior": "Each row keeps course, kind, due date, status, weight and preparation estimate; recorded scores are shown only when they exist.",
+      "evidence": "artifacts/demos/clips/01-product-overview/academics.mp4"
+    },
+    {
+      "id": "academics.sensitivity",
+      "title": "Grade sensitivity per assessment",
+      "specificationRef": "PLAN.md §94, §20",
+      "video": "01-product-overview",
+      "chapter": "academics",
+      "scenario": "A course with a grading policy is selected.",
+      "expectedBehavior": "Each assessment's effect on the course grade is shown, with nonlinear and effective-weight flags where they apply.",
+      "evidence": "artifacts/demos/clips/01-product-overview/academics.mp4"
+    },
+    {
+      "id": "academics.simulator",
+      "title": "Grade simulator without touching recorded grades",
+      "specificationRef": "PLAN.md §94.1",
+      "video": "01-product-overview",
+      "chapter": "academics",
+      "scenario": "A hypothetical score and weight are entered.",
+      "expectedBehavior": "The simulated percentage is labelled as an estimate and stored grades are unchanged.",
+      "evidence": "artifacts/demos/clips/01-product-overview/academics.mp4"
+    },
+    {
+      "id": "academics.preparation",
+      "title": "Validated preparation plan",
+      "specificationRef": "PLAN.md §18, §24, §28, §58",
+      "video": "02-academic-intelligence",
+      "chapter": "preparation",
+      "scenario": "An exam-preparation student has 120 minutes and several weighted assessments.",
+      "expectedBehavior": "Allocation, calendar placement, independent validation and revision are reported; the result is never called executable before validation.",
+      "evidence": "artifacts/demos/clips/02-academic-intelligence/preparation.mp4"
+    },
+    {
+      "id": "academics.frontier",
+      "title": "Marginal-benefit simulator over preparation budgets",
+      "specificationRef": "PLAN.md §26",
+      "video": "02-academic-intelligence",
+      "chapter": "simulator",
+      "scenario": "The budget slider re-solves the same preparation formulation.",
+      "expectedBehavior": "The frontier and the next marginal gain update; the solver status is displayed, not just a number.",
+      "evidence": "artifacts/demos/clips/02-academic-intelligence/simulator.mp4"
+    },
+    {
+      "id": "academics.goals",
+      "title": "Course goals, topic mastery and shared topics",
+      "specificationRef": "PLAN.md §17, §21",
+      "video": "02-academic-intelligence",
+      "chapter": "goals-topics",
+      "scenario": "A goal is saved for one course and a topic mastery value for another.",
+      "expectedBehavior": "Goals and mastery persist and feed the projection; a shared topic is listed once with both courses.",
+      "evidence": "artifacts/demos/clips/02-academic-intelligence/goals-topics.mp4"
+    },
+    {
+      "id": "academics.spacing",
+      "title": "Preparation spacing preferences and placement preview",
+      "specificationRef": "PLAN.md §22",
+      "video": "02-academic-intelligence",
+      "chapter": "goals-topics",
+      "scenario": "Minimum and maximum session lengths are set.",
+      "expectedBehavior": "The preview shows where sessions would be placed without writing them.",
+      "evidence": "artifacts/demos/clips/02-academic-intelligence/goals-topics.mp4"
+    },
+    {
+      "id": "academics.preferences",
+      "title": "Preference elicitation (pairwise, minimum, protected time)",
+      "specificationRef": "PLAN.md §43",
+      "video": "02-academic-intelligence",
+      "chapter": "preferences",
+      "scenario": "The user answers a pairwise question and protects a minimum outcome.",
+      "expectedBehavior": "Each statement is stored with its kind and can be removed; indecision is an accepted answer.",
+      "evidence": "artifacts/demos/clips/02-academic-intelligence/preferences.mp4"
+    },
+    {
+      "id": "academics.counterfactual",
+      "title": "Counterfactual analysis against the real plan",
+      "specificationRef": "PLAN.md §75",
+      "video": "02-academic-intelligence",
+      "chapter": "counterfactuals",
+      "scenario": "The user asks what changes if more time is available or an assessment is dropped.",
+      "expectedBehavior": "The outcome reports the changed plan and the evidence behind it, or an explicit reason why it cannot answer.",
+      "evidence": "artifacts/demos/clips/02-academic-intelligence/counterfactuals.mp4"
+    },
+    {
+      "id": "scenarios.workspace",
+      "title": "Scenario list, baseline and comparison",
+      "specificationRef": "PLAN.md §71, §74",
+      "video": "01-product-overview",
+      "chapter": "scenarios",
+      "scenario": "A stored scenario differs from the baseline.",
+      "expectedBehavior": "The list marks the baseline, the comparison table shows changed fields and the note explains what is compared.",
+      "evidence": "artifacts/demos/clips/01-product-overview/scenarios.mp4"
+    },
+    {
+      "id": "scenarios.create",
+      "title": "Create, duplicate, rename and discard scenarios",
+      "specificationRef": "PLAN.md §71",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "scenarios",
+      "scenario": "A scenario is duplicated and renamed.",
+      "expectedBehavior": "Each operation is stored; discard removes only the scenario, never baseline data.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/scenarios.mp4"
+    },
+    {
+      "id": "scenarios.changes",
+      "title": "Add, edit and reset scenario changes",
+      "specificationRef": "PLAN.md §72, §73",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "scenarios",
+      "scenario": "A change to an effort estimate is added and then reset.",
+      "expectedBehavior": "Changes live in the overlay only; reset removes them and the real plan is untouched.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/scenarios.mp4"
+    },
+    {
+      "id": "scenarios.effects",
+      "title": "Guided templates and propagated consequences",
+      "specificationRef": "PLAN.md §72",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "scenario-effects",
+      "scenario": "A guided template change is instantiated against the baseline.",
+      "expectedBehavior": "Direct changes, propagated consequences, inferred effects and unavailable information are classified separately.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/scenario-effects.mp4"
+    },
+    {
+      "id": "scenarios.apply",
+      "title": "Validated apply with stale-baseline conflict",
+      "specificationRef": "PLAN.md §71, §74",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "scenario-apply",
+      "scenario": "The workspace changed after the scenario was recorded.",
+      "expectedBehavior": "Applying refuses with a baseline conflict instead of overwriting newer work; a valid scenario applies only after confirmation.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/scenario-apply.mp4"
+    },
+    {
+      "id": "scenarios.export",
+      "title": "Export a scenario report",
+      "specificationRef": "PLAN.md §71, §108",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "scenarios",
+      "scenario": "A report is written to a file.",
+      "expectedBehavior": "The exported text lists the scenario and its changes; a write failure is reported, not hidden.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/scenarios.mp4"
+    },
+    {
+      "id": "coordination.participants",
+      "title": "Participant list and availability heatmap",
+      "specificationRef": "PLAN.md §76, §77, §78",
+      "video": "01-product-overview",
+      "chapter": "coordination",
+      "scenario": "Six club members declare availability.",
+      "expectedBehavior": "The table lists stored participants; the heatmap shows 0..100 only where data exists and -1 (unknown) otherwise.",
+      "evidence": "artifacts/demos/clips/01-product-overview/coordination.mp4"
+    },
+    {
+      "id": "coordination.availability-import",
+      "title": "Import availability from text",
+      "specificationRef": "PLAN.md §79",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "availability",
+      "scenario": "Free text like 'Monday: 16:00-18:00 available' is pasted.",
+      "expectedBehavior": "Recognized windows are stored; ambiguous lines stay for review instead of being guessed.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/availability.mp4"
+    },
+    {
+      "id": "coordination.timetable-import",
+      "title": "Timetable image import with local OCR",
+      "specificationRef": "PLAN.md §79",
+      "video": "05-technical-and-operational",
+      "chapter": "imports",
+      "scenario": "A timetable image is parsed locally.",
+      "expectedBehavior": "The dialog starts without an OCR engine, shows recognized commitments for confirmation and reports when OCR is unavailable; nothing is imported silently.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/imports.mp4"
+    },
+    {
+      "id": "coordination.profiles",
+      "title": "Participant skills, roles, commitments and tutoring preferences",
+      "specificationRef": "PLAN.md §77",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "profiles",
+      "scenario": "Tutors and students have declared skills and preferences.",
+      "expectedBehavior": "Profiles show declared data only; commitments are weekly wall-clock intervals with a negotiable flag.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/profiles.mp4"
+    },
+    {
+      "id": "coordination.meeting",
+      "title": "Multi-person meeting optimization with modes and quorum",
+      "specificationRef": "PLAN.md §81, §82",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "meeting",
+      "scenario": "A 60-minute meeting is planned for club members in different modes.",
+      "expectedBehavior": "Feasible alternatives are ranked with attending and absent participants and reasons; an infeasible request says so instead of inventing a slot.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/meeting.mp4"
+    },
+    {
+      "id": "coordination.tutoring",
+      "title": "Tutoring requests, min-cost matching, apply, cancel and reschedule",
+      "specificationRef": "PLAN.md §84",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "tutoring",
+      "scenario": "Three student requests and two tutors with availability and preferences.",
+      "expectedBehavior": "The matcher reports the solver status and what its bound proves; unassigned requests are listed; applied matches can be cancelled and re-optimized.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/tutoring.mp4"
+    },
+    {
+      "id": "coordination.club-groups",
+      "title": "Club group formation with size, leader and shared availability",
+      "specificationRef": "PLAN.md §85",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "club-groups",
+      "scenario": "Members are grouped with a preferred size and a required leader skill.",
+      "expectedBehavior": "Proposals list members, leader and explanation; warnings appear for unassigned members; applying replaces stored groups only after confirmation.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/club-groups.mp4"
+    },
+    {
+      "id": "coordination.rooms",
+      "title": "Shared rooms: availability, requests, allocation and booking",
+      "specificationRef": "PLAN.md §86",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "rooms",
+      "scenario": "A room request needs capacity and a feature.",
+      "expectedBehavior": "Options carry the reasons for each choice; unassigned requests and conflicts are listed; booking is one confirmed transaction.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/rooms.mp4"
+    },
+    {
+      "id": "coordination.conflicts-fairness",
+      "title": "Stored conflicts and fairness observations",
+      "specificationRef": "PLAN.md §83, §86",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "conflicts",
+      "scenario": "A tutor is double-booked and burdens differ between participants.",
+      "expectedBehavior": "Conflicts are listed from stored data, and fairness shows accumulated declared burden per participant with its unit.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/conflicts.mp4"
+    },
+    {
+      "id": "coordination.cancellation",
+      "title": "Cancelled session releases time for the personal agenda",
+      "specificationRef": "PLAN.md §87",
+      "video": "04-scheduling-and-coordination",
+      "chapter": "conflicts",
+      "scenario": "A tutoring assignment is cancelled.",
+      "expectedBehavior": "The assignment is marked canceled, the request becomes reschedulable and the liberated time is visible in the calendar.",
+      "evidence": "artifacts/demos/clips/04-scheduling-and-coordination/conflicts.mp4"
+    },
+    {
+      "id": "insights.metrics",
+      "title": "Duration accuracy, calibration and workload",
+      "specificationRef": "PLAN.md §95, §49",
+      "video": "01-product-overview",
+      "chapter": "insights",
+      "scenario": "Recorded sessions differ from estimates.",
+      "expectedBehavior": "Metrics compare recorded history with estimates; unknown values are shown as not available; the workload chart is drawn from stored sessions.",
+      "evidence": "artifacts/demos/clips/01-product-overview/insights.mp4"
+    },
+    {
+      "id": "insights.calibration",
+      "title": "Calibration proposals: accept, reject, modify, reset",
+      "specificationRef": "PLAN.md §49",
+      "video": "03-decisions-and-mathematics",
+      "chapter": "calibration",
+      "scenario": "A proposal says recorded sessions ran longer than estimated.",
+      "expectedBehavior": "Each transition is validated by the state machine; an invalid transition is refused and the state is unchanged; accepted values feed later estimates.",
+      "evidence": "artifacts/demos/clips/03-decisions-and-mathematics/calibration.mp4"
+    },
+    {
+      "id": "settings.appearance",
+      "title": "Theme, density and language",
+      "specificationRef": "PLAN.md §96, §98",
+      "video": "01-product-overview",
+      "chapter": "settings",
+      "scenario": "The user inspects appearance settings.",
+      "expectedBehavior": "Light and dark themes, comfortable and compact density, and en, de, zh-Hans apply immediately and persist.",
+      "evidence": "artifacts/demos/clips/01-product-overview/settings.mp4"
+    },
+    {
+      "id": "settings.workspace",
+      "title": "Workspace database location and close-to-tray",
+      "specificationRef": "PLAN.md §101-§104",
+      "video": "05-technical-and-operational",
+      "chapter": "settings-workspace",
+      "scenario": "The workspace path is shown and a different database is chosen.",
+      "expectedBehavior": "The path is the real opened database; choosing another file opens it and refreshes every page; a failure keeps the old workspace and shows the error.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/settings-workspace.mp4"
+    },
+    {
+      "id": "settings.shortcuts",
+      "title": "Configurable keyboard shortcuts",
+      "specificationRef": "PLAN.md §97",
+      "video": "05-technical-and-operational",
+      "chapter": "settings-shortcuts",
+      "scenario": "A shortcut is overridden and reset.",
+      "expectedBehavior": "The override is stored, the shortcut is reinstalled and reset returns to the documented default.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/settings-shortcuts.mp4"
+    },
+    {
+      "id": "settings.reminders",
+      "title": "Quiet hours",
+      "specificationRef": "PLAN.md §63",
+      "video": "05-technical-and-operational",
+      "chapter": "settings-reminders",
+      "scenario": "Quiet hours are enabled around bedtime.",
+      "expectedBehavior": "The interval is stored and suppresses reminder delivery inside it; invalid times mean quiet hours are off.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/settings-reminders.mp4"
+    },
+    {
+      "id": "settings.backups",
+      "title": "Backup and restore",
+      "specificationRef": "PLAN.md §106",
+      "video": "05-technical-and-operational",
+      "chapter": "settings-backups",
+      "scenario": "A backup is created and listed.",
+      "expectedBehavior": "The backup is written beside the database with a timestamp and listed with its date and size; restoring targets a new location, never silently over the open file.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/settings-backups.mp4"
+    },
+    {
+      "id": "settings.diagnostics",
+      "title": "Diagnostics export",
+      "specificationRef": "PLAN.md §114",
+      "video": "05-technical-and-operational",
+      "chapter": "settings-diagnostics",
+      "scenario": "The user reviews what a diagnostics report would contain.",
+      "expectedBehavior": "The report is local-only, excludes workspace content and is written only to a chosen path.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/settings-diagnostics.mp4"
+    },
+    {
+      "id": "settings.about",
+      "title": "About and version information",
+      "specificationRef": "PLAN.md §99",
+      "video": "05-technical-and-operational",
+      "chapter": "settings-about",
+      "scenario": "The about tab is opened.",
+      "expectedBehavior": "Version, license (GPL-3.0-or-later) and build information are shown.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/settings-about.mp4"
+    },
+    {
+      "id": "global.command-palette",
+      "title": "Command palette (Ctrl+K)",
+      "specificationRef": "PLAN.md §89",
+      "video": "05-technical-and-operational",
+      "chapter": "command-palette",
+      "scenario": "The palette lists every workspace plus theme, refresh and quit.",
+      "expectedBehavior": "Typing filters the list and Enter runs the selected command.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/command-palette.mp4"
+    },
+    {
+      "id": "global.shortcuts",
+      "title": "Keyboard shortcuts: Ctrl+1..9, Ctrl+K, Ctrl+Shift+T, F5, Ctrl+Z/Ctrl+Shift+Z",
+      "specificationRef": "PLAN.md §89, §97",
+      "video": "05-technical-and-operational",
+      "chapter": "shortcuts",
+      "scenario": "The user navigates and toggles the theme from the keyboard.",
+      "expectedBehavior": "Every shortcut performs the same action as its menu or button; overrides replace the defaults.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/shortcuts.mp4"
+    },
+    {
+      "id": "global.theme",
+      "title": "Light and dark theme",
+      "specificationRef": "PLAN.md §96",
+      "video": "05-technical-and-operational",
+      "chapter": "shortcuts",
+      "scenario": "The theme is toggled while a workspace is open.",
+      "expectedBehavior": "The stylesheet and palette re-apply; the choice persists in settings.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/shortcuts.mp4"
+    },
+    {
+      "id": "global.undo-redo",
+      "title": "Undo and redo of workspace commands",
+      "specificationRef": "PLAN.md §126",
+      "video": "05-technical-and-operational",
+      "chapter": "undo",
+      "scenario": "A planned session is locked and the lock is undone and redone from the Edit menu.",
+      "expectedBehavior": "The command is reverted exactly, the labels name the action, and the stack reports when there is nothing to undo.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/undo.mp4"
+    },
+    {
+      "id": "global.workspace-menu",
+      "title": "Workspace and Edit menus",
+      "specificationRef": "PLAN.md §89",
+      "video": "05-technical-and-operational",
+      "chapter": "menus",
+      "scenario": "The menu bar is inspected.",
+      "expectedBehavior": "Open or create workspace and Quit are available; Undo/Redo enable only when the workspace can undo or redo.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/menus.mp4"
+    },
+    {
+      "id": "global.tray",
+      "title": "System tray presence and close-to-tray",
+      "specificationRef": "PLAN.md §63, §100",
+      "video": "05-technical-and-operational",
+      "chapter": "settings-workspace",
+      "scenario": "A tray is available on the platform.",
+      "expectedBehavior": "The tray shows the app and its menu; when unavailable the setting is disabled with an explanation instead of pretending.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/settings-workspace.mp4"
+    },
+    {
+      "id": "global.read-only",
+      "title": "Read-only workspace",
+      "specificationRef": "PLAN.md §102, §113",
+      "video": "05b-read-only-workspace",
+      "chapter": "read-only",
+      "scenario": "A database is opened without write access.",
+      "expectedBehavior": "The workspace is opened without write access: reads work, capability-gated actions are disabled, and the facade reports canEdit() false and refuses writes instead of reporting success.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/read-only.mp4"
+    },
+    {
+      "id": "global.localization",
+      "title": "Localization into English, German and Simplified Chinese",
+      "specificationRef": "PLAN.md §98",
+      "video": "05-technical-and-operational",
+      "chapter": "localization",
+      "scenario": "The language setting is changed to German and back.",
+      "expectedBehavior": "The interface retranslates immediately; missing translations fall back to English; dates and numbers use the locale.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/localization.mp4"
+    },
+    {
+      "id": "platform.imports",
+      "title": "Import and export: ICS, CSV, workspace package, documents",
+      "specificationRef": "PLAN.md §107-§109",
+      "video": "05-technical-and-operational",
+      "chapter": "imports",
+      "scenario": "External data is imported through the interoperability layer.",
+      "expectedBehavior": "Recognized records are imported with duplicate reconciliation; invalid input is rejected with a reason; exports round-trip.",
+      "evidence": "artifacts/demos/clips/05-technical-and-operational/imports.mp4"
+    },
+    {
+      "id": "cli.commands",
+      "title": "CLI: validate-database, evaluate-scenario, validate-plan, benchmark, inspect-profile, list-presets, create-database, import-ics, export-ics, prepare-transfer, attachments-check, attachments-relocate, export-package, import-csv, export-csv, export-scenario, export-document, import-document",
+      "specificationRef": "PLAN.md §127",
+      "video": "",
+      "chapter": "",
+      "scenario": "Headless use from a terminal.",
+      "expectedBehavior": "Each command runs without starting the GUI and reports success or a specific error.",
+      "evidence": "tests/Cli",
+      "reason": "The CLI is headless and has no window to record; it is exercised by the automated CLI test suite instead of a desktop video."
+    },
+    {
+      "id": "first-launch",
+      "title": "First-launch workspace choice",
+      "specificationRef": "PLAN.md §101",
+      "video": "",
+      "chapter": "",
+      "scenario": "The application starts without a remembered database.",
+      "expectedBehavior": "The user chooses open, create, import, read-only or demonstration data; the choice is remembered.",
+      "evidence": "src/Desktop/app/FirstLaunch.cpp",
+      "reason": "The first-launch dialog is modal and appears only when no workspace is configured; the driver always supplies a workspace, so the dialog cannot be shown unattended."
+    }
+  ]
+}
