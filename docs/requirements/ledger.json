@@ -11,8 +11,8 @@
   ],
   "notes": [
     "One requirement per normative PLAN.md section (or per grouped range where the audit treats them together).",
-    "Dispositions derive from the independent audit in docs/audit/traceability-matrix.md; references are re-validated by scripts/certify/certify.py.",
-    "Demonstration coverage is consumed from docs/demos/coverage.json and is currently absent, so every user-facing requirement fails certification."
+    "Dispositions derive from the independent audits in docs/audit/traceability-matrix.md and docs/audit/final-audit.md; references are re-validated by scripts/certify/certify.py.",
+    "Demonstration coverage is consumed from docs/demos/coverage.json; the declared features still lack verified videos and evidence, so user-facing requirements fail certification."
   ],
   "requirements": [
     {
@@ -3549,11 +3549,11 @@
         ],
         "demonstration": []
       },
-      "disposition": "complete",
-      "limitations": "",
+      "disposition": "partial",
+      "limitations": "Preview, reject and apply-all work, and the revision dialog now applies a revalidated subset with per-change checkboxes; lock and recalculate controls inside the revision and alternative comparison are not present (final audit F11). Pending in-flight integration in the desktop.",
       "blocked": null,
       "claims": [],
-      "audit_summary": "Revisions are previewed with existing/proposed/reason, applied only after confirmation, rejected when stale, and a partial subset is revalidated."
+      "audit_summary": "Preview, reject and apply-all work, and the revision dialog now applies a revalidated subset with per-change checkboxes; lock and recalculate controls inside the revision and alternative comparison are not present (final audit F11). Pending in-flight integration in the desktop."
     },
     {
       "id": "PLAN-71",
@@ -4131,7 +4131,7 @@
             "test": null
           },
           {
-            "file": "tests/Coordination/JsonTests.cpp",
+            "file": "tests/Coordination/PrivacyAndCapacityTests.cpp",
             "test": null
           },
           {
@@ -4148,10 +4148,10 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "The audit's cited evidence could not be located in the repository; the requirement must be re-audited.",
+      "limitations": "The versioned portable package and the self-contained offline HTML form (no account, no third-party script, no remote service) exist and are tested in the coordination engine, but no desktop path generates or imports them for a participant.",
       "blocked": null,
       "claims": [],
-      "audit_summary": "The versioned portable package and the self-contained offline HTML form (no account, no third-party script, no remote service) both exist."
+      "audit_summary": "The versioned portable package and the self-contained offline HTML form (no account, no third-party script, no remote service) exist and are tested in the coordination engine, but no desktop path generates or imports them for a participant."
     },
     {
       "id": "PLAN-80.3",
@@ -5557,11 +5557,11 @@
         ],
         "demonstration": []
       },
-      "disposition": "complete",
-      "limitations": "",
+      "disposition": "partial",
+      "limitations": "Manual backup, verification, restore preview/target and pre-migration backup exist, but the final audit found no automatic backup and no configurable retention; the desktop now exposes an automatic-backup toggle and retention count, which must be verified and certified (final audit F10). Pending in-flight integration.",
       "blocked": null,
       "claims": [],
-      "audit_summary": "Manual backup, retention, verification, restore preview/target, interrupted-write recovery and preservation of the original database on failed migration are implemented."
+      "audit_summary": "Manual backup, verification, restore preview/target and pre-migration backup exist, but the final audit found no automatic backup and no configurable retention; the desktop now exposes an automatic-backup toggle and retention count, which must be verified and certified (final audit F10). Pending in-flight integration."
     },
     {
       "id": "PLAN-107",
@@ -6486,11 +6486,11 @@
         ],
         "demonstration": []
       },
-      "disposition": "complete",
-      "limitations": "",
+      "disposition": "partial",
+      "limitations": "JobRunner provides input snapshots, cancellation, progress, result/error and stale-result refusal and is unit-tested, but the final audit found solver runs, frontier sweeps, OCR, imports and backup verification executing on the GUI thread with no cancel or progress UI; background preparation and frontier jobs are being wired into the desktop (final audit F1). Pending in-flight integration.",
       "blocked": null,
       "claims": [],
-      "audit_summary": "Jobs carry input snapshots, cancellation, result/error/progress/revision, run off the GUI thread and stale results are refused."
+      "audit_summary": "JobRunner provides input snapshots, cancellation, progress, result/error and stale-result refusal and is unit-tested, but the final audit found solver runs, frontier sweeps, OCR, imports and backup verification executing on the GUI thread with no cancel or progress UI; background preparation and frontier jobs are being wired into the desktop (final audit F1). Pending in-flight integration."
     },
     {
       "id": "PLAN-125.1",
@@ -6577,11 +6577,11 @@
         ],
         "demonstration": []
       },
-      "disposition": "complete",
-      "limitations": "",
+      "disposition": "partial",
+      "limitations": "Mutations pass through the application layer as commands and undo/redo track state revisions, but the final audit found that applying a scenario was not recorded as an undoable command; the desktop now wraps it in an undoable command, which must be verified and certified (final audit F15). Pending in-flight integration.",
       "blocked": null,
       "claims": [],
-      "audit_summary": "Mutations pass through the application layer as transactional commands; undo/redo track state revisions and never claim an external side effect was undone."
+      "audit_summary": "Mutations pass through the application layer as commands and undo/redo track state revisions, but the final audit found that applying a scenario was not recorded as an undoable command; the desktop now wraps it in an undoable command, which must be verified and certified (final audit F15). Pending in-flight integration."
     },
     {
       "id": "PLAN-127",
@@ -6609,7 +6609,7 @@
       "evidence": {
         "automated": [
           {
-            "file": "tests/Cli/",
+            "file": "tests/Cli/CMakeLists.txt",
             "test": null
           }
         ],
@@ -6621,11 +6621,11 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "The audit's cited evidence could not be located in the repository; the requirement must be re-audited.",
+      "disposition": "complete",
+      "limitations": "",
       "blocked": null,
       "claims": [],
-      "audit_summary": "`validate-database`, `evaluate-scenario`, `validate-plan`, `benchmark`, `inspect-profile`, plus import/export/transfer commands exist with structured output, explicit errors, nonzero failures and no destructive default."
+      "audit_summary": "`validate-database`, `evaluate-scenario`, `validate-plan`, `benchmark`, `inspect-profile`, plus import/export/transfer commands exist with structured output, explicit errors, nonzero failures and no destructive default; CTest exercises them from tests/Cli/CMakeLists.txt against the fixtures."
     },
     {
       "id": "PLAN-128",
@@ -6974,11 +6974,11 @@
         ],
         "demonstration": []
       },
-      "disposition": "complete",
-      "limitations": "",
+      "disposition": "partial",
+      "limitations": "The explanation engine builds structured explanations and renders three levels, and its tests pass at the engine level; the final audit found it was not exposed in the Decisions workspace, where an Explanation card with concise/detailed/mathematical levels is now being added (final audit F9). Pending in-flight integration.",
       "blocked": null,
       "claims": [],
-      "audit_summary": "Explanations are built from structured evidence (selected actions, benefit, constraints, consequences, displaced alternatives, assumptions, sensitive inputs, uncertainty, quality), not post-hoc prose."
+      "audit_summary": "The explanation engine builds structured explanations and renders three levels, and its tests pass at the engine level; the final audit found it was not exposed in the Decisions workspace, where an Explanation card with concise/detailed/mathematical levels is now being added (final audit F9). Pending in-flight integration."
     },
     {
       "id": "PLAN-134",
