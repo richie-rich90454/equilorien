@@ -18,6 +18,9 @@ ARTIFACTS="${ARTIFACTS_DIR:-$ROOT/artifacts/demos}"
 SCRIPTS_DIR="$ROOT/scripts/demos/scripts"
 INVENTORY="$ROOT/docs/demos/feature-inventory.json"
 COVERAGE="$ROOT/docs/demos/coverage.json"
+REQUIREMENT_MAP="$ROOT/scripts/demos/requirement-coverage.json"
+NORMALIZER="$ROOT/scripts/demos/normalize-coverage.py"
+PYTHON="${PYTHON:-python3}"
 JOBS="${JOBS:-8}"
 ONLY=""
 CHAPTER=""
@@ -174,10 +177,23 @@ if compgen -G "$ARTIFACTS/*.mp4" > /dev/null; then
 fi
 
 # --- coverage manifest -------------------------------------------------------
+# The driver reports the inventory verbatim; the normalizer turns that into the
+# certified shape (existing video/evidence paths, one resolvable spec ref) and
+# adds one feature per user-facing ledger requirement.
+RAW_COVERAGE="$ARTIFACTS/coverage.raw.json"
 "$DRIVER" --coverage \
     --inventory "$(to_native "$INVENTORY")" \
     --scripts "$(to_native "$SCRIPTS_DIR")" \
     --clips "$(to_native "$ARTIFACTS/clips")" \
+    --output "$(to_native "$RAW_COVERAGE")"
+"$PYTHON" "$(to_native "$NORMALIZER")" \
+    --root "$(to_native "$ROOT")" \
+    --coverage "$(to_native "$RAW_COVERAGE")" \
+    --ledger "$(to_native "$ROOT/docs/requirements/ledger.json")" \
+    --scripts "$(to_native "$SCRIPTS_DIR")" \
+    --clips "$(to_native "$ARTIFACTS/clips")" \
+    --artifacts "$(to_native "$ARTIFACTS")" \
+    --mapping "$(to_native "$REQUIREMENT_MAP")" \
     --output "$(to_native "$COVERAGE")"
 
 echo "== done: ${recorded[*]:-}"

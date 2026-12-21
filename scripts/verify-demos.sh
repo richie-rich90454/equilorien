@@ -18,6 +18,9 @@ SHEETS="$ROOT/docs/demos/contact-sheets"
 INVENTORY="$ROOT/docs/demos/feature-inventory.json"
 COVERAGE="$ROOT/docs/demos/coverage.json"
 SCRIPTS_DIR="$ROOT/scripts/demos/scripts"
+REQUIREMENT_MAP="$ROOT/scripts/demos/requirement-coverage.json"
+NORMALIZER="$ROOT/scripts/demos/normalize-coverage.py"
+PYTHON="${PYTHON:-python3}"
 REPORT="$ARTIFACTS/verification.txt"
 VERIFIED="$ARTIFACTS/clips/verified.txt"
 
@@ -135,10 +138,20 @@ fi
 DRIVER="$ROOT/build/work-demo/bin/demo_recorder"
 [ -f "$DRIVER.exe" ] && DRIVER="$DRIVER.exe"
 if [ -f "$DRIVER" ]; then
+    RAW_COVERAGE="$ARTIFACTS/coverage.raw.json"
     "$DRIVER" --coverage \
         --inventory "$(to_native "$INVENTORY")" \
         --scripts "$(to_native "$SCRIPTS_DIR")" \
         --clips "$(to_native "$ARTIFACTS/clips")" \
+        --output "$(to_native "$RAW_COVERAGE")"
+    "$PYTHON" "$(to_native "$NORMALIZER")" \
+        --root "$(to_native "$ROOT")" \
+        --coverage "$(to_native "$RAW_COVERAGE")" \
+        --ledger "$(to_native "$ROOT/docs/requirements/ledger.json")" \
+        --scripts "$(to_native "$SCRIPTS_DIR")" \
+        --clips "$(to_native "$ARTIFACTS/clips")" \
+        --artifacts "$(to_native "$ARTIFACTS")" \
+        --mapping "$(to_native "$REQUIREMENT_MAP")" \
         --output "$(to_native "$COVERAGE")"
 fi
 
