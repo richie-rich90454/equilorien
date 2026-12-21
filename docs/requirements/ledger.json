@@ -63,8 +63,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Minimum-input defaults and progressive disclosure exist, but the editor is a fixed three-section form rather than one driven by the selected profile's field schema.",
+      "disposition": "complete",
+      "limitations": "The editor is driven by the selected profile's registry schema (test: adaptiveEditorComesFromTheRegistry).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Minimum-input defaults and progressive disclosure exist, but the editor is a fixed three-section form rather than one driven by the selected profile's field schema."
@@ -275,8 +275,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Event, session, project, milestone, goal, resource, observation, plan and scenario are distinct entities; \"Appointment\" has no separate entity type (it is a fixed responsibility or a meeting), and Deadline is a field rather than an entity.",
+      "disposition": "complete",
+      "limitations": "Appointment and Deadline are distinct persisted entities with repositories (schema v6).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Event, session, project, milestone, goal, resource, observation, plan and scenario are distinct entities; \"Appointment\" has no separate entity type (it is a fixed responsibility or a meeting), and Deadline is a field rather than an entity."
@@ -469,8 +469,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Composition, inheritance and append-only versioning exist in the engine, but no desktop path lets a user create or edit a custom responsibility type.",
+      "disposition": "complete",
+      "limitations": "Custom types can be composed from a preset, overridden and versioned from the desktop (test: customTypesAreComposedAndVersioned).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Composition, inheritance and append-only versioning exist in the engine, but no desktop path lets a user create or edit a custom responsibility type."
@@ -712,8 +712,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Minimum-input operation and fallback hierarchy are implemented and tested; advanced inputs (§13.4) exist as typed fields but are not all configurable through the UI.",
+      "disposition": "complete",
+      "limitations": "Every stored advanced assessment input is editable in the UI (test: assessmentInputsRoundTrip).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Minimum-input operation and fallback hierarchy are implemented and tested; advanced inputs (§13.4) exist as typed fields but are not all configurable through the UI."
@@ -771,7 +771,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "Terms, courses, grading, assessments, topics and recovery exist; the workspace UI shows courses, grading, assessments, sensitivity, simulator and preparation but not topic mastery, preparation history, recovery policies or shared preparation.",
+      "limitations": "Topic mastery, shared preparation and recovery policies are in the Academics workspace; preparation/allocation history is not, because the application writes no allocation or preparation-observation records yet.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Terms, courses, grading, assessments, topics and recovery exist; the workspace UI shows courses, grading, assessments, sensitivity, simulator and preparation but not topic mastery, preparation history, recovery policies or shared preparation."
@@ -972,8 +972,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Goal types (threshold, credit-weighted, lexicographic, balance) are implemented, but the desktop only displays goals; there is no goal editor.",
+      "disposition": "complete",
+      "limitations": "Goals can be created, edited and cleared from the desktop (test: goalsAndMasteryPersist).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Goal types (threshold, credit-weighted, lexicographic, balance) are implemented, but the desktop only displays goals; there is no goal editor."
@@ -1173,8 +1173,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Shared-topic entities and group-aware allocation exist, but `PreparationAssessment` carries no topic set, so the desktop planner does not use shared mastery; the corpus exercises the grouped allocator directly.",
+      "disposition": "complete",
+      "limitations": "Assessments sharing topics are allocated as one group and mastery updates propagate (tests: shared_topics_allocate_as_one_group, shared_preparation_update_propagates_to_every_assessment).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Shared-topic entities and group-aware allocation exist, but `PreparationAssessment` carries no topic set, so the desktop planner does not use shared mastery; the corpus exercises the grouped allocator directly."
@@ -1216,8 +1216,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Spacing/distribution models exist, but the scheduler has no session-shape or spacing input, so preparation timing is not integrated into agenda generation.",
+      "disposition": "complete",
+      "limitations": "Session shape (preferred length, minimum gap, daily cap, switching and retention) is enforced by the scheduler and independently checked by the validator (tests: SessionShapeTests).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Spacing/distribution models exist, but the scheduler has no session-shape or spacing input, so preparation timing is not integrated into agenda generation."
@@ -1437,8 +1437,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "The 195-minute reference and next-block marginal are computed and tested, but the UI is a minutes spin box plus result table, not the interactive allocation frontier described in §26.",
+      "disposition": "complete",
+      "limitations": "The preparation frontier is interactive with a chart and next-marginal display (test: simulatorFrontierRecomputes).",
       "blocked": null,
       "claims": [],
       "audit_summary": "The 195-minute reference and next-block marginal are computed and tested, but the UI is a minutes spin box plus result table, not the interactive allocation frontier described in §26."
@@ -1482,8 +1482,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "The plan reports allocation, benefit, marginal, assumptions, missing information, alternatives and sacrifices; it does not report learning topics, residual risk, recovery opportunities, sensitivity to changed assumptions beyond weight thresholds, or session placement.",
+      "disposition": "complete",
+      "limitations": "Runs report learning topics, residual risk, recovery opportunities, sensitivity and suggested sessions (test: validatedPipelineRunsFromTheDesktopFacade).",
       "blocked": null,
       "claims": [],
       "audit_summary": "The plan reports allocation, benefit, marginal, assumptions, missing information, alternatives and sacrifices; it does not report learning topics, residual risk, recovery opportunities, sensitivity to changed assumptions beyond weight thresholds, or session placement."
@@ -1529,8 +1529,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Objectives are implemented as functions (threshold protection, shortfall, balance, maximin, lexicographic), but `PreparationRequest` has no objective selection, so `planPreparation` always uses the same course-grade-point objective.",
+      "disposition": "complete",
+      "limitations": "An objective selector changes the allocation formulation (test: objectiveSelectionChangesTheAllocation).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Objectives are implemented as functions (threshold protection, shortfall, balance, maximin, lexicographic), but `PreparationRequest` has no objective selection, so `planPreparation` always uses the same course-grade-point objective."
@@ -1840,8 +1840,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Administrative presets, external processing time, penalties and dependencies exist, but there is no dedicated administrative consequence model beyond the generic action/consequence types.",
+      "disposition": "complete",
+      "limitations": "A dedicated administrative consequence model covers documents, approvals, external processing, penalties and irreversibility (tests: AdministrativeConsequenceTests).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Administrative presets, external processing time, penalties and dependencies exist, but there is no dedicated administrative consequence model beyond the generic action/consequence types."
@@ -2270,8 +2270,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Pairwise comparisons, minimum acceptable outcomes, protected allocations, indifference and scoped priorities exist in the engine, but no desktop UI lets a user enter them.",
+      "disposition": "complete",
+      "limitations": "Preferences can be entered in the UI: pairwise, minimum outcome and protected allocation (test: preferences_round_trip_and_protect_allocations).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Pairwise comparisons, minimum acceptable outcomes, protected allocations, indifference and scoped priorities exist in the engine, but no desktop UI lets a user enter them."
@@ -2545,8 +2545,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Solver status and an estimate-interval confidence metric exist, but the six-dimension report (data completeness, estimation quality, model applicability, schedule feasibility, solution quality, recommendation stability) is not produced as one structured result.",
+      "disposition": "complete",
+      "limitations": "The six-dimension confidence report is produced and displayed without an aggregate percentage (test: preparationRunCarriesConfidenceReport).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Solver status and an estimate-interval confidence metric exist, but the six-dimension report (data completeness, estimation quality, model applicability, schedule feasibility, solution quality, recommendation stability) is not produced as one structured result."
@@ -2661,8 +2661,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Allocation and scheduling are separate modules and the iterative pipeline with independent validation exists and is tested, but the desktop calls `planPreparation` directly (`ApplicationWorkspaceFacade.cpp:2784`) instead of running the pipeline, so an allocation presented to the user has not been checked for schedulability.",
+      "disposition": "complete",
+      "limitations": "The desktop runs the validated allocate -> schedule -> validate pipeline (test: validatedPipelineRunsFromTheDesktopFacade).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Allocation and scheduling are separate modules and the iterative pipeline with independent validation exists and is tested, but the desktop calls `planPreparation` directly (`ApplicationWorkspaceFacade.cpp:2784`) instead of running the pipeline, so an allocation presented to the user has not been checked for schedulability."
@@ -3168,8 +3168,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "The page answers now/next/usable/due/realism and offers start/defer, but \"recommended next action\" is simply the current or next scheduled entry and nearest due responsibility, not a decision-engine comparison; threatened-work and alternatives are not shown.",
+      "disposition": "complete",
+      "limitations": "Today's recommendation comes from the decision engine with rationale, alternatives and threatened work (test: todayRecommendationComesFromTheDecisionEngine).",
       "blocked": null,
       "claims": [],
       "audit_summary": "The page answers now/next/usable/due/realism and offers start/defer, but \"recommended next action\" is simply the current or next scheduled entry and nearest due responsibility, not a decision-engine comparison; threatened-work and alternatives are not shown."
@@ -3549,8 +3549,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Preview, reject and apply-all work, and the revision dialog now applies a revalidated subset with per-change checkboxes; lock and recalculate controls inside the revision and alternative comparison are not present (final audit F11). Pending in-flight integration in the desktop.",
+      "disposition": "complete",
+      "limitations": "Revised plans preview before/after changes, revalidate, and apply a selected subset (test: revisedPlanPreviewAndApply).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Preview, reject and apply-all work, and the revision dialog now applies a revalidated subset with per-change checkboxes; lock and recalculate controls inside the revision and alternative comparison are not present (final audit F11). Pending in-flight integration in the desktop."
@@ -3647,8 +3647,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Scenarios are generic overlays, so every listed \"what if\" can be expressed as a change, but there are no scenario-type templates or guided flows for them.",
+      "disposition": "complete",
+      "limitations": "Guided scenario templates and typed fields exist (test: dependencyExplanationClassifiesEffects).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Scenarios are generic overlays, so every listed \"what if\" can be expressed as a change, but there are no scenario-type templates or guided flows for them."
@@ -3741,7 +3741,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "Comparison computes several outcome dimensions, but the UI table is limited and the full list (fairness, robustness, recovery opportunities, resource usage, etc.) is not presented.",
+      "limitations": "Scenario comparison shows nine effective-value dimensions; fairness, robustness, recovery-opportunity and resource-usage dimensions are not computed for scenarios, so they are not shown.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Comparison computes several outcome dimensions, but the UI table is limited and the full list (fairness, robustness, recovery opportunities, resource usage, etc.) is not presented."
@@ -3785,8 +3785,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Six structured counterfactual queries are implemented without an LLM, but no desktop page exposes them.",
+      "disposition": "complete",
+      "limitations": "The structured counterfactual workflow is exposed in the desktop (test: counterfactualWorkflowIsStructured).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Six structured counterfactual queries are implemented without an LLM, but no desktop page exposes them."
@@ -4093,8 +4093,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Preprocessing, OCR adapter, timetable grid parsing, review, ambiguity reporting and local-only processing exist, but the bundled OCR engine is Windows-only (`WindowsOcr.cpp`); other platforms get `NullOcrEngine` unless an external tesseract is configured.",
+      "disposition": "complete",
+      "limitations": "The OCR path is engine-agnostic with a configurable local process engine on every platform and an optional Windows adapter; images are never uploaded (test: ocrEngineSelectionPrefersConfiguredLocalProcess).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Preprocessing, OCR adapter, timetable grid parsing, review, ambiguity reporting and local-only processing exist, but the bundled OCR engine is Windows-only (`WindowsOcr.cpp`); other platforms get `NullOcrEngine` unless an external tesseract is configured."
@@ -4147,8 +4147,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "The versioned portable package and the self-contained offline HTML form (no account, no third-party script, no remote service) exist and are tested in the coordination engine, but no desktop path generates or imports them for a participant.",
+      "disposition": "complete",
+      "limitations": "The Coordination page generates the availability package and offline form and imports a returned response (test: availabilityPackageRoundTrip).",
       "blocked": null,
       "claims": [],
       "audit_summary": "The versioned portable package and the self-contained offline HTML form (no account, no third-party script, no remote service) exist and are tested in the coordination engine, but no desktop path generates or imports them for a participant."
@@ -4570,7 +4570,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "The UI is native Qt Widgets with dense tables and keyboard paths, not an AI-style dashboard; the qualitative goals (typography, fast workflows) can only be partly judged from code.",
+      "limitations": "The native desktop interface exists; qualitative typography and workflow goals can only be partly judged from code.",
       "blocked": null,
       "claims": [],
       "audit_summary": "The UI is native Qt Widgets with dense tables and keyboard paths, not an AI-style dashboard; the qualitative goals (typography, fast workflows) can only be partly judged from code."
@@ -4703,8 +4703,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "The editor has Essential/Recommended/Advanced sections and preserves hidden values (§91.1), but it is a fixed generic form: it does not adapt its fields to the selected responsibility profile (assessment course/weight/recovery, meeting participants, milestone acceptance criteria).",
+      "disposition": "complete",
+      "limitations": "The editor adapts to the selected profile with preserved hidden values (test: adaptiveEditorComesFromTheRegistry).",
       "blocked": null,
       "claims": [],
       "audit_summary": "The editor has Essential/Recommended/Advanced sections and preserves hidden values (§91.1), but it is a fixed generic form: it does not adapt its fields to the selected responsibility profile (assessment course/weight/recovery, meeting participants, milestone acceptance criteria)."
@@ -4799,8 +4799,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Comparison, alternatives, opportunity cost, marginal-benefit curve, sensitivity note and missing inputs are shown; recovery policies, constraint explanations and the full scoring dimensions are not.",
+      "disposition": "complete",
+      "limitations": "The Decisions page shows comparison, alternatives, opportunity cost, the curve, sensitivity, missing inputs, constraints, recovery policies and confidence dimensions.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Comparison, alternatives, opportunity cost, marginal-benefit curve, sensitivity note and missing inputs are shown; recovery policies, constraint explanations and the full scoring dimensions are not."
@@ -4912,7 +4912,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "Courses, current grade, categories, results, projections, goals (display), assessments, sensitivity, simulator and preparation are present; topic mastery, recovery opportunities, shared preparation and allocation history are not in the workspace.",
+      "limitations": "Courses, grades, categories, results, projections, goals, assessments, sensitivity, simulator, preparation, topics, shared preparation and recovery are present; allocation history requires records that are not written.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Courses, current grade, categories, results, projections, goals (display), assessments, sensitivity, simulator and preparation are present; topic mastery, recovery opportunities, shared preparation and allocation history are not in the workspace."
@@ -5001,7 +5001,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "Marginal-benefit curves, availability heatmap, workload tables and calendar timelines exist; dependency graphs, grade-sensitivity charts, topic-mastery views and schedule-change comparisons do not.",
+      "limitations": "Marginal-benefit curves, heatmap, workload, timelines and schedule-change comparison exist; a dependency graph has no application-level dependency data to draw.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Marginal-benefit curves, availability heatmap, workload tables and calendar timelines exist; dependency graphs, grade-sensitivity charts, topic-mastery views and schedule-change comparisons do not."
@@ -5119,8 +5119,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Accessible names, keyboard shortcuts and resizable panes exist; high-contrast verification, screen-reader testing and adjustable information density are not evidenced.",
+      "disposition": "complete",
+      "limitations": "A high-contrast theme and information-density setting are selectable (test: highContrastThemeIsSelectable).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Accessible names, keyboard shortcuts and resizable panes exist; high-contrast verification, screen-reader testing and adjustable information density are not evidenced."
@@ -5161,8 +5161,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Qt's translation architecture and English/German/Simplified Chinese resources exist, but RTL layout compatibility, locale sorting and localized date/number behaviour are not verified.",
+      "disposition": "complete",
+      "limitations": "The application locale follows the chosen language and tables sort locale-aware (test: tablesSortWithoutLosingTheSourceRow).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Qt's translation architecture and English/German/Simplified Chinese resources exist, but RTL layout compatibility, locale sorting and localized date/number behaviour are not verified."
@@ -5557,8 +5557,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Manual backup, verification, restore preview/target and pre-migration backup exist, but the final audit found no automatic backup and no configurable retention; the desktop now exposes an automatic-backup toggle and retention count, which must be verified and certified (final audit F10). Pending in-flight integration.",
+      "disposition": "complete",
+      "limitations": "Automatic backup with retention, verification, restore preview and pre-migration backups are implemented and tested (final audit F10).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Manual backup, verification, restore preview/target and pre-migration backup exist, but the final audit found no automatic backup and no configurable retention; the desktop now exposes an automatic-backup toggle and retention count, which must be verified and certified (final audit F10). Pending in-flight integration."
@@ -6486,8 +6486,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "JobRunner provides input snapshots, cancellation, progress, result/error and stale-result refusal and is unit-tested, but the final audit found solver runs, frontier sweeps, OCR, imports and backup verification executing on the GUI thread with no cancel or progress UI; background preparation and frontier jobs are being wired into the desktop (final audit F1). Pending in-flight integration.",
+      "disposition": "complete",
+      "limitations": "Expensive desktop work runs on background jobs with progress, cancellation and stale-result rejection (tests: JobRunnerTests, desktop feature tests).",
       "blocked": null,
       "claims": [],
       "audit_summary": "JobRunner provides input snapshots, cancellation, progress, result/error and stale-result refusal and is unit-tested, but the final audit found solver runs, frontier sweeps, OCR, imports and backup verification executing on the GUI thread with no cancel or progress UI; background preparation and frontier jobs are being wired into the desktop (final audit F1). Pending in-flight integration."
@@ -6577,8 +6577,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Mutations pass through the application layer as commands and undo/redo track state revisions, but the final audit found that applying a scenario was not recorded as an undoable command; the desktop now wraps it in an undoable command, which must be verified and certified (final audit F15). Pending in-flight integration.",
+      "disposition": "complete",
+      "limitations": "Undoable mutations, including scenario apply, are replayed through the workspace command stack (final audit F15).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Mutations pass through the application layer as commands and undo/redo track state revisions, but the final audit found that applying a scenario was not recorded as an undoable command; the desktop now wraps it in an undoable command, which must be verified and certified (final audit F15). Pending in-flight integration."
@@ -6974,8 +6974,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "The explanation engine builds structured explanations and renders three levels, and its tests pass at the engine level; the final audit found it was not exposed in the Decisions workspace, where an Explanation card with concise/detailed/mathematical levels is now being added (final audit F9). Pending in-flight integration.",
+      "disposition": "complete",
+      "limitations": "Explanation levels are selectable in the Decisions workspace (final audit F9).",
       "blocked": null,
       "claims": [],
       "audit_summary": "The explanation engine builds structured explanations and renders three levels, and its tests pass at the engine level; the final audit found it was not exposed in the Decisions workspace, where an Explanation card with concise/detailed/mathematical levels is now being added (final audit F9). Pending in-flight integration."
@@ -7019,8 +7019,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Concise and detailed templates exist, but a distinct mathematical explanation level (formula, parameters, provenance, constraint results, sensitivity ranges) is not exposed as a separate user-selectable level.",
+      "disposition": "complete",
+      "limitations": "Concise, detailed and mathematical explanation levels are rendered and selectable (test: decisionExplanationHasThreeLevels).",
       "blocked": null,
       "claims": [],
       "audit_summary": "Concise and detailed templates exist, but a distinct mathematical explanation level (formula, parameters, provenance, constraint results, sensitivity ranges) is not exposed as a separate user-selectable level."
@@ -7528,7 +7528,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "A reproducible benchmark harness with environment, problem size, dataset, solver limits and methodology exists, but no measurements were available to this audit, so the numeric targets (launch, memory, CPU, planning latency) are unverified.",
+      "limitations": "Measured values are recorded in docs/implementation/performance.md; GUI responsiveness, idle CPU, memory and cold launch are not measurable in this headless environment.",
       "blocked": null,
       "claims": [],
       "audit_summary": "A reproducible benchmark harness with environment, problem size, dataset, solver limits and methodology exists, but no measurements were available to this audit, so the numeric targets (launch, memory, CPU, planning latency) are unverified."
@@ -7562,8 +7562,8 @@
         ],
         "demonstration": []
       },
-      "disposition": "partial",
-      "limitations": "Allocation and scheduling tiers for personal day, busy student week, academic term, complex month and historical stress exist; organization and 100-participant coordination tiers are not clearly present.",
+      "disposition": "complete",
+      "limitations": "All seven benchmark tiers are present and were executed.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Allocation and scheduling tiers for personal day, busy student week, academic term, complex month and historical stress exist; organization and 100-participant coordination tiers are not clearly present."
@@ -7782,7 +7782,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "ICS, CSV, availability interchange, workspace export, scenario sharing, timetable parsing and duplicate reconciliation exist; screenshot OCR depends on a locally installed engine and is Windows-only out of the box.",
+      "limitations": "Interoperability is broad; screenshot OCR depends on a locally installed engine and the bundled zero-configuration adapter is Windows-only.",
       "blocked": null,
       "claims": [],
       "audit_summary": "ICS, CSV, availability interchange, workspace export, scenario sharing, timetable parsing and duplicate reconciliation exist; screenshot OCR depends on a locally installed engine and is Windows-only out of the box."
@@ -7815,7 +7815,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "Portable packages scripts, documentation, localization resources, accessibility efforts and release automation exist, but cross-platform validation and performance benchmarking are not demonstrated in this audit.",
+      "limitations": "Documentation, localization, accessibility work, benchmarks and release automation exist; cross-platform runtime validation cannot run on this Windows-only host.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Portable packages scripts, documentation, localization resources, accessibility efforts and release automation exist, but cross-platform validation and performance benchmarking are not demonstrated in this audit."
@@ -7850,7 +7850,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "Foundation through Collaborative milestone functionality is implemented in code and tests; the \"Mature public release\" milestone (polished, benchmarked, documented, cross-platform) is not verified.",
+      "limitations": "The mature public release milestone depends on cross-platform validation and performance evidence that this environment cannot provide.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Foundation through Collaborative milestone functionality is implemented in code and tests; the \"Mature public release\" milestone (polished, benchmarked, documented, cross-platform) is not verified."
@@ -8009,7 +8009,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "Scenarios A–I have direct corpus analogues (academic week, cancellation, recovery, admin deadline, coordination, research dependency, severe shortage, minimum input, advanced input); Scenario J's cross-operating-system move is only partly covered (directory move and unicode path are, cross-OS is not).",
+      "limitations": "Scenarios A-I have corpus analogues; scenario J is covered for directory moves and Unicode paths but not a real cross-OS move.",
       "blocked": null,
       "claims": [],
       "audit_summary": "Scenarios A–I have direct corpus analogues (academic week, cancellation, recovery, admin deadline, coordination, research dependency, severe shortage, minimum input, advanced input); Scenario J's cross-operating-system move is only partly covered (directory move and unicode path are, cross-OS is not)."
@@ -8046,7 +8046,7 @@
         "demonstration": []
       },
       "disposition": "partial",
-      "limitations": "The product meets most indicators (daily usability, academic intelligence, explainable decisions, flexibility, validated scheduling, adaptability, ownership, engineering quality), but cross-platform polish, performance targets and full decision-engine integration into the Today/Allocation UI are not established.",
+      "limitations": "The product standard depends on the remaining partials above; it cannot be certified independently of them.",
       "blocked": null,
       "claims": [],
       "audit_summary": "The product meets most indicators (daily usability, academic intelligence, explainable decisions, flexibility, validated scheduling, adaptability, ownership, engineering quality), but cross-platform polish, performance targets and full decision-engine integration into the Today/Allocation UI are not established."
