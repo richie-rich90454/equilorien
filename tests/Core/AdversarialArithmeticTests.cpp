@@ -59,13 +59,51 @@ private:
     std::uint64_t state_;
 };
 
-__extension__ typedef __int128 Wide;
-
-Wide wide(std::int64_t value) { return static_cast<Wide>(value); }
-
-bool fitsInt64(Wide value)
+// Independent references computed portably: overflow predicates for addition
+// and subtraction, unsigned-magnitude arithmetic for multiplication. No
+// compiler-specific wide integer is required, so every platform runs the same
+// differential test.
+std::optional<std::int64_t> referenceAdd(std::int64_t a, std::int64_t b)
 {
-    return value >= wide(kMin) && value <= wide(kMax);
+    if ((b > 0 && a > kMax - b) || (b < 0 && a < kMin - b)) {
+        return std::nullopt;
+    }
+    return a + b;
+}
+
+std::optional<std::int64_t> referenceSub(std::int64_t a, std::int64_t b)
+{
+    if ((b < 0 && a > kMax + b) || (b > 0 && a < kMin + b)) {
+        return std::nullopt;
+    }
+    return a - b;
+}
+
+std::optional<std::int64_t> referenceMul(std::int64_t a, std::int64_t b)
+{
+    const auto magnitude = [](std::int64_t value) {
+        return value < 0 ? std::uint64_t{0} - static_cast<std::uint64_t>(value)
+                         : static_cast<std::uint64_t>(value);
+    };
+    const std::uint64_t ua = magnitude(a);
+    const std::uint64_t ub = magnitude(b);
+    if (ua != 0 && ub > std::numeric_limits<std::uint64_t>::max() / ua) {
+        return std::nullopt;
+    }
+    const std::uint64_t product = ua * ub;
+    if ((a < 0) != (b < 0)) {
+        if (product > (std::uint64_t{1} << 63)) {
+            return std::nullopt;
+        }
+        if (product == (std::uint64_t{1} << 63)) {
+            return kMin;
+        }
+        return -static_cast<std::int64_t>(product);
+    }
+    if (product > static_cast<std::uint64_t>(kMax)) {
+        return std::nullopt;
+    }
+    return static_cast<std::int64_t>(product);
 }
 
 template <typename Operation, typename Reference>
@@ -76,36 +114,32 @@ void checkAgainstReference(Operation operation, Reference reference)
         const std::int64_t a = rng.boundary();
         const std::int64_t b = rng.boundary();
         const std::optional<std::int64_t> actual = operation(a, b);
-        const Wide expected = reference(a, b);
-        if (fitsInt64(expected)) {
-            EXPECT_TRUE(actual.has_value());
-            if (actual.has_value()) {
-                EXPECT_EQ(*actual, static_cast<std::int64_t>(expected));
-            }
-        } else {
-            EXPECT_FALSE(actual.has_value());
+        const std::optional<std::int64_t> expected = reference(a, b);
+        EXPECT_EQ(actual.has_value(), expected.has_value());
+        if (actual.has_value() && expected.has_value()) {
+            EXPECT_EQ(*actual, *expected);
         }
     }
 }
 
 } // namespace
 
-TEST(checked_add_matches_128_bit_reference)
+TEST(checked_add_matches_reference)
 {
     checkAgainstReference([](std::int64_t a, std::int64_t b) { return checkedAdd<std::int64_t>(a, b); },
-                          [](std::int64_t a, std::int64_t b) { return wide(a) + wide(b); });
+                          [](std::int64_t a, std::int64_t b) { return referenceAdd(a, b); });
 }
 
-TEST(checked_sub_matches_128_bit_reference)
+TEST(checked_sub_matches_reference)
 {
     checkAgainstReference([](std::int64_t a, std::int64_t b) { return checkedSub<std::int64_t>(a, b); },
-                          [](std::int64_t a, std::int64_t b) { return wide(a) - wide(b); });
+                          [](std::int64_t a, std::int64_t b) { return referenceSub(a, b); });
 }
 
-TEST(checked_mul_matches_128_bit_reference)
+TEST(checked_mul_matches_reference)
 {
     checkAgainstReference([](std::int64_t a, std::int64_t b) { return checkedMul<std::int64_t>(a, b); },
-                          [](std::int64_t a, std::int64_t b) { return wide(a) * wide(b); });
+                          [](std::int64_t a, std::int64_t b) { return referenceMul(a, b); });
 }
 
 TEST(checked_div_rejects_zero_and_min_negated)
@@ -162,6 +196,14 @@ TEST(rational_normalisation_invariants_hold)
         }
     }
 }
+
+// The cross-product references need a 128-bit integer. MSVC has no such type,
+// so these two tests run on compilers that provide one; the checked-arithmetic
+// references above are portable and run everywhere.
+#if defined(__SIZEOF_INT128__)
+__extension__ typedef __int128 Wide;
+
+Wide wide(std::int64_t value) { return static_cast<Wide>(value); }
 
 TEST(rational_comparison_matches_exact_cross_product)
 {
@@ -225,6 +267,7 @@ TEST(rational_arithmetic_matches_exact_reference)
         }
     }
 }
+#endif
 
 TEST(rational_associativity_where_defined)
 {
@@ -297,9 +340,9 @@ TEST(duration_saturation_is_order_preserving)
         const std::int64_t a = rng.boundary();
         const std::int64_t b = rng.boundary();
         const Duration sum = Duration::fromSeconds(a) + Duration::fromSeconds(b);
-        const Wide reference = wide(a) + wide(b);
-        EXPECT_EQ(sum.seconds(), fitsInt64(reference) ? static_cast<std::int64_t>(reference)
-                                                      : (reference > 0 ? kMax : kMin));
+        const std::optional<std::int64_t> exact = referenceAdd(a, b);
+        const std::int64_t expected = exact ? *exact : (b > 0 ? kMax : kMin);
+        EXPECT_EQ(sum.seconds(), expected);
     }
 }
 
