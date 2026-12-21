@@ -51,6 +51,12 @@ public:
         int urgency = 0,
         int estimatedMinutes = 0) override;
     QString updateResponsibility(const QString &id, const QString &status, const QString &category) override;
+
+    QList<QPair<QString, QString>> responsibilityProfiles() const override;
+    ProfileEditorView responsibilityProfileEditor(const QString &profileId) const override;
+    CreateResponsibilityResult createResponsibilityFromProfile(
+        const QString &profileId, const QMap<QString, QString> &values) override;
+    QMap<QString, QString> responsibilityProfileValues(const QString &responsibilityId) const override;
     QList<ScenarioChangeView> scenarioChanges(const QString &scenarioId) const override;
     QString createScenario(const QString &name) override;
     QString duplicateScenario(const QString &id) override;
@@ -160,12 +166,36 @@ public:
     QList<GradeSensitivityView> gradeSensitivity(const QString &courseId) const override;
     PreparationPlanView preparationPlan(int availableMinutes) const override;
 
+    QList<PreparationObjectiveView> preparationObjectives() const override;
+    PreparationRunView runPreparation(int availableMinutes, const QString &objectiveId) const override;
+    PreparationFrontierView preparationFrontier(int availableMinutes, const QString &objectiveId) const override;
+    QList<CourseGoalView> courseGoals() const override;
+    QString saveCourseGoal(const CourseGoalView &goal) override;
+    QString removeCourseGoal(const QString &courseId) override;
+    QList<TopicMasteryView> topicMastery() const override;
+    QString saveTopicMastery(const QString &courseId, const QString &topic, double mastery) override;
+    QList<SharedTopicView> sharedTopics() const override;
+    QStringList preparationPlacement(int totalMinutes) const override;
+    SpacingPreferenceView spacingPreference() const override;
+    QString saveSpacingPreference(const SpacingPreferenceView &preference) override;
+    QList<PreferenceQuestionView> preferenceQuestions() const override;
+    QList<PreferenceStatementView> preferences() const override;
+    QString savePreference(const PreferenceStatementView &preference) override;
+    QString removePreference(int index) override;
+    CounterfactualOutcomeView runCounterfactual(const CounterfactualRequestView &request) const override;
+
     QString updateScenarioChange(const QString &scenarioId, int changeIndex, const QString &newValue) override;
     QString addScenarioChange(const QString &scenarioId, const QString &entityKind,
                               const QString &entityId, const QString &field,
                               const QString &newValue) override;
     QString resetScenario(const QString &id) override;
     QString exportScenarioReport(const QString &id, const QString &path) const override;
+
+    QList<ScenarioTemplateView> scenarioTemplates() const override;
+    QList<ScenarioFieldView> scenarioFields() const override;
+    QString addScenarioTemplateChange(const QString &scenarioId, const QString &templateId,
+                                      const QString &entityId, const QStringList &values) override;
+    QList<ScenarioEffectView> scenarioEffects(const QString &scenarioId) const override;
 
     QList<DecisionAlternativeView> decisionAlternatives() const override;
 

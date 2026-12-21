@@ -31,6 +31,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <functional>
 
 namespace equilorien::desktop {
 namespace {
@@ -504,7 +505,7 @@ void ResponsibilitiesPage::openEditor()
 {
     QDialog dialog(this);
     dialog.setWindowTitle(tr("Responsibility editor"));
-    dialog.setMinimumWidth(520);
+    dialog.setMinimumWidth(560);
     auto *layout = new QVBoxLayout(&dialog);
     layout->setSpacing(10);
 
@@ -513,38 +514,16 @@ void ResponsibilitiesPage::openEditor()
                                     Banner::Tone::Info, &dialog));
     }
 
-    auto addSection = [&dialog, layout](const QString &title, bool expanded, QWidget *body) {
-        auto *toggle = new QToolButton(&dialog);
-        toggle->setText(title);
-        toggle->setCheckable(true);
-        toggle->setChecked(expanded);
-        toggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        toggle->setArrowType(expanded ? Qt::DownArrow : Qt::RightArrow);
-        toggle->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        body->setVisible(expanded);
-        QObject::connect(toggle, &QToolButton::toggled, body, [toggle, body](bool on) {
-            body->setVisible(on);
-            toggle->setArrowType(on ? Qt::DownArrow : Qt::RightArrow);
-        });
-        layout->addWidget(toggle);
-        layout->addWidget(body);
-    };
-
-    auto *essential = new QWidget(&dialog);
-    auto *essentialForm = new QFormLayout(essential);
-    auto *title = new QLineEdit(essential);
-    title->setPlaceholderText(tr("What needs to be done?"));
-    auto *category = new QComboBox(essential);
-    category->setEditable(true);
-    for (int row = 0; row < m_model->rowCount(); ++row) {
-        const QString value = m_model->index(row, CategoryColumn).data(Qt::UserRole).toString();
-        if (!value.isEmpty() && category->findText(value) < 0) {
-            category->addItem(value);
-        }
+    auto *identityForm = new QFormLayout;
+    auto *profile = new QComboBox(&dialog);
+    for (const auto &entry : m_facade->responsibilityProfiles()) {
+        profile->addItem(entry.second, entry.first);
     }
-    auto *status = new QComboBox(essential);
+    auto *title = new QLineEdit(&dialog);
+    title->setPlaceholderText(tr("What needs to be done?"));
+    auto *status = new QComboBox(&dialog);
     status->addItems(knownStatuses());
-    auto *dueRow = new QWidget(essential);
+    auto *dueRow = new QWidget(&dialog);
     auto *dueLayout = new QHBoxLayout(dueRow);
     dueLayout->setContentsMargins(0, 0, 0, 0);
     auto *hasDue = new QCheckBox(tr("Has due date"), dueRow);
@@ -554,91 +533,207 @@ void ResponsibilitiesPage::openEditor()
     QObject::connect(hasDue, &QCheckBox::toggled, due, &QDateEdit::setEnabled);
     dueLayout->addWidget(hasDue);
     dueLayout->addWidget(due, 1);
-    essentialForm->addRow(tr("Title"), title);
-    essentialForm->addRow(tr("Category"), category);
-    essentialForm->addRow(tr("Status"), status);
-    essentialForm->addRow(tr("Due"), dueRow);
-    addSection(tr("Essential"), true, essential);
+    identityForm->addRow(tr("Type"), profile);
+    identityForm->addRow(tr("Title"), title);
+    identityForm->addRow(tr("Status"), status);
+    identityForm->addRow(tr("Due"), dueRow);
+    layout->addLayout(identityForm);
+    if (profile->count() == 0) {
+        auto *empty = new Banner(tr("The responsibility registry is not available in this build."),
+                                 Banner::Tone::Info, &dialog);
+        layout->addWidget(empty);
+    }
 
-    auto *recommended = new QWidget(&dialog);
-    auto *recommendedForm = new QFormLayout(recommended);
-    auto *importance = new QSlider(Qt::Horizontal, recommended);
-    importance->setRange(0, 100);
-    auto *importanceValue = new QLabel(QStringLiteral("0"), recommended);
-    auto *importanceRow = new QWidget(recommended);
-    auto *importanceLayout = new QHBoxLayout(importanceRow);
-    importanceLayout->setContentsMargins(0, 0, 0, 0);
-    importanceLayout->addWidget(importance, 1);
-    importanceLayout->addWidget(importanceValue);
-    QObject::connect(importance, &QSlider::valueChanged, importanceValue,
-                     [importanceValue](int value) { importanceValue->setText(QString::number(value)); });
-    auto *urgency = new QSlider(Qt::Horizontal, recommended);
-    urgency->setRange(0, 100);
-    auto *urgencyValue = new QLabel(QStringLiteral("0"), recommended);
-    auto *urgencyRow = new QWidget(recommended);
-    auto *urgencyLayout = new QHBoxLayout(urgencyRow);
-    urgencyLayout->setContentsMargins(0, 0, 0, 0);
-    urgencyLayout->addWidget(urgency, 1);
-    urgencyLayout->addWidget(urgencyValue);
-    QObject::connect(urgency, &QSlider::valueChanged, urgencyValue,
-                     [urgencyValue](int value) { urgencyValue->setText(QString::number(value)); });
-    auto *estimate = new QSpinBox(recommended);
-    estimate->setRange(0, 24 * 60);
-    estimate->setSingleStep(15);
-    estimate->setSpecialValueText(tr("Not estimated"));
-    estimate->setSuffix(tr(" min"));
-    auto *notes = new QPlainTextEdit(recommended);
-    notes->setPlaceholderText(tr("Context, constraints, or anything you do not want to forget."));
-    notes->setMinimumHeight(70);
-    recommendedForm->addRow(tr("Importance"), importanceRow);
-    recommendedForm->addRow(tr("Urgency"), urgencyRow);
-    recommendedForm->addRow(tr("Estimated effort"), estimate);
-    recommendedForm->addRow(tr("Notes"), notes);
-    addSection(tr("Recommended"), true, recommended);
+    auto *fieldsLayout = new QVBoxLayout;
+    fieldsLayout->setSpacing(6);
+    layout->addLayout(fieldsLayout, 1);
 
-    auto *advanced = new QWidget(&dialog);
-    auto *advancedForm = new QFormLayout(advanced);
-    auto *tags = new QLineEdit(advanced);
-    tags->setPlaceholderText(tr("Comma-separated tags"));
-    auto *recurrence = new QComboBox(advanced);
-    recurrence->addItems({tr("None"), tr("Daily"), tr("Weekly"), tr("Monthly")});
-    auto *priority = new QComboBox(advanced);
-    priority->addItems({tr("Use urgency and importance"), tr("Low"), tr("Medium"), tr("High")});
-    advancedForm->addRow(tr("Tags"), tags);
-    advancedForm->addRow(tr("Recurrence"), recurrence);
-    advancedForm->addRow(tr("Priority override"), priority);
-    addSection(tr("Advanced"), false, advanced);
+    struct FieldWidget {
+        QString id;
+        bool required = false;
+        std::function<QString()> value;
+    };
+    std::vector<FieldWidget> fieldWidgets;
+    QMap<QString, QString> fieldValues;
+    ProfileEditorView currentModel;
+
+    auto rebuildFields = [&] {
+        // Hidden sections keep their widgets, but a profile switch rebuilds
+        // them: collect what is currently entered first so nothing is erased.
+        for (auto &field : fieldWidgets) {
+            const QString value = field.value();
+            if (!value.isEmpty()) {
+                fieldValues[field.id] = value;
+            }
+        }
+        fieldWidgets.clear();
+        while (QLayoutItem *item = fieldsLayout->takeAt(0)) {
+            if (QWidget *widget = item->widget()) {
+                widget->hide();
+                widget->deleteLater();
+            }
+            delete item;
+        }
+        currentModel = m_facade->responsibilityProfileEditor(profile->currentData().toString());
+        if (currentModel.profileId.isEmpty()) {
+            return;
+        }
+        QMap<QString, QWidget *> bodies;
+        for (const ProfileFieldView &field : currentModel.fields) {
+            if (!bodies.contains(field.section)) {
+                auto *toggle = new QToolButton(&dialog);
+                toggle->setText(field.section);
+                toggle->setCheckable(true);
+                toggle->setChecked(true);
+                toggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+                toggle->setArrowType(Qt::DownArrow);
+                toggle->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+                auto *body = new QWidget(&dialog);
+                auto *bodyLayout = new QFormLayout(body);
+                bodyLayout->setContentsMargins(12, 0, 0, 0);
+                QObject::connect(toggle, &QToolButton::toggled, body, [toggle, body](bool on) {
+                    body->setVisible(on);
+                    toggle->setArrowType(on ? Qt::DownArrow : Qt::RightArrow);
+                });
+                fieldsLayout->addWidget(toggle);
+                fieldsLayout->addWidget(body);
+                bodies[field.section] = body;
+            }
+            auto *bodyLayout = qobject_cast<QFormLayout *>(bodies[field.section]->layout());
+            QWidget *editor = nullptr;
+            std::function<QString()> read;
+            std::function<void(const QString &)> write;
+            if (field.kind == QLatin1String("longtext")) {
+                auto *widget = new QPlainTextEdit(bodies[field.section]);
+                widget->setMinimumHeight(58);
+                editor = widget;
+                read = [widget] { return widget->toPlainText(); };
+                write = [widget](const QString &value) { widget->setPlainText(value); };
+            } else if (field.kind == QLatin1String("integer") || field.kind == QLatin1String("duration")) {
+                auto *widget = new QSpinBox(bodies[field.section]);
+                widget->setRange(field.kind == QLatin1String("duration") ? 0 : -1000000000, 1000000000);
+                if (!field.unit.isEmpty()) {
+                    widget->setSuffix(QLatin1Char(' ') + field.unit);
+                }
+                editor = widget;
+                read = [widget] { return QString::number(widget->value()); };
+                write = [widget](const QString &value) { widget->setValue(value.toInt()); };
+            } else if (field.kind == QLatin1String("decimal") || field.kind == QLatin1String("percentage") ||
+                       field.kind == QLatin1String("percentage-points")) {
+                auto *widget = new QDoubleSpinBox(bodies[field.section]);
+                widget->setDecimals(2);
+                widget->setRange(field.kind == QLatin1String("decimal") ? -1000000000.0 : 0.0, 100.0);
+                if (!field.unit.isEmpty()) {
+                    widget->setSuffix(QLatin1Char(' ') + field.unit);
+                }
+                editor = widget;
+                read = [widget] { return QString::number(widget->value()); };
+                write = [widget](const QString &value) { widget->setValue(value.toDouble()); };
+            } else if (field.kind == QLatin1String("date")) {
+                auto *widget = new QDateEdit(QDate::currentDate(), bodies[field.section]);
+                widget->setCalendarPopup(true);
+                editor = widget;
+                read = [widget] { return widget->date().toString(Qt::ISODate); };
+                write = [widget](const QString &value) { widget->setDate(QDate::fromString(value, Qt::ISODate)); };
+            } else if (field.kind == QLatin1String("datetime")) {
+                auto *widget = new QDateTimeEdit(QDateTime::currentDateTime(), bodies[field.section]);
+                widget->setCalendarPopup(true);
+                editor = widget;
+                read = [widget] { return widget->dateTime().toString(Qt::ISODate); };
+                write = [widget](const QString &value) {
+                    widget->setDateTime(QDateTime::fromString(value, Qt::ISODate));
+                };
+            } else if (field.kind == QLatin1String("boolean")) {
+                auto *widget = new QCheckBox(bodies[field.section]);
+                editor = widget;
+                read = [widget] { return widget->isChecked() ? QStringLiteral("true") : QStringLiteral("false"); };
+                write = [widget](const QString &value) {
+                    widget->setChecked(value == QLatin1String("true") || value == QLatin1String("1"));
+                };
+            } else if (field.kind == QLatin1String("enumeration") || field.kind == QLatin1String("ordinal")) {
+                auto *widget = new QComboBox(bodies[field.section]);
+                widget->addItems(field.enumerationValues);
+                editor = widget;
+                read = [widget] { return widget->currentText(); };
+                write = [widget](const QString &value) {
+                    const int index = widget->findText(value);
+                    if (index >= 0) {
+                        widget->setCurrentIndex(index);
+                    }
+                };
+            } else {
+                auto *widget = new QLineEdit(bodies[field.section]);
+                editor = widget;
+                read = [widget] { return widget->text(); };
+                write = [widget](const QString &value) { widget->setText(value); };
+            }
+            if (!field.description.isEmpty()) {
+                editor->setToolTip(field.description);
+            }
+            bodyLayout->addRow(field.required ? tr("%1 (required)").arg(field.label) : field.label, editor);
+            const QString existing = fieldValues.contains(field.id) ? fieldValues[field.id] : field.defaultValue;
+            if (!existing.isEmpty()) {
+                write(existing);
+            }
+            fieldWidgets.push_back(FieldWidget{field.id, field.required, read});
+        }
+    };
+
+    QObject::connect(profile, &QComboBox::currentIndexChanged, &dialog, [&](int) { rebuildFields(); });
+    rebuildFields();
+
+    auto *validation = new QLabel(&dialog);
+    validation->setWordWrap(true);
+    validation->setObjectName(QStringLiteral("pageSubtitle"));
+    layout->addWidget(validation);
 
     auto *buttons = new QHBoxLayout;
     buttons->addStretch(1);
     auto *cancel = new QPushButton(tr("Cancel"), &dialog);
     auto *save = new QPushButton(tr("Save"), &dialog);
     save->setProperty("primary", true);
-    save->setEnabled(m_facade->canEdit() && !title->text().trimmed().isEmpty());
-    QObject::connect(title, &QLineEdit::textChanged, save, [save, title, this](const QString &text) {
-        save->setEnabled(m_facade->canEdit() && !text.trimmed().isEmpty());
-    });
+    save->setEnabled(m_facade->canEdit() && profile->count() > 0);
     QObject::connect(cancel, &QPushButton::clicked, &dialog, &QDialog::reject);
-    QObject::connect(save, &QPushButton::clicked, &dialog, &QDialog::accept);
+    QObject::connect(save, &QPushButton::clicked, &dialog, [&] {
+        if (!m_facade->canEdit()) {
+            return;
+        }
+        for (auto &field : fieldWidgets) {
+            fieldValues[field.id] = field.value();
+        }
+        QStringList missing;
+        for (const ProfileFieldView &field : currentModel.fields) {
+            if (field.required && fieldValues.value(field.id).isEmpty() && field.defaultValue.isEmpty()) {
+                missing << field.label;
+            }
+        }
+        if (title->text().trimmed().isEmpty()) {
+            missing.prepend(tr("Title"));
+        }
+        if (!missing.isEmpty()) {
+            validation->setText(tr("Required information is missing: %1.").arg(missing.join(QStringLiteral(", "))));
+            return;
+        }
+        dialog.accept();
+    });
     buttons->addWidget(cancel);
     buttons->addWidget(save);
     layout->addLayout(buttons);
 
     if (dialog.exec() == QDialog::Accepted) {
-        // Hidden sections keep their values, so everything the user entered is
-        // passed on even when a section is collapsed.
-        const QDate dueDate = hasDue->isChecked() ? due->date() : QDate();
-        const QString error = m_facade->createResponsibility(
-            title->text(),
-            category->currentText(),
-            status->currentText(),
-            dueDate,
-            notes->toPlainText(),
-            importance->value(),
-            urgency->value(),
-            estimate->value());
-        if (!error.isEmpty()) {
-            m_captureFeedback->setText(error);
+        for (auto &field : fieldWidgets) {
+            fieldValues[field.id] = field.value();
+        }
+        QMap<QString, QString> values = fieldValues;
+        values.insert(QStringLiteral("title"), title->text());
+        values.insert(QStringLiteral("status"), status->currentText());
+        if (hasDue->isChecked()) {
+            values.insert(QStringLiteral("dueDate"), due->date().toString(Qt::ISODate));
+        }
+        const CreateResponsibilityResult result =
+            m_facade->createResponsibilityFromProfile(profile->currentData().toString(), values);
+        if (!result.error.isEmpty()) {
+            m_captureFeedback->setText(result.error);
         } else {
             refresh();
             m_captureFeedback->setText(tr("Responsibility added."));

@@ -1,20 +1,24 @@
 #include "widgets/TimetableImportDialog.h"
 
+#include <QCheckBox>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QProcess>
 #include <QPushButton>
+#include <QSettings>
 #include <QStandardPaths>
 #include <QTableWidget>
 #include <QVBoxLayout>
 
 #include <array>
 
+#include "Interoperability/Ocr.h"
 #include "widgets/WindowsOcr.h"
 
 namespace equilorien::desktop {
@@ -113,6 +117,29 @@ TimetableImportDialog::TimetableImportDialog(QWidget *parent)
     sourceRow->addStretch(1);
     layout->addLayout(sourceRow);
 
+    auto *ocrRow = new QHBoxLayout;
+    ocrRow->addWidget(new QLabel(tr("OCR executable"), this));
+    m_ocrExecutable = new QLineEdit(this);
+    m_ocrExecutable->setPlaceholderText(tr("Path to a local OCR program (for example tesseract)"));
+    ocrRow->addWidget(m_ocrExecutable, 2);
+    m_ocrBrowse = new QPushButton(tr("Browse..."), this);
+    ocrRow->addWidget(m_ocrBrowse);
+    ocrRow->addWidget(new QLabel(tr("Arguments"), this));
+    m_ocrArguments = new QLineEdit(this);
+    m_ocrArguments->setPlaceholderText(QStringLiteral("{image} stdout"));
+    ocrRow->addWidget(m_ocrArguments, 2);
+    m_useWindowsOcr = new QCheckBox(tr("Use the built-in Windows OCR"), this);
+    ocrRow->addWidget(m_useWindowsOcr);
+    layout->addLayout(ocrRow);
+    auto *ocrNote = new QLabel(
+        tr("OCR always runs locally: the image path is passed to the program you choose and nothing is "
+           "uploaded. On Windows the built-in engine is the zero-configuration default."),
+        this);
+    ocrNote->setWordWrap(true);
+    ocrNote->setObjectName(QStringLiteral("pageSubtitle"));
+    layout->addWidget(ocrNote);
+    loadOcrSettings();
+
     m_table = new QTableWidget(0, 6, this);
     m_table->setHorizontalHeaderLabels(
         {tr("Day"), tr("Start"), tr("End"), tr("Title"), tr("Flags"), tr("State")});
@@ -153,6 +180,44 @@ TimetableImportDialog::TimetableImportDialog(QWidget *parent)
     connect(m_reject, &QPushButton::clicked, this, &TimetableImportDialog::rejectSelected);
     connect(m_applyEdits, &QPushButton::clicked, this, &TimetableImportDialog::applyEdits);
     connect(m_useConfirmed, &QPushButton::clicked, this, &TimetableImportDialog::useConfirmed);
+    connect(m_ocrBrowse, &QPushButton::clicked, this, &TimetableImportDialog::browseForOcrExecutable);
+    connect(m_ocrExecutable, &QLineEdit::editingFinished, this, &TimetableImportDialog::saveOcrSettings);
+    connect(m_ocrArguments, &QLineEdit::editingFinished, this, &TimetableImportDialog::saveOcrSettings);
+    connect(m_useWindowsOcr, &QCheckBox::toggled, this, &TimetableImportDialog::saveOcrSettings);
+}
+
+void TimetableImportDialog::loadOcrSettings()
+{
+    QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Equilorien"),
+                       QStringLiteral("Equilorien Desktop"));
+    m_ocrExecutable->setText(settings.value(QStringLiteral("ocr/executable")).toString());
+    m_ocrArguments->setText(
+        settings.value(QStringLiteral("ocr/arguments"), QStringLiteral("{image} stdout")).toString());
+    m_useWindowsOcr->setChecked(settings.value(QStringLiteral("ocr/useWindows"), true).toBool());
+    if (!WindowsOcr::isAvailable()) {
+        m_useWindowsOcr->setChecked(false);
+        m_useWindowsOcr->setEnabled(false);
+        m_useWindowsOcr->setToolTip(tr("The built-in Windows OCR is not available on this system."));
+    }
+}
+
+void TimetableImportDialog::saveOcrSettings()
+{
+    QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Equilorien"),
+                       QStringLiteral("Equilorien Desktop"));
+    settings.setValue(QStringLiteral("ocr/executable"), m_ocrExecutable->text().trimmed());
+    settings.setValue(QStringLiteral("ocr/arguments"), m_ocrArguments->text());
+    settings.setValue(QStringLiteral("ocr/useWindows"), m_useWindowsOcr->isChecked());
+}
+
+void TimetableImportDialog::browseForOcrExecutable()
+{
+    const QString path = QFileDialog::getOpenFileName(this, tr("Choose a local OCR executable"));
+    if (path.isEmpty()) {
+        return;
+    }
+    m_ocrExecutable->setText(path);
+    saveOcrSettings();
 }
 
 void TimetableImportDialog::setStatus(const QString &message)
@@ -170,41 +235,78 @@ void TimetableImportDialog::loadImage()
     if (path.isEmpty()) {
         return;
     }
-    const QString engine = QStandardPaths::findExecutable(QStringLiteral("tesseract"));
-    if (engine.isEmpty()) {
-        if (WindowsOcr::isAvailable()) {
-            const WindowsOcrResult result = WindowsOcr::recognize(path);
-            if (!result.available) {
-                setStatus(result.error);
-                return;
+
+    saveOcrSettings();
+    const QString configuredExecutable = m_ocrExecutable->text().trimmed();
+    if (!configuredExecutable.isEmpty()) {
+        interoperability::LocalProcessOcrConfig config;
+        config.engineName = QFileInfo(configuredExecutable).baseName().toStdString();
+        config.executable = configuredExecutable.toStdString();
+        const QStringList argumentParts = m_ocrArguments->text().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        for (const QString &argument : argumentParts) {
+            config.arguments.push_back(argument.toStdString());
+        }
+        const auto runner = [](const std::string &executable,
+                               const std::vector<std::string> &arguments) -> core::Result<std::string> {
+            QStringList qtArguments;
+            for (const std::string &argument : arguments) {
+                qtArguments << QString::fromStdString(argument);
             }
-            m_text->setPlainText(result.text);
-            setStatus(tr("OCR text loaded from %1. Review it before recognizing.").arg(QFileInfo(path).fileName()));
+            QProcess process;
+            process.start(QString::fromStdString(executable), qtArguments);
+            if (!process.waitForStarted(5000)) {
+                return core::makeError(core::ErrorCode::NotFound,
+                                       "the configured OCR executable could not be started");
+            }
+            if (!process.waitForFinished(60000)) {
+                process.kill();
+                return core::makeError(core::ErrorCode::Io, "the OCR process did not finish");
+            }
+            if (process.exitCode() != 0) {
+                return core::makeError(core::ErrorCode::Io,
+                                       QString::fromLocal8Bit(process.readAllStandardError())
+                                           .trimmed()
+                                           .toStdString());
+            }
+            return process.readAllStandardOutput().toStdString();
+        };
+        const interoperability::LocalProcessOcrEngine engine(std::move(config), runner);
+        const auto recognized = engine.recognize(path.toStdString());
+        if (!recognized) {
+            setStatus(tr("The configured OCR engine failed: %1")
+                          .arg(QString::fromStdString(recognized.error().describe())));
             return;
         }
-        QMessageBox::information(
-            this,
-            tr("OCR unavailable"),
-            tr("No local OCR engine was found. The image is never uploaded; "
-               "paste the timetable text into the field instead."));
+        QStringList lines;
+        for (const auto &line : recognized.value().lines) {
+            lines << QString::fromStdString(line.text);
+        }
+        if (lines.join(QLatin1Char('\n')).trimmed().isEmpty()) {
+            setStatus(tr("The OCR engine produced no text."));
+            return;
+        }
+        m_text->setPlainText(lines.join(QLatin1Char('\n')));
+        setStatus(tr("OCR text loaded with %1 from %2. Review it before recognizing.")
+                      .arg(QString::fromStdString(engine.name()), QFileInfo(path).fileName()));
         return;
     }
 
-    QProcess process;
-    process.start(engine, {path, QStringLiteral("stdout")});
-    if (!process.waitForFinished(60000)) {
-        process.kill();
-        setStatus(tr("The OCR process did not finish."));
+    if (m_useWindowsOcr->isChecked() && WindowsOcr::isAvailable()) {
+        const WindowsOcrResult result = WindowsOcr::recognize(path);
+        if (!result.available) {
+            setStatus(result.error);
+            return;
+        }
+        m_text->setPlainText(result.text);
+        setStatus(tr("OCR text loaded from %1. Review it before recognizing.").arg(QFileInfo(path).fileName()));
         return;
     }
-    const QString output = QString::fromUtf8(process.readAllStandardOutput());
-    if (process.exitCode() != 0 || output.trimmed().isEmpty()) {
-        setStatus(tr("The OCR process produced no text: %1")
-                      .arg(QString::fromUtf8(process.readAllStandardError()).trimmed()));
-        return;
-    }
-    m_text->setPlainText(output);
-    setStatus(tr("OCR text loaded from %1. Review it before recognizing.").arg(QFileInfo(path).fileName()));
+
+    QMessageBox::information(
+        this,
+        tr("OCR unavailable"),
+        tr("No local OCR engine is configured. Choose an external executable or enable the built-in "
+           "Windows OCR. The image is never uploaded; you can also paste the timetable text into the field."));
 }
 
 void TimetableImportDialog::recognize()

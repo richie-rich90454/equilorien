@@ -1,14 +1,21 @@
 #include "pages/AcademicsPage.h"
 
 #include <QComboBox>
+#include <QDateTimeEdit>
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QPushButton>
+#include <QSignalBlocker>
+#include <QSlider>
 #include <QSpinBox>
 #include <QStandardItem>
 #include <QTabWidget>
+#include <QTableView>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -35,6 +42,32 @@ void appendRow(DataTable *table, const QStringList &values)
     table->model()->appendRow(row);
 }
 
+QPlainTextEdit *readOnlyText(QWidget *parent, int minimumHeight)
+{
+    auto *text = new QPlainTextEdit(parent);
+    text->setReadOnly(true);
+    text->setMinimumHeight(minimumHeight);
+    return text;
+}
+
+QStringList joinedSections(const QList<QPair<QString, QStringList>> &sections)
+{
+    QStringList lines;
+    for (const auto &[title, items] : sections) {
+        if (items.isEmpty()) {
+            continue;
+        }
+        if (!lines.isEmpty()) {
+            lines << QString();
+        }
+        lines << title;
+        for (const QString &item : items) {
+            lines << QStringLiteral("  - ") + item;
+        }
+    }
+    return lines;
+}
+
 } // namespace
 
 AcademicsPage::AcademicsPage(WorkspaceFacade *facade, QWidget *parent)
@@ -59,6 +92,9 @@ AcademicsPage::AcademicsPage(WorkspaceFacade *facade, QWidget *parent)
     tabs->addTab(buildSensitivityTab(), tr("Sensitivity"));
     tabs->addTab(buildSimulatorTab(), tr("Simulator"));
     tabs->addTab(buildPreparationTab(), tr("Preparation"));
+    tabs->addTab(buildGoalsTab(), tr("Goals & topics"));
+    tabs->addTab(buildPreferencesTab(), tr("Preferences"));
+    tabs->addTab(buildCounterfactualTab(), tr("Counterfactuals"));
     layout->addWidget(tabs, 1);
 
     refresh();
@@ -199,29 +235,334 @@ QWidget *AcademicsPage::buildPreparationTab()
     layout->setContentsMargins(16, 16, 16, 16);
     layout->setSpacing(12);
 
-    auto *card = new SectionCard(tr("Preparation allocation"), page);
-    card->setSubtitle(tr("Allocation is a model-based suggestion from Application::AcademicPlanner. Recorded preparation time stays separate."));
+    auto *card = new SectionCard(tr("Validated preparation plan"), page);
+    card->setSubtitle(tr("Allocation, placement, independent validation and revision - not an allocation alone."));
     auto *controls = new QHBoxLayout;
     m_preparationMinutes = new QSpinBox(card);
     m_preparationMinutes->setRange(0, 24 * 60);
     m_preparationMinutes->setValue(120);
     m_preparationMinutes->setSuffix(tr(" min"));
     m_preparationMinutes->setAccessibleName(tr("Available preparation minutes"));
-    m_planButton = new QPushButton(tr("Plan"), card);
+    m_preparationObjective = new QComboBox(card);
+    m_preparationObjective->setAccessibleName(tr("Academic optimization objective"));
+    m_planButton = new QPushButton(tr("Run validated plan"), card);
     controls->addWidget(new QLabel(tr("Available time"), card));
     controls->addWidget(m_preparationMinutes);
+    controls->addWidget(new QLabel(tr("Objective"), card));
+    controls->addWidget(m_preparationObjective, 1);
     controls->addWidget(m_planButton);
-    controls->addStretch(1);
     card->contentLayout()->addLayout(controls);
+    m_validationVerdict = note(QString(), card);
+    card->contentLayout()->addWidget(m_validationVerdict);
+
     m_preparationTable = new DataTable({tr("Assessment"), tr("Allocated"), tr("Score before"),
-                                        tr("Score after"), tr("Course-grade points")},
+                                        tr("Score after"), tr("Course-grade points"), tr("Next marginal")},
                                        tr("No preparation estimates yet."), card);
     card->contentLayout()->addWidget(m_preparationTable);
-    m_preparationNote = note(QString(), card);
+    m_placedTable = new DataTable({tr("Session"), tr("Date"), tr("Start"), tr("Minutes")},
+                                  tr("Nothing has been placed in the calendar yet."), card);
+    card->contentLayout()->addWidget(m_placedTable);
+    m_remainingTable = new DataTable({tr("Assessment"), tr("Unallocated minutes")},
+                                     tr("Every allocated minute was placed."), card);
+    card->contentLayout()->addWidget(m_remainingTable);
+    m_preparationNote = readOnlyText(card, 150);
     card->contentLayout()->addWidget(m_preparationNote);
+    layout->addWidget(card, 3);
+
+    auto *simulator = new SectionCard(tr("Marginal-benefit simulator"), page);
+    simulator->setSubtitle(tr("Move the budget and the frontier and the next marginal per assessment are recomputed by the solver."));
+    auto *budgetRow = new QHBoxLayout;
+    m_simulatorBudget = new QSlider(Qt::Horizontal, simulator);
+    m_simulatorBudget->setRange(0, 24 * 60);
+    m_simulatorBudget->setValue(120);
+    m_simulatorBudgetValue = new QSpinBox(simulator);
+    m_simulatorBudgetValue->setRange(0, 24 * 60);
+    m_simulatorBudgetValue->setValue(120);
+    m_simulatorBudgetValue->setSuffix(tr(" min"));
+    budgetRow->addWidget(m_simulatorBudget, 1);
+    budgetRow->addWidget(m_simulatorBudgetValue);
+    simulator->contentLayout()->addLayout(budgetRow);
+    m_frontierNote = note(QString(), simulator);
+    simulator->contentLayout()->addWidget(m_frontierNote);
+    m_frontierTable = new DataTable({tr("Budget"), tr("Objective"), tr("Allocated"), tr("Next marginal")},
+                                    tr("No frontier yet."), simulator);
+    simulator->contentLayout()->addWidget(m_frontierTable);
+    m_nextMarginalTable = new DataTable({tr("Assessment"), tr("Next 15 minutes worth")},
+                                        tr("No assessments to compare."), simulator);
+    simulator->contentLayout()->addWidget(m_nextMarginalTable);
+    layout->addWidget(simulator, 2);
+
+    m_simulatorTimer = new QTimer(this);
+    m_simulatorTimer->setSingleShot(true);
+    m_simulatorTimer->setInterval(250);
+    connect(m_simulatorTimer, &QTimer::timeout, this, &AcademicsPage::updateSimulator);
+    connect(m_simulatorBudget, &QSlider::valueChanged, this, [this](int value) {
+        const QSignalBlocker blocker(m_simulatorBudgetValue);
+        m_simulatorBudgetValue->setValue(value);
+        scheduleSimulatorUpdate();
+    });
+    connect(m_simulatorBudgetValue, &QSpinBox::valueChanged, this, [this](int value) {
+        const QSignalBlocker blocker(m_simulatorBudget);
+        m_simulatorBudget->setValue(value);
+        scheduleSimulatorUpdate();
+    });
+    connect(m_preparationObjective, &QComboBox::currentIndexChanged, this, [this](int) {
+        m_preparationTable->clear();
+        m_nextMarginalTable->clear();
+        scheduleSimulatorUpdate();
+    });
+    connect(m_planButton, &QPushButton::clicked, this, &AcademicsPage::runPreparation);
+    return page;
+}
+
+QWidget *AcademicsPage::buildGoalsTab()
+{
+    auto *page = new QWidget(this);
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(12);
+
+    auto *goalCard = new SectionCard(tr("Course goals"), page);
+    goalCard->setSubtitle(tr("A target is an objective, not a guarantee. Minimum and lexicographic goals also act as a floor."));
+    auto *goalForm = new QFormLayout;
+    m_goalCourse = new QComboBox(goalCard);
+    m_goalTarget = new QDoubleSpinBox(goalCard);
+    m_goalTarget->setRange(0.0, 100.0);
+    m_goalTarget->setValue(90.0);
+    m_goalTarget->setSuffix(QStringLiteral("%"));
+    m_goalMinimum = new QDoubleSpinBox(goalCard);
+    m_goalMinimum->setRange(0.0, 100.0);
+    m_goalMinimum->setSuffix(QStringLiteral("%"));
+    m_goalImportance = new QDoubleSpinBox(goalCard);
+    m_goalImportance->setRange(0.0, 1.0);
+    m_goalImportance->setSingleStep(0.05);
+    m_goalImportance->setValue(1.0);
+    m_goalMode = new QComboBox(goalCard);
+    m_goalMode->addItem(tr("Target"), QStringLiteral("target"));
+    m_goalMode->addItem(tr("Minimum"), QStringLiteral("minimum"));
+    m_goalMode->addItem(tr("Lexicographic"), QStringLiteral("lexicographic"));
+    goalForm->addRow(tr("Course"), m_goalCourse);
+    goalForm->addRow(tr("Target grade"), m_goalTarget);
+    goalForm->addRow(tr("Minimum grade"), m_goalMinimum);
+    goalForm->addRow(tr("Importance"), m_goalImportance);
+    goalForm->addRow(tr("Mode"), m_goalMode);
+    goalCard->contentLayout()->addLayout(goalForm);
+    auto *goalButtons = new QHBoxLayout;
+    auto *saveGoalButton = new QPushButton(tr("Save goal"), goalCard);
+    auto *clearGoalButton = new QPushButton(tr("Clear goal"), goalCard);
+    goalButtons->addWidget(saveGoalButton);
+    goalButtons->addWidget(clearGoalButton);
+    goalButtons->addStretch(1);
+    goalCard->contentLayout()->addLayout(goalButtons);
+    m_goalTable = new DataTable({tr("Course"), tr("Target"), tr("Minimum"), tr("Mode"), tr("Importance")},
+                                tr("No course goals yet."), goalCard);
+    goalCard->contentLayout()->addWidget(m_goalTable);
+    layout->addWidget(goalCard, 2);
+
+    auto *topicCard = new SectionCard(tr("Topic mastery and shared preparation"), page);
+    topicCard->setSubtitle(tr("A preparation session on a shared topic counts once, not once per assessment."));
+    auto *topicForm = new QFormLayout;
+    m_topicCourse = new QComboBox(topicCard);
+    m_topicName = new QLineEdit(topicCard);
+    m_topicName->setPlaceholderText(tr("For example: titration calculations"));
+    m_topicMastery = new QDoubleSpinBox(topicCard);
+    m_topicMastery->setRange(0.0, 100.0);
+    m_topicMastery->setSuffix(QStringLiteral("%"));
+    topicForm->addRow(tr("Course"), m_topicCourse);
+    topicForm->addRow(tr("Topic"), m_topicName);
+    topicForm->addRow(tr("Mastery"), m_topicMastery);
+    topicCard->contentLayout()->addLayout(topicForm);
+    auto *saveTopicButton = new QPushButton(tr("Save mastery"), topicCard);
+    topicCard->contentLayout()->addWidget(saveTopicButton);
+    m_topicTable = new DataTable({tr("Course"), tr("Topic"), tr("Mastery"), tr("Observed")},
+                                 tr("No topic mastery recorded."), topicCard);
+    topicCard->contentLayout()->addWidget(m_topicTable);
+    m_sharedTopicTable = new DataTable({tr("Shared topic"), tr("Courses"), tr("Lowest mastery")},
+                                       tr("No shared topics yet."), topicCard);
+    topicCard->contentLayout()->addWidget(m_sharedTopicTable);
+    layout->addWidget(topicCard, 3);
+
+    auto *spacingCard = new SectionCard(tr("Preparation spacing"), page);
+    spacingCard->setSubtitle(tr("Six short sessions are not assumed equivalent to one long one; these limits decide the split."));
+    auto *spacingForm = new QFormLayout;
+    m_spacingMinimum = new QSpinBox(spacingCard);
+    m_spacingMinimum->setRange(5, 240);
+    m_spacingMinimum->setSuffix(tr(" min"));
+    m_spacingMaximum = new QSpinBox(spacingCard);
+    m_spacingMaximum->setRange(5, 480);
+    m_spacingMaximum->setSuffix(tr(" min"));
+    m_spacingGap = new QSpinBox(spacingCard);
+    m_spacingGap->setRange(0, 240);
+    m_spacingGap->setSuffix(tr(" min"));
+    m_spacingSessions = new QSpinBox(spacingCard);
+    m_spacingSessions->setRange(1, 8);
+    spacingForm->addRow(tr("Shortest session"), m_spacingMinimum);
+    spacingForm->addRow(tr("Longest session"), m_spacingMaximum);
+    spacingForm->addRow(tr("Gap between sessions"), m_spacingGap);
+    spacingForm->addRow(tr("Sessions per day"), m_spacingSessions);
+    spacingCard->contentLayout()->addLayout(spacingForm);
+    auto *placementRow = new QHBoxLayout;
+    auto *saveSpacingButton = new QPushButton(tr("Save spacing"), spacingCard);
+    auto *previewButton = new QPushButton(tr("Preview placement"), spacingCard);
+    placementRow->addWidget(saveSpacingButton);
+    placementRow->addWidget(previewButton);
+    placementRow->addStretch(1);
+    spacingCard->contentLayout()->addLayout(placementRow);
+    m_placementPreview = readOnlyText(spacingCard, 110);
+    spacingCard->contentLayout()->addWidget(m_placementPreview);
+    layout->addWidget(spacingCard, 2);
+
+    connect(saveGoalButton, &QPushButton::clicked, this, &AcademicsPage::saveGoal);
+    connect(clearGoalButton, &QPushButton::clicked, this, [this] {
+        const QString courseId = m_goalCourse->currentData().toString();
+        if (courseId.isEmpty()) {
+            return;
+        }
+        const QString error = m_facade->removeCourseGoal(courseId);
+        m_goalTable->setEmptyMessage(error.isEmpty() ? tr("Goal cleared.") : error);
+        refreshGoals();
+    });
+    connect(saveTopicButton, &QPushButton::clicked, this, &AcademicsPage::saveTopic);
+    connect(saveSpacingButton, &QPushButton::clicked, this, [this] {
+        SpacingPreferenceView preference;
+        preference.minimumSessionMinutes = m_spacingMinimum->value();
+        preference.maximumSessionMinutes = m_spacingMaximum->value();
+        preference.minimumGapMinutes = m_spacingGap->value();
+        preference.maximumSessionsPerDay = m_spacingSessions->value();
+        const QString error = m_facade->saveSpacingPreference(preference);
+        m_placementPreview->setPlainText(error.isEmpty() ? tr("Spacing preference saved.") : error);
+        refreshPlacement();
+    });
+    connect(previewButton, &QPushButton::clicked, this, &AcademicsPage::refreshPlacement);
+    return page;
+}
+
+QWidget *AcademicsPage::buildPreferencesTab()
+{
+    auto *page = new QWidget(this);
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(12);
+
+    auto *questionCard = new SectionCard(tr("What would you prefer?"), page);
+    questionCard->setSubtitle(tr("Concrete plans, not abstract weights. A recorded choice selects the matching objective."));
+    m_questionChoice = new QComboBox(questionCard);
+    questionCard->contentLayout()->addWidget(m_questionChoice);
+    auto *pairButtons = new QHBoxLayout;
+    auto *preferLeft = new QPushButton(tr("Prefer the first"), questionCard);
+    auto *preferRight = new QPushButton(tr("Prefer the second"), questionCard);
+    auto *indifferent = new QPushButton(tr("Indifferent"), questionCard);
+    pairButtons->addWidget(preferLeft);
+    pairButtons->addWidget(preferRight);
+    pairButtons->addWidget(indifferent);
+    pairButtons->addStretch(1);
+    questionCard->contentLayout()->addLayout(pairButtons);
+    layout->addWidget(questionCard);
+
+    auto *outcomeRow = new QHBoxLayout;
+    auto *minimumCard = new SectionCard(tr("Minimum acceptable outcome"), page);
+    m_preferenceAssessment = new QComboBox(minimumCard);
+    m_minimumOutcome = new QDoubleSpinBox(minimumCard);
+    m_minimumOutcome->setRange(0.0, 100.0);
+    m_minimumOutcome->setSuffix(QStringLiteral("%"));
+    minimumCard->contentLayout()->addWidget(m_preferenceAssessment);
+    minimumCard->contentLayout()->addWidget(m_minimumOutcome);
+    auto *saveMinimum = new QPushButton(tr("Protect this minimum"), minimumCard);
+    minimumCard->contentLayout()->addWidget(saveMinimum);
+    outcomeRow->addWidget(minimumCard, 1);
+
+    auto *protectedCard = new SectionCard(tr("Protected allocation"), page);
+    m_protectedMinutes = new QSpinBox(protectedCard);
+    m_protectedMinutes->setRange(0, 24 * 60);
+    m_protectedMinutes->setSingleStep(15);
+    m_protectedMinutes->setSuffix(tr(" min"));
+    protectedCard->contentLayout()->addWidget(m_protectedMinutes);
+    auto *saveProtected = new QPushButton(tr("Protect this time"), protectedCard);
+    protectedCard->contentLayout()->addWidget(saveProtected);
+    outcomeRow->addWidget(protectedCard, 1);
+    layout->addLayout(outcomeRow);
+
+    auto *storedCard = new SectionCard(tr("Recorded preferences"), page);
+    m_preferenceTable = new DataTable({tr("Kind"), tr("Scope"), tr("Subject or choice"), tr("Value")},
+                                      tr("No preferences recorded."), storedCard);
+    storedCard->contentLayout()->addWidget(m_preferenceTable);
+    auto *removeButton = new QPushButton(tr("Remove selected"), storedCard);
+    storedCard->contentLayout()->addWidget(removeButton);
+    layout->addWidget(storedCard, 1);
+
+    connect(preferLeft, &QPushButton::clicked, this, [this] {
+        m_questionChoice->setProperty("chosen", 0);
+        savePairwisePreference();
+    });
+    connect(preferRight, &QPushButton::clicked, this, [this] {
+        m_questionChoice->setProperty("chosen", 1);
+        savePairwisePreference();
+    });
+    connect(indifferent, &QPushButton::clicked, this, [this] {
+        m_questionChoice->setProperty("chosen", 2);
+        savePairwisePreference();
+    });
+    connect(saveMinimum, &QPushButton::clicked, this, &AcademicsPage::saveMinimumPreference);
+    connect(saveProtected, &QPushButton::clicked, this, &AcademicsPage::saveProtectedPreference);
+    connect(removeButton, &QPushButton::clicked, this, &AcademicsPage::removePreference);
+    return page;
+}
+
+QWidget *AcademicsPage::buildCounterfactualTab()
+{
+    auto *page = new QWidget(this);
+    auto *layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(12);
+
+    auto *card = new SectionCard(tr("Structured counterfactual"), page);
+    card->setSubtitle(tr("Each question is a declared analysis operation over the planning pipeline. No language model is involved."));
+    auto *form = new QFormLayout;
+    m_counterfactualOperation = new QComboBox(card);
+    m_counterfactualOperation->addItem(tr("What if I give more time?"), QStringLiteral("additional-time"));
+    m_counterfactualOperation->addItem(tr("What do I lose by postponing?"), QStringLiteral("postponement-loss"));
+    m_counterfactualOperation->addItem(tr("Smallest time that resolves the conflict"),
+                                       QStringLiteral("minimum-time-to-resolve"));
+    m_counterfactualOperation->addItem(tr("Which responsibility changes the outcome most?"),
+                                       QStringLiteral("most-influential-responsibility"));
+    m_counterfactualOperation->addItem(tr("Can I reach the target without sacrificing a protected window?"),
+                                       QStringLiteral("target-without-protected-window"));
+    m_counterfactualOperation->addItem(tr("How much workload is unavoidable?"),
+                                       QStringLiteral("unavoidable-workload"));
+    m_counterfactualSubject = new QComboBox(card);
+    m_counterfactualAmount = new QSpinBox(card);
+    m_counterfactualAmount->setRange(0, 24 * 60);
+    m_counterfactualAmount->setSingleStep(15);
+    m_counterfactualAmount->setValue(15);
+    m_counterfactualAmount->setSuffix(tr(" min"));
+    m_counterfactualTarget = new QDoubleSpinBox(card);
+    m_counterfactualTarget->setRange(-1e6, 1e6);
+    m_counterfactualTarget->setDecimals(3);
+    m_protectedWindowId = new QLineEdit(card);
+    m_protectedWindowId->setPlaceholderText(tr("Protected window id"));
+    m_protectedFrom = new QDateTimeEdit(QDateTime::currentDateTime(), card);
+    m_protectedFrom->setCalendarPopup(true);
+    m_protectedTo = new QDateTimeEdit(QDateTime::currentDateTime().addSecs(2 * 3600), card);
+    m_protectedTo->setCalendarPopup(true);
+    form->addRow(tr("Question"), m_counterfactualOperation);
+    form->addRow(tr("Assessment"), m_counterfactualSubject);
+    form->addRow(tr("Amount"), m_counterfactualAmount);
+    form->addRow(tr("Target objective"), m_counterfactualTarget);
+    form->addRow(tr("Protected window"), m_protectedWindowId);
+    form->addRow(tr("Window from"), m_protectedFrom);
+    form->addRow(tr("Window to"), m_protectedTo);
+    card->contentLayout()->addLayout(form);
+    m_counterfactualRun = new QPushButton(tr("Run analysis"), card);
+    card->contentLayout()->addWidget(m_counterfactualRun);
+    m_counterfactualResult = note(QString(), card);
+    card->contentLayout()->addWidget(m_counterfactualResult);
+    m_counterfactualEvidence = readOnlyText(card, 180);
+    card->contentLayout()->addWidget(m_counterfactualEvidence);
     layout->addWidget(card, 1);
 
-    connect(m_planButton, &QPushButton::clicked, this, &AcademicsPage::runPreparation);
+    connect(m_counterfactualOperation, &QComboBox::currentIndexChanged, this,
+            [this](int) { updateCounterfactualState(); });
+    connect(m_counterfactualRun, &QPushButton::clicked, this, &AcademicsPage::runCounterfactual);
     return page;
 }
 
@@ -289,9 +630,34 @@ void AcademicsPage::refresh()
         }
     }
 
+    {
+        const QSignalBlocker blocker(m_preparationObjective);
+        const QString selected = m_preparationObjective->currentData().toString();
+        m_preparationObjective->clear();
+        for (const PreparationObjectiveView &objective : m_facade->preparationObjectives()) {
+            m_preparationObjective->addItem(objective.label, objective.id);
+        }
+        const int index = m_preparationObjective->findData(selected);
+        m_preparationObjective->setCurrentIndex(index >= 0 ? index : 0);
+    }
+    {
+        const QSignalBlocker blocker(m_counterfactualSubject);
+        m_counterfactualSubject->clear();
+        m_counterfactualSubject->addItem(tr("(whole workload)"), QString());
+        for (const AssessmentSummary &assessment : assessments) {
+            m_counterfactualSubject->addItem(
+                assessment.courseCode.isEmpty() ? assessment.title
+                                                : tr("%1 - %2").arg(assessment.courseCode, assessment.title),
+                assessment.id);
+        }
+    }
+
     updateSimulatorState();
     refreshGrading();
     refreshSensitivity();
+    refreshGoals();
+    refreshPreferences();
+    updateCounterfactualState();
 }
 
 void AcademicsPage::refreshGrading()
@@ -351,26 +717,300 @@ void AcademicsPage::runSimulation()
 
 void AcademicsPage::runPreparation()
 {
-    const PreparationPlanView plan = m_facade->preparationPlan(m_preparationMinutes->value());
+    const PreparationRunView run =
+        m_facade->runPreparation(m_preparationMinutes->value(), m_preparationObjective->currentData().toString());
     m_preparationTable->clear();
-    for (const PreparationAllocationView &entry : plan.entries) {
+    m_placedTable->clear();
+    m_remainingTable->clear();
+    if (!run.available) {
+        m_validationVerdict->setText(run.status);
+        m_preparationNote->setPlainText(run.statusDetail);
+        return;
+    }
+    for (const PreparationAllocationView &entry : run.allocation) {
         appendRow(m_preparationTable,
-                  {entry.title,
-                   formatDuration(entry.allocatedMinutes),
-                   formatPercent(entry.baseScore * 100.0, 1),
-                   formatPercent(entry.score * 100.0, 1),
-                   QStringLiteral("%1 pp").arg(entry.courseGradePoints, 0, 'f', 2)});
+                  {entry.title, formatDuration(entry.allocatedMinutes),
+                   formatPercent(entry.baseScore * 100.0, 1), formatPercent(entry.score * 100.0, 1),
+                   QStringLiteral("%1 pp").arg(entry.courseGradePoints, 0, 'f', 2),
+                   QStringLiteral("%1 pp").arg(entry.nextMarginal, 0, 'f', 2)});
     }
-    QStringList notes;
-    if (!plan.status.isEmpty()) {
-        notes << tr("Solver: %1").arg(plan.status);
+    for (const ScheduleEntry &entry : run.placed) {
+        appendRow(m_placedTable, {entry.title,
+                                  entry.date.isValid() ? formatDate(entry.date) : notAvailable(),
+                                  entry.start.isValid() ? formatTime(entry.start) : notAvailable(),
+                                  formatDuration(entry.durationMinutes)});
     }
-    if (!plan.statusDetail.isEmpty()) {
-        notes << plan.statusDetail;
+    for (const auto &[title, minutes] : run.remaining) {
+        appendRow(m_remainingTable, {title, formatDuration(minutes)});
     }
-    notes += plan.assumptions;
-    notes += plan.missingInformation;
-    m_preparationNote->setText(notes.isEmpty() ? tr("No allocation notes.") : notes.join(QLatin1Char('\n')));
+
+    m_validationVerdict->setText(tr("%1 Objective: %2. Feasibility: %3. Executable: %4. Revisions: %5.")
+                                     .arg(run.validationVerdict, run.objectiveLabel, run.feasibility,
+                                          run.executable ? tr("yes") : tr("no"))
+                                     .arg(run.revisions));
+    QStringList actionLines;
+    for (const PreparationActionView &action : run.actions) {
+        actionLines << tr("%1 (%2)").arg(action.description, formatDuration(action.minutes));
+    }
+    QStringList sessionLines;
+    for (const PreparationSessionView &session : run.suggestedSessions) {
+        sessionLines << tr("%1: %2 - %3").arg(session.title, formatDuration(session.minutes), session.rationale);
+    }
+    QStringList sensitivityLines;
+    for (const PreparationSensitivityView &sensitivity : run.sensitivity) {
+        sensitivityLines << tr("%1 from %2 to %3: %4")
+                                .arg(sensitivity.assumption)
+                                .arg(sensitivity.from, 0, 'f', 2)
+                                .arg(sensitivity.to, 0, 'f', 2)
+                                .arg(sensitivity.outcome);
+    }
+    QStringList validationLines = run.validationIssues;
+    QStringList statusLines;
+    if (!run.status.isEmpty()) {
+        statusLines << tr("Pipeline status: %1").arg(run.status);
+    }
+    if (!run.statusDetail.isEmpty()) {
+        statusLines << run.statusDetail;
+    }
+    const QStringList lines = joinedSections({
+        {tr("Status"), statusLines},
+        {tr("Preparation actions"), actionLines},
+        {tr("Relevant learning topics"), run.topics},
+        {tr("Academic consequences"), run.consequences},
+        {tr("Residual risk"), run.residualRisks},
+        {tr("Recovery opportunities"), run.recoveryOpportunities},
+        {tr("Suggested session placement"), sessionLines},
+        {tr("Sensitivity"), sensitivityLines},
+        {tr("Explicit sacrifices"), run.sacrifices},
+        {tr("Missing information"), run.missingInformation},
+        {tr("Assumptions"), run.assumptions},
+        {tr("Validator issues"), validationLines},
+        {tr("Alternative allocations"), run.alternativeSummaries},
+    });
+    m_preparationNote->setPlainText(lines.isEmpty() ? tr("No allocation notes.") : lines.join(QLatin1Char('\n')));
+    updateSimulator();
+}
+
+void AcademicsPage::scheduleSimulatorUpdate()
+{
+    if (m_simulatorTimer != nullptr) {
+        m_simulatorTimer->start();
+    }
+}
+
+void AcademicsPage::updateSimulator()
+{
+    const QString objectiveId = m_preparationObjective->currentData().toString();
+    const int budget = m_simulatorBudgetValue->value();
+    const PreparationFrontierView frontier = m_facade->preparationFrontier(budget, objectiveId);
+    m_frontierTable->clear();
+    for (const PreparationFrontierPointView &point : frontier.points) {
+        appendRow(m_frontierTable, {formatDuration(point.budgetMinutes),
+                                    QString::number(point.objective, 'f', 2),
+                                    formatDuration(point.allocatedMinutes),
+                                    QStringLiteral("%1 pp").arg(point.nextMarginal, 0, 'f', 2)});
+    }
+    m_frontierNote->setText(frontier.note);
+
+    const PreparationRunView run = m_facade->runPreparation(budget, objectiveId);
+    m_nextMarginalTable->clear();
+    for (const PreparationAllocationView &entry : run.allocation) {
+        appendRow(m_nextMarginalTable,
+                  {entry.title, QStringLiteral("%1 pp").arg(entry.nextMarginal, 0, 'f', 2)});
+    }
+    if (!run.available) {
+        m_nextMarginalTable->setEmptyMessage(run.status);
+    }
+}
+
+void AcademicsPage::refreshGoals()
+{
+    const QList<CourseSummary> courses = m_facade->courses();
+    {
+        const QSignalBlocker goalBlocker(m_goalCourse);
+        const QSignalBlocker topicBlocker(m_topicCourse);
+        const QSignalBlocker preferenceBlocker(m_preferenceAssessment);
+        m_goalCourse->clear();
+        m_topicCourse->clear();
+        m_preferenceAssessment->clear();
+        for (const CourseSummary &course : courses) {
+            const QString label = course.code.isEmpty() ? course.title : course.code;
+            m_goalCourse->addItem(label, course.id);
+            m_topicCourse->addItem(label, course.id);
+        }
+        for (const AssessmentSummary &assessment : m_facade->assessments()) {
+            m_preferenceAssessment->addItem(assessment.title, assessment.id);
+        }
+    }
+    m_goalTable->clear();
+    for (const CourseGoalView &goal : m_facade->courseGoals()) {
+        appendRow(m_goalTable, {goal.courseLabel, formatPercent(goal.targetPercent, 1),
+                                formatPercent(goal.minimumPercent, 1), goal.mode,
+                                QString::number(goal.importance, 'f', 2)});
+    }
+    m_topicTable->clear();
+    for (const TopicMasteryView &topic : m_facade->topicMastery()) {
+        appendRow(m_topicTable, {topic.courseId.left(8), topic.topic, formatPercent(topic.mastery * 100.0, 0),
+                                 topic.observedAt});
+    }
+    m_sharedTopicTable->clear();
+    for (const SharedTopicView &topic : m_facade->sharedTopics()) {
+        appendRow(m_sharedTopicTable,
+                  {topic.topic, QString::number(topic.courseIds.size()),
+                   formatPercent(topic.lowestMastery * 100.0, 0)});
+    }
+    const SpacingPreferenceView spacing = m_facade->spacingPreference();
+    m_spacingMinimum->setValue(spacing.minimumSessionMinutes);
+    m_spacingMaximum->setValue(spacing.maximumSessionMinutes);
+    m_spacingGap->setValue(spacing.minimumGapMinutes);
+    m_spacingSessions->setValue(spacing.maximumSessionsPerDay);
+}
+
+void AcademicsPage::saveGoal()
+{
+    CourseGoalView goal;
+    goal.courseId = m_goalCourse->currentData().toString();
+    goal.courseLabel = m_goalCourse->currentText();
+    goal.targetPercent = m_goalTarget->value();
+    goal.minimumPercent = m_goalMinimum->value();
+    goal.mode = m_goalMode->currentData().toString();
+    goal.importance = m_goalImportance->value();
+    const QString error = m_facade->saveCourseGoal(goal);
+    m_goalTable->setEmptyMessage(error.isEmpty() ? tr("Goal saved.") : error);
+    refreshGoals();
+}
+
+void AcademicsPage::saveTopic()
+{
+    const QString error = m_facade->saveTopicMastery(
+        m_topicCourse->currentData().toString(), m_topicName->text(), m_topicMastery->value() / 100.0);
+    m_topicTable->setEmptyMessage(error.isEmpty() ? tr("Mastery saved.") : error);
+    refreshGoals();
+}
+
+void AcademicsPage::refreshPlacement()
+{
+    const int total = m_simulatorBudgetValue->value();
+    const QStringList lines = m_facade->preparationPlacement(total);
+    m_placementPreview->setPlainText(lines.isEmpty()
+        ? tr("Open a workspace to preview the placement.")
+        : lines.join(QLatin1Char('\n')));
+}
+
+void AcademicsPage::refreshPreferences()
+{
+    const QSignalBlocker blocker(m_questionChoice);
+    m_questionChoice->clear();
+    for (const PreferenceQuestionView &question : m_facade->preferenceQuestions()) {
+        m_questionChoice->addItem(tr("%1  vs  %2\n%3").arg(question.left, question.right, question.consequence),
+                                  question.left + QLatin1Char('\x1f') + question.right);
+    }
+    m_preferenceTable->clear();
+    for (const PreferenceStatementView &preference : m_facade->preferences()) {
+        QString subject = preference.subject;
+        if (preference.kind == QLatin1String("pairwise")) {
+            subject = preference.chosen.isEmpty()
+                ? tr("%1 vs %2 (indifferent)").arg(preference.left, preference.right)
+                : tr("%1 over %2").arg(preference.chosen, preference.chosen == preference.left
+                                                                 ? preference.right
+                                                                 : preference.left);
+        }
+        appendRow(m_preferenceTable, {preference.kind, preference.scope, subject,
+                                      QString::number(preference.value, 'f', 2)});
+    }
+}
+
+void AcademicsPage::savePairwisePreference()
+{
+    const QString packed = m_questionChoice->currentData().toString();
+    if (packed.isEmpty()) {
+        return;
+    }
+    const QStringList parts = packed.split(QLatin1Char('\x1f'));
+    const int chosen = m_questionChoice->property("chosen").toInt();
+    PreferenceStatementView preference;
+    preference.kind = QStringLiteral("pairwise");
+    preference.left = parts.value(0);
+    preference.right = parts.value(1);
+    preference.chosen = chosen == 0 ? preference.left : (chosen == 1 ? preference.right : QString());
+    preference.scope = QStringLiteral("permanent");
+    const QString error = m_facade->savePreference(preference);
+    m_preferenceTable->setEmptyMessage(error.isEmpty() ? tr("Preference recorded.") : error);
+    refreshPreferences();
+}
+
+void AcademicsPage::saveMinimumPreference()
+{
+    PreferenceStatementView preference;
+    preference.kind = QStringLiteral("minimum");
+    preference.subject = m_preferenceAssessment->currentData().toString();
+    preference.value = m_minimumOutcome->value() / 100.0;
+    preference.scope = QStringLiteral("term");
+    const QString error = m_facade->savePreference(preference);
+    m_preferenceTable->setEmptyMessage(error.isEmpty() ? tr("Minimum protected.") : error);
+    refreshPreferences();
+}
+
+void AcademicsPage::saveProtectedPreference()
+{
+    PreferenceStatementView preference;
+    preference.kind = QStringLiteral("protected");
+    preference.subject = m_preferenceAssessment->currentData().toString();
+    preference.value = m_protectedMinutes->value();
+    preference.scope = QStringLiteral("week");
+    const QString error = m_facade->savePreference(preference);
+    m_preferenceTable->setEmptyMessage(error.isEmpty() ? tr("Allocation protected.") : error);
+    refreshPreferences();
+}
+
+void AcademicsPage::removePreference()
+{
+    const QString error = m_facade->removePreference(m_preferenceTable->view()->currentIndex().row());
+    m_preferenceTable->setEmptyMessage(error.isEmpty() ? tr("Preference removed.") : error);
+    refreshPreferences();
+}
+
+void AcademicsPage::updateCounterfactualState()
+{
+    const QString operation = m_counterfactualOperation->currentData().toString();
+    const bool needsSubject = operation == QLatin1String("additional-time") ||
+                              operation == QLatin1String("postponement-loss");
+    const bool needsAmount = needsSubject;
+    const bool needsWindow = operation == QLatin1String("target-without-protected-window");
+    m_counterfactualSubject->setEnabled(needsSubject);
+    m_counterfactualAmount->setEnabled(needsAmount);
+    m_counterfactualTarget->setEnabled(needsWindow);
+    m_protectedWindowId->setEnabled(needsWindow);
+    m_protectedFrom->setEnabled(needsWindow);
+    m_protectedTo->setEnabled(needsWindow);
+    if (!needsSubject) {
+        m_counterfactualSubject->setToolTip(tr("This question is evaluated over the whole workload."));
+    }
+    if (!needsWindow) {
+        m_protectedWindowId->setToolTip(tr("Only the protected-window question uses a window."));
+    }
+}
+
+void AcademicsPage::runCounterfactual()
+{
+    CounterfactualRequestView request;
+    request.operation = m_counterfactualOperation->currentData().toString();
+    request.subject = m_counterfactualSubject->currentData().toString();
+    request.amountMinutes = m_counterfactualAmount->value();
+    request.targetObjective = m_counterfactualTarget->value();
+    request.protectedWindowId = m_protectedWindowId->text();
+    request.protectedFrom = m_protectedFrom->dateTime();
+    request.protectedTo = m_protectedTo->dateTime();
+    const CounterfactualOutcomeView outcome = m_facade->runCounterfactual(request);
+    const QString conclusion = outcome.conclusion.isEmpty() ? tr("No analysis was returned.") : outcome.conclusion;
+    m_counterfactualResult->setText(
+        tr("%1 Answered: %2. Feasible: %3. Baseline %4, alternative %5, delta %6.")
+            .arg(conclusion, outcome.answered ? tr("yes") : tr("no"),
+                 outcome.feasible ? tr("yes") : tr("no"))
+            .arg(outcome.baselineObjective, 0, 'f', 3)
+            .arg(outcome.alternativeObjective, 0, 'f', 3)
+            .arg(outcome.objectiveDelta, 0, 'f', 3));
+    m_counterfactualEvidence->setPlainText(outcome.evidence.join(QLatin1Char('\n')));
 }
 
 void AcademicsPage::updateSimulatorState()

@@ -1,9 +1,12 @@
 #include "core/ApplicationWorkspaceFacade.h"
 
 #include "Academics/Grading.h"
+#include "Application/AcademicConfiguration.h"
 #include "Application/AcademicPlanner.h"
+#include "Application/Counterfactual.h"
 #include "Application/DemoWorkspace.h"
 #include "Application/FollowUps.h"
+#include "Application/PlanningPipeline.h"
 #include "Application/RecurrenceSeries.h"
 #include "Application/Workspace.h"
 #include "Coordination/ClubGroups.h"
@@ -22,7 +25,10 @@
 #include "Decisions/Models.h"
 #include "Insights/CalibrationProposal.h"
 #include "Persistence/Database.h"
+#include "Responsibilities/Registry.h"
 #include "Responsibilities/Responsibility.h"
+#include "Scenarios/Dependencies.h"
+#include "Scenarios/Templates.h"
 
 #ifdef EQUILORIEN_HAS_INTEROP
 #include "Interoperability/Csv.h"
@@ -902,6 +908,13 @@ QList<CourseSummary> ApplicationWorkspaceFacade::courses() const
         summary.title = QString::fromStdString(course.title);
         summary.hasProjection = false;
         summary.hasGoal = false;
+        if (const auto stored = m_workspace->preference("academic.goal." + course.id, "");
+            stored && !stored.value().empty()) {
+            if (auto goal = application::decodeCourseGoal(stored.value())) {
+                summary.hasGoal = true;
+                summary.goalPercent = goal.value().targetPercent;
+            }
+        }
 
         // A grade is only shown when the grading engine has enough recorded
         // results to evaluate the course; otherwise it stays unavailable.
@@ -1166,6 +1179,247 @@ QString ApplicationWorkspaceFacade::updateResponsibility(
         "update responsibility",
         [this, updated] { return m_workspace->updateResponsibility(updated); },
         [this, before] { return m_workspace->updateResponsibility(before); });
+}
+
+namespace {
+
+QString profileFieldKind(responsibilities::FieldValueType type)
+{
+    switch (type) {
+    case responsibilities::FieldValueType::Text: return QStringLiteral("text");
+    case responsibilities::FieldValueType::LongText: return QStringLiteral("longtext");
+    case responsibilities::FieldValueType::Integer: return QStringLiteral("integer");
+    case responsibilities::FieldValueType::Decimal: return QStringLiteral("decimal");
+    case responsibilities::FieldValueType::Duration: return QStringLiteral("duration");
+    case responsibilities::FieldValueType::Date: return QStringLiteral("date");
+    case responsibilities::FieldValueType::DateTime: return QStringLiteral("datetime");
+    case responsibilities::FieldValueType::Percentage: return QStringLiteral("percentage");
+    case responsibilities::FieldValueType::PercentagePoints: return QStringLiteral("percentage-points");
+    case responsibilities::FieldValueType::Boolean: return QStringLiteral("boolean");
+    case responsibilities::FieldValueType::Enumeration: return QStringLiteral("enumeration");
+    case responsibilities::FieldValueType::Ordinal: return QStringLiteral("ordinal");
+    case responsibilities::FieldValueType::Reference: return QStringLiteral("reference");
+    case responsibilities::FieldValueType::List: return QStringLiteral("list");
+    }
+    return QStringLiteral("text");
+}
+
+QString describeFieldValue(const responsibilities::FieldValue& value)
+{
+    if (const auto* text = std::get_if<std::string>(&value)) {
+        return QString::fromStdString(*text);
+    }
+    if (const auto* integer = std::get_if<std::int64_t>(&value)) {
+        return QString::number(*integer);
+    }
+    if (const auto* decimal = std::get_if<double>(&value)) {
+        return QString::number(*decimal);
+    }
+    if (const auto* boolean = std::get_if<bool>(&value)) {
+        return *boolean ? QStringLiteral("true") : QStringLiteral("false");
+    }
+    if (const auto* duration = std::get_if<core::Duration>(&value)) {
+        return QString::number(duration->minutes());
+    }
+    if (const auto* date = std::get_if<core::LocalDate>(&value)) {
+        return QString::fromStdString(date->toIsoString());
+    }
+    if (const auto* instant = std::get_if<core::Instant>(&value)) {
+        return QDateTime::fromSecsSinceEpoch(instant->time_since_epoch().count()).toString(Qt::ISODate);
+    }
+    if (const auto* list = std::get_if<std::vector<std::string>>(&value)) {
+        QStringList items;
+        for (const auto& item : *list) {
+            items << QString::fromStdString(item);
+        }
+        return items.join(QStringLiteral(", "));
+    }
+    return {};
+}
+
+responsibilities::FieldValue parseFieldValue(responsibilities::FieldValueType type, const QString& text)
+{
+    switch (type) {
+    case responsibilities::FieldValueType::Integer:
+        return static_cast<std::int64_t>(text.toLongLong());
+    case responsibilities::FieldValueType::Decimal:
+    case responsibilities::FieldValueType::Percentage:
+    case responsibilities::FieldValueType::PercentagePoints:
+        return text.toDouble();
+    case responsibilities::FieldValueType::Duration:
+        return core::Duration::fromMinutes(text.toDouble());
+    case responsibilities::FieldValueType::Date: {
+        const QDate date = QDate::fromString(text, Qt::ISODate);
+        return core::LocalDate{date.year(), date.month(), date.day()};
+    }
+    case responsibilities::FieldValueType::DateTime: {
+        const QDateTime dateTime = QDateTime::fromString(text, Qt::ISODate);
+        return core::Instant(std::chrono::seconds(dateTime.toSecsSinceEpoch()));
+    }
+    case responsibilities::FieldValueType::Boolean:
+        return text == QLatin1String("true") || text == QLatin1String("1");
+    case responsibilities::FieldValueType::List: {
+        std::vector<std::string> items;
+        for (const QString& item : text.split(QLatin1Char(','), Qt::SkipEmptyParts)) {
+            items.push_back(item.trimmed().toStdString());
+        }
+        return items;
+    }
+    default:
+        return text.toStdString();
+    }
+}
+
+QString profileRecordKey(const QString& responsibilityId, const QString& fieldId)
+{
+    return QStringLiteral("responsibility.field.%1.%2").arg(responsibilityId, fieldId);
+}
+
+} // namespace
+
+QList<QPair<QString, QString>> ApplicationWorkspaceFacade::responsibilityProfiles() const
+{
+    QList<QPair<QString, QString>> profiles;
+    for (const auto& profile : responsibilities::TypeRegistry::builtIn().all()) {
+        profiles.append({QString::fromStdString(profile.id), QString::fromStdString(profile.displayName)});
+    }
+    return profiles;
+}
+
+ProfileEditorView ApplicationWorkspaceFacade::responsibilityProfileEditor(const QString &profileId) const
+{
+    ProfileEditorView view;
+    const responsibilities::ResponsibilityProfile* profile =
+        responsibilities::TypeRegistry::builtIn().find(profileId.toStdString());
+    if (profile == nullptr) {
+        return view;
+    }
+    view.profileId = QString::fromStdString(profile->id);
+    view.displayName = QString::fromStdString(profile->displayName);
+    view.category = QString::fromStdString(profile->category);
+    for (const auto& field : profile->fields) {
+        ProfileFieldView fieldView;
+        fieldView.id = QString::fromStdString(field.id);
+        fieldView.label = QString::fromStdString(field.label);
+        fieldView.section = field.section.empty() ? QObject::tr("Fields") : QString::fromStdString(field.section);
+        fieldView.description = QString::fromStdString(field.description);
+        fieldView.kind = profileFieldKind(field.valueType);
+        fieldView.required = field.required;
+        fieldView.advanced = field.advanced;
+        fieldView.unit = field.unit ? QString::fromStdString(*field.unit) : QString();
+        for (const auto& value : field.enumerationValues) {
+            fieldView.enumerationValues << QString::fromStdString(value);
+        }
+        if (const auto stored = profile->defaults.find(field.id); stored != profile->defaults.end()) {
+            fieldView.defaultValue = describeFieldValue(stored->second);
+        }
+        if (!view.sections.contains(fieldView.section)) {
+            view.sections << fieldView.section;
+        }
+        view.fields.push_back(fieldView);
+    }
+    return view;
+}
+
+CreateResponsibilityResult ApplicationWorkspaceFacade::createResponsibilityFromProfile(
+    const QString &profileId, const QMap<QString, QString> &values)
+{
+    CreateResponsibilityResult result;
+    if (!m_workspace) {
+        result.error = QObject::tr("No workspace is open.");
+        return result;
+    }
+    const responsibilities::ResponsibilityProfile* profile =
+        responsibilities::TypeRegistry::builtIn().find(profileId.toStdString());
+    if (profile == nullptr) {
+        result.error = QObject::tr("Unknown responsibility profile.");
+        return result;
+    }
+
+    responsibilities::FieldRecord record;
+    record.profileId = profile->id;
+    record.profileVersion = profile->version;
+    for (const auto& field : profile->fields) {
+        const QString raw = values.value(QString::fromStdString(field.id));
+        if (raw.isEmpty()) {
+            continue;
+        }
+        record.values[field.id] = parseFieldValue(field.valueType, raw);
+    }
+    const responsibilities::RecordValidationReport report =
+        responsibilities::validateRecord(record, *profile);
+    for (const auto& issue : report.issues) {
+        if (responsibilities::isBlocking(issue.kind)) {
+            result.error = QStringLiteral("%1: %2")
+                               .arg(QString::fromStdString(issue.fieldId),
+                                    QString::fromStdString(issue.message));
+            return result;
+        }
+    }
+
+    responsibilities::Responsibility responsibility;
+    responsibility.title = values.value(QStringLiteral("title"), QString::fromStdString(profile->displayName))
+                               .toStdString();
+    responsibility.typeId = profile->id;
+    responsibility.categoryId = profile->category;
+    responsibility.status = domainStatus(values.value(QStringLiteral("status"), QStringLiteral("Not started")));
+    const QString dueText = values.value(QStringLiteral("dueDate"));
+    if (!dueText.isEmpty()) {
+        const QDate due = QDate::fromString(dueText, Qt::ISODate);
+        if (due.isValid()) {
+            responsibility.deadline =
+                core::Instant(std::chrono::seconds(QDateTime(due, QTime(23, 59)).toSecsSinceEpoch()));
+            responsibility.deadlineType = responsibilities::DeadlineType::Flexible;
+        }
+    }
+    responsibility.notes = values.value(QStringLiteral("notes")).toStdString();
+
+    const auto added = m_workspace->addResponsibility(responsibility);
+    if (!added) {
+        result.error = errorText(added.error());
+        return result;
+    }
+    result.id = QString::fromStdString(added.value().id.value());
+    if (const auto stored = m_workspace->setPreference("responsibility.profile." + result.id.toStdString(),
+                                                      profile->id); !stored) {
+        result.error = errorText(stored.error());
+    }
+    for (auto iterator = record.values.begin(); iterator != record.values.end(); ++iterator) {
+        const auto stored = m_workspace->setPreference(
+            profileRecordKey(result.id, QString::fromStdString(iterator->first)).toStdString(),
+            describeFieldValue(iterator->second).toStdString());
+        if (!stored && result.error.isEmpty()) {
+            result.error = errorText(stored.error());
+        }
+    }
+    return result;
+}
+
+QMap<QString, QString> ApplicationWorkspaceFacade::responsibilityProfileValues(
+    const QString &responsibilityId) const
+{
+    QMap<QString, QString> values;
+    if (!m_workspace) {
+        return values;
+    }
+    const auto storedProfile = m_workspace->preference("responsibility.profile." + responsibilityId.toStdString(), "");
+    if (!storedProfile || storedProfile.value().empty()) {
+        return values;
+    }
+    const responsibilities::ResponsibilityProfile* profile =
+        responsibilities::TypeRegistry::builtIn().find(storedProfile.value());
+    if (profile == nullptr) {
+        return values;
+    }
+    for (const auto& field : profile->fields) {
+        const QString fieldId = QString::fromStdString(field.id);
+        const auto stored = m_workspace->preference(
+            profileRecordKey(responsibilityId, fieldId).toStdString(), "");
+        if (stored && !stored.value().empty()) {
+            values.insert(fieldId, QString::fromStdString(stored.value()));
+        }
+    }
+    return values;
 }
 
 QList<ScenarioChangeView> ApplicationWorkspaceFacade::scenarioChanges(const QString &scenarioId) const
@@ -2816,7 +3070,765 @@ PreparationPlanView ApplicationWorkspaceFacade::preparationPlan(int availableMin
     return view;
 }
 
-// --- scenarios (extended) --------------------------------------------------
+// --- validated academic planning -------------------------------------------
+
+namespace {
+
+constexpr char kAcademicRecordSeparator = '\x1e';
+constexpr const char* kGoalsKeyPrefix = "academic.goal.";
+constexpr const char* kTopicsKey = "academic.topics";
+constexpr const char* kPreferencesKey = "academic.preferences";
+
+std::vector<std::string> splitAcademicRecords(const std::string& stored)
+{
+    std::vector<std::string> records;
+    std::string current;
+    for (const char c : stored) {
+        if (c == kAcademicRecordSeparator) {
+            if (!current.empty()) {
+                records.push_back(current);
+            }
+            current.clear();
+        } else {
+            current.push_back(c);
+        }
+    }
+    if (!current.empty()) {
+        records.push_back(current);
+    }
+    return records;
+}
+
+std::string joinAcademicRecords(const std::vector<std::string>& records)
+{
+    std::string joined;
+    for (const std::string& record : records) {
+        if (!joined.empty()) {
+            joined.push_back(kAcademicRecordSeparator);
+        }
+        joined += record;
+    }
+    return joined;
+}
+
+std::vector<application::CourseGoal> readCourseGoals(application::Workspace& workspace,
+                                                     const std::vector<std::string>& courseIds)
+{
+    std::vector<application::CourseGoal> goals;
+    for (const std::string& courseId : courseIds) {
+        const auto stored = workspace.preference(kGoalsKeyPrefix + courseId, "");
+        if (!stored || stored.value().empty()) {
+            continue;
+        }
+        if (auto goal = application::decodeCourseGoal(stored.value())) {
+            goals.push_back(goal.take());
+        }
+    }
+    return goals;
+}
+
+std::vector<application::TopicMasteryObservation> readTopicObservations(application::Workspace& workspace)
+{
+    std::vector<application::TopicMasteryObservation> observations;
+    const auto stored = workspace.preference(kTopicsKey, "");
+    if (!stored || stored.value().empty()) {
+        return observations;
+    }
+    for (const std::string& record : splitAcademicRecords(stored.value())) {
+        if (auto decoded = application::decodeTopicMastery(record)) {
+            observations.push_back(decoded.take());
+        }
+    }
+    return observations;
+}
+
+std::vector<application::PreferenceStatement> readPreferenceStatements(application::Workspace& workspace)
+{
+    std::vector<application::PreferenceStatement> statements;
+    const auto stored = workspace.preference(kPreferencesKey, "");
+    if (!stored || stored.value().empty()) {
+        return statements;
+    }
+    for (const std::string& record : splitAcademicRecords(stored.value())) {
+        if (auto decoded = application::decodePreference(record)) {
+            statements.push_back(decoded.take());
+        }
+    }
+    return statements;
+}
+
+QString writePreferenceStatements(application::Workspace& workspace,
+                                 const std::vector<application::PreferenceStatement>& statements)
+{
+    std::vector<std::string> records;
+    records.reserve(statements.size());
+    for (const auto& statement : statements) {
+        records.push_back(application::encodePreference(statement));
+    }
+    if (const auto stored = workspace.setPreference(kPreferencesKey, joinAcademicRecords(records)); !stored) {
+        return errorText(stored.error());
+    }
+    return {};
+}
+
+struct AcademicRequestBuild {
+    application::PreparationRequest request;
+    std::map<std::string, std::string> courseOfAssessment;
+};
+
+AcademicRequestBuild buildAcademicRequest(const ApplicationWorkspaceFacade& facade,
+                                          application::Workspace& workspace, int availableMinutes,
+                                          application::PreparationObjective objective)
+{
+    AcademicRequestBuild build;
+    build.request.availableTime = core::Duration::fromMinutes(std::max(0, availableMinutes));
+    build.request.increment = core::Duration::fromMinutes(15);
+    build.request.objective = objective;
+
+    std::map<std::string, double> categoryWeights;
+    std::map<std::string, const CourseSummary*> courseSummaries;
+    for (const CourseSummary& summary : facade.courses()) {
+        courseSummaries[summary.id.toStdString()] = &summary;
+        for (const GradingCategoryView& category : facade.gradingCategories(summary.id)) {
+            categoryWeights[summary.id.toStdString() + "/" + category.name.toStdString()] = category.weight;
+        }
+    }
+
+    const auto topics = readTopicObservations(workspace);
+    std::map<std::string, std::vector<std::pair<std::string, double>>> topicsByCourse;
+    for (const auto& observation : topics) {
+        topicsByCourse[observation.courseId].emplace_back(observation.topic, observation.mastery);
+    }
+
+    const auto courses = workspace.listCourses();
+    if (!courses) {
+        return build;
+    }
+    for (const auto& course : courses.value()) {
+        const auto assessments = workspace.listAssessments(course.id);
+        if (!assessments) {
+            continue;
+        }
+        for (const auto& assessment : assessments.value()) {
+            if (!assessment.dueAt || assessment.status == "completed" || assessment.status == "cancelled") {
+                continue;
+            }
+            application::PreparationAssessment item;
+            item.id = assessment.id;
+            item.title = assessment.title;
+            double weight = assessment.weight;
+            const auto categoryWeight = categoryWeights.find(course.id + "/" + assessment.category);
+            if (weight <= 0.0 && categoryWeight != categoryWeights.end()) {
+                weight = categoryWeight->second;
+            }
+            item.courseWeightPercent = weight;
+            item.weightAvailability = weight > 0.0 ? core::Availability::Known : core::Availability::Unknown;
+            item.curve.kind = academics::CurveKind::Linear;
+            item.curve.baseScore = assessment.preparedness.value_or(0.0);
+            item.curve.maxScore = assessment.ceilingPercentage.has_value()
+                ? std::clamp(*assessment.ceilingPercentage / 100.0, 0.0, 1.0)
+                : 1.0;
+            item.curve.minutesToMax = std::max(15.0, static_cast<double>(std::max<std::int64_t>(
+                                                          0, assessment.preparationMinutes)));
+            item.estimatedPreparation = core::Duration::fromMinutes(
+                static_cast<double>(std::max<std::int64_t>(0, assessment.preparationMinutes)));
+            item.recoveryAvailability =
+                assessment.recoveryPolicyId.has_value() ? core::Availability::Known : core::Availability::Unknown;
+            item.deadline = assessment.dueAt;
+            if (assessment.targetPercentage.has_value()) {
+                item.targetGradeFraction = std::clamp(*assessment.targetPercentage / 100.0, 0.0, 1.0);
+            }
+            const auto summary = courseSummaries.find(course.id);
+            if (summary != courseSummaries.end() && summary->second->hasCurrentGrade) {
+                item.currentGradeFraction = std::clamp(summary->second->currentPercent / 100.0, 0.0, 1.0);
+            }
+            const auto courseTopics = topicsByCourse.find(course.id);
+            if (courseTopics != topicsByCourse.end()) {
+                item.topics = courseTopics->second;
+            }
+            build.courseOfAssessment[assessment.id] = course.id;
+            build.request.assessments.push_back(std::move(item));
+        }
+    }
+
+    std::vector<std::string> courseIds;
+    courseIds.reserve(courseSummaries.size());
+    for (const auto& [id, summary] : courseSummaries) {
+        courseIds.push_back(id);
+    }
+    application::applyCourseGoals(build.request, readCourseGoals(workspace, courseIds),
+                                  build.courseOfAssessment);
+    application::applyPreferences(build.request, readPreferenceStatements(workspace));
+    return build;
+}
+
+application::PlanningPipelineRequest buildPipelineRequest(const AcademicRequestBuild& build,
+                                                           application::Workspace& workspace,
+                                                           const QDateTime& from, const QDateTime& to)
+{
+    application::PlanningPipelineRequest request;
+    request.preparation = build.request;
+    const core::Instant start = core::Instant(std::chrono::seconds(from.toSecsSinceEpoch()));
+    const core::Instant end = core::Instant(std::chrono::seconds(to.toSecsSinceEpoch()));
+    request.schedule.horizon = core::Interval{start, end};
+    request.schedule.availabilityWindows = {request.schedule.horizon};
+    request.schedule.minimumWindowLength = core::Duration::fromMinutes(15);
+    request.minimumSessionLength = core::Duration::fromMinutes(15);
+
+    if (const auto events = workspace.listEvents(start, end)) {
+        for (const auto& event : events.value()) {
+            scheduling::FixedEvent fixed;
+            fixed.id = event.id;
+            fixed.title = event.title;
+            fixed.interval = core::Interval{event.startsAt, event.endsAt};
+            request.schedule.fixedEvents.push_back(std::move(fixed));
+        }
+    }
+    for (const auto& assessment : build.request.assessments) {
+        if (assessment.deadline.has_value()) {
+            request.deadlines[assessment.id] = *assessment.deadline;
+        }
+    }
+    return request;
+}
+
+application::PreparationObjective objectiveFor(const QString &id)
+{
+    bool ok = false;
+    const int index = id.toInt(&ok);
+    return ok ? application::objectiveFromIndex(index)
+              : application::PreparationObjective::MaximizeExpectedPerformance;
+}
+
+QString titleForActivity(const std::map<std::string, std::string>& titles, const std::string& activityId)
+{
+    constexpr const char* prefix = "prep:";
+    if (activityId.rfind(prefix, 0) != 0) {
+        return QString::fromStdString(activityId);
+    }
+    const auto found = titles.find(activityId.substr(std::string(prefix).size()));
+    return found == titles.end() ? QString::fromStdString(activityId) : QString::fromStdString(found->second);
+}
+
+QString canonicalValue(const scenarios::Value& value) { return QString::fromStdString(value.describe()); }
+
+scenarios::Value typedValue(const QString& kind, const QString& text)
+{
+    if (kind == QLatin1String("integer")) {
+        return scenarios::Value::integer(text.toLongLong());
+    }
+    if (kind == QLatin1String("decimal")) {
+        return scenarios::Value::decimal(text.toDouble());
+    }
+    if (kind == QLatin1String("date")) {
+        const QDate date = QDate::fromString(text, Qt::ISODate);
+        return scenarios::Value::date(core::LocalDate{date.year(), date.month(), date.day()});
+    }
+    return scenarios::Value::text(text.toStdString());
+}
+
+scenarios::Value storedValue(const QString& kind, const std::string& text)
+{
+    if (text.empty()) {
+        return scenarios::Value::absent();
+    }
+    return typedValue(kind, QString::fromStdString(text));
+}
+
+} // namespace
+
+QList<PreparationObjectiveView> ApplicationWorkspaceFacade::preparationObjectives() const
+{
+    QList<PreparationObjectiveView> views;
+    for (const auto objective : application::allPreparationObjectives()) {
+        PreparationObjectiveView view;
+        view.id = QString::number(application::objectiveIndex(objective));
+        view.label = QString::fromStdString(application::toString(objective));
+        views.push_back(view);
+    }
+    return views;
+}
+
+PreparationRunView ApplicationWorkspaceFacade::runPreparation(int availableMinutes,
+                                                               const QString &objectiveId) const
+{
+    PreparationRunView view;
+    if (!m_workspace) {
+        view.status = QObject::tr("No workspace is open.");
+        return view;
+    }
+    const AcademicRequestBuild build = buildAcademicRequest(*this, *m_workspace, availableMinutes,
+                                                            objectiveFor(objectiveId));
+    const QDateTime now = QDateTime::currentDateTime();
+    const application::PlanningPipelineRequest request =
+        buildPipelineRequest(build, *m_workspace, now, now.addDays(7));
+    const application::PlanningPipelineResult result = application::runPlanningPipeline(request);
+    view.available = true;
+    view.objectiveLabel = QString::fromStdString(result.allocation.objectiveLabel);
+    view.status = QString::fromLatin1(core::toString(result.status));
+    view.statusDetail = QString::fromStdString(result.statusDetail);
+    view.feasibility = QString::fromStdString(application::toString(result.allocation.feasibility));
+    view.executable = result.executable;
+    view.revisions = result.revisions;
+    view.objectiveValue = result.allocation.objectiveValue;
+
+    std::map<std::string, std::string> titles;
+    for (const auto& assessment : build.request.assessments) {
+        titles[assessment.id] = assessment.title;
+    }
+    for (const auto& entry : result.allocation.entries) {
+        PreparationAllocationView allocation;
+        allocation.assessmentId = QString::fromStdString(entry.assessmentId);
+        allocation.title = QString::fromStdString(titles[entry.assessmentId]);
+        allocation.allocatedMinutes = static_cast<int>(entry.allocated.minutes());
+        allocation.baseScore = entry.baseScoreFraction;
+        allocation.score = entry.scoreFraction;
+        allocation.courseGradePoints = entry.courseGradePoints;
+        allocation.nextMarginal = entry.nextMarginal;
+        view.allocation.push_back(allocation);
+    }
+    for (const auto& session : result.schedule.sessions) {
+        ScheduleEntry entry;
+        entry.id = QString::fromStdString(session.id);
+        entry.title = titleForActivity(titles, session.activityId);
+        const QDateTime start = QDateTime::fromSecsSinceEpoch(session.interval.begin().time_since_epoch().count());
+        entry.date = start.date();
+        entry.start = start.time();
+        entry.durationMinutes = static_cast<int>(session.effort.minutes());
+        entry.kind = QObject::tr("Preparation");
+        entry.locked = false;
+        view.placed.push_back(entry);
+    }
+    const int errors = result.validation.count(scheduling::IssueSeverity::Error);
+    const int warnings = result.validation.count(scheduling::IssueSeverity::Warning);
+    view.validationVerdict = errors == 0
+        ? QObject::tr("Passed independent validation (%1 warning(s)).").arg(warnings)
+        : QObject::tr("Failed independent validation: %1 error(s), %2 warning(s).").arg(errors).arg(warnings);
+    for (const auto& issue : result.validation.issues) {
+        view.validationIssues.push_back(QStringLiteral("[%1] %2 %3")
+                                            .arg(QString::fromStdString(issue.code),
+                                                 QString::fromStdString(issue.message),
+                                                 QString::fromStdString(issue.entityId))
+                                            .trimmed());
+    }
+    for (const auto& unallocated : result.remaining) {
+        view.remaining.append({titleForActivity(titles, unallocated.activityId),
+                               static_cast<int>(unallocated.remaining.minutes())});
+    }
+    const auto& plan = result.allocation;
+    for (const auto& action : plan.actions) {
+        view.actions.push_back(PreparationActionView{QString::fromStdString(action.assessmentId),
+                                                     QString::fromStdString(action.description),
+                                                     static_cast<int>(action.minutes.minutes())});
+    }
+    for (const auto& topic : plan.learningTopics) {
+        QStringList courses;
+        for (const auto& id : topic.assessmentIds) {
+            courses << QString::fromStdString(id);
+        }
+        view.topics << QObject::tr("%1 (lowest mastery %2; used by %3)")
+                          .arg(QString::fromStdString(topic.topic))
+                          .arg(topic.mastery * 100.0, 0, 'f', 0)
+                          .arg(courses.join(QStringLiteral(", ")));
+    }
+    for (const auto& consequence : plan.consequences) {
+        view.consequences << QString::fromStdString(consequence.description);
+    }
+    for (const auto& risk : plan.residualRisks) {
+        view.residualRisks << QString::fromStdString(risk.description);
+    }
+    for (const auto& recovery : plan.recoveryOpportunities) {
+        view.recoveryOpportunities << QString::fromStdString(recovery.description);
+    }
+    for (const auto& assumption : plan.assumptions) {
+        view.assumptions << QString::fromStdString(assumption);
+    }
+    for (const auto& missing : plan.missingInformationPrompts) {
+        view.missingInformation << QString::fromStdString(missing);
+    }
+    for (const auto& sacrifice : plan.sacrificeNotes) {
+        view.sacrifices << QString::fromStdString(sacrifice);
+    }
+    for (const auto& alternative : plan.alternativeSummaries) {
+        view.alternativeSummaries << QString::fromStdString(alternative);
+    }
+    for (const auto& sensitivity : plan.sensitivity) {
+        view.sensitivity.push_back(PreparationSensitivityView{
+            QString::fromStdString(sensitivity.assumption), sensitivity.from, sensitivity.to,
+            QString::fromStdString(sensitivity.outcome)});
+    }
+    for (const auto& session : plan.suggestedSessions) {
+        PreparationSessionView suggestion;
+        suggestion.assessmentId = QString::fromStdString(session.assessmentId);
+        suggestion.title = QString::fromStdString(titles[session.assessmentId]);
+        suggestion.minutes = static_cast<int>(session.minutes.minutes());
+        suggestion.rationale = QString::fromStdString(session.rationale);
+        view.suggestedSessions.push_back(suggestion);
+    }
+    return view;
+}
+
+PreparationFrontierView ApplicationWorkspaceFacade::preparationFrontier(int availableMinutes,
+                                                                        const QString &objectiveId) const
+{
+    PreparationFrontierView view;
+    if (!m_workspace) {
+        view.note = QObject::tr("No workspace is open.");
+        return view;
+    }
+    const AcademicRequestBuild build = buildAcademicRequest(*this, *m_workspace, availableMinutes,
+                                                            objectiveFor(objectiveId));
+    const int maximum = std::max(availableMinutes + 60, 60);
+    const int step = std::max(15, (maximum / 10 / 15) * 15);
+    const auto points = application::preparationFrontier(build.request, core::Duration::fromMinutes(maximum),
+                                                         core::Duration::fromMinutes(step));
+    for (const auto& point : points) {
+        view.points.push_back(PreparationFrontierPointView{
+            static_cast<int>(point.budget.minutes()), point.objectiveValue,
+            static_cast<int>(point.allocatedTotal.minutes()), point.nextMarginal, point.solved});
+    }
+    view.note = QObject::tr("Every point re-solves the same formulation at that budget; the frontier is not interpolated.");
+    return view;
+}
+
+QList<CourseGoalView> ApplicationWorkspaceFacade::courseGoals() const
+{
+    QList<CourseGoalView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    for (const CourseSummary& course : courses()) {
+        const auto stored = m_workspace->preference(kGoalsKeyPrefix + course.id.toStdString(), "");
+        if (!stored || stored.value().empty()) {
+            continue;
+        }
+        const auto goal = application::decodeCourseGoal(stored.value());
+        if (!goal) {
+            continue;
+        }
+        CourseGoalView view;
+        view.courseId = course.id;
+        view.courseLabel = course.code.isEmpty() ? course.title : course.code;
+        view.targetPercent = goal.value().targetPercent;
+        view.minimumPercent = goal.value().minimumPercent;
+        view.mode = QString::fromLatin1(application::toString(goal.value().mode));
+        view.importance = goal.value().importance;
+        views.push_back(view);
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::saveCourseGoal(const CourseGoalView &goal)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (goal.courseId.isEmpty()) {
+        return QObject::tr("Choose a course.");
+    }
+    if (goal.targetPercent < 0.0 || goal.targetPercent > 100.0 || goal.minimumPercent < 0.0 ||
+        goal.minimumPercent > 100.0) {
+        return QObject::tr("Grades are percentages between 0 and 100.");
+    }
+    if (goal.minimumPercent > goal.targetPercent) {
+        return QObject::tr("The minimum grade cannot exceed the target grade.");
+    }
+    application::CourseGoal stored;
+    stored.courseId = goal.courseId.toStdString();
+    stored.targetPercent = goal.targetPercent;
+    stored.minimumPercent = goal.minimumPercent;
+    stored.mode = application::courseGoalModeFromString(goal.mode.toStdString());
+    stored.importance = std::clamp(goal.importance, 0.0, 1.0);
+    const auto status = m_workspace->setPreference(kGoalsKeyPrefix + stored.courseId,
+                                                  application::encodeCourseGoal(stored));
+    return status ? QString() : errorText(status.error());
+}
+
+QString ApplicationWorkspaceFacade::removeCourseGoal(const QString &courseId)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto status = m_workspace->setPreference(kGoalsKeyPrefix + courseId.toStdString(), "");
+    return status ? QString() : errorText(status.error());
+}
+
+QList<TopicMasteryView> ApplicationWorkspaceFacade::topicMastery() const
+{
+    QList<TopicMasteryView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    for (const auto& observation : readTopicObservations(*m_workspace)) {
+        views.push_back(TopicMasteryView{QString::fromStdString(observation.courseId),
+                                         QString::fromStdString(observation.topic), observation.mastery,
+                                         QString::fromStdString(observation.observedAt)});
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::saveTopicMastery(const QString &courseId, const QString &topic,
+                                                     double mastery)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (courseId.isEmpty() || topic.trimmed().isEmpty()) {
+        return QObject::tr("Choose a course and enter a topic.");
+    }
+    if (mastery < 0.0 || mastery > 1.0) {
+        return QObject::tr("Mastery is a fraction between 0 and 1.");
+    }
+    auto observations = readTopicObservations(*m_workspace);
+    const std::string course = courseId.toStdString();
+    const std::string name = topic.trimmed().toStdString();
+    bool replaced = false;
+    for (auto& observation : observations) {
+        if (observation.courseId == course && observation.topic == name) {
+            observation.mastery = mastery;
+            observation.observedAt = QDate::currentDate().toString(Qt::ISODate).toStdString();
+            replaced = true;
+            break;
+        }
+    }
+    if (!replaced) {
+        observations.push_back(application::TopicMasteryObservation{
+            course, name, mastery, QDate::currentDate().toString(Qt::ISODate).toStdString()});
+    }
+    std::vector<std::string> records;
+    for (const auto& observation : observations) {
+        records.push_back(application::encodeTopicMastery(observation));
+    }
+    const auto status = m_workspace->setPreference(kTopicsKey, joinAcademicRecords(records));
+    return status ? QString() : errorText(status.error());
+}
+
+QList<SharedTopicView> ApplicationWorkspaceFacade::sharedTopics() const
+{
+    QList<SharedTopicView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    for (const auto& topic : application::groupSharedTopics(readTopicObservations(*m_workspace))) {
+        SharedTopicView view;
+        view.topic = QString::fromStdString(topic.topic);
+        for (const auto& course : topic.courseIds) {
+            view.courseIds << QString::fromStdString(course);
+        }
+        view.lowestMastery = topic.lowestMastery;
+        views.push_back(view);
+    }
+    return views;
+}
+
+SpacingPreferenceView ApplicationWorkspaceFacade::spacingPreference() const
+{
+    SpacingPreferenceView view;
+    if (!m_workspace) {
+        return view;
+    }
+    const auto number = [this](const char* key, double fallback) {
+        const auto stored = m_workspace->preference(key, "");
+        return stored && !stored.value().empty() ? QString::fromStdString(stored.value()).toDouble() : fallback;
+    };
+    view.minimumSessionMinutes = static_cast<int>(number("academic.spacing.minimum", view.minimumSessionMinutes));
+    view.maximumSessionMinutes = static_cast<int>(number("academic.spacing.maximum", view.maximumSessionMinutes));
+    view.minimumGapMinutes = static_cast<int>(number("academic.spacing.gap", view.minimumGapMinutes));
+    view.maximumSessionsPerDay = static_cast<int>(number("academic.spacing.sessions", view.maximumSessionsPerDay));
+    return view;
+}
+
+QString ApplicationWorkspaceFacade::saveSpacingPreference(const SpacingPreferenceView &preference)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    if (preference.minimumSessionMinutes <= 0 || preference.maximumSessionMinutes < preference.minimumSessionMinutes ||
+        preference.minimumGapMinutes < 0 || preference.maximumSessionsPerDay <= 0) {
+        return QObject::tr("Sessions need a positive minimum, a maximum at least as large, and at least one per day.");
+    }
+    const std::pair<const char*, int> values[] = {
+        {"academic.spacing.minimum", preference.minimumSessionMinutes},
+        {"academic.spacing.maximum", preference.maximumSessionMinutes},
+        {"academic.spacing.gap", preference.minimumGapMinutes},
+        {"academic.spacing.sessions", preference.maximumSessionsPerDay},
+    };
+    for (const auto& [key, value] : values) {
+        if (const auto status = m_workspace->setPreference(key, std::to_string(value)); !status) {
+            return errorText(status.error());
+        }
+    }
+    return {};
+}
+
+QStringList ApplicationWorkspaceFacade::preparationPlacement(int totalMinutes) const
+{
+    QStringList lines;
+    if (!m_workspace) {
+        return lines;
+    }
+    const SpacingPreferenceView stored = spacingPreference();
+    application::SpacingPreference spacing;
+    spacing.minimumSessionMinutes = stored.minimumSessionMinutes;
+    spacing.maximumSessionMinutes = stored.maximumSessionMinutes;
+    spacing.minimumGapMinutes = stored.minimumGapMinutes;
+    spacing.maximumSessionsPerDay = stored.maximumSessionsPerDay;
+    for (const auto& block : application::distributePreparation(core::Duration::fromMinutes(totalMinutes),
+                                                               spacing, 7)) {
+        lines << QObject::tr("Day %1: %2 min session, starting %3 min into the day")
+                     .arg(block.dayIndex + 1)
+                     .arg(block.minutes, 0, 'f', 0)
+                     .arg(block.startsAfterMinutes, 0, 'f', 0);
+    }
+    if (lines.isEmpty()) {
+        lines << QObject::tr("No preparation time to place.");
+    }
+    return lines;
+}
+
+QList<PreferenceQuestionView> ApplicationWorkspaceFacade::preferenceQuestions() const
+{
+    QList<PreferenceQuestionView> views;
+    for (const auto& question : application::preferenceQuestionsForObjectives()) {
+        views.push_back(PreferenceQuestionView{QString::fromStdString(question.leftOption),
+                                               QString::fromStdString(question.rightOption),
+                                               QString::fromStdString(question.consequence)});
+    }
+    return views;
+}
+
+QList<PreferenceStatementView> ApplicationWorkspaceFacade::preferences() const
+{
+    QList<PreferenceStatementView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    for (const auto& statement : readPreferenceStatements(*m_workspace)) {
+        PreferenceStatementView view;
+        view.kind = QString::fromLatin1(application::toString(statement.kind));
+        view.left = QString::fromStdString(statement.leftOption);
+        view.right = QString::fromStdString(statement.rightOption);
+        view.chosen = QString::fromStdString(statement.chosenOption);
+        view.subject = QString::fromStdString(statement.subject);
+        view.value = statement.value;
+        view.scope = QString::fromStdString(statement.scope);
+        views.push_back(view);
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::savePreference(const PreferenceStatementView &preference)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    application::PreferenceStatement statement;
+    if (preference.kind == QLatin1String("pairwise")) {
+        statement.kind = application::PreferenceKind::PairwiseChoice;
+    } else if (preference.kind == QLatin1String("minimum")) {
+        statement.kind = application::PreferenceKind::MinimumAcceptableOutcome;
+        if (preference.subject.isEmpty()) {
+            return QObject::tr("Choose the assessment this minimum applies to.");
+        }
+        if (preference.value < 0.0 || preference.value > 1.0) {
+            return QObject::tr("A minimum acceptable outcome is a score fraction between 0 and 1.");
+        }
+    } else if (preference.kind == QLatin1String("protected")) {
+        statement.kind = application::PreferenceKind::ProtectedAllocation;
+        if (preference.subject.isEmpty()) {
+            return QObject::tr("Choose the assessment this protected time applies to.");
+        }
+        if (preference.value < 0.0) {
+            return QObject::tr("Protected time cannot be negative.");
+        }
+    } else {
+        return QObject::tr("Unknown preference kind.");
+    }
+    statement.leftOption = preference.left.toStdString();
+    statement.rightOption = preference.right.toStdString();
+    statement.chosenOption = preference.chosen.toStdString();
+    statement.subject = preference.subject.toStdString();
+    statement.value = preference.value;
+    statement.scope = preference.scope.isEmpty() ? "permanent" : preference.scope.toStdString();
+    auto statements = readPreferenceStatements(*m_workspace);
+    statements.push_back(statement);
+    return writePreferenceStatements(*m_workspace, statements);
+}
+
+QString ApplicationWorkspaceFacade::removePreference(int index)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    auto statements = readPreferenceStatements(*m_workspace);
+    if (index < 0 || index >= static_cast<int>(statements.size())) {
+        return QObject::tr("Select a stored preference first.");
+    }
+    statements.erase(statements.begin() + index);
+    return writePreferenceStatements(*m_workspace, statements);
+}
+
+CounterfactualOutcomeView ApplicationWorkspaceFacade::runCounterfactual(
+    const CounterfactualRequestView &view) const
+{
+    CounterfactualOutcomeView outcome;
+    outcome.operation = view.operation;
+    outcome.subject = view.subject;
+    if (!m_workspace) {
+        outcome.conclusion = QObject::tr("No workspace is open.");
+        return outcome;
+    }
+    const AcademicRequestBuild build = buildAcademicRequest(*this, *m_workspace, 120,
+                                                            application::PreparationObjective::MaximizeExpectedPerformance);
+    const QDateTime now = QDateTime::currentDateTime();
+    application::PlanningPipelineRequest request = buildPipelineRequest(build, *m_workspace, now, now.addDays(7));
+    if (view.protectedFrom.isValid() && view.protectedTo.isValid() && view.protectedTo > view.protectedFrom) {
+        scheduling::ProtectedWindow window;
+        window.id = view.protectedWindowId.isEmpty() ? "user-window" : view.protectedWindowId.toStdString();
+        window.interval = core::Interval{
+            core::Instant(std::chrono::seconds(view.protectedFrom.toSecsSinceEpoch())),
+            core::Instant(std::chrono::seconds(view.protectedTo.toSecsSinceEpoch()))};
+        window.reason = "user protected window";
+        window.hard = true;
+        request.schedule.protectedWindows.push_back(window);
+    }
+
+    application::CounterfactualQuery query;
+    if (view.operation == QLatin1String("additional-time")) {
+        query.operation = application::CounterfactualOperation::AdditionalTime;
+    } else if (view.operation == QLatin1String("postponement-loss")) {
+        query.operation = application::CounterfactualOperation::PostponementLoss;
+    } else if (view.operation == QLatin1String("minimum-time-to-resolve")) {
+        query.operation = application::CounterfactualOperation::MinimumTimeToResolveConflict;
+    } else if (view.operation == QLatin1String("most-influential-responsibility")) {
+        query.operation = application::CounterfactualOperation::MostInfluentialResponsibility;
+    } else if (view.operation == QLatin1String("target-without-protected-window")) {
+        query.operation = application::CounterfactualOperation::TargetWithoutProtectedWindow;
+    } else if (view.operation == QLatin1String("unavoidable-workload")) {
+        query.operation = application::CounterfactualOperation::UnavoidableWorkload;
+    } else {
+        outcome.conclusion = QObject::tr("Unknown counterfactual operation.");
+        return outcome;
+    }
+    query.subject = view.subject.toStdString();
+    query.amount = core::Duration::fromMinutes(view.amountMinutes);
+    query.targetObjective = view.targetObjective;
+    query.protectedWindowId = view.protectedWindowId.toStdString();
+
+    const application::CounterfactualOutcome result = application::analyzeCounterfactual(request, query);
+    outcome.answered = result.answered;
+    outcome.feasible = result.feasible;
+    outcome.conclusion = QString::fromStdString(result.conclusion);
+    for (const auto& evidence : result.evidence) {
+        outcome.evidence << QString::fromStdString(evidence);
+    }
+    outcome.baselineObjective = result.baselineObjective;
+    outcome.alternativeObjective = result.alternativeObjective;
+    outcome.objectiveDelta = result.objectiveDelta;
+    outcome.amountMinutes = static_cast<int>(result.amount.minutes());
+    return outcome;
+}
+
 
 QString ApplicationWorkspaceFacade::updateScenarioChange(
     const QString &scenarioId, int changeIndex, const QString &newValue)
@@ -2916,6 +3928,248 @@ QString ApplicationWorkspaceFacade::exportScenarioReport(const QString &id, cons
 }
 
 // --- decisions -------------------------------------------------------------
+
+// --- scenario completion ----------------------------------------------------
+
+namespace {
+
+scenarios::BaselineSnapshot workspaceBaseline(application::Workspace& workspace,
+                                              scenarios::EntityDependencyGraph& graph)
+{
+    scenarios::BaselineSnapshot snapshot(workspace.revision().value());
+    const auto entity = [](const char* kind, const std::string& id) {
+        return scenarios::EntityRef{kind, id};
+    };
+    const auto text = [](const std::string& value) { return scenarios::Value::text(value); };
+
+    std::map<std::string, std::vector<std::string>> assessmentsByCourse;
+    if (const auto courses = workspace.listCourses()) {
+        for (const auto& course : courses.value()) {
+            const auto courseRef = entity("course", course.id);
+            snapshot.set(courseRef, "title", text(course.title));
+            snapshot.set(courseRef, "status", text(course.status));
+            snapshot.set(courseRef, "credits", scenarios::Value::decimal(course.credits));
+            if (const auto assessments = workspace.listAssessments(course.id)) {
+                for (const auto& assessment : assessments.value()) {
+                    const auto assessmentRef = entity("assessment", assessment.id);
+                    assessmentsByCourse[course.id].push_back(assessment.id);
+                    snapshot.set(assessmentRef, "title", text(assessment.title));
+                    snapshot.set(assessmentRef, "status", text(assessment.status));
+                    snapshot.set(assessmentRef, "weight", scenarios::Value::decimal(assessment.weight));
+                    snapshot.set(assessmentRef, "preparationMinutes",
+                                 scenarios::Value::integer(assessment.preparationMinutes));
+                    if (assessment.dueAt) {
+                        const QDateTime due =
+                            QDateTime::fromSecsSinceEpoch(assessment.dueAt->time_since_epoch().count());
+                        snapshot.set(assessmentRef, "dueAt",
+                                     scenarios::Value::date(core::LocalDate{due.date().year(), due.date().month(),
+                                                                            due.date().day()}));
+                    }
+                    if (assessment.targetPercentage) {
+                        snapshot.set(assessmentRef, "targetPercentage",
+                                     scenarios::Value::decimal(*assessment.targetPercentage));
+                    }
+                    graph.addEdge(scenarios::DomainEdge{courseRef, assessmentRef, "course owns assessment", false});
+                    graph.addEdge(
+                        scenarios::DomainEdge{assessmentRef, courseRef, "assessment belongs to course grade", false});
+                    if (assessment.courseId != course.id) {
+                        graph.addEdge(scenarios::DomainEdge{assessmentRef, entity("course", assessment.courseId),
+                                                           "graded in course", false});
+                    }
+                }
+            }
+            // Two assessments of one course share the course's learning topics:
+            // a soft relationship, so its effects are reported as inferred.
+            const auto topics = readTopicObservations(workspace);
+            for (const auto& observation : topics) {
+                if (observation.courseId != course.id) {
+                    continue;
+                }
+                const auto& ids = assessmentsByCourse[course.id];
+                for (const auto& left : ids) {
+                    for (const auto& right : ids) {
+                        if (left == right) {
+                            continue;
+                        }
+                        graph.addEdge(scenarios::DomainEdge{entity("assessment", left),
+                                                           entity("assessment", right),
+                                                           "shares learning topic '" + observation.topic + "'", true});
+                    }
+                }
+            }
+        }
+    }
+    if (const auto responsibilities = workspace.listResponsibilities(10000)) {
+        for (const auto& responsibility : responsibilities.value()) {
+            const auto ref = entity("responsibility", responsibility.id.value());
+            snapshot.set(ref, "title", text(responsibility.title));
+            snapshot.set(ref, "status", text(responsibilities::toString(responsibility.status)));
+            snapshot.set(ref, "category", text(responsibility.categoryId));
+        }
+    }
+    return snapshot;
+}
+
+} // namespace
+
+QList<ScenarioTemplateView> ApplicationWorkspaceFacade::scenarioTemplates() const
+{
+    QList<ScenarioTemplateView> views;
+    for (const auto& scenarioTemplate : scenarios::builtInScenarioTemplates()) {
+        ScenarioTemplateView view;
+        view.id = QString::fromStdString(scenarioTemplate.id);
+        view.name = QString::fromStdString(scenarioTemplate.name);
+        view.description = QString::fromStdString(scenarioTemplate.description);
+        for (const auto& field : scenarioTemplate.fields) {
+            view.entityKind = QString::fromStdString(field.entityKind);
+            view.fieldIds << QString::fromStdString(field.field);
+            view.fieldLabels << QString::fromStdString(field.label);
+            view.fieldDefaults << QString::fromStdString(field.defaultValue.describe());
+            switch (field.kind) {
+            case scenarios::ValueKind::Integer: view.fieldKinds << QStringLiteral("integer"); break;
+            case scenarios::ValueKind::Decimal: view.fieldKinds << QStringLiteral("decimal"); break;
+            case scenarios::ValueKind::Date: view.fieldKinds << QStringLiteral("date"); break;
+            case scenarios::ValueKind::Boolean: view.fieldKinds << QStringLiteral("boolean"); break;
+            case scenarios::ValueKind::Duration: view.fieldKinds << QStringLiteral("duration"); break;
+            default: view.fieldKinds << QStringLiteral("text"); break;
+            }
+        }
+        views.push_back(view);
+    }
+    return views;
+}
+
+QList<ScenarioFieldView> ApplicationWorkspaceFacade::scenarioFields() const
+{
+    QList<ScenarioFieldView> views;
+    for (const auto& definition : scenarios::scenarioFieldDefinitions()) {
+        ScenarioFieldView view;
+        view.entityKind = QString::fromStdString(definition.entityKind);
+        view.field = QString::fromStdString(definition.field);
+        view.label = QString::fromStdString(definition.label);
+        switch (definition.kind) {
+        case scenarios::ValueKind::Boolean: view.kind = QStringLiteral("boolean"); break;
+        case scenarios::ValueKind::Integer: view.kind = QStringLiteral("integer"); break;
+        case scenarios::ValueKind::Decimal: view.kind = QStringLiteral("decimal"); break;
+        case scenarios::ValueKind::String: view.kind = QStringLiteral("text"); break;
+        case scenarios::ValueKind::Duration: view.kind = QStringLiteral("duration"); break;
+        case scenarios::ValueKind::Date: view.kind = QStringLiteral("date"); break;
+        case scenarios::ValueKind::Absent: view.kind = QStringLiteral("text"); break;
+        }
+        for (const auto& choice : definition.choices) {
+            view.choices << QString::fromStdString(choice);
+        }
+        views.push_back(view);
+    }
+    return views;
+}
+
+QString ApplicationWorkspaceFacade::addScenarioTemplateChange(const QString &scenarioId,
+                                                              const QString &templateId,
+                                                              const QString &entityId,
+                                                              const QStringList &values)
+{
+    if (!m_workspace) {
+        return QObject::tr("No workspace is open.");
+    }
+    const auto templates = scenarios::builtInScenarioTemplates();
+    const auto found = std::find_if(templates.begin(), templates.end(), [&templateId](const auto& candidate) {
+        return QString::fromStdString(candidate.id) == templateId;
+    });
+    if (found == templates.end()) {
+        return QObject::tr("Unknown scenario template.");
+    }
+    scenarios::EntityDependencyGraph graph;
+    const scenarios::BaselineSnapshot baseline = workspaceBaseline(*m_workspace, graph);
+
+    std::map<std::string, std::string> entityIds;
+    std::vector<scenarios::Value> typed;
+    for (std::size_t index = 0; index < found->fields.size(); ++index) {
+        const auto& field = found->fields[index];
+        entityIds[field.entityKind] = entityId.toStdString();
+        QString raw = index < static_cast<std::size_t>(values.size()) ? values[static_cast<int>(index)] : QString();
+        if (raw.isEmpty()) {
+            raw = QString::fromStdString(field.defaultValue.describe());
+        }
+        QString kind = QStringLiteral("text");
+        if (field.kind == scenarios::ValueKind::Integer) kind = QStringLiteral("integer");
+        else if (field.kind == scenarios::ValueKind::Decimal) kind = QStringLiteral("decimal");
+        else if (field.kind == scenarios::ValueKind::Date) kind = QStringLiteral("date");
+        typed.push_back(typedValue(kind, raw));
+    }
+    const auto changes = scenarios::instantiateScenarioTemplate(*found, entityIds, typed, baseline);
+    if (changes.empty()) {
+        return QObject::tr("The template has no applicable field for the selected entity.");
+    }
+    for (const auto& change : changes) {
+        const auto status = m_workspace->addScenarioChange(
+            scenarioId.toStdString(), change.entity.kind, change.entity.id, change.field,
+            canonicalValue(change.newValue).toStdString());
+        if (!status) {
+            return errorText(status.error());
+        }
+    }
+    return {};
+}
+
+QList<ScenarioEffectView> ApplicationWorkspaceFacade::scenarioEffects(const QString &scenarioId) const
+{
+    QList<ScenarioEffectView> views;
+    if (!m_workspace) {
+        return views;
+    }
+    const auto stored = m_workspace->listScenarios();
+    if (!stored) {
+        return views;
+    }
+    const auto record = std::find_if(stored.value().begin(), stored.value().end(),
+                                     [&scenarioId](const auto& candidate) {
+                                         return QString::fromStdString(candidate.id) == scenarioId;
+                                     });
+    if (record == stored.value().end()) {
+        return views;
+    }
+    scenarios::EntityDependencyGraph graph;
+    const scenarios::BaselineSnapshot baseline = workspaceBaseline(*m_workspace, graph);
+    scenarios::Scenario scenario(record->name, static_cast<scenarios::Revision>(record->baselineRevision));
+    const auto changes = m_workspace->listScenarioChanges(scenarioId.toStdString());
+    if (!changes) {
+        return views;
+    }
+    for (const auto& change : changes.value()) {
+        const auto* definition = scenarios::findScenarioField(change.entityKind, change.fieldName);
+        const QString kind = definition == nullptr ? QStringLiteral("text") : [&definition] {
+            switch (definition->kind) {
+            case scenarios::ValueKind::Integer: return QStringLiteral("integer");
+            case scenarios::ValueKind::Decimal: return QStringLiteral("decimal");
+            case scenarios::ValueKind::Date: return QStringLiteral("date");
+            default: return QStringLiteral("text");
+            }
+        }();
+        const scenarios::Value oldValue = storedValue(kind, change.oldValue.value_or(""));
+        const scenarios::Value newValue = storedValue(kind, change.newValue.value_or(""));
+        if (oldValue == newValue) {
+            continue;
+        }
+        scenario.edit(scenarios::ScenarioChange{
+            scenarios::EntityRef{change.entityKind, change.entityId}, change.fieldName, oldValue, newValue});
+    }
+    for (const auto& effect : scenarios::analyzeScenarioEffects(scenario, baseline, graph)) {
+        ScenarioEffectView view;
+        view.entityKind = QString::fromStdString(effect.entity.kind);
+        view.entityId = QString::fromStdString(effect.entity.id);
+        view.kind = QString::fromLatin1(scenarios::toString(effect.kind));
+        view.field = QString::fromStdString(effect.field);
+        view.oldValue = QString::fromStdString(effect.oldValue.describe());
+        view.newValue = QString::fromStdString(effect.newValue.describe());
+        for (const auto& step : effect.causalPath) {
+            view.causalPath << QString::fromStdString(step);
+        }
+        view.explanation = QString::fromStdString(effect.explanation);
+        views.push_back(view);
+    }
+    return views;
+}
 
 QList<DecisionAlternativeView> ApplicationWorkspaceFacade::decisionAlternatives() const
 {

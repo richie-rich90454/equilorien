@@ -11,6 +11,8 @@ class QLabel;
 class QPlainTextEdit;
 class QPushButton;
 class QTableWidget;
+class QLineEdit;
+class QCheckBox;
 
 namespace equilorien::desktop {
 
@@ -35,6 +37,9 @@ private:
     void rejectSelected();
     void applyEdits();
     void useConfirmed();
+    void loadOcrSettings();
+    void saveOcrSettings();
+    void browseForOcrExecutable();
     std::optional<interoperability::TimetableCandidate> candidateAt(int row) const;
     void setStatus(const QString &message);
 
@@ -47,6 +52,10 @@ private:
     QPushButton *m_reject = nullptr;
     QPushButton *m_applyEdits = nullptr;
     QPushButton *m_useConfirmed = nullptr;
+    QLineEdit *m_ocrExecutable = nullptr;
+    QLineEdit *m_ocrArguments = nullptr;
+    QPushButton *m_ocrBrowse = nullptr;
+    QCheckBox *m_useWindowsOcr = nullptr;
     std::optional<interoperability::TimetableReview> m_review;
 };
 

@@ -2,7 +2,12 @@
 
 #include <QHBoxLayout>
 #include <QComboBox>
+#include <QDateEdit>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QDoubleSpinBox>
 #include <QFileDialog>
+#include <QFormLayout>
 #include <QInputDialog>
 #include <QLabel>
 #include <QLineEdit>
@@ -12,10 +17,67 @@
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSplitter>
+#include <QSpinBox>
 #include <QStandardItem>
 #include <QVBoxLayout>
 
+#include <functional>
+#include <vector>
+
 namespace equilorien::desktop {
+
+namespace {
+
+// A typed editor for one scenario field: numeric and date fields get real
+// widgets instead of being edited as free text.
+QString promptTypedValue(QWidget *parent, const QString &title, const QString &kind,
+                         const QString &initial, bool *ok)
+{
+    QDialog dialog(parent);
+    dialog.setWindowTitle(title);
+    auto *layout = new QVBoxLayout(&dialog);
+    QWidget *editor = nullptr;
+    std::function<QString()> read;
+    if (kind == QLatin1String("integer")) {
+        auto *widget = new QSpinBox(&dialog);
+        widget->setRange(-1000000000, 1000000000);
+        widget->setValue(initial.toInt());
+        editor = widget;
+        read = [widget] { return QString::number(widget->value()); };
+    } else if (kind == QLatin1String("decimal")) {
+        auto *widget = new QDoubleSpinBox(&dialog);
+        widget->setDecimals(2);
+        widget->setRange(-1000000000.0, 1000000000.0);
+        widget->setValue(initial.toDouble());
+        editor = widget;
+        read = [widget] { return QString::number(widget->value()); };
+    } else if (kind == QLatin1String("date")) {
+        auto *widget = new QDateEdit(&dialog);
+        widget->setCalendarPopup(true);
+        const QDate date = QDate::fromString(initial, Qt::ISODate);
+        widget->setDate(date.isValid() ? date : QDate::currentDate());
+        editor = widget;
+        read = [widget] { return widget->date().toString(Qt::ISODate); };
+    } else {
+        auto *widget = new QLineEdit(&dialog);
+        widget->setText(initial);
+        editor = widget;
+        read = [widget] { return widget->text(); };
+    }
+    layout->addWidget(editor);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+    if (dialog.exec() != QDialog::Accepted) {
+        *ok = false;
+        return {};
+    }
+    *ok = true;
+    return read();
+}
+
+} // namespace
 
 ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
     : WorkspacePage(facade, parent)
@@ -39,13 +101,14 @@ ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
     m_duplicate = new QPushButton(tr("Duplicate"), this);
     m_rename = new QPushButton(tr("Rename"), this);
     m_addChange = new QPushButton(tr("Add change..."), this);
+    m_guided = new QPushButton(tr("Guided scenario..."), this);
     m_edit = new QPushButton(tr("Edit change..."), this);
     m_reset = new QPushButton(tr("Reset"), this);
     m_export = new QPushButton(tr("Export report..."), this);
     m_compare = new QPushButton(tr("Compare"), this);
     m_apply = new QPushButton(tr("Apply"), this);
     m_discard = new QPushButton(tr("Discard"), this);
-    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_addChange, m_edit, m_reset, m_export,
+    for (QPushButton *button : {m_create, m_duplicate, m_rename, m_addChange, m_guided, m_edit, m_reset, m_export,
                                 m_compare, m_apply, m_discard}) {
         toolbar->addWidget(button);
     }
@@ -94,6 +157,11 @@ ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
     m_comparisonNote->setWordWrap(true);
     comparisonCard->contentLayout()->addWidget(m_comparison);
     comparisonCard->contentLayout()->addWidget(m_comparisonNote);
+    m_showEffectsButton = new QPushButton(tr("Show consequences"), comparisonCard);
+    comparisonCard->contentLayout()->addWidget(m_showEffectsButton);
+    m_effects = new DataTable({tr("Kind"), tr("Entity"), tr("Field"), tr("Old"), tr("New"), tr("Explanation")},
+                              tr("No classified consequences yet."), comparisonCard);
+    comparisonCard->contentLayout()->addWidget(m_effects);
     rightLayout->addWidget(comparisonCard, 1);
 
     splitter->addWidget(right);
@@ -148,6 +216,8 @@ ScenariosPage::ScenariosPage(WorkspaceFacade *facade, QWidget *parent)
     });
     connect(m_edit, &QPushButton::clicked, this, &ScenariosPage::editSelectedChange);
     connect(m_addChange, &QPushButton::clicked, this, &ScenariosPage::addSelectedChange);
+    connect(m_guided, &QPushButton::clicked, this, &ScenariosPage::addGuidedScenario);
+    connect(m_showEffectsButton, &QPushButton::clicked, this, &ScenariosPage::showEffects);
     connect(m_reset, &QPushButton::clicked, this, &ScenariosPage::resetSelected);
     connect(m_export, &QPushButton::clicked, this, &ScenariosPage::exportSelected);
     connect(m_compare, &QPushButton::clicked, this, &ScenariosPage::updateComparison);
@@ -267,10 +337,12 @@ void ScenariosPage::updateActions()
     m_duplicate->setEnabled(canEdit && hasSelection);
     m_rename->setEnabled(canEdit && hasSelection);
     m_addChange->setEnabled(canEdit && hasSelection);
+    m_guided->setEnabled(canEdit && hasSelection);
     m_edit->setEnabled(canEdit && hasChanges);
     m_reset->setEnabled(canEdit && hasChanges);
     m_export->setEnabled(hasSelection);
     m_compare->setEnabled(hasSelection);
+    m_showEffectsButton->setEnabled(hasSelection);
     m_apply->setEnabled(canEdit && hasChanges && !alreadyApplied);
     m_discard->setEnabled(canEdit && hasSelection);
 
@@ -425,38 +497,32 @@ void ScenariosPage::addSelectedChange()
     }
     const QString entityId = entityIds.value(entityLabels.indexOf(entityLabel));
 
-    QStringList fields{tr("Title"), tr("Status")};
-    if (kind == QLatin1String("responsibility")) {
-        fields << tr("Category");
+    const QList<ScenarioFieldView> definitions = m_facade->scenarioFields();
+    QStringList fieldLabels;
+    QMap<QString, ScenarioFieldView> definitionByLabel;
+    for (const ScenarioFieldView &definition : definitions) {
+        if (definition.entityKind == kind) {
+            fieldLabels << definition.label;
+            definitionByLabel.insert(definition.label, definition);
+        }
+    }
+    if (fieldLabels.isEmpty()) {
+        m_comparisonNote->setText(tr("No changeable field is defined for %1.").arg(kind));
+        return;
     }
     const QString fieldLabel =
-        QInputDialog::getItem(this, tr("Add change"), tr("Field"), fields, 0, false, &ok);
+        QInputDialog::getItem(this, tr("Add change"), tr("Field"), fieldLabels, 0, false, &ok);
     if (!ok) {
         return;
     }
-    QString field = QStringLiteral("title");
-    if (fieldLabel == tr("Status")) {
-        field = QStringLiteral("status");
-    } else if (fieldLabel == tr("Category")) {
-        field = QStringLiteral("category");
-    }
+    const ScenarioFieldView definition = definitionByLabel.value(fieldLabel);
+    const QString field = definition.field;
 
     QString value;
-    if (field == QLatin1String("status") && kind == QLatin1String("responsibility")) {
-        const QStringList states{QStringLiteral("inbox"), QStringLiteral("active"), QStringLiteral("planned"),
-                                 QStringLiteral("in_progress"), QStringLiteral("paused"),
-                                 QStringLiteral("blocked"), QStringLiteral("awaiting_other"),
-                                 QStringLiteral("completed"), QStringLiteral("submitted"),
-                                 QStringLiteral("awaiting_evaluation"), QStringLiteral("cancelled"),
-                                 QStringLiteral("expired"), QStringLiteral("archived")};
-        value = QInputDialog::getItem(this, tr("Add change"), tr("New value"), states, 0, true, &ok);
+    if (!definition.choices.isEmpty()) {
+        value = QInputDialog::getItem(this, tr("Add change"), tr("New value"), definition.choices, 0, true, &ok);
     } else {
-        value = QInputDialog::getText(
-            this, tr("Add change"),
-            field == QLatin1String("status")
-                ? tr("New value (stored status text, for example active)")
-                : tr("New value"),
-            QLineEdit::Normal, QString(), &ok);
+        value = promptTypedValue(this, tr("Add change"), definition.kind, QString(), &ok);
     }
     if (!ok) {
         return;
@@ -497,15 +563,205 @@ void ScenariosPage::editSelectedChange()
     if (index < 0) {
         return;
     }
-    const QString value = QInputDialog::getText(
-        this, tr("Edit change"), tr("New value"), QLineEdit::Normal,
-        changes[index].newValue, &ok);
+    const ScenarioChangeView &change = changes[index];
+    QString kind = QStringLiteral("text");
+    for (const ScenarioFieldView &field : m_facade->scenarioFields()) {
+        if (field.entityKind == change.entityKind && field.field == change.field) {
+            kind = field.kind;
+            break;
+        }
+    }
+    const QString value = promptTypedValue(this, tr("Edit change"), kind, change.newValue, &ok);
     if (!ok) {
         return;
     }
     const QString error = m_facade->updateScenarioChange(id, index, value);
     m_comparisonNote->setText(error.isEmpty() ? tr("Change updated.") : error);
     refresh();
+}
+
+void ScenariosPage::addGuidedScenario()
+{
+    QListWidgetItem *item = m_list->currentItem();
+    if (item == nullptr) {
+        return;
+    }
+    const QString scenarioId = item->data(Qt::UserRole).toString();
+    const QList<ScenarioTemplateView> templates = m_facade->scenarioTemplates();
+    if (templates.isEmpty()) {
+        m_comparisonNote->setText(tr("No guided scenario templates are available in this build."));
+        return;
+    }
+
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Guided scenario"));
+    dialog.setMinimumWidth(480);
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *form = new QFormLayout;
+    auto *templateChoice = new QComboBox(&dialog);
+    for (const ScenarioTemplateView &scenarioTemplate : templates) {
+        templateChoice->addItem(scenarioTemplate.name, scenarioTemplate.id);
+    }
+    auto *entityChoice = new QComboBox(&dialog);
+    form->addRow(tr("Template"), templateChoice);
+    form->addRow(tr("Entity"), entityChoice);
+    layout->addLayout(form);
+    auto *description = new QLabel(&dialog);
+    description->setWordWrap(true);
+    description->setObjectName(QStringLiteral("pageSubtitle"));
+    layout->addWidget(description);
+    auto *fieldBody = new QWidget(&dialog);
+    auto *fieldForm = new QFormLayout(fieldBody);
+    layout->addWidget(fieldBody);
+
+    struct TypedEditor {
+        QString kind;
+        std::function<QString()> read;
+    };
+    std::vector<TypedEditor> editors;
+    QList<ScenarioTemplateView> ordered = templates;
+    QList<QPair<QString, QString>> entities;
+
+    auto rebuildEntities = [&] {
+        entityChoice->clear();
+        const int index = templateChoice->currentIndex();
+        if (index < 0 || index >= ordered.size()) {
+            return;
+        }
+        const ScenarioTemplateView &scenarioTemplate = ordered[index];
+        description->setText(scenarioTemplate.description);
+        entities.clear();
+        const QString kind = scenarioTemplate.entityKind;
+        if (kind == QLatin1String("responsibility")) {
+            for (const ResponsibilitySummary &summary : m_facade->responsibilities()) {
+                entities.append({tr("%1 (%2)").arg(summary.title, summary.id.left(8)), summary.id});
+            }
+        } else if (kind == QLatin1String("course")) {
+            for (const CourseSummary &summary : m_facade->courses()) {
+                entities.append({summary.code.isEmpty() ? summary.title : summary.code, summary.id});
+            }
+        } else if (kind == QLatin1String("assessment")) {
+            for (const AssessmentSummary &summary : m_facade->assessments()) {
+                entities.append({summary.title, summary.id});
+            }
+        }
+        for (const auto &entity : entities) {
+            entityChoice->addItem(entity.first, entity.second);
+        }
+    };
+
+    auto rebuildFields = [&] {
+        while (QLayoutItem *row = fieldForm->takeAt(0)) {
+            if (QWidget *widget = row->widget()) {
+                widget->hide();
+                widget->deleteLater();
+            }
+            delete row;
+        }
+        editors.clear();
+        const int index = templateChoice->currentIndex();
+        if (index < 0 || index >= ordered.size()) {
+            return;
+        }
+        const ScenarioTemplateView &scenarioTemplate = ordered[index];
+        for (int fieldIndex = 0; fieldIndex < scenarioTemplate.fieldLabels.size(); ++fieldIndex) {
+            const QString kind = scenarioTemplate.fieldKinds.value(fieldIndex);
+            const QString initial = scenarioTemplate.fieldDefaults.value(fieldIndex);
+            QWidget *editor = nullptr;
+            std::function<QString()> read;
+            if (kind == QLatin1String("integer")) {
+                auto *widget = new QSpinBox(fieldBody);
+                widget->setRange(-1000000000, 1000000000);
+                widget->setValue(initial.toInt());
+                editor = widget;
+                read = [widget] { return QString::number(widget->value()); };
+            } else if (kind == QLatin1String("decimal")) {
+                auto *widget = new QDoubleSpinBox(fieldBody);
+                widget->setDecimals(2);
+                widget->setRange(-1000000000.0, 1000000000.0);
+                widget->setValue(initial.toDouble());
+                editor = widget;
+                read = [widget] { return QString::number(widget->value()); };
+            } else if (kind == QLatin1String("date")) {
+                auto *widget = new QDateEdit(fieldBody);
+                widget->setCalendarPopup(true);
+                const QDate date = QDate::fromString(initial, Qt::ISODate);
+                widget->setDate(date.isValid() ? date : QDate::currentDate());
+                editor = widget;
+                read = [widget] { return widget->date().toString(Qt::ISODate); };
+            } else if (kind == QLatin1String("boolean")) {
+                auto *widget = new QComboBox(fieldBody);
+                widget->addItem(tr("Yes"), QStringLiteral("true"));
+                widget->addItem(tr("No"), QStringLiteral("false"));
+                widget->setCurrentIndex(initial == QLatin1String("true") ? 0 : 1);
+                editor = widget;
+                read = [widget] { return widget->currentData().toString(); };
+            } else {
+                auto *widget = new QLineEdit(fieldBody);
+                widget->setText(initial);
+                editor = widget;
+                read = [widget] { return widget->text(); };
+            }
+            fieldForm->addRow(scenarioTemplate.fieldLabels[fieldIndex], editor);
+            editors.push_back(TypedEditor{kind, read});
+        }
+    };
+
+    connect(templateChoice, &QComboBox::currentIndexChanged, &dialog, [&](int) {
+        rebuildEntities();
+        rebuildFields();
+    });
+    rebuildEntities();
+    rebuildFields();
+
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addWidget(buttons);
+
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+    if (entityChoice->currentData().toString().isEmpty()) {
+        m_comparisonNote->setText(tr("There is no entity of the required kind in this workspace."));
+        return;
+    }
+    QStringList values;
+    for (const TypedEditor &editor : editors) {
+        values << editor.read();
+    }
+    const QString error = m_facade->addScenarioTemplateChange(
+        scenarioId, templateChoice->currentData().toString(), entityChoice->currentData().toString(), values);
+    m_comparisonNote->setText(error.isEmpty() ? tr("Guided change added.") : error);
+    refresh();
+}
+
+void ScenariosPage::showEffects()
+{
+    QListWidgetItem *item = m_list->currentItem();
+    m_effects->clear();
+    if (item == nullptr) {
+        return;
+    }
+    const QList<ScenarioEffectView> effects =
+        m_facade->scenarioEffects(item->data(Qt::UserRole).toString());
+    for (const ScenarioEffectView &effect : effects) {
+        QList<QStandardItem *> row;
+        row << new QStandardItem(effect.kind)
+            << new QStandardItem(effect.entityKind + QLatin1Char(' ') + effect.entityId.left(8))
+            << new QStandardItem(effect.field)
+            << new QStandardItem(effect.oldValue)
+            << new QStandardItem(effect.newValue)
+            << new QStandardItem(effect.explanation);
+        for (QStandardItem *cell : row) {
+            cell->setEditable(false);
+        }
+        m_effects->model()->appendRow(row);
+    }
+    m_comparisonNote->setText(effects.isEmpty()
+        ? tr("This scenario has no classified consequences.")
+        : tr("%1 consequence(s): direct changes, propagated consequences, inferred effects and unavailable "
+             "information are listed separately by kind.").arg(effects.size()));
 }
 
 void ScenariosPage::resetSelected()

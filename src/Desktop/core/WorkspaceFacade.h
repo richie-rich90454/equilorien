@@ -3,6 +3,7 @@
 #include <QDate>
 #include <QDateTime>
 #include <QList>
+#include <QMap>
 #include <QPair>
 #include <QString>
 #include <QStringList>
@@ -46,6 +47,35 @@ struct ResponsibilitySummary {
     QDate dueDate;         // invalid when no due date is set
     double urgency = 0.0;   // 0..100, recorded value only; 0 means not recorded
     double importance = 0.0;
+};
+
+// One field of a responsibility profile, as the registry declares it.
+struct ProfileFieldView {
+    QString id;
+    QString label;
+    QString section;
+    QString description;
+    // text, longtext, integer, decimal, duration, date, datetime, percentage,
+    // percentage-points, boolean, enumeration, ordinal, reference, list
+    QString kind;
+    bool required = false;
+    bool advanced = false;
+    QStringList enumerationValues;
+    QString unit;
+    QString defaultValue;
+};
+
+struct ProfileEditorView {
+    QString profileId;
+    QString displayName;
+    QString category;
+    QStringList sections;
+    QList<ProfileFieldView> fields;
+};
+
+struct CreateResponsibilityResult {
+    QString id;
+    QString error;
 };
 
 struct CourseSummary {
@@ -200,6 +230,7 @@ struct PreparationAllocationView {
     double baseScore = 0.0;
     double score = 0.0;
     double courseGradePoints = 0.0;
+    double nextMarginal = 0.0;
 };
 
 struct PreparationPlanView {
@@ -209,6 +240,180 @@ struct PreparationPlanView {
     QStringList assumptions;
     QStringList missingInformation;
     QStringList alternativeSummaries;
+};
+
+// --- validated academic planning -------------------------------------------
+
+struct PreparationObjectiveView {
+    QString id;
+    QString label;
+};
+
+struct PreparationActionView {
+    QString assessmentId;
+    QString description;
+    int minutes = 0;
+};
+
+struct PreparationSessionView {
+    QString assessmentId;
+    QString title;
+    int minutes = 0;
+    QString rationale;
+};
+
+struct PreparationSensitivityView {
+    QString assumption;
+    double from = 0.0;
+    double to = 0.0;
+    QString outcome;
+};
+
+// One run of the validated planning pipeline, not just an allocation.
+struct PreparationRunView {
+    bool available = false;
+    QString objectiveLabel;
+    QString status;
+    QString statusDetail;
+    QString feasibility;
+    bool executable = false;
+    int revisions = 0;
+    double objectiveValue = 0.0;
+    QList<PreparationAllocationView> allocation;
+    QList<ScheduleEntry> placed;
+    QString validationVerdict;
+    QStringList validationIssues;
+    QList<QPair<QString, int>> remaining;
+    QList<PreparationActionView> actions;
+    QStringList topics;
+    QStringList consequences;
+    QStringList residualRisks;
+    QStringList recoveryOpportunities;
+    QStringList assumptions;
+    QStringList missingInformation;
+    QStringList sacrifices;
+    QStringList alternativeSummaries;
+    QList<PreparationSensitivityView> sensitivity;
+    QList<PreparationSessionView> suggestedSessions;
+};
+
+struct PreparationFrontierPointView {
+    int budgetMinutes = 0;
+    double objective = 0.0;
+    int allocatedMinutes = 0;
+    double nextMarginal = 0.0;
+    bool solved = false;
+};
+
+struct PreparationFrontierView {
+    QList<PreparationFrontierPointView> points;
+    QString note;
+};
+
+// A stored course goal. `mode` is target, minimum or lexicographic.
+struct CourseGoalView {
+    QString courseId;
+    QString courseLabel;
+    double targetPercent = 90.0;
+    double minimumPercent = 0.0;
+    QString mode;
+    double importance = 1.0;
+};
+
+struct TopicMasteryView {
+    QString courseId;
+    QString topic;
+    double mastery = 0.0;
+    QString observedAt;
+};
+
+struct SharedTopicView {
+    QString topic;
+    QStringList courseIds;
+    double lowestMastery = 0.0;
+};
+
+struct SpacingPreferenceView {
+    int minimumSessionMinutes = 25;
+    int maximumSessionMinutes = 50;
+    int minimumGapMinutes = 10;
+    int maximumSessionsPerDay = 2;
+};
+
+// One elicitation question. The options are concrete plans, not weights.
+struct PreferenceQuestionView {
+    QString left;
+    QString right;
+    QString consequence;
+};
+
+// A recorded preference statement. `kind` is pairwise, minimum or protected.
+struct PreferenceStatementView {
+    QString kind;
+    QString left;
+    QString right;
+    QString chosen;
+    QString subject;
+    double value = 0.0;
+    QString scope;
+};
+
+struct CounterfactualRequestView {
+    QString operation;
+    QString subject;
+    int amountMinutes = 15;
+    double targetObjective = 0.0;
+    QString protectedWindowId;
+    QDateTime protectedFrom;
+    QDateTime protectedTo;
+};
+
+struct CounterfactualOutcomeView {
+    bool answered = false;
+    bool feasible = false;
+    QString operation;
+    QString subject;
+    QString conclusion;
+    QStringList evidence;
+    double baselineObjective = 0.0;
+    double alternativeObjective = 0.0;
+    double objectiveDelta = 0.0;
+    int amountMinutes = 0;
+};
+
+// --- scenario completion ----------------------------------------------------
+
+struct ScenarioTemplateView {
+    QString id;
+    QString name;
+    QString description;
+    QString entityKind;
+    QStringList fieldIds;
+    QStringList fieldLabels;
+    QStringList fieldKinds;
+    QStringList fieldDefaults;
+};
+
+struct ScenarioFieldView {
+    QString entityKind;
+    QString field;
+    QString label;
+    // text, integer, decimal, date, enumeration, duration or boolean
+    QString kind;
+    QStringList choices;
+};
+
+// One classified consequence of a scenario. `kind` is direct, propagated,
+// inferred or unavailable.
+struct ScenarioEffectView {
+    QString entityKind;
+    QString entityId;
+    QString kind;
+    QString field;
+    QString oldValue;
+    QString newValue;
+    QStringList causalPath;
+    QString explanation;
 };
 
 struct DecisionAlternativeView {
@@ -425,6 +630,30 @@ public:
         const QString &status,
         const QString &category) = 0;
 
+    // Profile-driven creation. The registry supplies the fields, sections,
+    // defaults and validation; the returned id is empty on failure with the
+    // reason in `error`.
+    virtual QList<QPair<QString, QString>> responsibilityProfiles() const { return {}; }
+    virtual ProfileEditorView responsibilityProfileEditor(const QString &profileId) const
+    {
+        Q_UNUSED(profileId);
+        return {};
+    }
+    virtual CreateResponsibilityResult createResponsibilityFromProfile(
+        const QString &profileId, const QMap<QString, QString> &values)
+    {
+        Q_UNUSED(profileId);
+        Q_UNUSED(values);
+        return {QString(), QStringLiteral("Not connected.")};
+    }
+    // Values stored for a responsibility created from a profile, keyed by
+    // field id. Empty when the responsibility has no profile record.
+    virtual QMap<QString, QString> responsibilityProfileValues(const QString &responsibilityId) const
+    {
+        Q_UNUSED(responsibilityId);
+        return {};
+    }
+
     // --- scenarios ---------------------------------------------------------
     // Stored changes of one scenario, i.e. its difference from the baseline.
     virtual QList<ScenarioChangeView> scenarioChanges(const QString &scenarioId) const = 0;
@@ -613,6 +842,61 @@ public:
     virtual QList<GradeSensitivityView> gradeSensitivity(const QString &courseId) const = 0;
     virtual PreparationPlanView preparationPlan(int availableMinutes) const = 0;
 
+    // Every objective of PLAN section 28, in a stable order.
+    virtual QList<PreparationObjectiveView> preparationObjectives() const { return {}; }
+    // Allocates, places inside the workspace calendar, validates independently
+    // and revises. The result is never marked executable before validation.
+    virtual PreparationRunView runPreparation(int availableMinutes, const QString &objectiveId) const
+    {
+        Q_UNUSED(availableMinutes);
+        Q_UNUSED(objectiveId);
+        return {};
+    }
+    // Re-solves the same formulation at several budgets for the marginal
+    // benefit simulator.
+    virtual PreparationFrontierView preparationFrontier(int availableMinutes, const QString &objectiveId) const
+    {
+        Q_UNUSED(availableMinutes);
+        Q_UNUSED(objectiveId);
+        return {};
+    }
+    virtual QList<CourseGoalView> courseGoals() const { return {}; }
+    virtual QString saveCourseGoal(const CourseGoalView &goal) { Q_UNUSED(goal); return QStringLiteral("Not connected."); }
+    virtual QString removeCourseGoal(const QString &courseId) { Q_UNUSED(courseId); return QStringLiteral("Not connected."); }
+    virtual QList<TopicMasteryView> topicMastery() const { return {}; }
+    virtual QString saveTopicMastery(const QString &courseId, const QString &topic, double mastery)
+    {
+        Q_UNUSED(courseId);
+        Q_UNUSED(topic);
+        Q_UNUSED(mastery);
+        return QStringLiteral("Not connected.");
+    }
+    virtual QList<SharedTopicView> sharedTopics() const { return {}; }
+    virtual QStringList preparationPlacement(int totalMinutes) const
+    {
+        Q_UNUSED(totalMinutes);
+        return {};
+    }
+    virtual SpacingPreferenceView spacingPreference() const { return {}; }
+    virtual QString saveSpacingPreference(const SpacingPreferenceView &preference)
+    {
+        Q_UNUSED(preference);
+        return QStringLiteral("Not connected.");
+    }
+    virtual QList<PreferenceQuestionView> preferenceQuestions() const { return {}; }
+    virtual QList<PreferenceStatementView> preferences() const { return {}; }
+    virtual QString savePreference(const PreferenceStatementView &preference)
+    {
+        Q_UNUSED(preference);
+        return QStringLiteral("Not connected.");
+    }
+    virtual QString removePreference(int index) { Q_UNUSED(index); return QStringLiteral("Not connected."); }
+    virtual CounterfactualOutcomeView runCounterfactual(const CounterfactualRequestView &request) const
+    {
+        Q_UNUSED(request);
+        return {};
+    }
+
     // --- scenarios (extended) -----------------------------------------------
     // Replaces the new value of one stored change, keeping its old value.
     virtual QString updateScenarioChange(const QString &scenarioId, int changeIndex, const QString &newValue) = 0;
@@ -625,6 +909,28 @@ public:
     virtual QString resetScenario(const QString &id) = 0;
     // Writes a human-readable report of the scenario and its changes.
     virtual QString exportScenarioReport(const QString &id, const QString &path) const = 0;
+
+    // --- scenario completion -------------------------------------------------
+    virtual QList<ScenarioTemplateView> scenarioTemplates() const { return {}; }
+    virtual QList<ScenarioFieldView> scenarioFields() const { return {}; }
+    // Instantiates a guided template against the real baseline. `values` are
+    // canonical strings in the field's typed form.
+    virtual QString addScenarioTemplateChange(const QString &scenarioId, const QString &templateId,
+                                              const QString &entityId, const QStringList &values)
+    {
+        Q_UNUSED(scenarioId);
+        Q_UNUSED(templateId);
+        Q_UNUSED(entityId);
+        Q_UNUSED(values);
+        return QStringLiteral("Not connected.");
+    }
+    // Direct changes, propagated consequences, inferred effects and unavailable
+    // information, classified through the real domain relationships.
+    virtual QList<ScenarioEffectView> scenarioEffects(const QString &scenarioId) const
+    {
+        Q_UNUSED(scenarioId);
+        return {};
+    }
 
     // --- decisions ----------------------------------------------------------
     virtual QList<DecisionAlternativeView> decisionAlternatives() const = 0;
