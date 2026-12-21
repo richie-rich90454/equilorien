@@ -65,8 +65,8 @@ struct SessionShape {
 
     [[nodiscard]] bool isDefault() const
     {
-        return preferredLength.isZero() && minimumGap.isZero() && maximumSessionsPerDay == 0
-            && switchingPenaltyMinutes == 0.0 && retentionHalfLifeHours == 0.0;
+        return preferredLength.isZero() && minimumGap.isZero() && maximumSessionsPerDay == 0 &&
+               switchingPenaltyMinutes == 0.0 && retentionHalfLifeHours == 0.0;
     }
 };
 
@@ -96,8 +96,8 @@ struct Activity {
 // (work allocated to a responsibility): it is a time the participants agreed
 // to, which may still be negotiable.
 enum class AppointmentKind {
-    Fixed,      // an immovable constraint
-    Negotiable  // a decision variable that may be moved with consequences
+    Fixed,     // an immovable constraint
+    Negotiable // a decision variable that may be moved with consequences
 };
 
 enum class ConfirmationState {
@@ -128,8 +128,7 @@ struct Appointment {
 
     [[nodiscard]] bool isMovable() const
     {
-        return kind == AppointmentKind::Negotiable && reschedulable
-            && confirmation != ConfirmationState::Confirmed;
+        return kind == AppointmentKind::Negotiable && reschedulable && confirmation != ConfirmationState::Confirmed;
     }
 
     // A commitment that cannot move is a scheduling constraint; a movable one
@@ -139,8 +138,7 @@ struct Appointment {
         if (isMovable()) {
             return std::nullopt;
         }
-        return FixedEvent{id, title, agreedTime, participantIds,
-                          confirmation == ConfirmationState::Confirmed};
+        return FixedEvent{id, title, agreedTime, participantIds, confirmation == ConfirmationState::Confirmed};
     }
 };
 

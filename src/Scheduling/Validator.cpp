@@ -244,8 +244,8 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
                   [](const Interval& a, const Interval& b) { return a.begin() < b.begin(); });
         std::map<std::int64_t, int> perDay;
         for (std::size_t index = 0; index < intervals.size(); ++index) {
-            if (!shape.minimumGap.isZero() && index > 0
-                && intervals[index].begin() < intervals[index - 1].end() + shape.minimumGap.value()) {
+            if (!shape.minimumGap.isZero() && index > 0 &&
+                intervals[index].begin() < intervals[index - 1].end() + shape.minimumGap.value()) {
                 add(report, IssueSeverity::Error, "session-spacing",
                     "two sessions of '" + activity.id + "' are closer than the declared minimum gap", activity.id);
             }

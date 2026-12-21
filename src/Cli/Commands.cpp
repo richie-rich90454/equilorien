@@ -1593,7 +1593,8 @@ core::Status applyCsvRecord(persistence::Connection& connection, interoperabilit
         record.expectedPercentage = parseDoubleText(text("expectedPercentage"));
         record.targetPercentage = parseDoubleText(text("targetPercentage"));
         record.ceilingPercentage = parseDoubleText(text("ceilingPercentage"));
-        record.preparationMinutes = static_cast<std::int64_t>(parseDoubleText(text("preparationMinutes")).value_or(0.0));
+        record.preparationMinutes =
+            static_cast<std::int64_t>(parseDoubleText(text("preparationMinutes")).value_or(0.0));
         record.extraCredit = text("extraCredit") == "true";
         record.recordedScore = parseDoubleText(text("recordedScore"));
         persistence::AssessmentRepository repository(connection);
@@ -1604,8 +1605,7 @@ core::Status applyCsvRecord(persistence::Connection& connection, interoperabilit
         const auto start = parseIsoInstant(text("startsAt"));
         const auto end = parseIsoInstant(text("endsAt"));
         if (!start || !end) {
-            return core::makeError(core::ErrorCode::Validation,
-                                   "calendar entry needs valid start and end instants");
+            return core::makeError(core::ErrorCode::Validation, "calendar entry needs valid start and end instants");
         }
         persistence::CalendarEventRecord record;
         record.id = text("id");
@@ -1780,8 +1780,8 @@ core::Result<std::vector<interoperability::CsvRecordFields>> existingCsvRecords(
             return listed.error();
         }
         for (const auto& record : listed.value()) {
-            records.push_back({{"responsibilityId", record.responsibilityId},
-                               {"startedAt", formatIsoInstant(record.startedAt)}});
+            records.push_back(
+                {{"responsibilityId", record.responsibilityId}, {"startedAt", formatIsoInstant(record.startedAt)}});
         }
         break;
     }
@@ -2051,8 +2051,7 @@ int runExportCsv(const std::vector<std::string>& args)
                       record.ceilingPercentage ? std::to_string(*record.ceilingPercentage) : std::string{}},
                      {"preparationMinutes", std::to_string(record.preparationMinutes)},
                      {"extraCredit", record.extraCredit ? "true" : "false"},
-                     {"recordedScore",
-                      record.recordedScore ? std::to_string(*record.recordedScore) : std::string{}}});
+                     {"recordedScore", record.recordedScore ? std::to_string(*record.recordedScore) : std::string{}}});
             }
         }
         break;
@@ -2098,14 +2097,13 @@ int runExportCsv(const std::vector<std::string>& args)
             return reportError(listed.error());
         }
         for (const auto& record : listed.value()) {
-            records.push_back(
-                {{"id", record.id},
-                 {"responsibilityId", record.responsibilityId},
-                 {"startedAt", formatIsoInstant(record.startedAt)},
-                 {"endedAt", record.endedAt ? formatIsoInstant(*record.endedAt) : std::string{}},
-                 {"minutes", std::to_string(record.minutes)},
-                 {"progressFraction", std::to_string(record.progressFraction)},
-                 {"outcome", record.outcome}});
+            records.push_back({{"id", record.id},
+                               {"responsibilityId", record.responsibilityId},
+                               {"startedAt", formatIsoInstant(record.startedAt)},
+                               {"endedAt", record.endedAt ? formatIsoInstant(*record.endedAt) : std::string{}},
+                               {"minutes", std::to_string(record.minutes)},
+                               {"progressFraction", std::to_string(record.progressFraction)},
+                               {"outcome", record.outcome}});
         }
         break;
     }

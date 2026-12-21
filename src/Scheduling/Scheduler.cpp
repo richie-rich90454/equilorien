@@ -494,8 +494,7 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
                 const std::int64_t day = core::floorDiv(slot->begin().time_since_epoch().count(), 86400);
                 const int placed = ++sessionsPerDay[activity.id][day];
                 if (placed >= activity.shape.maximumSessionsPerDay) {
-                    earliestBound =
-                        later(earliestBound, Instant(std::chrono::seconds((day + 1) * 86400)));
+                    earliestBound = later(earliestBound, Instant(std::chrono::seconds((day + 1) * 86400)));
                 }
             }
             if (activity.contiguousOnly) {
@@ -567,9 +566,8 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
     if (!input.constraints.empty()) {
         plan.assumptions.push_back("Soft constraints contribute only when their penalty is defined.");
     }
-    const bool hasSessionShape =
-        std::any_of(input.activities.begin(), input.activities.end(),
-                    [](const Activity& activity) { return !activity.shape.isDefault(); });
+    const bool hasSessionShape = std::any_of(input.activities.begin(), input.activities.end(),
+                                             [](const Activity& activity) { return !activity.shape.isDefault(); });
     if (hasSessionShape) {
         plan.assumptions.push_back(
             "Preparation timing costs are the declared session-shape values, not laws of learning.");
@@ -761,10 +759,10 @@ PlanObjective evaluatePlanObjective(const SchedulingInput& input, const Plan& pl
         if (sessionCount > 1 && shape.switchingPenaltyMinutes > 0.0) {
             const double penalty = static_cast<double>(sessionCount - 1) * shape.switchingPenaltyMinutes;
             cost += penalty;
-            outcome.violations.push_back(SoftConstraintViolation{
-                "session-shape", activity.id, penalty,
-                "activity '" + activity.id + "' is split into " + std::to_string(sessionCount)
-                    + " sessions; each extra session pays the declared switching cost"});
+            outcome.violations.push_back(
+                SoftConstraintViolation{"session-shape", activity.id, penalty,
+                                        "activity '" + activity.id + "' is split into " + std::to_string(sessionCount) +
+                                            " sessions; each extra session pays the declared switching cost"});
         }
         if (shape.retentionHalfLifeHours > 0.0 && activity.deadline) {
             const auto end = lastEnd(activity.id);
@@ -776,9 +774,8 @@ PlanObjective evaluatePlanObjective(const SchedulingInput& input, const Plan& pl
                     cost += penalty;
                     outcome.violations.push_back(SoftConstraintViolation{
                         "session-shape", activity.id, penalty,
-                        "the last session of '" + activity.id + "' ends "
-                            + std::to_string(static_cast<int>(gapHours)) + " h before its deadline; retention "
-                            + std::to_string(retention)});
+                        "the last session of '" + activity.id + "' ends " + std::to_string(static_cast<int>(gapHours)) +
+                            " h before its deadline; retention " + std::to_string(retention)});
                 }
             }
         }
