@@ -90,8 +90,8 @@ std::string encodeCourseGoal(const CourseGoal& goal)
 {
     std::ostringstream stream;
     stream << escape(goal.courseId) << kFieldSeparator << "target=" << goal.targetPercent << kFieldSeparator
-           << "minimum=" << goal.minimumPercent << kFieldSeparator << "mode=" << toString(goal.mode)
-           << kFieldSeparator << "importance=" << goal.importance;
+           << "minimum=" << goal.minimumPercent << kFieldSeparator << "mode=" << toString(goal.mode) << kFieldSeparator
+           << "importance=" << goal.importance;
     return stream.str();
 }
 
@@ -150,8 +150,7 @@ void applyCourseGoals(PreparationRequest& request, const std::vector<CourseGoal>
         assessment.importance = clamp01(goal->importance);
         if (goal->mode == CourseGoalMode::Minimum && !assessment.minimumGradeFraction.has_value()) {
             assessment.minimumGradeFraction = clamp01(goal->minimumPercent / 100.0);
-        } else if (goal->mode == CourseGoalMode::Lexicographic &&
-                   !assessment.minimumGradeFraction.has_value()) {
+        } else if (goal->mode == CourseGoalMode::Lexicographic && !assessment.minimumGradeFraction.has_value()) {
             // A lexicographic goal is satisfied before anything else by making
             // its target a floor, then optimizing the rest.
             assessment.minimumGradeFraction = clamp01(goal->targetPercent / 100.0);
@@ -171,7 +170,8 @@ core::Result<TopicMasteryObservation> decodeTopicMastery(std::string_view text)
 {
     const std::vector<std::string> fields = splitFields(text);
     if (fields.size() < 3 || fields[0].empty() || fields[1].empty()) {
-        return core::makeError(core::ErrorCode::Validation, "a topic mastery record needs a course, a topic and a value");
+        return core::makeError(core::ErrorCode::Validation,
+                               "a topic mastery record needs a course, a topic and a value");
     }
     TopicMasteryObservation observation;
     observation.courseId = fields[0];
@@ -196,8 +196,7 @@ std::vector<SharedTopic> groupSharedTopics(const std::vector<TopicMasteryObserva
         } else {
             topic.lowestMastery = std::min(topic.lowestMastery, observation.mastery);
         }
-        if (std::find(topic.courseIds.begin(), topic.courseIds.end(), observation.courseId) ==
-            topic.courseIds.end()) {
+        if (std::find(topic.courseIds.begin(), topic.courseIds.end(), observation.courseId) == topic.courseIds.end()) {
             topic.courseIds.push_back(observation.courseId);
         }
     }
@@ -272,9 +271,9 @@ std::string encodePreference(const PreferenceStatement& statement)
 {
     std::ostringstream stream;
     stream << toString(statement.kind) << kFieldSeparator << escape(statement.leftOption) << kFieldSeparator
-           << escape(statement.rightOption) << kFieldSeparator << escape(statement.chosenOption)
-           << kFieldSeparator << escape(statement.subject) << kFieldSeparator << statement.value
-           << kFieldSeparator << escape(statement.scope);
+           << escape(statement.rightOption) << kFieldSeparator << escape(statement.chosenOption) << kFieldSeparator
+           << escape(statement.subject) << kFieldSeparator << statement.value << kFieldSeparator
+           << escape(statement.scope);
     return stream.str();
 }
 
@@ -319,10 +318,9 @@ std::vector<PairwiseQuestion> generatePairwiseQuestions(const std::vector<std::s
 void applyPreferences(PreparationRequest& request, const std::vector<PreferenceStatement>& preferences)
 {
     for (const auto& statement : preferences) {
-        const auto assessment = std::find_if(request.assessments.begin(), request.assessments.end(),
-                                             [&statement](const PreparationAssessment& candidate) {
-                                                 return candidate.id == statement.subject;
-                                             });
+        const auto assessment = std::find_if(
+            request.assessments.begin(), request.assessments.end(),
+            [&statement](const PreparationAssessment& candidate) { return candidate.id == statement.subject; });
         if (assessment == request.assessments.end()) {
             continue;
         }

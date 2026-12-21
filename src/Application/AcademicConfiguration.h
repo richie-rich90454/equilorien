@@ -18,7 +18,11 @@ namespace equilorien::application {
 // A target grade is not a guarantee. The mode records how the goal is used:
 // Target optimizes toward it, Minimum is a floor that protects it, and
 // Lexicographic is satisfied before any other objective is considered.
-enum class CourseGoalMode { Target, Minimum, Lexicographic };
+enum class CourseGoalMode {
+    Target,
+    Minimum,
+    Lexicographic
+};
 
 [[nodiscard]] const char* toString(CourseGoalMode mode) noexcept;
 [[nodiscard]] CourseGoalMode courseGoalModeFromString(std::string_view text) noexcept;
@@ -63,8 +67,7 @@ struct SharedTopic {
     double lowestMastery{0.0};
 };
 
-[[nodiscard]] std::vector<SharedTopic> groupSharedTopics(
-    const std::vector<TopicMasteryObservation>& observations);
+[[nodiscard]] std::vector<SharedTopic> groupSharedTopics(const std::vector<TopicMasteryObservation>& observations);
 
 // ---------------------------------------------------------------------------
 // Preparation spacing (PLAN section 22)
@@ -88,15 +91,18 @@ struct PreparationBlock {
 // are never assumed equivalent to one 60-minute session: the preference says
 // how the time may be split, and the remainder spills to the next day when the
 // day's session limit is reached.
-[[nodiscard]] std::vector<PreparationBlock> distributePreparation(core::Duration total,
-                                                                  const SpacingPreference& preference,
-                                                                  int daysAvailable);
+[[nodiscard]] std::vector<PreparationBlock>
+distributePreparation(core::Duration total, const SpacingPreference& preference, int daysAvailable);
 
 // ---------------------------------------------------------------------------
 // Preference elicitation (PLAN section 43)
 // ---------------------------------------------------------------------------
 
-enum class PreferenceKind { PairwiseChoice, MinimumAcceptableOutcome, ProtectedAllocation };
+enum class PreferenceKind {
+    PairwiseChoice,
+    MinimumAcceptableOutcome,
+    ProtectedAllocation
+};
 
 [[nodiscard]] const char* toString(PreferenceKind kind) noexcept;
 
@@ -125,8 +131,8 @@ struct PairwiseQuestion {
     std::string consequence;
 };
 
-[[nodiscard]] std::vector<PairwiseQuestion> generatePairwiseQuestions(
-    const std::vector<std::string>& options, const std::vector<std::string>& consequences);
+[[nodiscard]] std::vector<PairwiseQuestion> generatePairwiseQuestions(const std::vector<std::string>& options,
+                                                                      const std::vector<std::string>& consequences);
 
 // Applies protected allocations (a hard floor for one assessment) and minimum
 // acceptable outcomes (a protected target) to an allocation request. Pairwise

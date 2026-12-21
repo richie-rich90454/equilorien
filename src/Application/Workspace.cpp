@@ -735,8 +735,8 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
             oldValue = canonicalNumber(course.value()->credits);
         }
     } else if (entityKind == "assessment") {
-        if (fieldName != "title" && fieldName != "status" && fieldName != "weight" &&
-            fieldName != "dueAt" && fieldName != "preparationMinutes" && fieldName != "targetPercentage") {
+        if (fieldName != "title" && fieldName != "status" && fieldName != "weight" && fieldName != "dueAt" &&
+            fieldName != "preparationMinutes" && fieldName != "targetPercentage") {
             return core::makeError(core::ErrorCode::Unsupported, "cannot record field '" + fieldName + "'", entityId);
         }
         persistence::AssessmentRepository repository(*connection_);
@@ -758,9 +758,8 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
         } else if (fieldName == "preparationMinutes") {
             oldValue = std::to_string(assessment.value()->preparationMinutes);
         } else {
-            oldValue = assessment.value()->targetPercentage
-                ? canonicalNumber(*assessment.value()->targetPercentage)
-                : std::string();
+            oldValue = assessment.value()->targetPercentage ? canonicalNumber(*assessment.value()->targetPercentage)
+                                                            : std::string();
         }
     } else {
         return core::makeError(core::ErrorCode::Unsupported, "cannot record a change to '" + entityKind + "'",
@@ -770,8 +769,7 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
     if (fieldName == "title" && newValue.empty()) {
         return core::makeError(core::ErrorCode::Validation, "a title must not be empty", entityId);
     }
-    if ((fieldName == "weight" || fieldName == "targetPercentage" || fieldName == "credits") &&
-        !newValue.empty()) {
+    if ((fieldName == "weight" || fieldName == "targetPercentage" || fieldName == "credits") && !newValue.empty()) {
         char* end = nullptr;
         std::strtod(newValue.c_str(), &end);
         if (end == newValue.c_str() || *end != '\0') {
@@ -921,9 +919,8 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
             } else if (change.fieldName == "preparationMinutes") {
                 current = std::to_string(assessment.value()->preparationMinutes);
             } else {
-                current = assessment.value()->targetPercentage
-                    ? canonicalNumber(*assessment.value()->targetPercentage)
-                    : std::string();
+                current = assessment.value()->targetPercentage ? canonicalNumber(*assessment.value()->targetPercentage)
+                                                               : std::string();
             }
             hasCurrent = !current.empty();
         } else {
