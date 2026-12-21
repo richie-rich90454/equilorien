@@ -502,6 +502,478 @@ struct ParticipantAssignmentRecord {
     core::Instant assignedAt{};
 };
 
+// --- workspace --------------------------------------------------------------
+// The single workspace row describes this database as a whole; metadata is the
+// open key/value bag beside it for facts that have no dedicated column.
+struct WorkspaceRecord {
+    std::string id;
+    std::string name;
+    std::string description;
+    std::string defaultTimeZone{"UTC"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct WorkspaceMetadataRecord {
+    std::string key;
+    std::string value;
+    core::Instant updatedAt{};
+};
+
+// --- responsibility taxonomy ------------------------------------------------
+struct ResponsibilityTypeRecord {
+    std::string id;
+    std::string name;
+    std::string description;
+    std::string defaultSchedulingBehavior{"flexible"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> archivedAt;
+};
+
+struct ResponsibilityCategoryRecord {
+    std::string id;
+    std::string name;
+    std::optional<std::string> parentId;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> archivedAt;
+};
+
+struct ResponsibilityDomainRecord {
+    std::string id;
+    std::string name;
+    std::string description;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> archivedAt;
+};
+
+// --- responsibility structure -----------------------------------------------
+struct ResponsibilityDependencyRecord {
+    std::string id;
+    std::string prerequisiteId;
+    std::string dependentId;
+    std::string dependencyType{"finish_to_start"};
+    std::int64_t minimumLagSeconds{0};
+    std::optional<std::int64_t> maximumLagSeconds;
+    bool hard{true};
+    core::Instant createdAt{};
+};
+
+struct ResponsibilityComponentRecord {
+    std::string id;
+    std::string responsibilityId;
+    std::string name;
+    double weight{1.0};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct ResponsibilityNoteRecord {
+    std::string id;
+    std::string responsibilityId;
+    std::string body;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> deletedAt;
+};
+
+struct ResponsibilityProfileRecord {
+    std::string id;
+    std::string responsibilityId;
+    std::string name;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct ResponsibilityProfileVersionRecord {
+    std::string id;
+    std::string profileId;
+    std::int64_t version{1};
+    std::string payload;
+    core::Instant createdAt{};
+};
+
+// --- projects ---------------------------------------------------------------
+struct ProjectRecord {
+    std::string id;
+    std::string name;
+    std::string description;
+    std::string status{"active"};
+    std::string ownerId;
+    std::optional<core::Instant> startDate;
+    std::optional<core::Instant> targetDate;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> archivedAt;
+};
+
+struct MilestoneRecord {
+    std::string id;
+    std::string projectId;
+    std::string name;
+    std::optional<core::Instant> dueAt;
+    std::string status{"pending"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct DeliverableRecord {
+    std::string id;
+    std::string projectId;
+    std::optional<std::string> milestoneId;
+    std::string name;
+    std::string status{"pending"};
+    std::optional<core::Instant> dueAt;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct AcceptanceCriterionRecord {
+    std::string id;
+    std::string deliverableId;
+    std::string description;
+    bool satisfied{false};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+// --- calendars and availability ---------------------------------------------
+struct CalendarRecord {
+    std::string id;
+    std::string name;
+    std::string timeZone{"UTC"};
+    bool isDefault{false};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> archivedAt;
+};
+
+struct RecurrenceRuleRecord {
+    std::string id;
+    std::string eventId;
+    std::string frequency{"weekly"}; // daily, weekly, monthly, yearly
+    std::int64_t intervalCount{1};
+    std::string byDay; // comma-separated, opaque to storage
+    std::optional<std::int64_t> occurrenceCount;
+    std::optional<core::Instant> untilAt;
+    std::string timeZone{"UTC"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct RecurrenceExceptionRecord {
+    std::string id;
+    std::string ruleId;
+    core::Instant originalStart{};
+    std::string action{"cancelled"}; // cancelled, moved
+    std::optional<core::Instant> newStart;
+    std::optional<core::Instant> newEnd;
+};
+
+struct AvailabilityWindowRecord {
+    std::string id;
+    std::optional<std::string> calendarId;
+    int weekday{1}; // ISO 1..7
+    int startMinuteOfDay{0};
+    int endMinuteOfDay{0};
+    std::optional<core::Instant> effectiveFrom;
+    std::optional<core::Instant> effectiveTo;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct TimeConstraintRecord {
+    std::string id;
+    std::optional<std::string> responsibilityId;
+    std::string constraintKind{"unavailable"};
+    core::Instant startsAt{};
+    core::Instant endsAt{};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct ProtectedWindowRecord {
+    std::string id;
+    std::optional<std::string> calendarId;
+    std::string title;
+    core::Instant startsAt{};
+    core::Instant endsAt{};
+    std::string protectionLevel{"protected"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+// --- plans and reminders ----------------------------------------------------
+struct PlanRecord {
+    std::string id;
+    std::string name;
+    std::string status{"draft"};
+    std::string solverStatus{"feasible_heuristic"};
+    std::optional<double> objectiveValue;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> archivedAt;
+};
+
+struct PlanEntryRecord {
+    std::string id;
+    std::string planId;
+    std::string responsibilityId;
+    core::Instant startsAt{};
+    core::Instant endsAt{};
+    std::int64_t plannedMinutes{0};
+    std::int64_t sequence{0};
+    core::Instant createdAt{};
+};
+
+struct ScheduleRevisionRecord {
+    std::string id;
+    std::string planId;
+    std::int64_t revision{1};
+    std::string reason;
+    core::Instant createdAt{};
+};
+
+struct ReminderRecord {
+    std::string id;
+    std::optional<std::string> responsibilityId;
+    std::optional<std::string> eventId;
+    core::Instant remindAt{};
+    std::string channel{"in_app"};
+    std::string status{"pending"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+// --- academic structure -----------------------------------------------------
+struct AcademicTermRecord {
+    std::string id;
+    std::string name;
+    core::Instant startsOn{};
+    core::Instant endsOn{};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct GradingPolicyRecord {
+    std::string id;
+    std::string courseId;
+    std::string name;
+    std::string policyType{"weighted"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct GradingCategoryRecord {
+    std::string id;
+    std::string policyId;
+    std::string name;
+    double weight{0.0};
+    std::int64_t dropLowest{0};
+    core::Instant createdAt{};
+};
+
+struct GradingComponentRecord {
+    std::string id;
+    std::string categoryId;
+    std::string name;
+    double weight{1.0};
+    std::optional<double> maxPoints;
+    core::Instant createdAt{};
+};
+
+struct AssessmentComponentRecord {
+    std::string id;
+    std::string assessmentId;
+    std::string name;
+    double pointsPossible{0.0};
+    double weight{1.0};
+    core::Instant createdAt{};
+};
+
+struct AssessmentAttemptRecord {
+    std::string id;
+    std::string assessmentId;
+    std::int64_t attemptNumber{1};
+    std::optional<core::Instant> startedAt;
+    std::optional<core::Instant> completedAt;
+    std::optional<double> score;
+    std::string status{"planned"};
+    core::Instant createdAt{};
+};
+
+struct RecoveryPolicyRecord {
+    std::string id;
+    std::string courseId;
+    std::string name;
+    std::string description;
+    double maxRecoveryFraction{0.0};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct AcademicGoalRecord {
+    std::string id;
+    std::optional<std::string> courseId;
+    std::optional<std::string> termId;
+    std::string name;
+    std::string metric{"grade"};
+    double targetValue{0.0};
+    std::optional<double> currentValue;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct TopicRecord {
+    std::string id;
+    std::string courseId;
+    std::string name;
+    std::string description;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct MasteryObservationRecord {
+    std::string id;
+    std::string topicId;
+    core::Instant observedAt{};
+    double mastery{0.0};
+    std::string source{"user"};
+    core::Instant createdAt{};
+};
+
+struct PreparationObservationRecord {
+    std::string id;
+    std::string topicId;
+    core::Instant observedAt{};
+    double preparation{0.0};
+    std::string source{"user"};
+    core::Instant createdAt{};
+};
+
+// --- model catalog ----------------------------------------------------------
+struct MetricDefinitionRecord {
+    std::string id;
+    std::string metricKey;
+    std::string name;
+    std::string unit;
+    std::string direction{"higher_is_better"};
+    std::string description;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+// duration_models, consequence_models and recovery_models share one shape; the
+// kind selects the table. See ModelCatalogRepository.
+enum class ModelKind { Duration, Consequence, Recovery };
+
+struct ModelDefinitionRecord {
+    std::string id;
+    std::string modelKey;
+    std::string name;
+    std::string description;
+    std::string formula;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct DecisionPreferenceRecord {
+    std::string id;
+    std::string name;
+    std::string description;
+    double weight{1.0};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct DecisionExplanationRecord {
+    std::string id;
+    std::string resultId;
+    std::string factor;
+    double contribution{0.0};
+    std::string explanation;
+    core::Instant createdAt{};
+};
+
+struct DecisionAssumptionRecord {
+    std::string id;
+    std::string runId;
+    std::string statement;
+    double confidence{0.5};
+    core::Instant createdAt{};
+};
+
+// --- allocation and scenarios ----------------------------------------------
+struct ResourceBudgetRecord {
+    std::string id;
+    std::string name;
+    std::string resourceKind{"time"};
+    double totalAmount{0.0};
+    std::string unit{"minutes"};
+    std::optional<core::Instant> periodStart;
+    std::optional<core::Instant> periodEnd;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct AllocationRunRecord {
+    std::string id;
+    std::string name;
+    std::string status{"draft"};
+    std::string solverStatus{"feasible_heuristic"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+    std::optional<core::Instant> completedAt;
+};
+
+struct AllocationEntryRecord {
+    std::string id;
+    std::string runId;
+    std::optional<std::string> responsibilityId;
+    std::optional<std::string> budgetId;
+    double allocatedAmount{0.0};
+    std::string unit{"minutes"};
+    core::Instant createdAt{};
+};
+
+struct AllocationAlternativeRecord {
+    std::string id;
+    std::string runId;
+    std::string label;
+    std::string description;
+    std::optional<double> score;
+    core::Instant createdAt{};
+};
+
+struct ScenarioResultRecord {
+    std::string id;
+    std::string scenarioId;
+    std::string metricKey;
+    std::optional<double> metricValue;
+    std::string solverStatus{"feasible_heuristic"};
+    core::Instant createdAt{};
+};
+
+struct ScenarioPlanReferenceRecord {
+    std::string id;
+    std::string scenarioId;
+    std::string planId;
+    std::string role{"result"};
+    core::Instant createdAt{};
+};
+
+struct CalibrationModelRecord {
+    std::string id;
+    std::string modelKey;
+    std::string name;
+    std::string description;
+    std::string parameters;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
 // A paged listing result.
 template <typename T>
 struct Page {

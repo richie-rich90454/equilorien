@@ -1,9 +1,14 @@
 #pragma once
 
+#include "Persistence/Connection.h"
+#include "Persistence/Database.h"
+
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <memory>
 #include <random>
+#include <stdexcept>
 #include <string>
 #include <system_error>
 
@@ -43,6 +48,52 @@ public:
 
 private:
     std::filesystem::path path_;
+};
+
+// A fresh Equilorien database in a scratch directory with one open connection.
+// `reopen()` exercises durability without losing the path.
+class PersistenceFixture {
+public:
+    explicit PersistenceFixture(const std::string& name = "workspace.db") : path_(directory_.file(name))
+    {
+        const auto created = persistence::createNewDatabase(path_);
+        if (!created) {
+            throw std::runtime_error(created.error().describe());
+        }
+        open();
+    }
+
+    PersistenceFixture(const PersistenceFixture&) = delete;
+    PersistenceFixture& operator=(const PersistenceFixture&) = delete;
+
+    [[nodiscard]] persistence::Connection& connection() { return *connection_; }
+    [[nodiscard]] const std::string& path() const { return path_; }
+
+    void reopen()
+    {
+        connection_->close();
+        open();
+    }
+
+private:
+    void open()
+    {
+        auto opened = persistence::Connection::open(path_, persistence::OpenMode::ReadWrite);
+        if (!opened) {
+            throw std::runtime_error(opened.error().describe());
+        }
+        // Keep the Connection object at the same address so repositories
+        // holding a reference stay valid across reopen.
+        if (connection_) {
+            *connection_ = std::move(opened.value());
+        } else {
+            connection_ = std::make_unique<persistence::Connection>(std::move(opened.value()));
+        }
+    }
+
+    TempDir directory_;
+    std::string path_;
+    std::unique_ptr<persistence::Connection> connection_;
 };
 
 } // namespace equilorien::testing

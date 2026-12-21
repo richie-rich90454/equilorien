@@ -5446,4 +5446,1570 @@ core::Status ParticipantAssignmentRepository::remove(const std::string& id)
     return core::Status{};
 }
 
+// ---------------------------------------------------------------------------
+// Shared helpers for the aggregate repositories below
+// ---------------------------------------------------------------------------
+namespace {
+
+// Used by tables without a revision column: an update that matched no row is a
+// missing row, not a silent success.
+core::Status requireChanged(const Connection& connection, const char* what, const std::string& id)
+{
+    if (connection.changes() == 0) {
+        return core::makeError(core::ErrorCode::NotFound, std::string("no such ") + what, id);
+    }
+    return core::Status{};
+}
+
+std::string generatedId(std::string id)
+{
+    return id.empty() ? core::generateUuidV4() : std::move(id);
+}
+
+} // namespace
+
+// ---------------------------------------------------------------------------
+// WorkspaceRepository
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kWorkspaceColumns = "id, name, description, default_time_zone, created_at, updated_at";
+
+WorkspaceRecord readWorkspace(const Statement& statement)
+{
+    WorkspaceRecord record;
+    record.id = statement.columnText(0);
+    record.name = statement.columnText(1);
+    record.description = statement.columnText(2);
+    record.defaultTimeZone = statement.columnText(3);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(4));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(5));
+    return record;
+}
+
+} // namespace
+
+core::Result<WorkspaceRecord> WorkspaceRepository::ensure(const std::string& name,
+                                                          const std::string& defaultTimeZone)
+{
+    if (name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "workspace name must not be empty", "workspace");
+    }
+    const std::string id = core::generateUuidV4();
+    const auto stamp = toEpochSeconds(now());
+    auto fill = connection_->prepare(
+        "INSERT INTO workspace(id, name, description, default_time_zone, created_at, updated_at) "
+        "SELECT ?, ?, '', ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM workspace)");
+    if (!fill) {
+        return fill.error();
+    }
+    Binder binder(fill.value());
+    binder(id)(name)(defaultTimeZone)(stamp)(stamp);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = fill.value().step();
+    if (!row) {
+        return row.error();
+    }
+
+    auto select = connection_->prepare(std::string("SELECT ") + kWorkspaceColumns + " FROM workspace LIMIT 1");
+    if (!select) {
+        return select.error();
+    }
+    auto selected = select.value().step();
+    if (!selected) {
+        return selected.error();
+    }
+    if (selected.value() == StepResult::Done) {
+        return core::makeError(core::ErrorCode::Internal, "workspace row missing after ensure", "workspace");
+    }
+    return readWorkspace(select.value());
+}
+
+core::Result<std::optional<WorkspaceRecord>> WorkspaceRepository::get() const
+{
+    auto statement =
+        connection_->prepare(std::string("SELECT ") + kWorkspaceColumns + " FROM workspace LIMIT 1");
+    if (!statement) {
+        return statement.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<WorkspaceRecord>{};
+    }
+    return std::optional<WorkspaceRecord>{readWorkspace(statement.value())};
+}
+
+core::Status WorkspaceRepository::update(WorkspaceRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "workspace name must not be empty", "workspace");
+    }
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "UPDATE workspace SET name = ?, description = ?, default_time_zone = ?, updated_at = ? WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.name)(record.description)(record.defaultTimeZone)(toEpochSeconds(record.updatedAt))(record.id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "workspace", record.id);
+}
+
+core::Status WorkspaceRepository::setMetadata(const std::string& key, const std::string& value)
+{
+    if (key.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "metadata key must not be empty", "workspace_metadata");
+    }
+    auto statement = connection_->prepare(
+        "INSERT INTO workspace_metadata(key, value, updated_at) VALUES(?, ?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(key)(value)(toEpochSeconds(now()));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return core::Status{};
+}
+
+core::Result<std::optional<WorkspaceMetadataRecord>>
+WorkspaceRepository::getMetadata(const std::string& key) const
+{
+    auto statement =
+        connection_->prepare("SELECT key, value, updated_at FROM workspace_metadata WHERE key = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, key); !bound) {
+        return bound.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<WorkspaceMetadataRecord>{};
+    }
+    WorkspaceMetadataRecord record;
+    record.key = statement.value().columnText(0);
+    record.value = statement.value().columnText(1);
+    record.updatedAt = fromEpochSeconds(statement.value().columnInt64(2));
+    return std::optional<WorkspaceMetadataRecord>{std::move(record)};
+}
+
+core::Result<std::vector<WorkspaceMetadataRecord>> WorkspaceRepository::listMetadata() const
+{
+    auto statement =
+        connection_->prepare("SELECT key, value, updated_at FROM workspace_metadata ORDER BY key");
+    if (!statement) {
+        return statement.error();
+    }
+    std::vector<WorkspaceMetadataRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        WorkspaceMetadataRecord record;
+        record.key = statement.value().columnText(0);
+        record.value = statement.value().columnText(1);
+        record.updatedAt = fromEpochSeconds(statement.value().columnInt64(2));
+        records.push_back(std::move(record));
+    }
+    return records;
+}
+
+core::Status WorkspaceRepository::removeMetadata(const std::string& key)
+{
+    auto statement = connection_->prepare("DELETE FROM workspace_metadata WHERE key = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, key); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "workspace metadata", key);
+}
+
+// ---------------------------------------------------------------------------
+// ResponsibilityTypeRepository
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kResponsibilityTypeColumns =
+    "id, name, description, default_scheduling_behavior, created_at, updated_at, archived_at";
+
+ResponsibilityTypeRecord readResponsibilityType(const Statement& statement)
+{
+    ResponsibilityTypeRecord record;
+    record.id = statement.columnText(0);
+    record.name = statement.columnText(1);
+    record.description = statement.columnText(2);
+    record.defaultSchedulingBehavior = statement.columnText(3);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(4));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(5));
+    record.archivedAt = optionalInstant(statement.columnInt64Optional(6));
+    return record;
+}
+
+} // namespace
+
+core::Result<ResponsibilityTypeRecord>
+ResponsibilityTypeRepository::insert(ResponsibilityTypeRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "type name must not be empty",
+                               "responsibility_types");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "responsibility_types"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "INSERT INTO responsibility_types(id, name, description, default_scheduling_behavior, "
+        "created_at, updated_at, archived_at) VALUES(?, ?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.name)(record.description)(record.defaultSchedulingBehavior)
+        (toEpochSeconds(record.createdAt))(toEpochSeconds(record.updatedAt))(record.archivedAt);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Result<std::optional<ResponsibilityTypeRecord>>
+ResponsibilityTypeRepository::get(const std::string& id) const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kResponsibilityTypeColumns
+                                          + " FROM responsibility_types WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<ResponsibilityTypeRecord>{};
+    }
+    return std::optional<ResponsibilityTypeRecord>{readResponsibilityType(statement.value())};
+}
+
+core::Result<std::vector<ResponsibilityTypeRecord>>
+ResponsibilityTypeRepository::list(bool includeArchived) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kResponsibilityTypeColumns + " FROM responsibility_types"
+        + (includeArchived ? "" : " WHERE archived_at IS NULL") + " ORDER BY created_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    std::vector<ResponsibilityTypeRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readResponsibilityType(statement.value()));
+    }
+    return records;
+}
+
+core::Status ResponsibilityTypeRepository::update(ResponsibilityTypeRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "type name must not be empty",
+                               "responsibility_types");
+    }
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "UPDATE responsibility_types SET name = ?, description = ?, default_scheduling_behavior = ?, "
+        "updated_at = ? WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.name)(record.description)(record.defaultSchedulingBehavior)
+        (toEpochSeconds(record.updatedAt))(record.id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility type", record.id);
+}
+
+core::Status ResponsibilityTypeRepository::archive(const std::string& id)
+{
+    const auto stamp = toEpochSeconds(now());
+    auto statement = connection_->prepare(
+        "UPDATE responsibility_types SET archived_at = ?, updated_at = ? WHERE id = ? AND archived_at IS NULL");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(stamp)(stamp)(id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility type", id);
+}
+
+core::Status ResponsibilityTypeRepository::remove(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM responsibility_types WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility type", id);
+}
+
+// ---------------------------------------------------------------------------
+// ResponsibilityCategoryRepository
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kResponsibilityCategoryColumns =
+    "id, name, parent_id, created_at, updated_at, archived_at";
+
+ResponsibilityCategoryRecord readResponsibilityCategory(const Statement& statement)
+{
+    ResponsibilityCategoryRecord record;
+    record.id = statement.columnText(0);
+    record.name = statement.columnText(1);
+    record.parentId = statement.columnTextOptional(2);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(3));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(4));
+    record.archivedAt = optionalInstant(statement.columnInt64Optional(5));
+    return record;
+}
+
+} // namespace
+
+core::Result<ResponsibilityCategoryRecord>
+ResponsibilityCategoryRepository::insert(ResponsibilityCategoryRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "category name must not be empty",
+                               "responsibility_categories");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "responsibility_categories"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "INSERT INTO responsibility_categories(id, name, parent_id, created_at, updated_at, archived_at) "
+        "VALUES(?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.name)(record.parentId)(toEpochSeconds(record.createdAt))
+        (toEpochSeconds(record.updatedAt))(record.archivedAt);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Result<std::optional<ResponsibilityCategoryRecord>>
+ResponsibilityCategoryRepository::get(const std::string& id) const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kResponsibilityCategoryColumns
+                                          + " FROM responsibility_categories WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<ResponsibilityCategoryRecord>{};
+    }
+    return std::optional<ResponsibilityCategoryRecord>{readResponsibilityCategory(statement.value())};
+}
+
+core::Result<std::vector<ResponsibilityCategoryRecord>>
+ResponsibilityCategoryRepository::list(bool includeArchived) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kResponsibilityCategoryColumns + " FROM responsibility_categories"
+        + (includeArchived ? "" : " WHERE archived_at IS NULL") + " ORDER BY created_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    std::vector<ResponsibilityCategoryRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readResponsibilityCategory(statement.value()));
+    }
+    return records;
+}
+
+core::Status ResponsibilityCategoryRepository::update(ResponsibilityCategoryRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "category name must not be empty",
+                               "responsibility_categories");
+    }
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "UPDATE responsibility_categories SET name = ?, parent_id = ?, updated_at = ? WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.name)(record.parentId)(toEpochSeconds(record.updatedAt))(record.id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility category", record.id);
+}
+
+core::Status ResponsibilityCategoryRepository::archive(const std::string& id)
+{
+    const auto stamp = toEpochSeconds(now());
+    auto statement = connection_->prepare(
+        "UPDATE responsibility_categories SET archived_at = ?, updated_at = ? "
+        "WHERE id = ? AND archived_at IS NULL");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(stamp)(stamp)(id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility category", id);
+}
+
+core::Status ResponsibilityCategoryRepository::remove(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM responsibility_categories WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility category", id);
+}
+
+// ---------------------------------------------------------------------------
+// ResponsibilityDomainRepository
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kResponsibilityDomainColumns =
+    "id, name, description, created_at, updated_at, archived_at";
+
+ResponsibilityDomainRecord readResponsibilityDomain(const Statement& statement)
+{
+    ResponsibilityDomainRecord record;
+    record.id = statement.columnText(0);
+    record.name = statement.columnText(1);
+    record.description = statement.columnText(2);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(3));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(4));
+    record.archivedAt = optionalInstant(statement.columnInt64Optional(5));
+    return record;
+}
+
+} // namespace
+
+core::Result<ResponsibilityDomainRecord>
+ResponsibilityDomainRepository::insert(ResponsibilityDomainRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "domain name must not be empty",
+                               "responsibility_domains");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "responsibility_domains"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "INSERT INTO responsibility_domains(id, name, description, created_at, updated_at, archived_at) "
+        "VALUES(?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.name)(record.description)(toEpochSeconds(record.createdAt))
+        (toEpochSeconds(record.updatedAt))(record.archivedAt);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Result<std::optional<ResponsibilityDomainRecord>>
+ResponsibilityDomainRepository::get(const std::string& id) const
+{
+    auto statement = connection_->prepare(std::string("SELECT ") + kResponsibilityDomainColumns
+                                          + " FROM responsibility_domains WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() == StepResult::Done) {
+        return std::optional<ResponsibilityDomainRecord>{};
+    }
+    return std::optional<ResponsibilityDomainRecord>{readResponsibilityDomain(statement.value())};
+}
+
+core::Result<std::vector<ResponsibilityDomainRecord>>
+ResponsibilityDomainRepository::list(bool includeArchived) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kResponsibilityDomainColumns + " FROM responsibility_domains"
+        + (includeArchived ? "" : " WHERE archived_at IS NULL") + " ORDER BY created_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    std::vector<ResponsibilityDomainRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readResponsibilityDomain(statement.value()));
+    }
+    return records;
+}
+
+core::Status ResponsibilityDomainRepository::update(ResponsibilityDomainRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "domain name must not be empty",
+                               "responsibility_domains");
+    }
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "UPDATE responsibility_domains SET name = ?, description = ?, updated_at = ? WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.name)(record.description)(toEpochSeconds(record.updatedAt))(record.id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility domain", record.id);
+}
+
+core::Status ResponsibilityDomainRepository::archive(const std::string& id)
+{
+    const auto stamp = toEpochSeconds(now());
+    auto statement = connection_->prepare(
+        "UPDATE responsibility_domains SET archived_at = ?, updated_at = ? "
+        "WHERE id = ? AND archived_at IS NULL");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(stamp)(stamp)(id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility domain", id);
+}
+
+core::Status ResponsibilityDomainRepository::remove(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM responsibility_domains WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility domain", id);
+}
+
+// ---------------------------------------------------------------------------
+// ResponsibilityRepository: structure owned by one responsibility
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kResponsibilityDependencyColumns =
+    "id, prerequisite_id, dependent_id, dependency_type, minimum_lag_seconds, "
+    "maximum_lag_seconds, hard, created_at";
+
+ResponsibilityDependencyRecord readResponsibilityDependency(const Statement& statement)
+{
+    ResponsibilityDependencyRecord record;
+    record.id = statement.columnText(0);
+    record.prerequisiteId = statement.columnText(1);
+    record.dependentId = statement.columnText(2);
+    record.dependencyType = statement.columnText(3);
+    record.minimumLagSeconds = statement.columnInt64(4);
+    record.maximumLagSeconds = statement.columnInt64Optional(5);
+    record.hard = statement.columnInt64(6) != 0;
+    record.createdAt = fromEpochSeconds(statement.columnInt64(7));
+    return record;
+}
+
+constexpr const char* kResponsibilityComponentColumns =
+    "id, responsibility_id, name, weight, created_at, updated_at";
+
+ResponsibilityComponentRecord readResponsibilityComponent(const Statement& statement)
+{
+    ResponsibilityComponentRecord record;
+    record.id = statement.columnText(0);
+    record.responsibilityId = statement.columnText(1);
+    record.name = statement.columnText(2);
+    record.weight = statement.columnDouble(3);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(4));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(5));
+    return record;
+}
+
+constexpr const char* kResponsibilityNoteColumns = "id, responsibility_id, body, created_at, updated_at, deleted_at";
+
+ResponsibilityNoteRecord readResponsibilityNote(const Statement& statement)
+{
+    ResponsibilityNoteRecord record;
+    record.id = statement.columnText(0);
+    record.responsibilityId = statement.columnText(1);
+    record.body = statement.columnText(2);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(3));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(4));
+    record.deletedAt = optionalInstant(statement.columnInt64Optional(5));
+    return record;
+}
+
+constexpr const char* kResponsibilityProfileColumns = "id, responsibility_id, name, created_at, updated_at";
+
+ResponsibilityProfileRecord readResponsibilityProfile(const Statement& statement)
+{
+    ResponsibilityProfileRecord record;
+    record.id = statement.columnText(0);
+    record.responsibilityId = statement.columnText(1);
+    record.name = statement.columnText(2);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(3));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(4));
+    return record;
+}
+
+} // namespace
+
+core::Result<std::vector<ResponsibilityDependencyRecord>>
+ResponsibilityRepository::listDependencies(const std::string& responsibilityId) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kResponsibilityDependencyColumns
+        + " FROM responsibility_dependencies WHERE prerequisite_id = ? OR dependent_id = ? "
+          "ORDER BY created_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(responsibilityId)(responsibilityId);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    std::vector<ResponsibilityDependencyRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readResponsibilityDependency(statement.value()));
+    }
+    return records;
+}
+
+core::Result<ResponsibilityDependencyRecord>
+ResponsibilityRepository::addDependency(ResponsibilityDependencyRecord record)
+{
+    if (record.prerequisiteId == record.dependentId) {
+        return core::makeError(core::ErrorCode::Validation, "a responsibility cannot depend on itself",
+                               "responsibility_dependencies");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "responsibility_dependencies"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    auto statement = connection_->prepare(
+        "INSERT INTO responsibility_dependencies(id, prerequisite_id, dependent_id, dependency_type, "
+        "minimum_lag_seconds, maximum_lag_seconds, hard, created_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.prerequisiteId)(record.dependentId)(record.dependencyType)
+        (record.minimumLagSeconds)(record.maximumLagSeconds)(record.hard)
+        (toEpochSeconds(record.createdAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Status ResponsibilityRepository::removeDependency(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM responsibility_dependencies WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility dependency", id);
+}
+
+core::Result<std::vector<ResponsibilityComponentRecord>>
+ResponsibilityRepository::listComponents(const std::string& responsibilityId) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kResponsibilityComponentColumns
+        + " FROM responsibility_components WHERE responsibility_id = ? ORDER BY name, id");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, responsibilityId); !bound) {
+        return bound.error();
+    }
+    std::vector<ResponsibilityComponentRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readResponsibilityComponent(statement.value()));
+    }
+    return records;
+}
+
+core::Result<ResponsibilityComponentRecord>
+ResponsibilityRepository::upsertComponent(ResponsibilityComponentRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "component name must not be empty",
+                               "responsibility_components");
+    }
+    if (record.weight < 0.0) {
+        return core::makeError(core::ErrorCode::Validation, "component weight must not be negative",
+                               "responsibility_components");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "responsibility_components"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "INSERT INTO responsibility_components(id, responsibility_id, name, weight, created_at, updated_at) "
+        "VALUES(?, ?, ?, ?, ?, ?) "
+        "ON CONFLICT(responsibility_id, name) DO UPDATE SET weight = excluded.weight, "
+        "updated_at = excluded.updated_at RETURNING id, created_at");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.responsibilityId)(record.name)(record.weight)
+        (toEpochSeconds(record.createdAt))(toEpochSeconds(record.updatedAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() != StepResult::Row) {
+        return core::makeError(core::ErrorCode::Internal, "upsert returned no row",
+                               "responsibility_components");
+    }
+    record.id = statement.value().columnText(0);
+    record.createdAt = fromEpochSeconds(statement.value().columnInt64(1));
+    return record;
+}
+
+core::Status ResponsibilityRepository::removeComponent(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM responsibility_components WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility component", id);
+}
+
+core::Result<std::vector<ResponsibilityNoteRecord>>
+ResponsibilityRepository::listNotes(const std::string& responsibilityId) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kResponsibilityNoteColumns
+        + " FROM responsibility_notes WHERE responsibility_id = ? AND deleted_at IS NULL "
+          "ORDER BY created_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, responsibilityId); !bound) {
+        return bound.error();
+    }
+    std::vector<ResponsibilityNoteRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readResponsibilityNote(statement.value()));
+    }
+    return records;
+}
+
+core::Result<ResponsibilityNoteRecord> ResponsibilityRepository::addNote(ResponsibilityNoteRecord record)
+{
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "responsibility_notes"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "INSERT INTO responsibility_notes(id, responsibility_id, body, created_at, updated_at) "
+        "VALUES(?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.responsibilityId)(record.body)(toEpochSeconds(record.createdAt))
+        (toEpochSeconds(record.updatedAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Status ResponsibilityRepository::updateNote(ResponsibilityNoteRecord record)
+{
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "UPDATE responsibility_notes SET body = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.body)(toEpochSeconds(record.updatedAt))(record.id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility note", record.id);
+}
+
+core::Status ResponsibilityRepository::removeNote(const std::string& id)
+{
+    const auto stamp = toEpochSeconds(now());
+    auto statement = connection_->prepare(
+        "UPDATE responsibility_notes SET deleted_at = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(stamp)(stamp)(id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility note", id);
+}
+
+core::Result<std::vector<ResponsibilityProfileRecord>>
+ResponsibilityRepository::listProfiles(const std::string& responsibilityId) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kResponsibilityProfileColumns
+        + " FROM responsibility_profiles WHERE responsibility_id = ? ORDER BY name, id");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, responsibilityId); !bound) {
+        return bound.error();
+    }
+    std::vector<ResponsibilityProfileRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readResponsibilityProfile(statement.value()));
+    }
+    return records;
+}
+
+core::Result<ResponsibilityProfileRecord>
+ResponsibilityRepository::upsertProfile(ResponsibilityProfileRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "profile name must not be empty",
+                               "responsibility_profiles");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "responsibility_profiles"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "INSERT INTO responsibility_profiles(id, responsibility_id, name, created_at, updated_at) "
+        "VALUES(?, ?, ?, ?, ?) "
+        "ON CONFLICT(responsibility_id, name) DO UPDATE SET updated_at = excluded.updated_at "
+        "RETURNING id, created_at");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.responsibilityId)(record.name)(toEpochSeconds(record.createdAt))
+        (toEpochSeconds(record.updatedAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() != StepResult::Row) {
+        return core::makeError(core::ErrorCode::Internal, "upsert returned no row",
+                               "responsibility_profiles");
+    }
+    record.id = statement.value().columnText(0);
+    record.createdAt = fromEpochSeconds(statement.value().columnInt64(1));
+    return record;
+}
+
+core::Result<ResponsibilityProfileVersionRecord>
+ResponsibilityRepository::addProfileVersion(ResponsibilityProfileVersionRecord record)
+{
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "responsibility_profile_versions"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    auto statement = connection_->prepare(
+        "INSERT INTO responsibility_profile_versions(id, profile_id, version, payload, created_at) "
+        "VALUES(?, ?, CASE WHEN ? > 0 THEN ? ELSE COALESCE((SELECT MAX(version) FROM "
+        "responsibility_profile_versions WHERE profile_id = ?), 0) + 1 END, ?, ?) RETURNING version");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.profileId)(record.version)(record.version)(record.profileId)(record.payload)
+        (toEpochSeconds(record.createdAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    if (row.value() != StepResult::Row) {
+        return core::makeError(core::ErrorCode::Internal, "insert returned no row",
+                               "responsibility_profile_versions");
+    }
+    record.version = statement.value().columnInt64(0);
+    return record;
+}
+
+core::Result<std::vector<ResponsibilityProfileVersionRecord>>
+ResponsibilityRepository::listProfileVersions(const std::string& profileId) const
+{
+    auto statement = connection_->prepare(
+        "SELECT id, profile_id, version, payload, created_at FROM responsibility_profile_versions "
+        "WHERE profile_id = ? ORDER BY version");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, profileId); !bound) {
+        return bound.error();
+    }
+    std::vector<ResponsibilityProfileVersionRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        ResponsibilityProfileVersionRecord record;
+        record.id = statement.value().columnText(0);
+        record.profileId = statement.value().columnText(1);
+        record.version = statement.value().columnInt64(2);
+        record.payload = statement.value().columnText(3);
+        record.createdAt = fromEpochSeconds(statement.value().columnInt64(4));
+        records.push_back(std::move(record));
+    }
+    return records;
+}
+
+core::Status ResponsibilityRepository::removeProfile(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM responsibility_profiles WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "responsibility profile", id);
+}
+
+// ---------------------------------------------------------------------------
+// AssessmentRepository: components and attempts owned by one assessment
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kAssessmentComponentColumns =
+    "id, assessment_id, name, points_possible, weight, created_at";
+
+AssessmentComponentRecord readAssessmentComponent(const Statement& statement)
+{
+    AssessmentComponentRecord record;
+    record.id = statement.columnText(0);
+    record.assessmentId = statement.columnText(1);
+    record.name = statement.columnText(2);
+    record.pointsPossible = statement.columnDouble(3);
+    record.weight = statement.columnDouble(4);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(5));
+    return record;
+}
+
+constexpr const char* kAssessmentAttemptColumns =
+    "id, assessment_id, attempt_number, started_at, completed_at, score, status, created_at";
+
+AssessmentAttemptRecord readAssessmentAttempt(const Statement& statement)
+{
+    AssessmentAttemptRecord record;
+    record.id = statement.columnText(0);
+    record.assessmentId = statement.columnText(1);
+    record.attemptNumber = statement.columnInt64(2);
+    record.startedAt = optionalInstant(statement.columnInt64Optional(3));
+    record.completedAt = optionalInstant(statement.columnInt64Optional(4));
+    record.score = optionalDouble(statement, 5);
+    record.status = statement.columnText(6);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(7));
+    return record;
+}
+
+} // namespace
+
+core::Result<std::vector<AssessmentComponentRecord>>
+AssessmentRepository::listComponents(const std::string& assessmentId) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kAssessmentComponentColumns
+        + " FROM assessment_components WHERE assessment_id = ? ORDER BY name, id");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, assessmentId); !bound) {
+        return bound.error();
+    }
+    std::vector<AssessmentComponentRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readAssessmentComponent(statement.value()));
+    }
+    return records;
+}
+
+core::Result<AssessmentComponentRecord>
+AssessmentRepository::addComponent(AssessmentComponentRecord record)
+{
+    if (record.name.empty()) {
+        return core::makeError(core::ErrorCode::Validation, "component name must not be empty",
+                               "assessment_components");
+    }
+    if (record.pointsPossible < 0.0 || record.weight < 0.0) {
+        return core::makeError(core::ErrorCode::Validation,
+                               "points possible and weight must not be negative",
+                               "assessment_components");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "assessment_components"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    auto statement = connection_->prepare(
+        "INSERT INTO assessment_components(id, assessment_id, name, points_possible, weight, created_at) "
+        "VALUES(?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.assessmentId)(record.name)(record.pointsPossible)(record.weight)
+        (toEpochSeconds(record.createdAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Status AssessmentRepository::removeComponent(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM assessment_components WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "assessment component", id);
+}
+
+core::Result<std::vector<AssessmentAttemptRecord>>
+AssessmentRepository::listAttempts(const std::string& assessmentId) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kAssessmentAttemptColumns
+        + " FROM assessment_attempts WHERE assessment_id = ? ORDER BY attempt_number");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, assessmentId); !bound) {
+        return bound.error();
+    }
+    std::vector<AssessmentAttemptRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readAssessmentAttempt(statement.value()));
+    }
+    return records;
+}
+
+core::Result<AssessmentAttemptRecord> AssessmentRepository::addAttempt(AssessmentAttemptRecord record)
+{
+    if (record.attemptNumber <= 0) {
+        return core::makeError(core::ErrorCode::Validation, "attempt number must be positive",
+                               "assessment_attempts");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "assessment_attempts"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    auto statement = connection_->prepare(
+        "INSERT INTO assessment_attempts(id, assessment_id, attempt_number, started_at, completed_at, "
+        "score, status, created_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.assessmentId)(record.attemptNumber)(record.startedAt)(record.completedAt)
+        (record.score)(record.status)(toEpochSeconds(record.createdAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Status AssessmentRepository::updateAttempt(AssessmentAttemptRecord record)
+{
+    auto statement = connection_->prepare(
+        "UPDATE assessment_attempts SET started_at = ?, completed_at = ?, score = ?, status = ? "
+        "WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.startedAt)(record.completedAt)(record.score)(record.status)(record.id);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "assessment attempt", record.id);
+}
+
+core::Status AssessmentRepository::removeAttempt(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM assessment_attempts WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "assessment attempt", id);
+}
+
+// ---------------------------------------------------------------------------
+// CalendarEventRepository: recurrence owned by one event
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr const char* kRecurrenceRuleColumns =
+    "id, event_id, frequency, interval_count, by_day, occurrence_count, until_at, time_zone, "
+    "created_at, updated_at";
+
+RecurrenceRuleRecord readRecurrenceRule(const Statement& statement)
+{
+    RecurrenceRuleRecord record;
+    record.id = statement.columnText(0);
+    record.eventId = statement.columnText(1);
+    record.frequency = statement.columnText(2);
+    record.intervalCount = statement.columnInt64(3);
+    record.byDay = statement.columnText(4);
+    record.occurrenceCount = statement.columnInt64Optional(5);
+    record.untilAt = optionalInstant(statement.columnInt64Optional(6));
+    record.timeZone = statement.columnText(7);
+    record.createdAt = fromEpochSeconds(statement.columnInt64(8));
+    record.updatedAt = fromEpochSeconds(statement.columnInt64(9));
+    return record;
+}
+
+constexpr const char* kRecurrenceExceptionColumns =
+    "id, rule_id, original_start, action, new_start, new_end";
+
+RecurrenceExceptionRecord readRecurrenceException(const Statement& statement)
+{
+    RecurrenceExceptionRecord record;
+    record.id = statement.columnText(0);
+    record.ruleId = statement.columnText(1);
+    record.originalStart = fromEpochSeconds(statement.columnInt64(2));
+    record.action = statement.columnText(3);
+    record.newStart = optionalInstant(statement.columnInt64Optional(4));
+    record.newEnd = optionalInstant(statement.columnInt64Optional(5));
+    return record;
+}
+
+} // namespace
+
+core::Result<RecurrenceRuleRecord>
+CalendarEventRepository::addRecurrenceRule(RecurrenceRuleRecord record)
+{
+    if (record.frequency != "daily" && record.frequency != "weekly" && record.frequency != "monthly"
+        && record.frequency != "yearly") {
+        return core::makeError(core::ErrorCode::Validation,
+                               "frequency must be daily, weekly, monthly or yearly", "recurrence_rules");
+    }
+    if (record.intervalCount <= 0) {
+        return core::makeError(core::ErrorCode::Validation, "interval must be positive",
+                               "recurrence_rules");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "recurrence_rules"); !valid) {
+        return valid.error();
+    }
+    record.createdAt = ensureTimestamp(record.createdAt);
+    record.updatedAt = now();
+    auto statement = connection_->prepare(
+        "INSERT INTO recurrence_rules(id, event_id, frequency, interval_count, by_day, occurrence_count, "
+        "until_at, time_zone, created_at, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.eventId)(record.frequency)(record.intervalCount)(record.byDay)
+        (record.occurrenceCount)(record.untilAt)(record.timeZone)(toEpochSeconds(record.createdAt))
+        (toEpochSeconds(record.updatedAt));
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Result<std::vector<RecurrenceRuleRecord>>
+CalendarEventRepository::listRecurrenceRules(const std::string& eventId) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kRecurrenceRuleColumns
+        + " FROM recurrence_rules WHERE event_id = ? ORDER BY created_at, id");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, eventId); !bound) {
+        return bound.error();
+    }
+    std::vector<RecurrenceRuleRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readRecurrenceRule(statement.value()));
+    }
+    return records;
+}
+
+core::Status CalendarEventRepository::removeRecurrenceRule(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM recurrence_rules WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "recurrence rule", id);
+}
+
+core::Result<RecurrenceExceptionRecord>
+CalendarEventRepository::addRecurrenceException(RecurrenceExceptionRecord record)
+{
+    if (record.action != "cancelled" && record.action != "moved") {
+        return core::makeError(core::ErrorCode::Validation, "action must be cancelled or moved",
+                               "recurrence_exceptions");
+    }
+    if (record.action == "moved" && !record.newStart) {
+        return core::makeError(core::ErrorCode::Validation, "a moved exception needs a new start",
+                               "recurrence_exceptions");
+    }
+    record.id = generatedId(std::move(record.id));
+    if (core::Status valid = validateUuid(record.id, "recurrence_exceptions"); !valid) {
+        return valid.error();
+    }
+    auto statement = connection_->prepare(
+        "INSERT INTO recurrence_exceptions(id, rule_id, original_start, action, new_start, new_end) "
+        "VALUES(?, ?, ?, ?, ?, ?)");
+    if (!statement) {
+        return statement.error();
+    }
+    Binder binder(statement.value());
+    binder(record.id)(record.ruleId)(toEpochSeconds(record.originalStart))(record.action)
+        (record.newStart)(record.newEnd);
+    if (!binder.ok()) {
+        return binder.error();
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return record;
+}
+
+core::Result<std::vector<RecurrenceExceptionRecord>>
+CalendarEventRepository::listRecurrenceExceptions(const std::string& ruleId) const
+{
+    auto statement = connection_->prepare(
+        std::string("SELECT ") + kRecurrenceExceptionColumns
+        + " FROM recurrence_exceptions WHERE rule_id = ? ORDER BY original_start");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, ruleId); !bound) {
+        return bound.error();
+    }
+    std::vector<RecurrenceExceptionRecord> records;
+    for (;;) {
+        auto row = statement.value().step();
+        if (!row) {
+            return row.error();
+        }
+        if (row.value() == StepResult::Done) {
+            break;
+        }
+        records.push_back(readRecurrenceException(statement.value()));
+    }
+    return records;
+}
+
+core::Status CalendarEventRepository::removeRecurrenceException(const std::string& id)
+{
+    auto statement = connection_->prepare("DELETE FROM recurrence_exceptions WHERE id = ?");
+    if (!statement) {
+        return statement.error();
+    }
+    if (core::Status bound = statement.value().bind(1, id); !bound) {
+        return bound;
+    }
+    auto row = statement.value().step();
+    if (!row) {
+        return row.error();
+    }
+    return requireChanged(*connection_, "recurrence exception", id);
+}
 } // namespace equilorien::persistence

@@ -10,6 +10,11 @@ add_library(equilorien_persistence STATIC
     Records.h
     Repositories.cpp
     Repositories.h
+    RepositoriesAcademics.cpp
+    RepositoriesAnalysis.cpp
+    RepositoriesProjects.cpp
+    RepositoriesScheduling.cpp
+    RepositorySupport.h
     Schema.cpp
     Schema.h
     Statement.cpp
