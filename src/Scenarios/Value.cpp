@@ -31,6 +31,11 @@ Value Value::duration(core::Duration value)
     return Value(Storage{value});
 }
 
+Value Value::date(core::LocalDate value)
+{
+    return Value(Storage{value});
+}
+
 ValueKind Value::kind() const noexcept
 {
     switch (storage_.index()) {
@@ -46,6 +51,8 @@ ValueKind Value::kind() const noexcept
         return ValueKind::String;
     case 5:
         return ValueKind::Duration;
+    case 6:
+        return ValueKind::Date;
     default:
         return ValueKind::Absent;
     }
@@ -99,6 +106,14 @@ std::optional<core::Duration> Value::asDuration() const
     return std::nullopt;
 }
 
+std::optional<core::LocalDate> Value::asDate() const
+{
+    if (const auto* value = std::get_if<core::LocalDate>(&storage_)) {
+        return *value;
+    }
+    return std::nullopt;
+}
+
 std::string Value::describe() const
 {
     if (isAbsent()) {
@@ -120,6 +135,9 @@ std::string Value::describe() const
     }
     if (const auto duration = asDuration()) {
         return std::to_string(duration->seconds()) + "s";
+    }
+    if (const auto date = asDate()) {
+        return date->toIsoString();
     }
     return "absent";
 }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Time.h"
 #include "Core/Types.h"
 
 #include <cstdint>
@@ -15,7 +16,8 @@ enum class ValueKind {
     Integer,
     Decimal,
     String,
-    Duration
+    Duration,
+    Date
 };
 
 // A scenario value is deliberately small and typed: a boolean is never read as
@@ -23,7 +25,7 @@ enum class ValueKind {
 class Value {
 public:
     using Storage =
-        std::variant<std::monostate, bool, std::int64_t, double, std::string, core::Duration>;
+        std::variant<std::monostate, bool, std::int64_t, double, std::string, core::Duration, core::LocalDate>;
 
     Value() = default;
 
@@ -33,6 +35,7 @@ public:
     [[nodiscard]] static Value decimal(double value);
     [[nodiscard]] static Value text(std::string value);
     [[nodiscard]] static Value duration(core::Duration value);
+    [[nodiscard]] static Value date(core::LocalDate value);
 
     [[nodiscard]] ValueKind kind() const noexcept;
     [[nodiscard]] bool isAbsent() const noexcept { return storage_.index() == 0; }
@@ -45,6 +48,7 @@ public:
     [[nodiscard]] std::optional<double> asNumber() const;
     [[nodiscard]] std::optional<std::string> asText() const;
     [[nodiscard]] std::optional<core::Duration> asDuration() const;
+    [[nodiscard]] std::optional<core::LocalDate> asDate() const;
 
     [[nodiscard]] std::string describe() const;
 

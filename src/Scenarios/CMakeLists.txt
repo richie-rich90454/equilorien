@@ -1,12 +1,16 @@
 add_library(equilorien_scenarios STATIC
     Comparison.cpp
     Comparison.h
+    Dependencies.cpp
+    Dependencies.h
     Overlay.cpp
     Overlay.h
     Scenario.cpp
     Scenario.h
     Sensitivity.cpp
     Sensitivity.h
+    Templates.cpp
+    Templates.h
     Value.cpp
     Value.h
 )

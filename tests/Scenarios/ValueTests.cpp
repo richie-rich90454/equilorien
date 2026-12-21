@@ -54,3 +54,15 @@ TEST(value_description_keeps_absence_visible)
     EXPECT_EQ(Value::integer(7).describe(), std::string("7"));
     EXPECT_EQ(Value::text("hello").describe(), std::string("hello"));
 }
+
+TEST(value_supports_calendar_dates_without_becoming_text)
+{
+    const auto date = Value::date(core::LocalDate{2026, 3, 14});
+    EXPECT_EQ(date.kind(), ValueKind::Date);
+    EXPECT_TRUE(date.asDate().has_value());
+    EXPECT_EQ(date.asDate().value_or(core::LocalDate{}).toIsoString(), std::string("2026-03-14"));
+    EXPECT_EQ(date.describe(), std::string("2026-03-14"));
+    // A date is not silently read as text or as a duration.
+    EXPECT_FALSE(date.asText().has_value());
+    EXPECT_FALSE(date.asDuration().has_value());
+}

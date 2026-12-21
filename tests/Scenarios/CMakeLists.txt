@@ -1,8 +1,10 @@
 add_executable(equilorien_scenarios_tests
     ComparisonTests.cpp
+    DependencyTests.cpp
     OverlayTests.cpp
     ScenarioTests.cpp
     SensitivityTests.cpp
+    TemplateTests.cpp
     TestMain.cpp
     ValueTests.cpp
 )
