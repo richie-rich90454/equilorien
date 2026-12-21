@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS[]>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="zh_CN">
 <context>
     <name>AvailabilityGrid</name>
@@ -43,131 +42,142 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="148" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="154" />
         <source>This entry has no recurrence series.</source>
         <translation>该条目没有重复系列。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="461" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="467" />
         <source>The calibration proposal no longer exists.</source>
         <translation>该校准建议已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="484" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="490" />
         <source>Unknown calibration action.</source>
         <translation>未知的校准操作。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="539" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="545" />
         <source>No dated events were found in that file.</source>
         <translation>该文件中未找到带日期的条目。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="586" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="592" />
         <source>The CSV needs a title and a start date column.</source>
         <translation>CSV 需要标题和开始日期列。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="629" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="635" />
         <source>No rows with a start date were imported.</source>
         <translation>没有导入带开始日期的行。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="689" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="748" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="695" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="754" />
         <source>No database path was given.</source>
         <translation>未提供数据库路径。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1016" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1029" />
         <source>1 availability window</source>
         <translation>1 个可用时间窗</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1017" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1030" />
         <source>%1 availability windows</source>
         <translation>%1 个可用时间窗</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1041" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1054" />
         <source>Suggested multiplier %1</source>
         <translation>建议倍数 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1091" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1141" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1196" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1211" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1223" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1238" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1250" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1274" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1286" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1302" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1352" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1486" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1494" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1502" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1510" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1527" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1564" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1601" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1656" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1702" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1722" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1885" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1903" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1948" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1990" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2028" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2073" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2106" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2123" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2152" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2210" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2236" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2311" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2325" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2338" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2387" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2402" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2420" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2445" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2470" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2567" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2591" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2600" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2609" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2618" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2630" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2665" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2744" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2825" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2844" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2858" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2867" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2979" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3027" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3039" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3165" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3213" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3227" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3569" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3582" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3596" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3622" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3671" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3688" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3702" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3806" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3901" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3915" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3986" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4097" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4169" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4189" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4209" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4308" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1104" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1154" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1329" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1450" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1465" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1477" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1492" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1504" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1528" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1540" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1556" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1606" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1740" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1748" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1756" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1764" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1781" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1818" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1855" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1910" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1956" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1976" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2139" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2157" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2202" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2244" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2282" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2327" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2360" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2377" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2406" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2464" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2490" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2565" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2579" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2592" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2641" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2656" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2674" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2699" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2724" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2821" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2845" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2854" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2863" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2872" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2884" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2919" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2998" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3357" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3476" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3524" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3550" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3574" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3644" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3723" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3761" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3778" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3837" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3856" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3870" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3879" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4073" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4233" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4281" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4293" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4419" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4467" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4481" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4816" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4829" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4843" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4869" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4918" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4935" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4949" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5060" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5155" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5169" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5240" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5351" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5423" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5443" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5463" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5562" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="67" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="72" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="280" />
@@ -202,342 +212,452 @@
         <translation>尚未打开工作区。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1094" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1530" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2239" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3572" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3585" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3599" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3625" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3674" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3691" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3809" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3904" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3989" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4100" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4172" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4192" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4311" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1107" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1784" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2493" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4819" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4832" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4846" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4872" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4921" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4938" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5063" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5158" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5243" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5354" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5426" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5446" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5565" />
         <source>The workspace is open read-only.</source>
         <translation>工作区以只读方式打开。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1099" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1112" />
         <source>A title is required.</source>
         <translation>需要标题。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1155" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3075" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1168" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4329" />
         <source>The responsibility no longer exists.</source>
         <translation>该责任事项已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1199" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1226" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1304" />
+        <source>Fields</source>
+        <translation>字段</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1335" />
+        <source>Unknown responsibility profile.</source>
+        <translation>未知的责任事项配置。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1453" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1480" />
         <source>A scenario needs a name.</source>
         <translation>情景需要名称。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1289" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1543" />
         <source>A participant needs a name.</source>
         <translation>参与者需要姓名。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1305" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1559" />
         <source>Paste some availability text first.</source>
         <translation>请先粘贴可用时间文本。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1317" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1571" />
         <source>The participant no longer exists.</source>
         <translation>该参与者已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1328" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1582" />
         <source>No availability could be read from that text.</source>
         <translation>无法从该文本中读取可用时间。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1356" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1610" />
         <source>Choose at least one participant.</source>
         <translation>至少选择一位参与者。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1360" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1614" />
         <source>Choose a duration and a valid date range.</source>
         <translation>选择时长和有效日期范围。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1364" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1618" />
         <source>The quorum cannot exceed the number of participants.</source>
         <translation>法定人数不能超过参与者人数。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1524" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1778" />
         <source>Importing is not available in this build.</source>
         <translation>此版本不支持导入。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1534" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1788" />
         <source>The file could not be read.</source>
         <translation>无法读取文件。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1545" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1799" />
         <source>Only .ics and .csv files can be imported.</source>
         <translation>只能导入 .ics 和 .csv 文件。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1606" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1860" />
         <source>The backup directory could not be created.</source>
         <translation>无法创建备份目录。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1630" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1884" />
         <source>A backup and a target location are required.</source>
         <translation>需要备份文件和目标位置。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1659" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1913" />
         <source>A session is already running.</source>
         <translation>已有会话正在运行。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1686" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1940" />
         <source>This entry is not a responsibility or a planned session.</source>
         <translation>该条目不是责任事项或计划会话。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1705" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1888" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1959" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2142" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="305" />
         <location filename="../../src/Desktop/core/NullWorkspaceFacade.cpp" line="330" />
         <source>No session is running.</source>
         <translation>没有正在运行的会话。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1906" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2160" />
         <source>Enter a positive number of minutes.</source>
         <translation>请输入正数分钟数。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1915" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1933" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1960" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1975" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2169" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2187" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2214" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2229" />
         <source>This entry is locked. Unlock it before changing its duration.</source>
         <translation>该条目已锁定。更改时长前请先解锁。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1930" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1972" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2054" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2093" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2184" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2226" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2308" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2347" />
         <source>This entry is no longer in the workspace.</source>
         <translation>该条目已不在工作区中。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1951" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2205" />
         <source>The duration must be positive.</source>
         <translation>时长必须为正数。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="1997" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2251" />
         <source>Only a planned session can be split.</source>
         <translation>只有计划会话可以拆分。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2001" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2255" />
         <source>This entry is locked. Unlock it before splitting it.</source>
         <translation>该条目已锁定。拆分前请先解锁。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2006" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2260" />
         <source>The first part must be shorter than the whole session.</source>
         <translation>第一部分必须短于整个会话。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2031" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2285" />
         <source>Choose a valid date and start time.</source>
         <translation>请选择有效的日期和开始时间。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2041" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2057" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2295" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2311" />
         <source>This entry is locked. Unlock it before moving it.</source>
         <translation>该条目已锁定。移动前请先解锁。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2109" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2363" />
         <source>An event needs a title, a date, a start time and a positive duration.</source>
         <translation>事件需要标题、日期、开始时间和正时长。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2126" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2380" />
         <source>The recorded duration cannot be negative.</source>
         <translation>已记录时长不能为负数。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2133" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2387" />
         <source>The recorded session no longer exists.</source>
         <translation>已记录的会话已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2137" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2391" />
         <source>Finish the running session before editing its recorded duration.</source>
         <translation>编辑已记录时长前请先结束正在运行的会话。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2156" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2410" />
         <source>Enter a positive overrun.</source>
         <translation>请输入正数的超时时间。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2165" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2419" />
         <source>Only a planned session can be revised.</source>
         <translation>只有计划会话可以修订。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2198" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2452" />
         <source>%1 session(s) would move, %2 would be added.</source>
         <translation>%1 个会话将移动，%2 个将添加。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2201" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2455" />
         <source>%1 entries moved, %2 minutes in total.</source>
         <translation>已移动 %1 个条目，共 %2 分钟。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2213" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2467" />
         <source>Request a revised plan first.</source>
         <translation>请先请求修订计划。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2242" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2496" />
         <source>Choose an entry, a date, a time and a positive duration.</source>
         <translation>请选择条目、日期、时间和正时长。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2314" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2341" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2568" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2595" />
         <source>Choose an occurrence.</source>
         <translation>请选择一个发生实例。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2328" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2582" />
         <source>Choose the occurrence and its new date.</source>
         <translation>请选择发生实例及其新日期。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2377" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2631" />
         <source>Calendar event</source>
         <translation>日历事件</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2390" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2644" />
         <source>Choose a responsibility and a reminder time.</source>
         <translation>请选择责任事项和提醒时间。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2405" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2659" />
         <source>Enter a positive snooze time.</source>
         <translation>请输入正数的稍后提醒时间。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2409" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2424" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2663" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2678" />
         <source>The reminder no longer exists.</source>
         <translation>该提醒已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2570" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2824" />
         <source>Choose a responsibility and a due time.</source>
         <translation>选择责任事项和截止时间。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2573" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2827" />
         <source>The recurrence interval must be positive.</source>
         <translation>重复间隔必须为正数。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2576" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2830" />
         <source>Unsupported recurrence.</source>
         <translation>不支持的重复方式。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2621" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2875" />
         <source>Choose a new due time.</source>
         <translation>选择新的截止时间。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2669" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2923" />
         <source>Enter a positive weight.</source>
         <translation>请输入正数权重。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2674" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2928" />
         <source>No grading policy is stored for this course.</source>
         <translation>该课程没有存储评分规则。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2686" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2940" />
         <source>Hypothetical result</source>
         <translation>假设结果</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2703" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2957" />
         <source>The stored policy cannot evaluate this result yet.</source>
         <translation>存储的规则尚无法计算该结果。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2707" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2961" />
         <source>Recalculated by the grading engine with %1 recorded entries; recorded grades were not changed.</source>
         <translation>由评分引擎使用 %1 条已记录条目重新计算；已记录成绩未更改。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2832" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3398" />
+        <source>Preparation</source>
+        <translation>准备</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3405" />
+        <source>Passed independent validation (%1 warning(s)).</source>
+        <translation>通过独立验证（%1 个警告）。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3406" />
+        <source>Failed independent validation: %1 error(s), %2 warning(s).</source>
+        <translation>独立验证失败：%1 个错误，%2 个警告。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3429" />
+        <source>%1 (lowest mastery %2; used by %3)</source>
+        <translation>%1（最低掌握度 %2；用于 %3）</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3490" />
+        <source>Every point re-solves the same formulation at that budget; the frontier is not interpolated.</source>
+        <translation>每个点都以该预算重新求解同一模型；前沿曲线不是插值。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3527" />
+        <source>Choose a course.</source>
+        <translation>请选择课程。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3531" />
+        <source>Grades are percentages between 0 and 100.</source>
+        <translation>成绩是 0 到 100 之间的百分比。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3534" />
+        <source>The minimum grade cannot exceed the target grade.</source>
+        <translation>最低成绩不能高于目标成绩。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3577" />
+        <source>Choose a course and enter a topic.</source>
+        <translation>请选择课程并输入主题。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3580" />
+        <source>Mastery is a fraction between 0 and 1.</source>
+        <translation>掌握度是 0 到 1 之间的比例。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3648" />
+        <source>Sessions need a positive minimum, a maximum at least as large, and at least one per day.</source>
+        <translation>时段需要正的最小值、不小于最小值的最大值，且每天至少一个。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3678" />
+        <source>Day %1: %2 min session, starting %3 min into the day</source>
+        <translation>第 %1 天：%2 分钟时段，从当天第 %3 分钟开始</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3684" />
+        <source>No preparation time to place.</source>
+        <translation>没有需要安排的准备时间。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3731" />
+        <source>Choose the assessment this minimum applies to.</source>
+        <translation>选择此下限适用的考核。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3734" />
+        <source>A minimum acceptable outcome is a score fraction between 0 and 1.</source>
+        <translation>最低可接受结果是 0 到 1 之间的分数比例。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3739" />
+        <source>Choose the assessment this protected time applies to.</source>
+        <translation>选择此受保护时间适用的考核。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3742" />
+        <source>Protected time cannot be negative.</source>
+        <translation>受保护时间不能为负。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3745" />
+        <source>Unknown preference kind.</source>
+        <translation>未知的偏好类型。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3765" />
+        <source>Select a stored preference first.</source>
+        <translation>请先选择一条已存储偏好。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3810" />
+        <source>Unknown counterfactual operation.</source>
+        <translation>未知的反事实操作。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3844" />
         <source>Select a stored change first.</source>
         <translation>请先选择一条已存储的更改。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2847" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3859" />
         <source>Choose an entity and a field.</source>
         <translation>选择对象和字段。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2870" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3882" />
         <source>Choose a file to export to.</source>
         <translation>请选择要导出的文件。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2886" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3898" />
         <source>The scenario no longer exists.</source>
         <translation>该情景已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2894" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3906" />
         <source>Equilorien scenario report
 </source>
         <translation>Equilorien 情景报告
 </translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2895" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3907" />
         <source>Scenario: %1
 </source>
         <translation>情景：%1
 </translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2896" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3908" />
         <source>Status: %1
 </source>
         <translation>状态：%1
 </translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2897" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3909" />
         <source>Changes: %1
 
 </source>
@@ -546,219 +666,229 @@
 </translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2905" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2906" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3917" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3918" />
         <source>(none)</source>
         <translation>（无）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2911" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3923" />
         <source>Could not write %1.</source>
         <translation>无法写入 %1。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2983" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4080" />
+        <source>Unknown scenario template.</source>
+        <translation>未知的情景模板。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4102" />
+        <source>The template has no applicable field for the selected entity.</source>
+        <translation>模板对所选项没有适用字段。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4237" />
         <source>A benefit model needs a name.</source>
         <translation>效益模型需要名称。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2986" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4240" />
         <source>The formula is not a preparation benefit model with non-negative parameters.</source>
         <translation>该公式不是参数非负的准备效益模型。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="2996" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4250" />
         <source>The benefit model no longer exists.</source>
         <translation>效益模型已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3005" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4259" />
         <source>The name must contain a letter or number.</source>
         <translation>名称必须包含字母或数字。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3012" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4266" />
         <source>A benefit model with this name already exists.</source>
         <translation>同名效益模型已存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3043" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4297" />
         <source>The sampling step must be positive.</source>
         <translation>采样步长必须为正数。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3053" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4307" />
         <source>The selected benefit model no longer exists.</source>
         <translation>所选效益模型已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3059" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4313" />
         <source>The stored formula is not a preparation benefit model.</source>
         <translation>已存储的公式不是准备效益模型。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3086" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4340" />
         <source>No positive effort estimate is recorded for this responsibility, so the curve cannot be computed.</source>
         <translation>此责任事项未记录正的工作量估算，因此无法计算曲线。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3140" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4394" />
         <source>Sampled from the stored model "%1" in %2-minute steps over the recorded effort estimate.</source>
         <translation>从已存储模型“%1”按 %2 分钟步长在已记录工作量估算上采样。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3143" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4397" />
         <source>The stored model produced no usable marginal-benefit value.</source>
         <translation>已存储模型未产生可用的边际效益值。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3479" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4733" />
         <source>%1 with %2 at %3 (%4 min, score %5)</source>
         <translation>%1 与 %2 在 %3（%4 分钟，得分 %5）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3529" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4783" />
         <source>%1 %2-%3 %4%5</source>
         <translation>%1 %2-%3 %4%5</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3538" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4792" />
         <source> (negotiable)</source>
         <translation>（可协商）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3602" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4849" />
         <source>The commitment must end after it starts.</source>
         <translation>该承诺必须在开始之后结束。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3605" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4852" />
         <source>Choose a weekday.</source>
         <translation>请选择星期。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3706" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4953" />
         <source>Choose a valid date range and a positive granularity.</source>
         <translation>请选择有效的日期范围和正的粒度。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3753" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5007" />
         <source>No open student request. Add one in the tutoring panel first.</source>
         <translation>没有开放的学生请求。请先在辅导面板中添加一个。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3757" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5011" />
         <source>No tutor has a recorded subject skill yet.</source>
         <translation>还没有导师登记学科技能。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3794" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5048" />
         <source>%1 matched, %2 unmatched. %3</source>
         <translation>%1 已匹配，%2 未匹配。%3</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3797" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5051" />
         <source>The min-cost matching reached an exact optimum for its model; the timetable model is still a relaxation.</source>
         <translation>最小成本匹配对其模型达到了精确最优；时间表模型仍是松弛。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3799" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5053" />
         <source>The matching did not prove optimality.</source>
         <translation>匹配未能证明最优性。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3812" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5066" />
         <source>The chosen match is incomplete.</source>
         <translation>所选匹配不完整。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3919" />
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4012" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5173" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5266" />
         <source>Choose a valid date range.</source>
         <translation>请选择有效的日期范围。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3935" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5189" />
         <source>The tutoring assignment no longer exists.</source>
         <translation>该辅导任务已不存在。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="3992" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5246" />
         <source>Choose a valid start time and duration.</source>
         <translation>请选择有效的开始时间和时长。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4036" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5290" />
         <source>Add participants before forming groups.</source>
         <translation>请先添加参与者再分组。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4109" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5363" />
         <source>Group %1</source>
         <translation>第 %1 组</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4195" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5449" />
         <source>The availability window must end after it starts.</source>
         <translation>可用时间窗必须在开始之后结束。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4213" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5467" />
         <source>Add at least one room request.</source>
         <translation>请至少添加一个场地请求。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4222" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5476" />
         <source>Every request needs a start time and a positive duration.</source>
         <translation>每个请求都需要开始时间和正的时长。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4236" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5490" />
         <source>No room or resource has been recorded yet.</source>
         <translation>还没有登记任何场地或资源。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4282" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5536" />
         <source>Request %1 at %2</source>
         <translation>请求 %1 于 %2</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4292" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5546" />
         <source>%1 of %2 requests assigned. Cost %3. %4</source>
         <translation>%2 个请求中已分配 %1 个。成本 %3。%4</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4296" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5550" />
         <source>Per-component matching is optimal; the decomposition is a heuristic for the full problem.</source>
         <translation>按组件的匹配是最优的；分解对整体问题只是启发式。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4298" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5552" />
         <source>Matching optimality was not proven.</source>
         <translation>未证明匹配最优性。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4326" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5580" />
         <source>No room assignment was selected.</source>
         <translation>未选择任何场地分配。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4366" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5620" />
         <source>Room conflict: %1</source>
         <translation>场地冲突：%1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4386" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5640" />
         <source>Tutoring conflict: %1 is booked twice at %2</source>
         <translation>辅导冲突：%1 在 %2 被重复预订</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4405" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5659" />
         <source>Commitment conflict for %1 on %2</source>
         <translation>%1 在 %2 的承诺冲突</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="4448" />
+        <location filename="../../src/Desktop/core/ApplicationWorkspaceFacade.cpp" line="5702" />
         <source>%1: %2 over %3 observation(s)</source>
         <translation>%1：%2，共 %3 条观察</translation>
     </message>
@@ -891,17 +1021,17 @@ Do you want to choose a writable settings directory?</source>
         <translation>重复需要已打开的工作区。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="77" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="81" />
         <source>Proposed</source>
         <translation>已提议</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="78" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="82" />
         <source>Confirmed</source>
         <translation>已确认</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="79" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="83" />
         <source>Rejected</source>
         <translation>已拒绝</translation>
     </message>
@@ -981,37 +1111,37 @@ Do you want to choose a writable settings directory?</source>
 <context>
     <name>ResponsibilitiesPage</name>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="62" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="63" />
         <source>due %1</source>
         <translation>截止 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="73" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="74" />
         <source>category %1</source>
         <translation>类别 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="84" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="85" />
         <source>priority %1</source>
         <translation>优先级 %1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="134" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="135" />
         <source>Not started</source>
         <translation>未开始</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="135" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="136" />
         <source>In progress</source>
         <translation>进行中</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="136" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="137" />
         <source>Blocked</source>
         <translation>受阻</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="137" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="138" />
         <source>Done</source>
         <translation>完成</translation>
     </message>
@@ -1060,437 +1190,1069 @@ Do you want to choose a writable settings directory?</source>
 <context>
     <name>equilorien::desktop::AcademicsPage</name>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="49" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="82" />
         <source>Academics</source>
         <translation>学业</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="50" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="83" />
         <source>Courses, recorded results, projections and goals.</source>
         <translation>课程、已记录成绩、预测和目标。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="52" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="85" />
         <source>Recorded results are facts. Projections, sensitivity and simulations are estimates and are labeled separately.</source>
         <translation>已记录成绩是事实。预测、敏感度和模拟是估计值，并会单独标注。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="56" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="89" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="380" />
         <source>Courses</source>
         <translation>课程</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="57" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="90" />
         <source>Grading</source>
         <translation>评分</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="58" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="91" />
         <source>Assessments</source>
         <translation>考核</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="59" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="92" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="783" />
         <source>Sensitivity</source>
         <translation>敏感度</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="60" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="93" />
         <source>Simulator</source>
         <translation>模拟器</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="61" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="94" />
         <source>Preparation</source>
-        <translation>备考</translation>
+        <translation>准备</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="76" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="95" />
+        <source>Goals &amp; topics</source>
+        <translation>目标与主题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="96" />
+        <source>Preferences</source>
+        <translation>偏好</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="97" />
+        <source>Counterfactuals</source>
+        <translation>反事实问题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="112" />
         <source>Projected grade</source>
         <translation>预测成绩</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="77" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="84" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="113" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="120" />
         <source>Goal</source>
         <translation>目标</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="78" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="114" />
         <source>Recorded average</source>
         <translation>已记录平均分</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="84" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="178" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="120" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="214" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="344" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="357" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="371" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="377" />
         <source>Course</source>
         <translation>课程</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="84" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="120" />
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="84" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="120" />
         <source>Projected</source>
         <translation>预测</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="84" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="120" />
         <source>Current</source>
         <translation>当前</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="85" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="121" />
         <source>No courses loaded. Open a workspace to load your courses.</source>
         <translation>未加载课程。打开工作区以加载课程。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="97" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="133" />
         <source>Grading categories</source>
         <translation>评分类别</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="99" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="135" />
         <source>Course whose grading categories are shown</source>
         <translation>显示评分类别的课程</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="101" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="108" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="137" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="144" />
         <source>Category</source>
         <translation>类别</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="101" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="108" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="180" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="137" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="144" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="216" />
         <source>Weight</source>
         <translation>权重</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="101" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="137" />
         <source>Drop lowest</source>
         <translation>去掉最低分</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="102" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="313" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="391" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="138" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="679" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1031" />
         <source>No grading policy is stored for this course.</source>
         <translation>该课程没有存储评分规则。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="139" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="175" />
         <source>How much one percentage point on an assessment moves the course grade, re-evaluated by the grading engine. This is a model-based estimate.</source>
         <translation>考核成绩每提高一个百分点对课程成绩的影响，由评分引擎重新计算。这是基于模型的估计。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="141" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="177" />
         <source>Course whose grade sensitivity is shown</source>
         <translation>显示成绩敏感度的课程</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="143" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="179" />
         <source>Change per point</source>
         <translation>每点变化</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="143" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="179" />
         <source>Effective weight</source>
         <translation>有效权重</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="143" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="179" />
         <source>Method</source>
         <translation>方法</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="144" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="180" />
         <source>No recorded results to analyze for this course.</source>
         <translation>该课程没有可分析的成绩记录。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="203" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="238" />
+        <source>Validated preparation plan</source>
+        <translation>已验证的准备计划</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="239" />
+        <source>Allocation, placement, independent validation and revision - not an allocation alone.</source>
+        <translation>分配、排程、独立验证与修订——而不只是分配。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="247" />
+        <source>Academic optimization objective</source>
+        <translation>学业优化目标</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="248" />
+        <source>Run validated plan</source>
+        <translation>运行已验证计划</translation>
+    </message>
+    <message>
         <source>Allocation is a model-based suggestion from Application::AcademicPlanner. Recorded preparation time stays separate.</source>
         <translation>分配来自 Application::AcademicPlanner 的基于模型的建议。已记录的备考时间保持独立。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="208" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="244" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="281" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="390" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="393" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="396" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="478" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="537" />
         <source> min</source>
         <translation> 分钟</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="209" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="245" />
         <source>Available preparation minutes</source>
         <translation>可用备考分钟数</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="210" />
         <source>Plan</source>
         <translation>计划</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="211" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="249" />
         <source>Available time</source>
         <translation>可用时间</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="216" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="251" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="287" />
+        <source>Objective</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="258" />
         <source>Score before</source>
         <translation>之前分数</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="217" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="259" />
         <source>Score after</source>
         <translation>之后分数</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="217" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="259" />
         <source>Course-grade points</source>
         <translation>课程成绩点数</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="309" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="259" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="287" />
+        <source>Next marginal</source>
+        <translation>下一边际收益</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="262" />
+        <source>Session</source>
+        <translation>时段</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="262" />
+        <source>Start</source>
+        <translation>开始</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="262" />
+        <source>Minutes</source>
+        <translation>分钟</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="263" />
+        <source>Nothing has been placed in the calendar yet.</source>
+        <translation>日历中还没有排入任何内容。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="265" />
+        <source>Unallocated minutes</source>
+        <translation>未分配分钟</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="266" />
+        <source>Every allocated minute was placed.</source>
+        <translation>每一分钟分配都已排入日程。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="272" />
+        <source>Marginal-benefit simulator</source>
+        <translation>边际收益模拟器</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="273" />
+        <source>Move the budget and the frontier and the next marginal per assessment are recomputed by the solver.</source>
+        <translation>移动预算，求解器会重新计算前沿曲线和每项考核的下一边际收益。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="287" />
+        <source>Budget</source>
+        <translation>预算</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="288" />
+        <source>No frontier yet.</source>
+        <translation>还没有前沿曲线。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="290" />
+        <source>Next 15 minutes worth</source>
+        <translation>接下来 15 分钟的价值</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="291" />
+        <source>No assessments to compare.</source>
+        <translation>没有可比较的考核。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="325" />
+        <source>Course goals</source>
+        <translation>课程目标</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="326" />
+        <source>A target is an objective, not a guarantee. Minimum and lexicographic goals also act as a floor.</source>
+        <translation>目标是一种意图，而非保证。最低目标与字典序目标同时作为下限。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="341" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="357" />
+        <source>Target</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="342" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="357" />
+        <source>Minimum</source>
+        <translation>最低</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="343" />
+        <source>Lexicographic</source>
+        <translation>字典序</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="345" />
+        <source>Target grade</source>
+        <translation>目标成绩</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="346" />
+        <source>Minimum grade</source>
+        <translation>最低成绩</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="347" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="357" />
+        <source>Importance</source>
+        <translation>重要度</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="348" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="357" />
+        <source>Mode</source>
+        <translation>模式</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="351" />
+        <source>Save goal</source>
+        <translation>保存目标</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="352" />
+        <source>Clear goal</source>
+        <translation>清除目标</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="358" />
+        <source>No course goals yet.</source>
+        <translation>还没有课程目标。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="362" />
+        <source>Topic mastery and shared preparation</source>
+        <translation>主题掌握度与共享准备</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="363" />
+        <source>A preparation session on a shared topic counts once, not once per assessment.</source>
+        <translation>针对共享主题的一次准备只计一次，不会按考核重复计算。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="367" />
+        <source>For example: titration calculations</source>
+        <translation>例如：滴定计算</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="372" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="377" />
+        <source>Topic</source>
+        <translation>主题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="373" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="377" />
+        <source>Mastery</source>
+        <translation>掌握度</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="375" />
+        <source>Save mastery</source>
+        <translation>保存掌握度</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="377" />
+        <source>Observed</source>
+        <translation>观察时间</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="378" />
+        <source>No topic mastery recorded.</source>
+        <translation>还没有记录主题掌握度。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="380" />
+        <source>Shared topic</source>
+        <translation>共享主题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="380" />
+        <source>Lowest mastery</source>
+        <translation>最低掌握度</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="381" />
+        <source>No shared topics yet.</source>
+        <translation>还没有共享主题。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="385" />
+        <source>Preparation spacing</source>
+        <translation>准备时间分布</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="386" />
+        <source>Six short sessions are not assumed equivalent to one long one; these limits decide the split.</source>
+        <translation>六个短时段并不默认等于一个长时段；这些限制决定如何拆分。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="399" />
+        <source>Shortest session</source>
+        <translation>最短时段</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="400" />
+        <source>Longest session</source>
+        <translation>最长时段</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="401" />
+        <source>Gap between sessions</source>
+        <translation>时段间隔</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="402" />
+        <source>Sessions per day</source>
+        <translation>每天时段数</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="405" />
+        <source>Save spacing</source>
+        <translation>保存分布</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="406" />
+        <source>Preview placement</source>
+        <translation>预览排程</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="422" />
+        <source>Goal cleared.</source>
+        <translation>目标已清除。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="433" />
+        <source>Spacing preference saved.</source>
+        <translation>分布偏好已保存。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="447" />
+        <source>What would you prefer?</source>
+        <translation>你更倾向于哪一个？</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="448" />
+        <source>Concrete plans, not abstract weights. A recorded choice selects the matching objective.</source>
+        <translation>具体方案，而非抽象权重。记录的选择会选择相应目标。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="452" />
+        <source>Prefer the first</source>
+        <translation>偏好第一个</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="453" />
+        <source>Prefer the second</source>
+        <translation>偏好第二个</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="454" />
+        <source>Indifferent</source>
+        <translation>无差别</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="463" />
+        <source>Minimum acceptable outcome</source>
+        <translation>最低可接受结果</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="470" />
+        <source>Protect this minimum</source>
+        <translation>保护此最低值</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="474" />
+        <source>Protected allocation</source>
+        <translation>受保护分配</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="480" />
+        <source>Protect this time</source>
+        <translation>保护此时间</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="485" />
+        <source>Recorded preferences</source>
+        <translation>已记录偏好</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="486" />
+        <source>Kind</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="486" />
+        <source>Scope</source>
+        <translation>适用范围</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="486" />
+        <source>Subject or choice</source>
+        <translation>对象或选择</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="486" />
+        <source>Value</source>
+        <translation>值</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="487" />
+        <source>No preferences recorded.</source>
+        <translation>还没有记录偏好。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="489" />
+        <source>Remove selected</source>
+        <translation>删除所选</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="518" />
+        <source>Structured counterfactual</source>
+        <translation>结构化反事实问题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="519" />
+        <source>Each question is a declared analysis operation over the planning pipeline. No language model is involved.</source>
+        <translation>每个问题都是规划流程上的既定分析操作，不涉及语言模型。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="522" />
+        <source>What if I give more time?</source>
+        <translation>如果多给一些时间会怎样？</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="523" />
+        <source>What do I lose by postponing?</source>
+        <translation>推迟会损失什么？</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="524" />
+        <source>Smallest time that resolves the conflict</source>
+        <translation>解决冲突所需的最少时间</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="526" />
+        <source>Which responsibility changes the outcome most?</source>
+        <translation>哪项责任事项最能改变结果？</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="528" />
+        <source>Can I reach the target without sacrificing a protected window?</source>
+        <translation>我能在不牺牲受保护时间窗的情况下达到目标吗？</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="530" />
+        <source>How much workload is unavoidable?</source>
+        <translation>有多少工作量是无法避免的？</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="542" />
+        <source>Protected window id</source>
+        <translation>受保护时间窗标识</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="547" />
+        <source>Question</source>
+        <translation>问题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="549" />
+        <source>Amount</source>
+        <translation>数量</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="550" />
+        <source>Target objective</source>
+        <translation>目标值</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="551" />
+        <source>Protected window</source>
+        <translation>受保护时间窗</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="552" />
+        <source>Window from</source>
+        <translation>时间窗开始</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="553" />
+        <source>Window to</source>
+        <translation>时间窗结束</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="555" />
+        <source>Run analysis</source>
+        <translation>运行分析</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="646" />
+        <source>(whole workload)</source>
+        <translation>（全部工作量）</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="650" />
+        <source>%1 - %2</source>
+        <translation>%1 - %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="675" />
         <source>None</source>
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="312" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="678" />
         <source>The stored policy has no weighted categories.</source>
         <translation>存储的规则没有加权类别。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="328" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="694" />
         <source>Re-evaluated (nonlinear policy)</source>
         <translation>已重新计算（非线性规则）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="328" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="694" />
         <source>Exact effective weight</source>
         <translation>精确有效权重</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="347" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="713" />
         <source>Recorded current grade: %1</source>
         <translation>已记录当前成绩：%1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="348" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="714" />
         <source>No recorded grade yet.</source>
         <translation>尚无已记录成绩。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="366" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="747" />
+        <source>%1 Objective: %2. Feasibility: %3. Executable: %4. Revisions: %5.</source>
+        <translation>%1 目标：%2。可行性：%3。可执行：%4。修订次数：%5。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="749" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1008" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1009" />
+        <source>yes</source>
+        <translation>是</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="749" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1008" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1009" />
+        <source>no</source>
+        <translation>否</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="753" />
+        <source>%1 (%2)</source>
+        <translation>%1（%2）</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="757" />
+        <source>%1: %2 - %3</source>
+        <translation>%1：%2 - %3</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="761" />
+        <source>%1 from %2 to %3: %4</source>
+        <translation>%1 从 %2 到 %3：%4</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="770" />
+        <source>Pipeline status: %1</source>
+        <translation>流程状态：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="776" />
+        <source>Status</source>
+        <translation>状态</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="777" />
+        <source>Preparation actions</source>
+        <translation>准备步骤</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="778" />
+        <source>Relevant learning topics</source>
+        <translation>相关学习主题</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="779" />
+        <source>Academic consequences</source>
+        <translation>学业后果</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="780" />
+        <source>Residual risk</source>
+        <translation>剩余风险</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="781" />
+        <source>Recovery opportunities</source>
+        <translation>弥补机会</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="782" />
+        <source>Suggested session placement</source>
+        <translation>建议时段安排</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="784" />
+        <source>Explicit sacrifices</source>
+        <translation>明确的取舍</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="785" />
+        <source>Missing information</source>
+        <translation>缺失信息</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="786" />
+        <source>Assumptions</source>
+        <translation>假设</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="787" />
+        <source>Validator issues</source>
+        <translation>验证发现</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="788" />
+        <source>Alternative allocations</source>
+        <translation>备选分配</translation>
+    </message>
+    <message>
         <source>Solver: %1</source>
         <translation>求解器：%1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="373" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="790" />
         <source>No allocation notes.</source>
         <translation>没有分配说明。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="386" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="879" />
+        <source>Goal saved.</source>
+        <translation>目标已保存。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="887" />
+        <source>Mastery saved.</source>
+        <translation>掌握度已保存。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="896" />
+        <source>Open a workspace to preview the placement.</source>
+        <translation>打开工作区以预览排程。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="905" />
+        <source>%1  vs  %2
+%3</source>
+        <translation>%1  对比  %2
+%3</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="913" />
+        <source>%1 vs %2 (indifferent)</source>
+        <translation>%1 与 %2（无差别）</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="914" />
+        <source>%1 over %2</source>
+        <translation>%1 优于 %2</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="938" />
+        <source>Preference recorded.</source>
+        <translation>偏好已记录。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="950" />
+        <source>Minimum protected.</source>
+        <translation>已保护最低值。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="962" />
+        <source>Allocation protected.</source>
+        <translation>已保护分配。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="969" />
+        <source>Preference removed.</source>
+        <translation>偏好已删除。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="987" />
+        <source>This question is evaluated over the whole workload.</source>
+        <translation>此问题针对全部工作量评估。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="990" />
+        <source>Only the protected-window question uses a window.</source>
+        <translation>只有受保护时间窗问题会用到时间窗。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1005" />
+        <source>No analysis was returned.</source>
+        <translation>未返回分析结果。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1007" />
+        <source>%1 Answered: %2. Feasible: %3. Baseline %4, alternative %5, delta %6.</source>
+        <translation>%1 已回答：%2。可行：%3。基线 %4，备选 %5，差值 %6。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1026" />
         <source>Recalculate with the stored grading policy.</source>
         <translation>使用存储的评分规则重新计算。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="393" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1033" />
         <source>Enter a score and weight, then Calculate.</source>
         <translation>输入分数和权重，然后点击计算。</translation>
     </message>
     <message>
         <source>Recorded</source>
-        <translation type="vanished">已记录</translation>
+        <translation>已记录</translation>
     </message>
     <message>
         <source>Dropped</source>
-        <translation type="vanished">已丢弃</translation>
+        <translation>已丢弃</translation>
     </message>
     <message>
         <source>No grading categories loaded.</source>
-        <translation type="vanished">未加载评分类别。</translation>
+        <translation>未加载评分类别。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="106" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="142" />
         <source>Recorded results</source>
         <translation>已记录成绩</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="107" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="143" />
         <source>These values are recorded facts, not projections.</source>
         <translation>这些值是已记录的事实，不是预测。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="108" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="125" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="143" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="216" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="144" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="161" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="179" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="258" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="265" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="290" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="548" />
         <source>Assessment</source>
         <translation>考核</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="108" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="144" />
         <source>Score</source>
         <translation>分数</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="108" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="125" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="144" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="161" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="262" />
         <source>Date</source>
         <translation>日期</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="109" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="145" />
         <source>No recorded results yet.</source>
         <translation>尚无已记录成绩。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="124" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="160" />
         <source>Upcoming assessments come from the workspace schedule. Nothing is inferred.</source>
         <translation>即将到来的考核来自工作区日程。不会进行推断。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="125" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="161" />
         <source>Time</source>
         <translation>时间</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="125" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="161" />
         <source>Duration</source>
         <translation>时长</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="126" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="162" />
         <source>No upcoming assessments in the next 90 days.</source>
         <translation>未来 90 天内没有即将到来的考核。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="138" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="174" />
         <source>Grade sensitivity</source>
         <translation>成绩敏感度</translation>
     </message>
     <message>
         <source>Shows how much a result would have to change to move the projected grade. This is a model-based estimate.</source>
-        <translation type="vanished">显示结果需变化多少才能改变预测成绩。这是基于模型的估计。</translation>
+        <translation>显示结果需变化多少才能改变预测成绩。这是基于模型的估计。</translation>
     </message>
     <message>
         <source>Current projection</source>
-        <translation type="vanished">当前预测</translation>
+        <translation>当前预测</translation>
     </message>
     <message>
         <source>Buffer to goal</source>
-        <translation type="vanished">距目标余量</translation>
+        <translation>距目标余量</translation>
     </message>
     <message>
         <source>Sensitivity needs recorded results and a grading policy from the workspace.</source>
-        <translation type="vanished">敏感性分析需要工作区中已记录的成绩和评分策略。</translation>
+        <translation>敏感性分析需要工作区中已记录的成绩和评分策略。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="161" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="197" />
         <source>Simulator - nothing entered here changes recorded grades or the real plan.</source>
         <translation>模拟器 - 此处输入的任何内容都不会改变已记录成绩或真实计划。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="164" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="200" />
         <source>What-if grade</source>
         <translation>假设成绩</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="175" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="211" />
         <source>Calculate</source>
         <translation>计算</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="177" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="387" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="213" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1027" />
         <source>A grading policy from the workspace is required.</source>
         <translation>需要工作区中的评分规则。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="179" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="215" />
         <source>Hypothetical score</source>
         <translation>假设分数</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="182" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="218" />
         <source>Simulated grade</source>
         <translation>模拟成绩</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="202" />
         <source>Preparation allocation</source>
         <translation>备考分配</translation>
     </message>
     <message>
         <source>Allocation is a model-based suggestion. Recorded preparation time stays separate.</source>
-        <translation type="vanished">分配是基于模型的建议。已记录的准备时间单独保留。</translation>
+        <translation>分配是基于模型的建议。已记录的准备时间单独保留。</translation>
     </message>
     <message>
         <source>Estimated need</source>
-        <translation type="vanished">预计需求</translation>
+        <translation>预计需求</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="216" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="258" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="287" />
         <source>Allocated</source>
         <translation>已分配</translation>
     </message>
     <message>
         <source>Unallocated</source>
-        <translation type="vanished">未分配</translation>
+        <translation>未分配</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="218" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="260" />
         <source>No preparation estimates yet.</source>
         <translation>尚无备考估计。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="261" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="262" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="302" />
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="389" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="602" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="603" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="668" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="1029" />
         <source>No courses loaded.</source>
         <translation>未加载课程。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="263" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="604" />
         <source>No results loaded.</source>
         <translation>未加载成绩。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="265" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="606" />
         <source>Projections exist for %1 of %2 courses; see the table.</source>
         <translation>%2 门课程中有 %1 门有预测；请参见表格。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="266" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="607" />
         <source>Goals exist for %1 of %2 courses; see the table.</source>
         <translation>%2 门课程中有 %1 门有目标；请参见表格。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="268" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="609" />
         <source>%1 of %2 courses</source>
         <translation>%2 门课程中的 %1 门</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="269" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="610" />
         <source>Courses with a recorded grade.</source>
         <translation>有已记录成绩的课程。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="271" />
+        <location filename="../../src/Desktop/pages/AcademicsPage.cpp" line="612" />
         <source>No recorded results loaded.</source>
         <translation>未加载已记录成绩。</translation>
     </message>
     <message>
         <source>All day</source>
-        <translation type="vanished">全天</translation>
+        <translation>全天</translation>
     </message>
     <message>
         <source>Enter a score and weight once a grading policy is available.</source>
-        <translation type="vanished">评分策略可用后，输入分数和权重。</translation>
+        <translation>评分策略可用后，输入分数和权重。</translation>
     </message>
 </context>
 <context>
@@ -2064,7 +2826,7 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>Availability windows</source>
-        <translation type="vanished">可用时间窗</translation>
+        <translation>可用时间窗</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="154" />
@@ -2229,7 +2991,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="221" />
         <source>Minimum</source>
-        <translation>最短</translation>
+        <translation>最低</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="221" />
@@ -2765,7 +3527,7 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>No meeting options yet.</source>
-        <translation type="vanished">尚无会议选项。</translation>
+        <translation>尚无会议选项。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="218" />
@@ -2779,23 +3541,23 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>Member</source>
-        <translation type="vanished">成员</translation>
+        <translation>成员</translation>
     </message>
     <message>
         <source>Responsibility</source>
-        <translation type="vanished">责任事项</translation>
+        <translation>责任事项</translation>
     </message>
     <message>
         <source>Allocated time</source>
-        <translation type="vanished">已分配时间</translation>
+        <translation>已分配时间</translation>
     </message>
     <message>
         <source>No group allocations yet.</source>
-        <translation type="vanished">尚无小组分配。</translation>
+        <translation>尚无小组分配。</translation>
     </message>
     <message>
         <source>Allocation</source>
-        <translation type="vanished">分配</translation>
+        <translation>分配</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="251" />
@@ -2820,7 +3582,7 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>Match basis</source>
-        <translation type="vanished">匹配依据</translation>
+        <translation>匹配依据</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/CoordinationPage.cpp" line="253" />
@@ -2949,7 +3711,7 @@ Do you want to choose a writable settings directory?</source>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="90" />
         <source>New</source>
-        <translation>新建</translation>
+        <translation>新</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="91" />
@@ -3022,11 +3784,11 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>Model-based estimate. The benefit of the next unit of effort on each responsibility.</source>
-        <translation type="vanished">基于模型的估计。每个责任事项下一单位工作量的效益。</translation>
+        <translation>基于模型的估计。每个责任事项下一单位工作量的效益。</translation>
     </message>
     <message>
         <source>Effort</source>
-        <translation type="vanished">工作量</translation>
+        <translation>工作量</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="139" />
@@ -3035,7 +3797,7 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>No marginal-benefit data. It appears when alternatives and effort estimates exist.</source>
-        <translation type="vanished">没有边际效益数据。当存在备选方案和工作量估算时会显示。</translation>
+        <translation>没有边际效益数据。当存在备选方案和工作量估算时会显示。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="149" />
@@ -3135,15 +3897,15 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>Expected benefit</source>
-        <translation type="vanished">预期效益</translation>
+        <translation>预期效益</translation>
     </message>
     <message>
         <source>Cost</source>
-        <translation type="vanished">成本</translation>
+        <translation>成本</translation>
     </message>
     <message>
         <source>Confidence</source>
-        <translation type="vanished">置信度</translation>
+        <translation>置信度</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="151" />
@@ -3188,7 +3950,7 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>No benefit model is stored in this workspace, so a marginal-benefit curve cannot be computed. The alternatives below are recorded scores, not marginal benefit.</source>
-        <translation type="vanished">此工作区未存储效益模型，因此无法计算边际效益曲线。下面的备选方案是已记录的分数，不是边际效益。</translation>
+        <translation>此工作区未存储效益模型，因此无法计算边际效益曲线。下面的备选方案是已记录的分数，不是边际效益。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/DecisionsPage.cpp" line="449" />
@@ -3207,15 +3969,15 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>Cost estimates and preferences are required before a marginal-benefit curve can be computed.</source>
-        <translation type="vanished">计算边际效益曲线前需要成本估算和偏好。</translation>
+        <translation>计算边际效益曲线前需要成本估算和偏好。</translation>
     </message>
     <message>
         <source>Add responsibilities before comparing decisions.</source>
-        <translation type="vanished">先添加责任事项，再比较决策。</translation>
+        <translation>先添加责任事项，再比较决策。</translation>
     </message>
     <message>
         <source>No sensitivity analysis has been produced yet. It needs alternatives, cost estimates and preferences.</source>
-        <translation type="vanished">尚未生成敏感性分析。它需要备选方案、成本估算和偏好。</translation>
+        <translation>尚未生成敏感性分析。它需要备选方案、成本估算和偏好。</translation>
     </message>
 </context>
 <context>
@@ -3623,7 +4385,7 @@ Do you want to choose a writable settings directory?</source>
     </message>
     <message>
         <source>Starting soon</source>
-        <translation type="vanished">即将开始</translation>
+        <translation>即将开始</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/app/MainWindow.cpp" line="575" />
@@ -3926,378 +4688,376 @@ Do you want to choose a writable settings directory?</source>
 <context>
     <name>equilorien::desktop::ResponsibilitiesPage</name>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="151" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="152" />
         <source>Responsibilities</source>
         <translation>责任事项</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="152" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="153" />
         <source>Everything you are responsible for, in one place.</source>
         <translation>你所负责的一切，集中在一处。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="153" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="154" />
         <source>New responsibility</source>
         <translation>新建责任事项</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="155" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="436" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="156" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="437" />
         <source>Bulk edit</source>
         <translation>批量编辑</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="164" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="165" />
         <source>Search responsibilities</source>
         <translation>搜索责任事项</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="167" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="168" />
         <source>Category filter</source>
         <translation>类别筛选</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="169" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="170" />
         <source>Status filter</source>
         <translation>状态筛选</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="171" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="172" />
         <source>Sort order</source>
         <translation>排序方式</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="172" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="173" />
         <source>Due date</source>
         <translation>截止日期</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="173" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="205" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="557" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="174" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="537" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="711" />
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="174" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="205" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="558" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="673" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="175" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="768" />
         <source>Category</source>
         <translation>类别</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="175" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="593" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="176" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="207" />
         <source>Importance</source>
         <translation>重要度</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="177" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="178" />
         <source>View mode</source>
         <translation>视图模式</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="178" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="179" />
         <source>List</source>
         <translation>列表</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="179" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="180" />
         <source>Table</source>
         <translation>表格</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="180" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="181" />
         <source>Tree</source>
         <translation>树形</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="191" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="192" />
         <source>Quick capture: write a title, then #category due:2026-02-01 !high</source>
         <translation>快速记录：输入标题，然后 #类别 due:2026-02-01 !high</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="192" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="193" />
         <source>Quick capture</source>
         <translation>快速记录</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="193" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="194" />
         <source>Capture</source>
         <translation>记录</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="195" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="307" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="196" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="308" />
         <source>Capture requires an open workspace adapter.</source>
         <translation>记录需要已打开的工作区适配器。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="205" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="559" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="672" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="538" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="767" />
         <source>Status</source>
         <translation>状态</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="560" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="207" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="539" />
         <source>Due</source>
         <translation>截止</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="206" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="594" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="207" />
         <source>Urgency</source>
         <translation>紧急度</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="284" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="285" />
         <source>Uncategorized</source>
         <translation>未分类</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="286" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="287" />
         <source>Not started</source>
         <translation>未开始</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="306" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="307" />
         <source>Capture the parsed responsibility.</source>
         <translation>保存解析出的责任事项。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="369" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="370" />
         <source>All categories</source>
         <translation>所有类别</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="378" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="379" />
         <source>All statuses</source>
         <translation>所有状态</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="436" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="437" />
         <source>Bulk edit (%1)</source>
         <translation>批量编辑（%1）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="447" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="448" />
         <source>No workspace is open. Responsibilities appear here when one is.</source>
         <translation>未打开工作区。打开后责任事项会显示在这里。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="449" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="450" />
         <source>No responsibilities match the current filter.</source>
         <translation>没有责任事项符合当前筛选。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="451" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="452" />
         <source>No responsibilities yet. Use quick capture or the editor to add one.</source>
         <translation>尚无责任事项。使用快速记录或编辑器添加。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="460" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="461" />
         <source>Recognized fields appear here as you type. Try #academics due:2026-02-01 !high.</source>
         <translation>输入时会显示识别出的字段。试试 #academics due:2026-02-01 !high。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="467" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="468" />
         <source>No structured fields recognized. The whole text is kept as the title.</source>
         <translation>未识别出结构化字段。整段文本将作为标题保留。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="469" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="470" />
         <source>Recognized: %1.</source>
         <translation>已识别：%1。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="472" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="473" />
         <source>Add a title.</source>
         <translation>请添加标题。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="474" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="475" />
         <source>Title: %1</source>
         <translation>标题：%1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="477" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="478" />
         <source>Priority is not part of the saved fields yet.</source>
         <translation>优先级尚未纳入保存的字段。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="500" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="644" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="501" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="739" />
         <source>Responsibility added.</source>
         <translation>责任事项已添加。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="506" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="507" />
         <source>Responsibility editor</source>
         <translation>责任事项编辑器</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="512" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="513" />
         <source>No workspace is open. You can review the editor, but saving is unavailable.</source>
         <translation>未打开工作区。你可以查看编辑器，但无法保存。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="536" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="523" />
         <source>What needs to be done?</source>
         <translation>需要完成什么？</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="550" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="529" />
         <source>Has due date</source>
         <translation>有截止日期</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="561" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="536" />
+        <source>Type</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="542" />
+        <source>The responsibility registry is not available in this build.</source>
+        <translation>此构建中没有责任事项注册表。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="673" />
+        <source>%1 (required)</source>
+        <translation>%1（必填）</translation>
+    </message>
+    <message>
         <source>Essential</source>
         <translation>必要</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="588" />
         <source>Not estimated</source>
         <translation>未估计</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="589" />
         <source> min</source>
         <translation> 分钟</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="591" />
         <source>Context, constraints, or anything you do not want to forget.</source>
         <translation>背景、限制或任何不想忘记的内容。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="595" />
         <source>Estimated effort</source>
         <translation>预计投入</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="596" />
         <source>Notes</source>
         <translation>备注</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="597" />
         <source>Recommended</source>
         <translation>推荐</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="602" />
         <source>Comma-separated tags</source>
         <translation>逗号分隔的标签</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="604" />
         <source>None</source>
         <translation>无</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="604" />
         <source>Daily</source>
         <translation>每天</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="604" />
         <source>Weekly</source>
         <translation>每周</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="604" />
         <source>Monthly</source>
         <translation>每月</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="606" />
         <source>Use urgency and importance</source>
         <translation>使用紧急度和重要度</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="606" />
         <source>Low</source>
         <translation>低</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="606" />
         <source>Medium</source>
         <translation>中</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="606" />
         <source>High</source>
         <translation>高</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="607" />
         <source>Tags</source>
         <translation>标签</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="608" />
         <source>Recurrence</source>
         <translation>重复</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="609" />
         <source>Priority override</source>
         <translation>优先级覆盖</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="610" />
         <source>Advanced</source>
         <translation>高级</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="614" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="683" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="692" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="778" />
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="615" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="693" />
         <source>Save</source>
         <translation>保存</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="652" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="714" />
+        <source>Required information is missing: %1.</source>
+        <translation>缺少必填信息：%1。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="747" />
         <source>Bulk edit responsibilities</source>
         <translation>批量编辑责任事项</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="661" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="756" />
         <source>%1 selected.</source>
         <translation>已选择 %1 项。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="665" />
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="671" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="760" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="766" />
         <source>Leave unchanged</source>
         <translation>保持不变</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="677" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="772" />
         <source>Applying changes requires an open workspace adapter.</source>
         <translation>应用更改需要已打开的工作区适配器。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="684" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="779" />
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="716" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="811" />
         <source>Updated %1 responsibilities.</source>
         <translation>已更新 %1 个责任事项。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="719" />
+        <location filename="../../src/Desktop/pages/ResponsibilitiesPage.cpp" line="814" />
         <source>%1 of %2 updates failed: %3</source>
         <translation>%2 次更新中有 %1 次失败：%3</translation>
     </message>
@@ -4305,438 +5065,519 @@ Do you want to choose a writable settings directory?</source>
 <context>
     <name>equilorien::desktop::ScenariosPage</name>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="29" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="57" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="91" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="120" />
         <source>Scenarios</source>
         <translation>情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="30" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="92" />
         <source>Explore alternatives without touching the real plan.</source>
         <translation>在不影响真实计划的情况下探索备选方案。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="32" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="94" />
         <source>Scenarios are isolated from the real plan. Applying one is an explicit, confirmed action.</source>
         <translation>情景与真实计划相互隔离。应用情景是明确且需确认的操作。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="37" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="99" />
         <source>Create</source>
         <translation>创建</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="39" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="101" />
         <source>Duplicate</source>
         <translation>复制</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="40" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="102" />
         <source>Rename</source>
         <translation>重命名</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="41" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="103" />
         <source>Add change...</source>
         <translation>添加变更…</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="42" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="104" />
+        <source>Guided scenario...</source>
+        <translation>引导式情景...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="105" />
         <source>Edit change...</source>
         <translation>编辑更改...</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="43" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="106" />
         <source>Reset</source>
         <translation>重置</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="44" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="107" />
         <source>Export report...</source>
         <translation>导出报告...</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="45" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="108" />
         <source>Compare</source>
         <translation>比较</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="46" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="109" />
         <source>Apply</source>
         <translation>应用</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="47" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="110" />
         <source>Discard</source>
         <translation>舍弃</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="60" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="123" />
         <source>No scenarios</source>
         <translation>没有情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="61" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="250" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="124" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="320" />
         <source>Open a workspace to create scenarios.</source>
         <translation>打开工作区以创建情景。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="73" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="88" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="230" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="136" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="151" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="300" />
         <source>Baseline plan</source>
         <translation>基准计划</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="77" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="140" />
         <source>Selected scenario</source>
         <translation>所选情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="85" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="148" />
         <source>Side-by-side comparison</source>
         <translation>并排比较</translation>
     </message>
     <message>
         <source>Metric</source>
-        <translation type="vanished">指标</translation>
+        <translation>指标</translation>
     </message>
     <message>
         <source>Baseline</source>
-        <translation type="vanished">基线</translation>
+        <translation>基线</translation>
     </message>
     <message>
         <source>Scenario</source>
-        <translation type="vanished">情景</translation>
+        <translation>情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="91" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="154" />
         <source>Select a scenario to compare.</source>
         <translation>选择要比较的情景。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="111" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="160" />
+        <source>Show consequences</source>
+        <translation>显示后果</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="162" />
+        <source>Kind</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="162" />
+        <source>Old</source>
+        <translation>旧</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="162" />
+        <source>New</source>
+        <translation>新</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="162" />
+        <source>Explanation</source>
+        <translation>说明</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="163" />
+        <source>No classified consequences yet.</source>
+        <translation>还没有分类后的后果。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="179" />
         <source>Create scenario</source>
         <translation>创建情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="111" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="138" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="179" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="206" />
         <source>Name</source>
         <translation>姓名</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="111" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="179" />
         <source>New scenario</source>
         <translation>新情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="138" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="206" />
         <source>Rename scenario</source>
         <translation>重命名情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="168" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="238" />
         <source>Apply scenario</source>
         <translation>应用情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="169" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="239" />
         <source>Apply %1 change(s) from "%2" to the real plan?</source>
         <translation>将“%2”中的 %1 项更改应用到真实计划？</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="178" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="248" />
         <source>Scenario applied.</source>
         <translation>情景已应用。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="186" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="256" />
         <source>Discard scenario</source>
         <translation>舍弃情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="186" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="256" />
         <source>Discard "%1" and its changes?</source>
         <translation>舍弃“%1”及其更改？</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="216" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="286" />
         <source>Status: %1</source>
         <translation>状态：%1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="284" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="356" />
         <source>Record a change from the current workspace state.</source>
         <translation>基于当前工作区状态记录一项变更。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="286" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="358" />
         <source>Change the new value of a stored change.</source>
         <translation>更改已存储更改的新值。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="288" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="360" />
         <source>Remove every stored change and return to the baseline.</source>
         <translation>移除所有已存储更改并返回基准。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="290" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="362" />
         <source>Write a readable report of this scenario.</source>
         <translation>编写该情景的可读报告。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="285" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="291" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="357" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="363" />
         <source>Select a scenario first.</source>
         <translation>请先选择情景。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="329" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="371" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="401" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="443" />
         <source>%1 %2: %3</source>
         <translation>%1 %2：%3</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="318" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="319" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="390" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="391" />
         <source>(none)</source>
         <translation>（无）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="333" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="405" />
         <source>This scenario has no stored changes.</source>
         <translation>该情景没有已保存的更改。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="334" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="406" />
         <source>%1 change(s) compared with the baseline plan.</source>
         <translation>与基准计划相比有 %1 项更改。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="246" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="316" />
         <source>Open workspace</source>
         <translation>打开工作区</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="87" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="150" />
         <source>Compare selected scenario with</source>
         <translation>将所选情景与以下比较</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="90" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="153" />
         <source>Dimension</source>
         <translation>维度</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="90" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="153" />
         <source>Selected</source>
         <translation>所选</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="90" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="153" />
         <source>Compared with</source>
         <translation>与之比较</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="247" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="317" />
         <source>No workspace open</source>
         <translation>未打开工作区</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="249" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="319" />
         <source>Create a scenario to explore an alternative plan.</source>
         <translation>创建情景以探索备选计划。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="279" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="351" />
         <source>Requires an open workspace adapter.</source>
         <translation>需要已打开的工作区适配器。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="293" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="365" />
         <source>This scenario was already applied.</source>
         <translation>该情景已应用。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="287" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="289" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="295" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="359" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="361" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="367" />
         <source>The selected scenario has no stored changes.</source>
         <translation>所选情景没有已保存的更改。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="304" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="376" />
         <source>No scenario selected</source>
         <translation>未选择情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="306" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="378" />
         <source>Select a scenario to compare it with the baseline plan.</source>
         <translation>选择情景以与基准计划比较。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="307" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="379" />
         <source>Open a workspace to compare scenarios.</source>
         <translation>打开工作区以比较情景。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="375" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="447" />
         <source>The two scenarios do not differ on any stored dimension.</source>
         <translation>两个情景在任何已存储维度上都没有差异。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="376" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="448" />
         <source>%1 dimension(s) differ between the two scenarios.</source>
         <translation>两个情景之间有 %1 个维度不同。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="388" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="460" />
         <source>Responsibility</source>
         <translation>责任事项</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="388" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="460" />
         <source>Course</source>
         <translation>课程</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="388" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="460" />
         <source>Assessment</source>
         <translation>考核</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="390" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="422" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="433" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="452" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="455" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="462" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="494" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="514" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="523" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="525" />
         <source>Add change</source>
         <translation>添加变更</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="390" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="462" />
         <source>Entity kind</source>
         <translation>对象类型</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="401" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="473" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="637" />
         <source>%1 (%2)</source>
         <translation>%1（%2）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="407" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="479" />
         <source>%1 %2 (%3)</source>
         <translation>%1 %2（%3）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="413" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="485" />
         <source>%1 - %2 (%3)</source>
         <translation>%1 - %2（%3）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="418" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="490" />
         <source>There is no %1 to change in this workspace.</source>
         <translation>此工作区中没有可更改的 %1。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="422" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="162" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="494" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="607" />
         <source>Entity</source>
         <translation>对象</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="428" />
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="428" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="438" />
         <source>Status</source>
         <translation>状态</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="430" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="440" />
         <source>Category</source>
         <translation>类别</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="433" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="162" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="514" />
         <source>Field</source>
         <translation>字段</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="457" />
         <source>New value (stored status text, for example active)</source>
         <translation>新值（存储的状态文本，例如 active）</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="467" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="533" />
         <source>Change added.</source>
         <translation>变更已添加。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="485" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="551" />
         <source>%1. %2 %3: %4 -&gt; %5</source>
         <translation>%1。%2 %3：%4 -&gt; %5</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="492" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="501" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="558" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="574" />
         <source>Edit change</source>
         <translation>编辑更改</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="492" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="558" />
         <source>Change</source>
         <translation>更改</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="452" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="458" />
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="501" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="523" />
         <source>New value</source>
         <translation>新值</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="507" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="510" />
+        <source>No changeable field is defined for %1.</source>
+        <translation>%1 没有定义可更改字段。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="579" />
         <source>Change updated.</source>
         <translation>更改已更新。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="518" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="592" />
+        <source>No guided scenario templates are available in this build.</source>
+        <translation>此构建中没有可用的引导式情景模板。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="597" />
+        <source>Guided scenario</source>
+        <translation>引导式情景</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="606" />
+        <source>Template</source>
+        <translation>模板</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="694" />
+        <source>Yes</source>
+        <translation>是</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="695" />
+        <source>No</source>
+        <translation>否</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="726" />
+        <source>There is no entity of the required kind in this workspace.</source>
+        <translation>此工作区中没有所需类型的对象。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="735" />
+        <source>Guided change added.</source>
+        <translation>已添加引导式更改。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="762" />
+        <source>This scenario has no classified consequences.</source>
+        <translation>此情景没有分类后的后果。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="763" />
+        <source>%1 consequence(s): direct changes, propagated consequences, inferred effects and unavailable information are listed separately by kind.</source>
+        <translation>%1 项后果：直接更改、传播后果、推断影响与不可用信息按类型分别列出。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="774" />
         <source>Reset scenario</source>
         <translation>重置情景</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="519" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="775" />
         <source>Remove every stored change from "%1" and return to the baseline?</source>
         <translation>从“%1”中移除所有已存储更改并返回基准？</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="524" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="780" />
         <source>Scenario reset to the baseline.</source>
         <translation>情景已重置为基准。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="537" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="793" />
         <source>Export scenario report</source>
         <translation>导出情景报告</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="537" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="793" />
         <source>Text files (*.txt);;All files (*)</source>
         <translation>文本文件 (*.txt);;所有文件 (*)</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="542" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="798" />
         <source>Report written to %1.</source>
         <translation>报告已写入 %1。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="547" />
+        <location filename="../../src/Desktop/pages/ScenariosPage.cpp" line="803" />
         <source>%1 is not connected to a workspace adapter in this build.</source>
         <translation>在此构建中 %1 未连接到工作区适配器。</translation>
     </message>
@@ -5181,19 +6022,19 @@ Nothing has been written yet. Apply this revision?</source>
     </message>
     <message>
         <source>Shortcuts are fixed in this build. They work from anywhere in the main window.</source>
-        <translation type="vanished">此版本的快捷键是固定的。它们在主窗口任意位置都有效。</translation>
+        <translation>此版本的快捷键是固定的。它们在主窗口任意位置都有效。</translation>
     </message>
     <message>
         <source>Action</source>
-        <translation type="vanished">操作</translation>
+        <translation>操作</translation>
     </message>
     <message>
         <source>Shortcut</source>
-        <translation type="vanished">快捷键</translation>
+        <translation>快捷键</translation>
     </message>
     <message>
         <source>No shortcuts.</source>
-        <translation type="vanished">没有快捷键。</translation>
+        <translation>没有快捷键。</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="234" />
@@ -5202,15 +6043,15 @@ Nothing has been written yet. Apply this revision?</source>
     </message>
     <message>
         <source>Ctrl+K</source>
-        <translation type="vanished">Ctrl+K</translation>
+        <translation>Ctrl+K</translation>
     </message>
     <message>
         <source>Switch workspace</source>
-        <translation type="vanished">切换工作区</translation>
+        <translation>切换工作区</translation>
     </message>
     <message>
         <source>Ctrl+1 ... Ctrl+9</source>
-        <translation type="vanished">Ctrl+1 ... Ctrl+9</translation>
+        <translation>Ctrl+1 ... Ctrl+9</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="235" />
@@ -5219,7 +6060,7 @@ Nothing has been written yet. Apply this revision?</source>
     </message>
     <message>
         <source>F5</source>
-        <translation type="vanished">F5</translation>
+        <translation>F5</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="236" />
@@ -5228,7 +6069,7 @@ Nothing has been written yet. Apply this revision?</source>
     </message>
     <message>
         <source>Ctrl+Shift+T</source>
-        <translation type="vanished">Ctrl+Shift+T</translation>
+        <translation>Ctrl+Shift+T</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="239" />
@@ -5237,23 +6078,23 @@ Nothing has been written yet. Apply this revision?</source>
     </message>
     <message>
         <source>Ctrl+Q</source>
-        <translation type="vanished">Ctrl+Q</translation>
+        <translation>Ctrl+Q</translation>
     </message>
     <message>
         <source>Move in the calendar grid</source>
-        <translation type="vanished">在日历网格中移动</translation>
+        <translation>在日历网格中移动</translation>
     </message>
     <message>
         <source>Arrow keys, Page Up, Page Down</source>
-        <translation type="vanished">方向键、Page Up、Page Down</translation>
+        <translation>方向键、Page Up、Page Down</translation>
     </message>
     <message>
         <source>Jump to today in the calendar grid</source>
-        <translation type="vanished">在日历网格中跳到今天</translation>
+        <translation>在日历网格中跳到今天</translation>
     </message>
     <message>
         <source>Home or T</source>
-        <translation type="vanished">Home 或 T</translation>
+        <translation>Home 或 T</translation>
     </message>
     <message>
         <location filename="../../src/Desktop/pages/SettingsPage.cpp" line="331" />
@@ -5468,164 +6309,220 @@ Nothing has been written yet. Apply this revision?</source>
 <context>
     <name>equilorien::desktop::TimetableImportDialog</name>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="89" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="93" />
         <source>Import timetable</source>
         <translation>导入课程表</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="96" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="100" />
         <source>Recognition proposes entries; nothing is imported until you confirm it. The image is processed locally and is never uploaded.</source>
         <translation>识别仅提出条目；在你确认之前不会导入任何内容。图片在本地处理，绝不上传。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="102" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="106" />
         <source>Paste OCR text of a timetable here, or load an image when a local OCR engine is installed. Day headers like "Monday" and rows like "08:00" or "16:30-17:30" are recognized.</source>
         <translation>在此粘贴课程表的 OCR 文本，或在安装了本地 OCR 引擎时加载图片。可识别“Monday”等日期表头和“08:00”或“16:30-17:30”等时间行。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="108" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="112" />
         <source>Load image...</source>
         <translation>加载图片...</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="109" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="113" />
         <source>Recognize</source>
         <translation>识别</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="118" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="121" />
+        <source>OCR executable</source>
+        <translation>OCR 程序</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="123" />
+        <source>Path to a local OCR program (for example tesseract)</source>
+        <translation>本地 OCR 程序的路径（例如 tesseract）</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="125" />
+        <source>Browse...</source>
+        <translation>浏览...</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="127" />
+        <source>Arguments</source>
+        <translation>参数</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="131" />
+        <source>Use the built-in Windows OCR</source>
+        <translation>使用内置 Windows OCR</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="135" />
+        <source>OCR always runs locally: the image path is passed to the program you choose and nothing is uploaded. On Windows the built-in engine is the zero-configuration default.</source>
+        <translation>OCR 始终在本地运行：图像路径会传给你选择的程序，不会上传任何内容。在 Windows 上，内置引擎是零配置默认项。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="145" />
         <source>Day</source>
         <translation>日</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="118" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="145" />
         <source>Start</source>
         <translation>开始</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="118" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="145" />
         <source>End</source>
         <translation>结束</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="118" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="145" />
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="118" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="145" />
         <source>Flags</source>
         <translation>标记</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="118" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="145" />
         <source>State</source>
         <translation>状态</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="126" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="153" />
         <source>Confirm</source>
         <translation>确认</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="127" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="154" />
         <source>Reject</source>
         <translation>拒绝</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="128" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="155" />
         <source>Apply edits</source>
         <translation>应用编辑</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="142" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="169" />
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="143" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="170" />
         <source>Use confirmed entries</source>
         <translation>使用已确认条目</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="167" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="200" />
+        <source>The built-in Windows OCR is not available on this system.</source>
+        <translation>此系统上没有内置 Windows OCR。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="215" />
+        <source>Choose a local OCR executable</source>
+        <translation>选择本地 OCR 程序</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="232" />
         <source>Choose a timetable image</source>
         <translation>选择课程表图片</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="169" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="234" />
         <source>Images (*.png *.jpg *.jpeg *.bmp *.tif *.tiff)</source>
         <translation>图片 (*.png *.jpg *.jpeg *.bmp *.tif *.tiff)</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="187" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="276" />
+        <source>The configured OCR engine failed: %1</source>
+        <translation>已配置的 OCR 引擎失败：%1</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="285" />
+        <source>The OCR engine produced no text.</source>
+        <translation>OCR 引擎没有生成文字。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="289" />
+        <source>OCR text loaded with %1 from %2. Review it before recognizing.</source>
+        <translation>已用 %1 从 %2 加载 OCR 文字。识别前请先检查。</translation>
+    </message>
+    <message>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="307" />
         <source>OCR unavailable</source>
         <translation>OCR 不可用</translation>
     </message>
     <message>
-        <source>No local OCR engine (tesseract) was found. The image is never uploaded; paste the timetable text into the field instead.</source>
-        <translation type="vanished">未找到本地 OCR 引擎（tesseract）。图片绝不会上传；请改为将课程表文本粘贴到字段中。</translation>
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="308" />
+        <source>No local OCR engine is configured. Choose an external executable or enable the built-in Windows OCR. The image is never uploaded; you can also paste the timetable text into the field.</source>
+        <translation>未配置本地 OCR 引擎。请选择外部程序或启用内置 Windows OCR。图像从不会上传；也可以把课程表文字粘贴到输入框。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="197" />
+        <source>No local OCR engine (tesseract) was found. The image is never uploaded; paste the timetable text into the field instead.</source>
+        <translation>未找到本地 OCR 引擎（tesseract）。图片绝不会上传；请改为将课程表文本粘贴到字段中。</translation>
+    </message>
+    <message>
         <source>The OCR process did not finish.</source>
         <translation>OCR 进程未完成。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="202" />
         <source>The OCR process produced no text: %1</source>
         <translation>OCR 进程未产生文本：%1</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="182" />
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="207" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="301" />
         <source>OCR text loaded from %1. Review it before recognizing.</source>
         <translation>已从 %1 加载 OCR 文本。识别前请检查。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="188" />
         <source>No local OCR engine was found. The image is never uploaded; paste the timetable text into the field instead.</source>
         <translation>未找到本地 OCR 引擎。图片绝不会被上传；请改为将课程表文本粘贴到字段中。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="222" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="324" />
         <source>There is nothing to recognize.</source>
         <translation>没有可识别的内容。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="240" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="342" />
         <source>%1 candidate(s) proposed. Confirm only the entries you trust.</source>
         <translation>已提出 %1 个候选项。请仅确认你信任的条目。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="241" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="343" />
         <source>%1 candidate(s) proposed. %2</source>
         <translation>已提出 %1 个候选项。%2</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="289" />
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="308" />
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="328" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="391" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="410" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="430" />
         <source>Select an entry first.</source>
         <translation>请先选择条目。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="298" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="400" />
         <source>Entry confirmed.</source>
         <translation>条目已确认。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="317" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="419" />
         <source>Entry rejected.</source>
         <translation>条目已拒绝。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="343" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="445" />
         <source>Edits applied. The entry is proposed again and must be confirmed.</source>
         <translation>已应用编辑。条目重新变为提议状态，必须再次确认。</translation>
     </message>
     <message>
-        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="349" />
+        <location filename="../../src/Desktop/widgets/TimetableImportDialog.cpp" line="451" />
         <source>Confirm at least one complete entry before importing.</source>
         <translation>导入前请至少确认一个完整条目。</translation>
     </message>
