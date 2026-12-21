@@ -122,6 +122,9 @@ public:
     void cancel() override { cancellation_.request(); }
 
     [[nodiscard]] const JobSnapshot& snapshot() const noexcept { return snapshot_; }
+    // Live progress while the job runs; monotonic and thread-safe.
+    [[nodiscard]] double progress() const { return progress_.fraction(); }
+    [[nodiscard]] std::string progressDetail() const { return progress_.detail(); }
 
     [[nodiscard]] JobResult<T> wait()
     {

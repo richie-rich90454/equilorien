@@ -78,6 +78,36 @@ struct CreateResponsibilityResult {
     QString error;
 };
 
+// One responsibility type in the authoring list: a built-in preset or a
+// user-defined type composed from one.
+struct ResponsibilityTypeView {
+    QString id;
+    QString displayName;
+    QString category;
+    QString baseProfileId;
+    int version = 0;
+    int fieldCount = 0;
+    bool custom = false;
+};
+
+// The editable form of a type. Saving appends a new version; old versions and
+// the responsibilities created against them stay readable.
+struct ResponsibilityTypeDraft {
+    QString id;            // empty creates a new type
+    QString baseProfileId; // built-in preset the type derives from
+    QString displayName;
+    QString category;
+    QList<ProfileFieldView> fields;
+    QMap<QString, QString> defaults;
+    QMap<QString, QString> modelParameters;
+    double completionThreshold = 1.0;
+    double thresholdBonus = 0.0;
+    int minimumChunkMinutes = 0;
+    int maxSessionsPerDay = 0;
+    QStringList reminderLeadMinutes;
+    QStringList decisionMetrics;
+};
+
 struct CourseSummary {
     QString id;
     QString code;
@@ -114,6 +144,27 @@ struct ScenarioChangeView {
     QString newValue;
 };
 
+// Planned versus recorded minutes per responsibility over the recent past. It
+// answers whether the plan's effort estimates matched what actually happened.
+struct DurationAccuracyView {
+    QString title;
+    int plannedMinutes = 0;
+    int actualMinutes = 0;
+    int recordedSessions = 0;
+};
+
+// The next action chosen by comparing candidate actions through the decision
+// engine, with the comparison that produced it and the work it puts at risk.
+struct TodayRecommendationView {
+    bool available = false;
+    QString responsibilityId;
+    QString title;
+    QString rationale;
+    QStringList alternatives;
+    QStringList threatened;
+    QString status;
+};
+
 struct CoordinationSummary {
     QString id;
     QString title;
@@ -140,6 +191,17 @@ struct AssessmentSummary {
     QString status;
     bool hasRecordedScore = false;
     double recordedScore = 0.0;
+    // Advanced inputs (§13.4) that the stored assessment can actually carry.
+    bool hasExpected = false;
+    double expectedPercent = 0.0;
+    bool hasTarget = false;
+    double targetPercent = 0.0;
+    bool hasCeiling = false;
+    double ceilingPercent = 0.0;
+    bool hasPreparedness = false;
+    double preparedness = 0.0;
+    int preparationMinutes = 0;
+    QString recoveryPolicyId;
 };
 
 // One planned allocation or one recorded session. `actual` distinguishes the
@@ -168,6 +230,18 @@ struct RecurrenceOccurrenceView {
 
 // A revised plan shown to the user before anything is written. It is computed
 // by the scheduling repair API; applying it is a separate, confirmed step.
+// One proposed change of a revised plan. `index` selects it when applying a
+// subset.
+struct PlanRevisionChangeView {
+    int index = 0;
+    bool moved = true;
+    QString activityId;
+    QString title;
+    QString begin;
+    QString end;
+    int minutes = 0;
+};
+
 struct PlanRevisionView {
     bool available = false;
     bool proposed = false;
@@ -176,6 +250,7 @@ struct PlanRevisionView {
     QString disruption;
     int movedSessions = 0;
     int addedSessions = 0;
+    QList<PlanRevisionChangeView> changes;
 };
 
 struct ReminderView {
@@ -269,6 +344,48 @@ struct PreparationSensitivityView {
     QString outcome;
 };
 
+// One confidence dimension: an honest description of one aspect of a
+// recommendation. The levels are never combined into an aggregate percentage.
+struct ConfidenceDimensionView {
+    QString id;
+    QString label;
+    QString level; // high, medium, low or unknown
+    QString detail;
+};
+
+struct ConfidenceReportView {
+    bool available = false;
+    QList<ConfidenceDimensionView> dimensions;
+};
+
+// One constraint the recommendation was evaluated under.
+struct ExplanationConstraintView {
+    QString name;
+    bool satisfied = true;
+    QString detail;
+};
+
+// The same evidence rendered at the three explanation levels. Advanced users
+// can inspect the mathematical one; the concise text sits next to the
+// recommendation.
+struct ExplanationView {
+    bool available = false;
+    QString concise;
+    QString detailed;
+    QString mathematical;
+    QList<ExplanationConstraintView> constraints;
+};
+
+// One stored recovery policy. Recovery is defined per course.
+struct RecoveryPolicyView {
+    QString id;
+    QString courseId;
+    QString courseLabel;
+    QString name;
+    QString description;
+    double maxRecoveryFraction = 0.0;
+};
+
 // One run of the validated planning pipeline, not just an allocation.
 struct PreparationRunView {
     bool available = false;
@@ -295,6 +412,7 @@ struct PreparationRunView {
     QStringList alternativeSummaries;
     QList<PreparationSensitivityView> sensitivity;
     QList<PreparationSessionView> suggestedSessions;
+    ConfidenceReportView confidence;
 };
 
 struct PreparationFrontierPointView {
@@ -308,6 +426,44 @@ struct PreparationFrontierPointView {
 struct PreparationFrontierView {
     QList<PreparationFrontierPointView> points;
     QString note;
+};
+
+// One validated row of a CSV record import, with its canonical values and the
+// per-row problems the interoperability layer reported.
+struct CsvRecordRowView {
+    int rowNumber = 0;
+    QString values;
+    QStringList issues;
+    bool duplicate = false;
+};
+
+struct CsvRecordPreviewView {
+    bool available = false;
+    QString error;
+    QString kind;
+    QStringList targetFields;
+    QStringList sourceHeaders;
+    QList<CsvRecordRowView> rows;
+    int totalDataRows = 0;
+    int invalidRows = 0;
+    int duplicateRows = 0;
+};
+
+// Asynchronous work. Expensive work is submitted to the application's bounded
+// job runner and the page polls this snapshot from a timer; no page ever waits
+// on the GUI thread. A result is only offered while it still belongs to the
+// workspace revision it was computed from; an outdated result is marked stale
+// and never handed out.
+struct BackgroundJobView {
+    int id = 0;
+    bool running = false;
+    bool completed = false;
+    bool cancelled = false;
+    bool failed = false;
+    bool stale = false;
+    double progress = 0.0;
+    QString detail;
+    QString error;
 };
 
 // A stored course goal. `mode` is target, minimum or lexicographic.
@@ -403,6 +559,22 @@ struct ScenarioFieldView {
     QStringList choices;
 };
 
+// One outcome dimension of a scenario comparison. `kind` is direct,
+// propagated, inferred or unavailable, so a consequence is never presented as
+// a stored change.
+struct ScenarioComparisonRowView {
+    QString dimension;
+    QString left;
+    QString right;
+    QString kind;
+    QString detail;
+};
+
+struct ScenarioComparisonView {
+    QString note;
+    QList<ScenarioComparisonRowView> rows;
+};
+
 // One classified consequence of a scenario. `kind` is direct, propagated,
 // inferred or unavailable.
 struct ScenarioEffectView {
@@ -465,6 +637,8 @@ struct MeetingOptionView {
     int durationMinutes = 0;
     QString attending;
     QString absent;
+    QStringList attendingIds;
+    QStringList absentIds;
     QString room;
     double score = 0.0;
     bool needsNegotiation = false;
@@ -605,6 +779,16 @@ public:
     // actions when this is false instead of pretending a change was saved.
     virtual bool canEdit() const = 0;
     virtual QList<ScheduleEntry> schedule(const QDate &from, const QDate &to) const = 0;
+    // Planned against recorded minutes over the last 30 days, per
+    // responsibility. Empty when neither side has data.
+    virtual QList<DurationAccuracyView> durationAccuracy() const { return {}; }
+    // What to do now, ranked by the decision engine rather than by the next
+    // calendar entry or the nearest due date. The rationale is part of the
+    // result, never reconstructed by the page.
+    virtual TodayRecommendationView todayRecommendation() const
+    {
+        return {};
+    }
     virtual QList<ResponsibilitySummary> responsibilities() const = 0;
     virtual QList<CourseSummary> courses() const = 0;
     virtual QList<DecisionSummary> decisions() const = 0;
@@ -612,6 +796,13 @@ public:
     virtual QList<CoordinationSummary> coordination() const = 0;
     virtual QList<InsightSummary> insights() const = 0;
     virtual QList<AssessmentSummary> assessments() const = 0;
+    // Stores the advanced assessment inputs the user can edit. Fields whose
+    // has* flag is false are cleared, never silently defaulted.
+    virtual QString saveAssessmentInputs(const AssessmentSummary &assessment)
+    {
+        Q_UNUSED(assessment);
+        return QStringLiteral("Not connected.");
+    }
 
     // --- mutations ---------------------------------------------------------
     // Return an empty string on success, otherwise a user-facing error.
@@ -654,6 +845,30 @@ public:
         return {};
     }
 
+    // --- responsibility type authoring --------------------------------------
+    // Every registered type, built-in and custom.
+    virtual QList<ResponsibilityTypeView> responsibilityTypes() const { return {}; }
+    // The draft of one type, prefilled with its latest stored version.
+    virtual ResponsibilityTypeDraft responsibilityTypeDraft(const QString &profileId) const
+    {
+        Q_UNUSED(profileId);
+        return {};
+    }
+    // Creates or revises a custom type. Returns an empty string on success and
+    // stores the assigned type id and version in `savedId` and `newVersion`.
+    virtual QString saveResponsibilityType(const ResponsibilityTypeDraft &draft,
+                                           QString *savedId = nullptr, int *newVersion = nullptr)
+    {
+        Q_UNUSED(draft);
+        if (savedId != nullptr) {
+            savedId->clear();
+        }
+        if (newVersion != nullptr) {
+            *newVersion = 0;
+        }
+        return QStringLiteral("Not connected.");
+    }
+
     // --- scenarios ---------------------------------------------------------
     // Stored changes of one scenario, i.e. its difference from the baseline.
     virtual QList<ScenarioChangeView> scenarioChanges(const QString &scenarioId) const = 0;
@@ -670,12 +885,48 @@ public:
     // --- coordination ------------------------------------------------------
     virtual QString addParticipant(const QString &name, const QString &timeZone) = 0;
     virtual QString importAvailabilityFromText(const QString &participantId, const QString &text) = 0;
+    // Accountless availability sharing (§80). Each method writes or reads one
+    // versioned file for a participant and returns an error string, empty on
+    // success. The request package and the offline HTML form are generated
+    // locally; the response package holds the participant's declared windows.
+    virtual QString exportAvailabilityRequest(const QString &participantId, const QDate &begin,
+                                              const QDate &end, const QString &path)
+    {
+        Q_UNUSED(participantId);
+        Q_UNUSED(begin);
+        Q_UNUSED(end);
+        Q_UNUSED(path);
+        return QStringLiteral("Not connected.");
+    }
+    virtual QString exportAvailabilityForm(const QString &participantId, const QDate &begin,
+                                           const QDate &end, const QString &path)
+    {
+        Q_UNUSED(participantId);
+        Q_UNUSED(begin);
+        Q_UNUSED(end);
+        Q_UNUSED(path);
+        return QStringLiteral("Not connected.");
+    }
+    virtual QString importAvailabilityPackage(const QString &participantId, const QString &path)
+    {
+        Q_UNUSED(participantId);
+        Q_UNUSED(path);
+        return QStringLiteral("Not connected.");
+    }
     // Runs the meeting optimizer over stored participants and availability.
     // `mode` is one of full, quorum, least-disruptive, fair, urgent.
     // `minimumQuorum` 0 means every required participant.
     virtual MeetingPlanView planMeeting(const QStringList &participantIds, int durationMinutes,
                                         const QDate &from, const QDate &to, int minimumQuorum,
                                         const QString &mode) const = 0;
+    // Records the burden of a scheduled meeting so the next fair search rotates
+    // inconvenient times instead of repeating the same assignee.
+    virtual QString recordMeetingBurden(const QStringList &attendingIds, int minutes)
+    {
+        Q_UNUSED(attendingIds);
+        Q_UNUSED(minutes);
+        return QStringLiteral("Not connected.");
+    }
 
     // --- coordination profiles ---------------------------------------------
     virtual QList<ParticipantProfileView> participantProfiles() const = 0;
@@ -745,6 +996,55 @@ public:
     // the real domain APIs. Empty on success.
     virtual QString seedDemonstration() = 0;
 
+    // --- record import and export -------------------------------------------
+    // Mapping is target field -> source header (an empty header leaves the
+    // target unmapped). Duplicate policy is "skip" or "keep"; missing policy is
+    // "omit", "empty" or "literal".
+    virtual CsvRecordPreviewView previewRecordImport(const QString &path, const QString &kind,
+                                                     const QMap<QString, QString> &mapping,
+                                                     const QString &duplicatePolicy,
+                                                     const QString &missingPolicy) const
+    {
+        Q_UNUSED(path);
+        Q_UNUSED(kind);
+        Q_UNUSED(mapping);
+        Q_UNUSED(duplicatePolicy);
+        Q_UNUSED(missingPolicy);
+        CsvRecordPreviewView view;
+        view.error = QStringLiteral("Importing is not available in this build.");
+        return view;
+    }
+    // Applies a previewed file. The returned import id identifies the batch and
+    // can be reverted later; nothing is applied when any row is invalid.
+    virtual QString applyRecordImport(const QString &path, const QString &kind,
+                                      const QMap<QString, QString> &mapping,
+                                      const QString &duplicatePolicy, const QString &missingPolicy,
+                                      QString *importId = nullptr)
+    {
+        Q_UNUSED(path);
+        Q_UNUSED(kind);
+        Q_UNUSED(mapping);
+        Q_UNUSED(duplicatePolicy);
+        Q_UNUSED(missingPolicy);
+        if (importId != nullptr) {
+            importId->clear();
+        }
+        return QStringLiteral("Importing is not available in this build.");
+    }
+    // Import ids of the batches applied to this workspace, newest first.
+    virtual QStringList importBatches() const { return {}; }
+    virtual QString revertImport(const QString &importId)
+    {
+        Q_UNUSED(importId);
+        return QStringLiteral("Reverting is not available in this build.");
+    }
+    virtual QString exportRecordsToFile(const QString &kind, const QString &path) const
+    {
+        Q_UNUSED(kind);
+        Q_UNUSED(path);
+        return QStringLiteral("Exporting is not available in this build.");
+    }
+
     // --- backups ------------------------------------------------------------
     struct BackupEntry {
         QString path;
@@ -754,6 +1054,17 @@ public:
     virtual QList<BackupEntry> backups() const = 0;
     virtual QString createBackup() = 0;
     virtual QString restoreBackupTo(const QString &backupPath, const QString &targetPath) = 0;
+    // Opt-in policy stored with the workspace: a backup is written when the
+    // workspace opens and older ones beyond the retention count are pruned.
+    // A retention of 0 keeps every backup.
+    virtual bool automaticBackupEnabled() const { return false; }
+    virtual int backupRetention() const { return 0; }
+    virtual QString configureAutomaticBackup(bool enabled, int retention)
+    {
+        Q_UNUSED(enabled);
+        Q_UNUSED(retention);
+        return QStringLiteral("Not connected.");
+    }
 
     // --- live sessions ------------------------------------------------------
     virtual bool hasActiveSession() const = 0;
@@ -793,6 +1104,17 @@ public:
     // Commits the last preview after the user confirmed it. Refuses a preview
     // computed from an outdated workspace state.
     virtual QString applyPlanRevision() = 0;
+    // Commits only the selected changes after revalidating them as a plan. On
+    // failure nothing is written and `validationReport` explains why.
+    virtual QString applyPlanRevisionSubset(const QList<int> &selectedIndices,
+                                            QString *validationReport = nullptr)
+    {
+        Q_UNUSED(selectedIndices);
+        if (validationReport != nullptr) {
+            validationReport->clear();
+        }
+        return QStringLiteral("Not connected.");
+    }
 
     // --- recurrence series --------------------------------------------------
     // A series is stored beside one calendar event. Its exceptions and moved
@@ -844,6 +1166,15 @@ public:
 
     // Every objective of PLAN section 28, in a stable order.
     virtual QList<PreparationObjectiveView> preparationObjectives() const { return {}; }
+    // Preparation benefit curve family used by the planner and the simulator:
+    // "linear", "diminishing" or "threshold". Control-point curves need
+    // explicit points and are not offered here.
+    virtual QString preparationCurveFamily() const { return QStringLiteral("linear"); }
+    virtual QString savePreparationCurveFamily(const QString &family)
+    {
+        Q_UNUSED(family);
+        return QStringLiteral("Not connected.");
+    }
     // Allocates, places inside the workspace calendar, validates independently
     // and revises. The result is never marked executable before validation.
     virtual PreparationRunView runPreparation(int availableMinutes, const QString &objectiveId) const
@@ -858,6 +1189,70 @@ public:
     {
         Q_UNUSED(availableMinutes);
         Q_UNUSED(objectiveId);
+        return {};
+    }
+
+    // --- background jobs ----------------------------------------------------
+    // Starting returns a job id, or 0 when no workspace is open or the build
+    // has no job runner. The work runs on a worker thread with progress and
+    // cooperative cancellation; results are polled, never awaited on the GUI
+    // thread.
+    virtual int startPreparationRun(int availableMinutes, const QString &objectiveId)
+    {
+        Q_UNUSED(availableMinutes);
+        Q_UNUSED(objectiveId);
+        return 0;
+    }
+    virtual int startPreparationFrontier(int availableMinutes, const QString &objectiveId)
+    {
+        Q_UNUSED(availableMinutes);
+        Q_UNUSED(objectiveId);
+        return 0;
+    }
+    // Parses an .ics/.csv file on a worker thread. The parsed records are only
+    // written when externalImportResult() is called on the GUI thread.
+    virtual int startExternalImport(const QString &path)
+    {
+        Q_UNUSED(path);
+        return 0;
+    }
+    // Verifies a backup file on a worker thread (integrity check plus the
+    // tables it contains). Empty on success, otherwise a user-facing error.
+    virtual int startBackupVerification(const QString &path)
+    {
+        Q_UNUSED(path);
+        return 0;
+    }
+    virtual BackgroundJobView backgroundJob(int jobId) const
+    {
+        BackgroundJobView view;
+        view.id = jobId;
+        view.failed = true;
+        view.error = QStringLiteral("Background jobs are not available in this build.");
+        return view;
+    }
+    virtual void cancelBackgroundJob(int jobId) { Q_UNUSED(jobId); }
+    // Valid only when backgroundJob(id).completed is true.
+    virtual PreparationRunView preparationRunResult(int jobId) const
+    {
+        Q_UNUSED(jobId);
+        return {};
+    }
+    virtual PreparationFrontierView preparationFrontierResult(int jobId) const
+    {
+        Q_UNUSED(jobId);
+        return {};
+    }
+    // Applies a completed import on the GUI thread and returns its error text.
+    virtual QString externalImportResult(int jobId)
+    {
+        Q_UNUSED(jobId);
+        return QStringLiteral("Importing is not available in this build.");
+    }
+    // Report text of a completed verification, or the verification error.
+    virtual QString backupVerificationResult(int jobId) const
+    {
+        Q_UNUSED(jobId);
         return {};
     }
     virtual QList<CourseGoalView> courseGoals() const { return {}; }
@@ -931,9 +1326,39 @@ public:
         Q_UNUSED(scenarioId);
         return {};
     }
+    // Outcome dimensions of two scenarios (an empty right id means the
+    // baseline). Only dimensions that actually differ are reported; a
+    // dimension without stored data is marked unavailable, not zero.
+    virtual ScenarioComparisonView compareScenarios(const QString &leftId, const QString &rightId) const
+    {
+        Q_UNUSED(leftId);
+        Q_UNUSED(rightId);
+        return {};
+    }
 
     // --- decisions ----------------------------------------------------------
     virtual QList<DecisionAlternativeView> decisionAlternatives() const = 0;
+    // Confidence of the analysis behind one responsibility's marginal-benefit
+    // curve. Each dimension is reported with its own level and detail; there is
+    // deliberately no aggregate score.
+    virtual ConfidenceReportView decisionConfidence(const QString &responsibilityId,
+                                                    const QString &modelId) const
+    {
+        Q_UNUSED(responsibilityId);
+        Q_UNUSED(modelId);
+        return {};
+    }
+    // Concise, detailed and mathematical explanations of the same recommendation
+    // (PLAN section 133). Rendered from one evidence record, never narrated.
+    virtual ExplanationView decisionExplanation(const QString &responsibilityId,
+                                                const QString &modelId) const
+    {
+        Q_UNUSED(responsibilityId);
+        Q_UNUSED(modelId);
+        return {};
+    }
+    // Recovery options actually stored in this workspace.
+    virtual QList<RecoveryPolicyView> recoveryPolicies() const { return {}; }
 
     // --- benefit models -----------------------------------------------------
     virtual QList<BenefitModelView> benefitModels() const = 0;

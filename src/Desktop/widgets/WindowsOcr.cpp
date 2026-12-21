@@ -100,7 +100,7 @@ bool WindowsOcr::isAvailable()
 #endif
 }
 
-WindowsOcrResult WindowsOcr::recognize(const QString &imagePath)
+WindowsOcrResult WindowsOcr::recognize(const QString &imagePath, const std::function<bool()> &cancelled)
 {
     WindowsOcrResult result;
 #ifdef Q_OS_WIN
@@ -130,7 +130,25 @@ WindowsOcrResult WindowsOcr::recognize(const QString &imagePath)
     process.start(powershell,
                   {QStringLiteral("-NoProfile"), QStringLiteral("-ExecutionPolicy"), QStringLiteral("Bypass"),
                    QStringLiteral("-File"), scriptPath, QStringLiteral("-ImagePath"), imagePath});
-    if (!process.waitForFinished(60'000)) {
+    bool finished = false;
+    for (int waited = 0; waited < 60'000; waited += 200) {
+        if (cancelled && cancelled()) {
+            process.kill();
+            process.waitForFinished(2000);
+            QFile::remove(scriptPath);
+            result.error = QObject::tr("The OCR was cancelled.");
+            return result;
+        }
+        if (process.waitForFinished(200)) {
+            finished = true;
+            break;
+        }
+        if (process.state() == QProcess::NotRunning) {
+            finished = true;
+            break;
+        }
+    }
+    if (!finished) {
         process.kill();
         QFile::remove(scriptPath);
         result.error = QObject::tr("The OCR process did not finish.");

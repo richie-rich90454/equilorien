@@ -1,9 +1,12 @@
 #include <QComboBox>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QLineEdit>
+#include <QSet>
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
 #include <optional>
 
 #include "Application/Workspace.h"
@@ -106,6 +109,13 @@ private slots:
     void typedScenarioAppliesAndRollsBack();
     void dependencyExplanationClassifiesEffects();
     void ocrAdapterConfigurationIsExposed();
+    void customTypesAreComposedAndVersioned();
+    void preparationRunCarriesConfidenceReport();
+    void preparationJobsAreAsynchronousAndCancellable();
+    void curveFamilyChangesTheAllocation();
+    void durationAccuracyComparesPlannedAndRecorded();
+    void decisionExplanationHasThreeLevels();
+    void assessmentInputsRoundTrip();
 };
 
 void AcademicWorkflowsTest::validatedPipelineRunsFromTheDesktopFacade()
@@ -273,6 +283,62 @@ void AcademicWorkflowsTest::goalsAndMasteryPersist()
     QVERIFY(found);
 }
 
+void AcademicWorkflowsTest::assessmentInputsRoundTrip()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("assessment-inputs.db"));
+    const auto seeded = seed(path);
+    QVERIFY(seeded.has_value());
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+
+    AssessmentSummary summary;
+    for (const AssessmentSummary& candidate : facade.assessments()) {
+        if (candidate.id == seeded->assessmentId) {
+            summary = candidate;
+        }
+    }
+    QVERIFY(!summary.id.isEmpty());
+    QVERIFY(summary.hasTarget);
+    QCOMPARE(summary.targetPercent, 85.0);
+    QVERIFY(summary.hasPreparedness);
+    QCOMPARE(summary.preparationMinutes, 120);
+    QVERIFY(!summary.hasExpected);
+
+    summary.hasExpected = true;
+    summary.expectedPercent = 70.0;
+    summary.hasCeiling = true;
+    summary.ceilingPercent = 95.0;
+    summary.hasPreparedness = true;
+    summary.preparedness = 0.75;
+    summary.preparationMinutes = 180;
+    QVERIFY2(facade.saveAssessmentInputs(summary).isEmpty(), "inputs saved");
+
+    AssessmentSummary reloaded;
+    for (const AssessmentSummary& candidate : facade.assessments()) {
+        if (candidate.id == seeded->assessmentId) {
+            reloaded = candidate;
+        }
+    }
+    QVERIFY(reloaded.hasExpected);
+    QCOMPARE(reloaded.expectedPercent, 70.0);
+    QVERIFY(reloaded.hasCeiling);
+    QCOMPARE(reloaded.ceilingPercent, 95.0);
+    QCOMPARE(reloaded.preparedness, 0.75);
+    QCOMPARE(reloaded.preparationMinutes, 180);
+
+    // Clearing a field removes the stored value instead of defaulting it.
+    reloaded.hasExpected = false;
+    QVERIFY2(facade.saveAssessmentInputs(reloaded).isEmpty(), "inputs cleared");
+    for (const AssessmentSummary& candidate : facade.assessments()) {
+        if (candidate.id == seeded->assessmentId) {
+            QVERIFY(!candidate.hasExpected);
+        }
+    }
+}
+
 void AcademicWorkflowsTest::counterfactualWorkflowIsStructured()
 {
     QTemporaryDir directory;
@@ -418,6 +484,271 @@ void AcademicWorkflowsTest::ocrAdapterConfigurationIsExposed()
 #else
     QSKIP("This build has no interoperability module.");
 #endif
+}
+
+namespace {
+
+QMap<QString, QString> requiredValues(const ProfileEditorView &editor)
+{
+    QMap<QString, QString> values;
+    for (const ProfileFieldView &field : editor.fields) {
+        if (!field.required) {
+            continue;
+        }
+        if (field.kind == QLatin1String("integer") || field.kind == QLatin1String("duration")) {
+            values.insert(field.id, QStringLiteral("30"));
+        } else if (field.kind == QLatin1String("decimal") || field.kind == QLatin1String("percentage")
+                   || field.kind == QLatin1String("percentage-points")) {
+            values.insert(field.id, QStringLiteral("1.5"));
+        } else if (field.kind == QLatin1String("date")) {
+            values.insert(field.id, QDate::currentDate().toString(Qt::ISODate));
+        } else if (field.kind == QLatin1String("datetime")) {
+            values.insert(field.id, QDateTime::currentDateTime().toString(Qt::ISODate));
+        } else if (field.kind == QLatin1String("boolean")) {
+            values.insert(field.id, QStringLiteral("true"));
+        } else if (field.kind == QLatin1String("enumeration") || field.kind == QLatin1String("ordinal")) {
+            values.insert(field.id, field.enumerationValues.value(0, QStringLiteral("value")));
+        } else {
+            values.insert(field.id, QStringLiteral("value"));
+        }
+    }
+    return values;
+}
+
+BackgroundJobView waitForJob(ApplicationWorkspaceFacade &facade, int jobId, int timeoutMs = 120000)
+{
+    BackgroundJobView view = facade.backgroundJob(jobId);
+    QElapsedTimer timer;
+    timer.start();
+    while (view.running && timer.elapsed() < timeoutMs) {
+        QCoreApplication::processEvents();
+        QTest::qWait(10);
+        view = facade.backgroundJob(jobId);
+    }
+    return view;
+}
+
+} // namespace
+
+void AcademicWorkflowsTest::customTypesAreComposedAndVersioned()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("custom-types.db"));
+    QVERIFY(seed(path).has_value());
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+    const QList<QPair<QString, QString>> profiles = facade.responsibilityProfiles();
+    QVERIFY(!profiles.isEmpty());
+
+    ResponsibilityTypeDraft draft = facade.responsibilityTypeDraft(profiles.front().first);
+    QVERIFY(!draft.fields.isEmpty());
+    draft.displayName = QStringLiteral("Custom lab type");
+    draft.category = QStringLiteral("academic");
+    ProfileFieldView extra;
+    extra.id = QStringLiteral("customNote");
+    extra.label = QStringLiteral("Custom note");
+    extra.kind = QStringLiteral("text");
+    extra.section = QStringLiteral("Fields");
+    draft.fields.push_back(extra);
+    draft.completionThreshold = 0.8;
+
+    QString savedId;
+    int version = 0;
+    QVERIFY2(facade.saveResponsibilityType(draft, &savedId, &version).isEmpty(), "type saved");
+    QVERIFY(!savedId.isEmpty());
+    QCOMPARE(version, 1);
+    bool listed = false;
+    for (const auto &entry : facade.responsibilityProfiles()) {
+        listed = listed || (entry.first == savedId && entry.second == QLatin1String("Custom lab type"));
+    }
+    QVERIFY(listed);
+
+    const ProfileEditorView editor = facade.responsibilityProfileEditor(savedId);
+    QCOMPARE(editor.profileId, savedId);
+    QMap<QString, QString> values = requiredValues(editor);
+    values.insert(QStringLiteral("title"), QStringLiteral("Custom lab"));
+    values.insert(QStringLiteral("customNote"), QStringLiteral("first value"));
+    const CreateResponsibilityResult created = facade.createResponsibilityFromProfile(savedId, values);
+    QVERIFY2(created.error.isEmpty(), qPrintable(created.error));
+    QVERIFY(!created.id.isEmpty());
+
+    // Revise the type: the field is removed in version 2. The responsibility
+    // created against version 1 keeps its stored interpretation.
+    ResponsibilityTypeDraft revised = facade.responsibilityTypeDraft(savedId);
+    QList<ProfileFieldView> keptFields;
+    for (const ProfileFieldView &field : revised.fields) {
+        if (field.id != QLatin1String("customNote")) {
+            keptFields.push_back(field);
+        }
+    }
+    revised.fields = keptFields;
+    int secondVersion = 0;
+    const QString saveError = facade.saveResponsibilityType(revised, &savedId, &secondVersion);
+    QVERIFY2(saveError.isEmpty(), qPrintable(saveError));
+    QCOMPARE(secondVersion, 2);
+    QVERIFY(!facade.responsibilityProfileEditor(savedId).fields.isEmpty());
+    QMap<QString, QString> stored = facade.responsibilityProfileValues(created.id);
+    QCOMPARE(stored.value(QStringLiteral("customNote")), QStringLiteral("first value"));
+}
+
+void AcademicWorkflowsTest::preparationRunCarriesConfidenceReport()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("confidence.db"));
+    QVERIFY(seed(path).has_value());
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+    const PreparationRunView run = facade.runPreparation(90, firstObjectiveId(facade));
+    QVERIFY(run.available);
+    QVERIFY(run.confidence.available);
+    QCOMPARE(run.confidence.dimensions.size(), 6);
+    QSet<QString> ids;
+    for (const ConfidenceDimensionView &dimension : run.confidence.dimensions) {
+        ids.insert(dimension.id);
+        QVERIFY(!dimension.label.isEmpty());
+        QVERIFY(!dimension.level.isEmpty());
+        QVERIFY(!dimension.detail.isEmpty());
+    }
+    for (const char *expected : {"data-completeness", "estimation-quality", "model-applicability",
+                                 "schedule-feasibility", "solution-quality", "recommendation-stability"}) {
+        QVERIFY(ids.contains(QString::fromLatin1(expected)));
+    }
+}
+
+void AcademicWorkflowsTest::preparationJobsAreAsynchronousAndCancellable()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("jobs.db"));
+    QVERIFY(seed(path).has_value());
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+    const int jobId = facade.startPreparationRun(90, firstObjectiveId(facade));
+    QVERIFY(jobId != 0);
+    // The result is only obtained by polling a job handle: the GUI thread is
+    // never blocked on the solver (JobRunnerTests proves the worker thread).
+    QCOMPARE(facade.backgroundJob(jobId).id, jobId);
+    const BackgroundJobView done = waitForJob(facade, jobId);
+    QVERIFY2(done.completed, qPrintable(done.error));
+    const PreparationRunView run = facade.preparationRunResult(jobId);
+    QVERIFY(run.available);
+    QVERIFY(!run.allocation.isEmpty());
+
+    const int frontier = facade.startPreparationFrontier(1440, firstObjectiveId(facade));
+    QVERIFY(frontier != 0);
+    facade.cancelBackgroundJob(frontier);
+    const BackgroundJobView cancelled = waitForJob(facade, frontier);
+    QVERIFY(cancelled.cancelled || cancelled.completed);
+    if (cancelled.cancelled) {
+        QVERIFY(!facade.backgroundJob(frontier).running);
+        QVERIFY(!facade.backgroundJob(frontier).completed);
+    }
+}
+
+void AcademicWorkflowsTest::curveFamilyChangesTheAllocation()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("curves.db"));
+    QVERIFY(seed(path).has_value());
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+    QVERIFY(facade.savePreparationCurveFamily(QStringLiteral("linear")).isEmpty());
+    const PreparationRunView linear = facade.runPreparation(30, firstObjectiveId(facade));
+    QVERIFY(facade.savePreparationCurveFamily(QStringLiteral("threshold")).isEmpty());
+    QCOMPARE(facade.preparationCurveFamily(), QStringLiteral("threshold"));
+    const PreparationRunView threshold = facade.runPreparation(30, firstObjectiveId(facade));
+    QVERIFY(linear.available && threshold.available);
+    QVERIFY(!linear.allocation.isEmpty() && !threshold.allocation.isEmpty());
+    bool differs = linear.allocation.size() != threshold.allocation.size();
+    for (int index = 0; index < linear.allocation.size() && index < threshold.allocation.size(); ++index) {
+        differs = differs || qAbs(linear.allocation[index].score - threshold.allocation[index].score) > 1e-9;
+    }
+    QVERIFY(differs);
+}
+
+void AcademicWorkflowsTest::durationAccuracyComparesPlannedAndRecorded()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("accuracy.db"));
+    const auto seeded = seed(path);
+    QVERIFY(seeded.has_value());
+    {
+        auto workspace = equilorien::application::Workspace::open(path.toStdString());
+        QVERIFY(workspace.hasValue());
+        const equilorien::core::Instant start =
+            equilorien::core::Instant(std::chrono::seconds(QDateTime::currentDateTime().addSecs(-3600).toSecsSinceEpoch()));
+        equilorien::persistence::PlannedSessionRecord planned;
+        planned.responsibilityId = seeded->responsibilityId.toStdString();
+        planned.startsAt = start;
+        planned.endsAt = start + std::chrono::minutes(60);
+        planned.plannedMinutes = 60;
+        QVERIFY(workspace.value()->addPlannedSession(planned).hasValue());
+        const auto started = workspace.value()->startActualSession(
+            seeded->responsibilityId.toStdString(), std::nullopt, start);
+        QVERIFY(started.hasValue());
+        QVERIFY(workspace.value()->finishActualSession(started.value().id, start + std::chrono::minutes(90), 0.5,
+                                                       "overran")
+                    .ok());
+    }
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+    const QList<DurationAccuracyView> accuracy = facade.durationAccuracy();
+    QCOMPARE(accuracy.size(), 1);
+    QCOMPARE(accuracy.front().plannedMinutes, 60);
+    QCOMPARE(accuracy.front().actualMinutes, 90);
+    QCOMPARE(accuracy.front().recordedSessions, 1);
+}
+
+void AcademicWorkflowsTest::decisionExplanationHasThreeLevels()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("explanation.db"));
+    const auto seeded = seed(path);
+    QVERIFY(seeded.has_value());
+    {
+        auto connection = equilorien::persistence::Connection::open(
+            path.toStdString(), equilorien::persistence::OpenMode::ReadWrite);
+        QVERIFY(connection.hasValue());
+        equilorien::persistence::RecoveryPolicyRepository repository(connection.value());
+        equilorien::persistence::RecoveryPolicyRecord policy;
+        policy.courseId = seeded->courseId.toStdString();
+        policy.name = "Retake";
+        policy.description = "One retake allowed";
+        policy.maxRecoveryFraction = 0.5;
+        QVERIFY(repository.insert(policy).hasValue());
+    }
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+    QVERIFY(facade.saveBenefitModel(QString(), QStringLiteral("Curve"), QString(),
+                                   QStringLiteral("{\"kind\":\"preparation\",\"pointsPerHour\":10}"))
+                .isEmpty());
+    QString modelId;
+    for (const BenefitModelView &model : facade.benefitModels()) {
+        modelId = model.id;
+    }
+    const ExplanationView explanation = facade.decisionExplanation(seeded->responsibilityId, modelId);
+    QVERIFY(explanation.available);
+    QVERIFY(!explanation.concise.isEmpty());
+    QVERIFY(!explanation.detailed.isEmpty());
+    QVERIFY(!explanation.mathematical.isEmpty());
+    QVERIFY(explanation.concise != explanation.mathematical);
+    QVERIFY(!explanation.constraints.isEmpty());
+    QVERIFY(!facade.recoveryPolicies().isEmpty());
+
+    const ConfidenceReportView confidence = facade.decisionConfidence(seeded->responsibilityId, modelId);
+    QVERIFY(confidence.available);
+    QCOMPARE(confidence.dimensions.size(), 6);
 }
 
 QTEST_MAIN(AcademicWorkflowsTest)

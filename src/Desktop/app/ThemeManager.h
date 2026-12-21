@@ -11,8 +11,12 @@ namespace equilorien::desktop {
 class ThemeManager : public QObject {
     Q_OBJECT
 public:
-    enum class Theme { Light, Dark };
+    enum class Theme { Light, Dark, HighContrast };
     enum class Density { Comfortable, Compact };
+
+    // Stable setting names, so persistence and the UI never disagree.
+    static QString themeName(Theme theme);          // "light", "dark", "high-contrast"
+    static Theme themeFromName(const QString &name); // unknown names fall back to Light
 
     explicit ThemeManager(QObject *parent = nullptr);
 

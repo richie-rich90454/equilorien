@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPlainTextEdit>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSlider>
@@ -19,6 +20,9 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+
+#include "widgets/BarChart.h"
+#include "widgets/CurveChart.h"
 
 namespace equilorien::desktop {
 namespace {
@@ -161,6 +165,44 @@ QWidget *AcademicsPage::buildAssessmentsTab()
     m_assessmentTable = new DataTable({tr("Assessment"), tr("Date"), tr("Time"), tr("Duration")},
                                       tr("No upcoming assessments in the next 90 days."), page);
     layout->addWidget(m_assessmentTable, 1);
+
+    auto *inputCard = new SectionCard(tr("Advanced assessment inputs"), page);
+    inputCard->setSubtitle(tr("Only values with a stored field are editable. Leave a value unset instead of guessing."));
+    auto *form = new QFormLayout;
+    m_assessmentEdit = new QComboBox(inputCard);
+    const auto optionalSpin = [](QWidget *parent) {
+        auto *spin = new QDoubleSpinBox(parent);
+        spin->setRange(-1.0, 100.0);
+        spin->setDecimals(1);
+        spin->setSpecialValueText(QObject::tr("Not set"));
+        spin->setSuffix(QStringLiteral("%"));
+        return spin;
+    };
+    m_assessmentExpected = optionalSpin(inputCard);
+    m_assessmentTarget = optionalSpin(inputCard);
+    m_assessmentCeiling = optionalSpin(inputCard);
+    m_assessmentPreparedness = optionalSpin(inputCard);
+    m_assessmentPreparation = new QSpinBox(inputCard);
+    m_assessmentPreparation->setRange(0, 24 * 60);
+    m_assessmentPreparation->setSingleStep(15);
+    m_assessmentPreparation->setSuffix(tr(" min"));
+    m_assessmentRecovery = new QComboBox(inputCard);
+    form->addRow(tr("Assessment"), m_assessmentEdit);
+    form->addRow(tr("Expected score"), m_assessmentExpected);
+    form->addRow(tr("Target score"), m_assessmentTarget);
+    form->addRow(tr("Best plausible score"), m_assessmentCeiling);
+    form->addRow(tr("Preparedness"), m_assessmentPreparedness);
+    form->addRow(tr("Preparation planned"), m_assessmentPreparation);
+    form->addRow(tr("Recovery policy"), m_assessmentRecovery);
+    inputCard->contentLayout()->addLayout(form);
+    auto *saveInputs = new QPushButton(tr("Save assessment inputs"), inputCard);
+    inputCard->contentLayout()->addWidget(saveInputs);
+    m_assessmentNote = note(QString(), inputCard);
+    inputCard->contentLayout()->addWidget(m_assessmentNote);
+    layout->addWidget(inputCard);
+
+    connect(m_assessmentEdit, &QComboBox::currentIndexChanged, this, [this](int) { loadAssessmentInputs(); });
+    connect(saveInputs, &QPushButton::clicked, this, &AcademicsPage::saveAssessmentInputs);
     return page;
 }
 
@@ -179,6 +221,10 @@ QWidget *AcademicsPage::buildSensitivityTab()
     m_sensitivityTable = new DataTable({tr("Assessment"), tr("Change per point"), tr("Effective weight"), tr("Method")},
                                         tr("No recorded results to analyze for this course."), card);
     card->contentLayout()->addWidget(m_sensitivityTable);
+    m_sensitivityChart = new BarChart(card);
+    m_sensitivityChart->setAxisTitles(tr("Assessment"), tr("Percentage points"));
+    m_sensitivityChart->setEmptyMessage(tr("No recorded results to analyze for this course."));
+    card->contentLayout()->addWidget(m_sensitivityChart);
     layout->addWidget(card);
     layout->addStretch(1);
 
@@ -245,13 +291,36 @@ QWidget *AcademicsPage::buildPreparationTab()
     m_preparationMinutes->setAccessibleName(tr("Available preparation minutes"));
     m_preparationObjective = new QComboBox(card);
     m_preparationObjective->setAccessibleName(tr("Academic optimization objective"));
+    m_curveFamily = new QComboBox(card);
+    m_curveFamily->setAccessibleName(tr("Preparation benefit curve family"));
+    m_curveFamily->addItem(tr("Linear"), QStringLiteral("linear"));
+    m_curveFamily->addItem(tr("Diminishing returns"), QStringLiteral("diminishing"));
+    m_curveFamily->addItem(tr("Threshold"), QStringLiteral("threshold"));
+    m_curveFamily->setToolTip(tr("The curve family is a shape assumption for how study time maps to score. "
+                                "Control-point curves need explicit points and are edited in Decisions."));
     m_planButton = new QPushButton(tr("Run validated plan"), card);
     controls->addWidget(new QLabel(tr("Available time"), card));
     controls->addWidget(m_preparationMinutes);
     controls->addWidget(new QLabel(tr("Objective"), card));
     controls->addWidget(m_preparationObjective, 1);
+    controls->addWidget(new QLabel(tr("Curve"), card));
+    controls->addWidget(m_curveFamily);
     controls->addWidget(m_planButton);
     card->contentLayout()->addLayout(controls);
+
+    auto *jobRow = new QHBoxLayout;
+    m_jobProgress = new QProgressBar(card);
+    m_jobProgress->setRange(0, 100);
+    m_jobProgress->setTextVisible(true);
+    m_jobProgress->setVisible(false);
+    m_jobState = note(QString(), card);
+    m_cancelPreparation = new QPushButton(tr("Cancel"), card);
+    m_cancelPreparation->setEnabled(false);
+    jobRow->addWidget(m_jobProgress, 1);
+    jobRow->addWidget(m_cancelPreparation);
+    card->contentLayout()->addLayout(jobRow);
+    card->contentLayout()->addWidget(m_jobState);
+
     m_validationVerdict = note(QString(), card);
     card->contentLayout()->addWidget(m_validationVerdict);
 
@@ -284,6 +353,11 @@ QWidget *AcademicsPage::buildPreparationTab()
     simulator->contentLayout()->addLayout(budgetRow);
     m_frontierNote = note(QString(), simulator);
     simulator->contentLayout()->addWidget(m_frontierNote);
+    m_frontierChart = new CurveChart(simulator);
+    m_frontierChart->setAxisTitles(tr("Budget (minutes)"), tr("Objective value"));
+    m_frontierChart->setSeriesLabel(tr("Solved frontier"));
+    m_frontierChart->setEmptyMessage(tr("No solved frontier points yet."));
+    simulator->contentLayout()->addWidget(m_frontierChart);
     m_frontierTable = new DataTable({tr("Budget"), tr("Objective"), tr("Allocated"), tr("Next marginal")},
                                     tr("No frontier yet."), simulator);
     simulator->contentLayout()->addWidget(m_frontierTable);
@@ -296,6 +370,19 @@ QWidget *AcademicsPage::buildPreparationTab()
     m_simulatorTimer->setSingleShot(true);
     m_simulatorTimer->setInterval(250);
     connect(m_simulatorTimer, &QTimer::timeout, this, &AcademicsPage::updateSimulator);
+    m_jobTimer = new QTimer(this);
+    m_jobTimer->setInterval(100);
+    connect(m_jobTimer, &QTimer::timeout, this, &AcademicsPage::pollJobs);
+    connect(m_cancelPreparation, &QPushButton::clicked, this, [this] {
+        if (m_preparationJobId != 0) {
+            m_facade->cancelBackgroundJob(m_preparationJobId);
+        }
+        for (const int id : {m_frontierJobId, m_marginalJobId}) {
+            if (id != 0) {
+                m_facade->cancelBackgroundJob(id);
+            }
+        }
+    });
     connect(m_simulatorBudget, &QSlider::valueChanged, this, [this](int value) {
         const QSignalBlocker blocker(m_simulatorBudgetValue);
         m_simulatorBudgetValue->setValue(value);
@@ -309,6 +396,13 @@ QWidget *AcademicsPage::buildPreparationTab()
     connect(m_preparationObjective, &QComboBox::currentIndexChanged, this, [this](int) {
         m_preparationTable->clear();
         m_nextMarginalTable->clear();
+        scheduleSimulatorUpdate();
+    });
+    connect(m_curveFamily, &QComboBox::currentIndexChanged, this, [this](int) {
+        const QString error = m_facade->savePreparationCurveFamily(m_curveFamily->currentData().toString());
+        if (!error.isEmpty()) {
+            m_validationVerdict->setText(error);
+        }
         scheduleSimulatorUpdate();
     });
     connect(m_planButton, &QPushButton::clicked, this, &AcademicsPage::runPreparation);
@@ -396,6 +490,11 @@ QWidget *AcademicsPage::buildGoalsTab()
     m_spacingGap->setSuffix(tr(" min"));
     m_spacingSessions = new QSpinBox(spacingCard);
     m_spacingSessions->setRange(1, 8);
+    // Recovery is part of the academic workspace, not a hidden engine detail:
+    // the policy list comes from the stored course records.
+    m_recoveryTable = new DataTable({tr("Course"), tr("Policy"), tr("Description"), tr("Max recovery")},
+                                    tr("No recovery policies stored."), page);
+    layout->addWidget(m_recoveryTable, 1);
     spacingForm->addRow(tr("Shortest session"), m_spacingMinimum);
     spacingForm->addRow(tr("Longest session"), m_spacingMaximum);
     spacingForm->addRow(tr("Gap between sessions"), m_spacingGap);
@@ -631,6 +730,33 @@ void AcademicsPage::refresh()
     }
 
     {
+        const QSignalBlocker editBlocker(m_assessmentEdit);
+        const QSignalBlocker recoveryBlocker(m_assessmentRecovery);
+        const QString currentId = m_assessmentEdit->currentData().toString();
+        m_assessmentEdit->clear();
+        for (const AssessmentSummary &assessment : assessments) {
+            m_assessmentEdit->addItem(
+                assessment.courseCode.isEmpty()
+                    ? assessment.title
+                    : QStringLiteral("%1 - %2").arg(assessment.courseCode, assessment.title),
+                assessment.id);
+        }
+        if (!currentId.isEmpty()) {
+            const int index = m_assessmentEdit->findData(currentId);
+            if (index >= 0) {
+                m_assessmentEdit->setCurrentIndex(index);
+            }
+        }
+        m_assessmentRecovery->clear();
+        m_assessmentRecovery->addItem(tr("No recovery policy"), QString());
+        for (const RecoveryPolicyView &policy : m_facade->recoveryPolicies()) {
+            m_assessmentRecovery->addItem(
+                QStringLiteral("%1 (%2)").arg(policy.name, policy.courseLabel), policy.id);
+        }
+    }
+    loadAssessmentInputs();
+
+    {
         const QSignalBlocker blocker(m_preparationObjective);
         const QString selected = m_preparationObjective->currentData().toString();
         m_preparationObjective->clear();
@@ -639,6 +765,11 @@ void AcademicsPage::refresh()
         }
         const int index = m_preparationObjective->findData(selected);
         m_preparationObjective->setCurrentIndex(index >= 0 ? index : 0);
+    }
+    {
+        const QSignalBlocker blocker(m_curveFamily);
+        const int index = m_curveFamily->findData(m_facade->preparationCurveFamily());
+        m_curveFamily->setCurrentIndex(index >= 0 ? index : 0);
     }
     {
         const QSignalBlocker blocker(m_counterfactualSubject);
@@ -683,16 +814,24 @@ void AcademicsPage::refreshSensitivity()
 {
     m_sensitivityTable->clear();
     const QString courseId = m_sensitivityCourse->currentData().toString();
+    m_sensitivityChart->clear();
     if (courseId.isEmpty()) {
         return;
     }
+    QStringList categories;
+    QVector<double> deltas;
     for (const GradeSensitivityView &view : m_facade->gradeSensitivity(courseId)) {
         appendRow(m_sensitivityTable,
                   {view.title,
                    QStringLiteral("%1 pp").arg(view.deltaPercent, 0, 'f', 2),
                    view.hasEffectiveWeight ? formatPercent(view.effectiveWeight, 1) : notAvailable(),
                    view.nonlinear ? tr("Re-evaluated (nonlinear policy)") : tr("Exact effective weight")});
+        categories << view.title;
+        deltas << view.deltaPercent;
     }
+    m_sensitivityChart->setCategories(categories);
+    m_sensitivityChart->setSeries(
+        {{tr("Change per point"), palette().color(QPalette::Highlight), deltas}});
 }
 
 void AcademicsPage::runSimulation()
@@ -717,8 +856,25 @@ void AcademicsPage::runSimulation()
 
 void AcademicsPage::runPreparation()
 {
-    const PreparationRunView run =
-        m_facade->runPreparation(m_preparationMinutes->value(), m_preparationObjective->currentData().toString());
+    const QString objectiveId = m_preparationObjective->currentData().toString();
+    const int jobId = m_facade->startPreparationRun(m_preparationMinutes->value(), objectiveId);
+    if (jobId == 0) {
+        // A build without the job runner still produces the same result; it
+        // just cannot be cancelled.
+        showPreparationRun(m_facade->runPreparation(m_preparationMinutes->value(), objectiveId));
+        return;
+    }
+    m_preparationJobId = jobId;
+    m_planButton->setEnabled(false);
+    m_cancelPreparation->setEnabled(true);
+    m_jobProgress->setVisible(true);
+    m_jobProgress->setValue(0);
+    m_jobState->setText(tr("The preparation plan runs in the background; the window stays responsive."));
+    m_jobTimer->start();
+}
+
+void AcademicsPage::showPreparationRun(const PreparationRunView &run)
+{
     m_preparationTable->clear();
     m_placedTable->clear();
     m_remainingTable->clear();
@@ -802,17 +958,45 @@ void AcademicsPage::updateSimulator()
 {
     const QString objectiveId = m_preparationObjective->currentData().toString();
     const int budget = m_simulatorBudgetValue->value();
-    const PreparationFrontierView frontier = m_facade->preparationFrontier(budget, objectiveId);
+    // A sweep for an older budget is no longer relevant.
+    if (m_frontierJobId != 0) {
+        m_facade->cancelBackgroundJob(m_frontierJobId);
+        m_frontierJobId = 0;
+    }
+    if (m_marginalJobId != 0) {
+        m_facade->cancelBackgroundJob(m_marginalJobId);
+        m_marginalJobId = 0;
+    }
+    const int jobId = m_facade->startPreparationFrontier(budget, objectiveId);
+    if (jobId == 0) {
+        showFrontier(m_facade->preparationFrontier(budget, objectiveId));
+        showNextMarginal(m_facade->runPreparation(budget, objectiveId));
+        return;
+    }
+    m_frontierJobId = jobId;
+    m_frontierNote->setText(tr("Re-solving the frontier in the background..."));
+    m_jobTimer->start();
+}
+
+void AcademicsPage::showFrontier(const PreparationFrontierView &frontier)
+{
     m_frontierTable->clear();
+    QVector<QPointF> points;
     for (const PreparationFrontierPointView &point : frontier.points) {
         appendRow(m_frontierTable, {formatDuration(point.budgetMinutes),
                                     QString::number(point.objective, 'f', 2),
                                     formatDuration(point.allocatedMinutes),
                                     QStringLiteral("%1 pp").arg(point.nextMarginal, 0, 'f', 2)});
+        if (point.solved) {
+            points.append(QPointF(point.budgetMinutes, point.objective));
+        }
     }
+    m_frontierChart->setPoints(points);
     m_frontierNote->setText(frontier.note);
+}
 
-    const PreparationRunView run = m_facade->runPreparation(budget, objectiveId);
+void AcademicsPage::showNextMarginal(const PreparationRunView &run)
+{
     m_nextMarginalTable->clear();
     for (const PreparationAllocationView &entry : run.allocation) {
         appendRow(m_nextMarginalTable,
@@ -821,6 +1005,77 @@ void AcademicsPage::updateSimulator()
     if (!run.available) {
         m_nextMarginalTable->setEmptyMessage(run.status);
     }
+}
+
+void AcademicsPage::pollJobs()
+{
+    bool active = false;
+    if (m_preparationJobId != 0) {
+        const BackgroundJobView job = m_facade->backgroundJob(m_preparationJobId);
+        if (job.running) {
+            active = true;
+            m_jobProgress->setValue(static_cast<int>(job.progress * 100.0));
+            if (!job.detail.isEmpty()) {
+                m_jobState->setText(job.detail);
+            }
+        } else {
+            if (job.completed) {
+                m_jobProgress->setValue(100);
+                showPreparationRun(m_facade->preparationRunResult(m_preparationJobId));
+                m_jobState->setText(tr("The preparation plan was computed off the GUI thread."));
+            } else if (job.stale) {
+                m_jobState->setText(job.error);
+            } else if (job.cancelled) {
+                m_jobState->setText(tr("The preparation plan was cancelled."));
+            } else {
+                m_jobState->setText(job.error.isEmpty() ? tr("The preparation plan failed.") : job.error);
+            }
+            m_preparationJobId = 0;
+            m_planButton->setEnabled(true);
+            m_cancelPreparation->setEnabled(false);
+        }
+    }
+    if (m_frontierJobId != 0) {
+        const BackgroundJobView job = m_facade->backgroundJob(m_frontierJobId);
+        if (job.running) {
+            active = true;
+            m_frontierNote->setText(tr("Re-solving the frontier: %1%").arg(job.progress * 100.0, 0, 'f', 0));
+        } else {
+            if (job.completed) {
+                showFrontier(m_facade->preparationFrontierResult(m_frontierJobId));
+                const int marginalJob =
+                    m_facade->startPreparationRun(m_simulatorBudgetValue->value(),
+                                                  m_preparationObjective->currentData().toString());
+                if (marginalJob == 0) {
+                    showNextMarginal(m_facade->runPreparation(
+                        m_simulatorBudgetValue->value(), m_preparationObjective->currentData().toString()));
+                } else {
+                    m_marginalJobId = marginalJob;
+                }
+            } else if (job.cancelled) {
+                m_frontierNote->setText(tr("The frontier sweep was cancelled."));
+            } else {
+                m_frontierNote->setText(job.stale ? job.error : job.error);
+            }
+            m_frontierJobId = 0;
+        }
+    }
+    if (m_marginalJobId != 0) {
+        const BackgroundJobView job = m_facade->backgroundJob(m_marginalJobId);
+        if (job.running) {
+            active = true;
+        } else {
+            if (job.completed) {
+                showNextMarginal(m_facade->preparationRunResult(m_marginalJobId));
+            }
+            m_marginalJobId = 0;
+        }
+    }
+    if (!active) {
+        m_jobTimer->stop();
+        m_jobProgress->setVisible(false);
+    }
+    m_cancelPreparation->setEnabled(active);
 }
 
 void AcademicsPage::refreshGoals()
@@ -859,6 +1114,11 @@ void AcademicsPage::refreshGoals()
                   {topic.topic, QString::number(topic.courseIds.size()),
                    formatPercent(topic.lowestMastery * 100.0, 0)});
     }
+    m_recoveryTable->clear();
+    for (const RecoveryPolicyView &policy : m_facade->recoveryPolicies()) {
+        appendRow(m_recoveryTable, {policy.courseLabel, policy.name, policy.description,
+                                    formatPercent(policy.maxRecoveryFraction * 100.0, 0)});
+    }
     const SpacingPreferenceView spacing = m_facade->spacingPreference();
     m_spacingMinimum->setValue(spacing.minimumSessionMinutes);
     m_spacingMaximum->setValue(spacing.maximumSessionMinutes);
@@ -886,6 +1146,66 @@ void AcademicsPage::saveTopic()
         m_topicCourse->currentData().toString(), m_topicName->text(), m_topicMastery->value() / 100.0);
     m_topicTable->setEmptyMessage(error.isEmpty() ? tr("Mastery saved.") : error);
     refreshGoals();
+}
+
+void AcademicsPage::loadAssessmentInputs()
+{
+    const QString id = m_assessmentEdit->currentData().toString();
+    AssessmentSummary summary;
+    for (const AssessmentSummary &candidate : m_facade->assessments()) {
+        if (candidate.id == id) {
+            summary = candidate;
+            break;
+        }
+    }
+    const bool has = !summary.id.isEmpty();
+    for (QWidget *field : {static_cast<QWidget *>(m_assessmentExpected),
+                           static_cast<QWidget *>(m_assessmentTarget),
+                           static_cast<QWidget *>(m_assessmentCeiling),
+                           static_cast<QWidget *>(m_assessmentPreparedness),
+                           static_cast<QWidget *>(m_assessmentPreparation),
+                           static_cast<QWidget *>(m_assessmentRecovery)}) {
+        field->setEnabled(has);
+    }
+    m_assessmentExpected->setValue(summary.hasExpected ? summary.expectedPercent : -1.0);
+    m_assessmentTarget->setValue(summary.hasTarget ? summary.targetPercent : -1.0);
+    m_assessmentCeiling->setValue(summary.hasCeiling ? summary.ceilingPercent : -1.0);
+    m_assessmentPreparedness->setValue(summary.hasPreparedness ? summary.preparedness * 100.0 : -1.0);
+    m_assessmentPreparation->setValue(summary.preparationMinutes);
+    const int recoveryIndex = m_assessmentRecovery->findData(summary.recoveryPolicyId);
+    m_assessmentRecovery->setCurrentIndex(recoveryIndex < 0 ? 0 : recoveryIndex);
+    m_assessmentNote->setText(has ? QString() : tr("No assessment is available to edit."));
+}
+
+void AcademicsPage::saveAssessmentInputs()
+{
+    const QString id = m_assessmentEdit->currentData().toString();
+    AssessmentSummary summary;
+    for (const AssessmentSummary &candidate : m_facade->assessments()) {
+        if (candidate.id == id) {
+            summary = candidate;
+            break;
+        }
+    }
+    if (summary.id.isEmpty()) {
+        m_assessmentNote->setText(tr("No assessment is available to edit."));
+        return;
+    }
+    summary.hasExpected = m_assessmentExpected->value() >= 0.0;
+    summary.expectedPercent = m_assessmentExpected->value();
+    summary.hasTarget = m_assessmentTarget->value() >= 0.0;
+    summary.targetPercent = m_assessmentTarget->value();
+    summary.hasCeiling = m_assessmentCeiling->value() >= 0.0;
+    summary.ceilingPercent = m_assessmentCeiling->value();
+    summary.hasPreparedness = m_assessmentPreparedness->value() >= 0.0;
+    summary.preparedness = m_assessmentPreparedness->value() / 100.0;
+    summary.preparationMinutes = m_assessmentPreparation->value();
+    summary.recoveryPolicyId = m_assessmentRecovery->currentData().toString();
+    const QString error = m_facade->saveAssessmentInputs(summary);
+    if (error.isEmpty()) {
+        refresh();
+    }
+    m_assessmentNote->setText(error.isEmpty() ? tr("Assessment inputs saved.") : error);
 }
 
 void AcademicsPage::refreshPlacement()
@@ -965,7 +1285,7 @@ void AcademicsPage::saveProtectedPreference()
 
 void AcademicsPage::removePreference()
 {
-    const QString error = m_facade->removePreference(m_preferenceTable->view()->currentIndex().row());
+    const QString error = m_facade->removePreference(m_preferenceTable->currentSourceRow());
     m_preferenceTable->setEmptyMessage(error.isEmpty() ? tr("Preference removed.") : error);
     refreshPreferences();
 }

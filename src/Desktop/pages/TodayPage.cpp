@@ -14,6 +14,7 @@
 
 #include <algorithm>
 
+#include "widgets/BarChart.h"
 #include "widgets/ReminderPanel.h"
 #include "widgets/SessionPanel.h"
 
@@ -140,6 +141,14 @@ TodayPage::TodayPage(WorkspaceFacade *facade, QWidget *parent)
     dueCard->contentLayout()->addWidget(m_dueEmpty);
     cards->addWidget(dueCard, 1, 0);
 
+    auto *workloadCard = new SectionCard(tr("Workload distribution"), this);
+    workloadCard->setSubtitle(tr("Planned minutes per responsibility over the next seven days."));
+    m_workloadChart = new BarChart(workloadCard);
+    m_workloadChart->setAxisTitles(tr("Responsibility"), tr("Minutes"));
+    m_workloadChart->setEmptyMessage(tr("No planned sessions in the next seven days."));
+    workloadCard->contentLayout()->addWidget(m_workloadChart);
+    cards->addWidget(workloadCard, 2, 0, 1, 2);
+
     auto *actionCard = new SectionCard(tr("Recommended next action"), this);
     m_recommendation = new QLabel(actionCard);
     m_recommendation->setWordWrap(true);
@@ -170,7 +179,19 @@ TodayPage::TodayPage(WorkspaceFacade *facade, QWidget *parent)
     actions->addWidget(m_startButton);
     actions->addWidget(m_deferButton);
     actions->addStretch(1);
+    m_recommendationWhy = new QLabel(actionCard);
+    m_recommendationWhy->setWordWrap(true);
+    m_recommendationWhy->setObjectName(QStringLiteral("pageSubtitle"));
+    m_recommendationAlternatives = new QLabel(actionCard);
+    m_recommendationAlternatives->setWordWrap(true);
+    m_recommendationAlternatives->setObjectName(QStringLiteral("pageSubtitle"));
+    m_recommendationThreats = new QLabel(actionCard);
+    m_recommendationThreats->setWordWrap(true);
+    m_recommendationThreats->setObjectName(QStringLiteral("pageSubtitle"));
     actionCard->contentLayout()->addWidget(m_recommendation);
+    actionCard->contentLayout()->addWidget(m_recommendationWhy);
+    actionCard->contentLayout()->addWidget(m_recommendationAlternatives);
+    actionCard->contentLayout()->addWidget(m_recommendationThreats);
     actionCard->contentLayout()->addLayout(actions);
     cards->addWidget(actionCard, 1, 1);
 
@@ -219,6 +240,33 @@ void TodayPage::updateDerived()
     const QDateTime now = QDateTime::currentDateTime();
     const WorkspaceStatus status = m_facade->status();
     const int nowMinutes = minutesOfDay(now.time());
+
+    // Real workload: only planned sessions with a known duration are summed.
+    QMap<QString, int> workload;
+    for (const ScheduleEntry &entry : m_entries) {
+        if (entry.kind == QLatin1String("planned session") && entry.durationMinutes > 0) {
+            workload[entry.title] += entry.durationMinutes;
+        }
+    }
+    std::vector<QPair<int, QString>> rankedWorkload;
+    rankedWorkload.reserve(static_cast<std::size_t>(workload.size()));
+    for (auto it = workload.constBegin(); it != workload.constEnd(); ++it) {
+        rankedWorkload.emplace_back(it.value(), it.key());
+    }
+    std::sort(rankedWorkload.begin(), rankedWorkload.end(), [](const auto &left, const auto &right) {
+        return left.first > right.first;
+    });
+    QStringList workloadCategories;
+    QVector<double> workloadValues;
+    for (std::size_t index = 0; index < rankedWorkload.size() && index < 8; ++index) {
+        workloadCategories << rankedWorkload[index].second;
+        workloadValues << rankedWorkload[index].first;
+    }
+    m_workloadChart->setCategories(workloadCategories);
+    m_workloadChart->setSeries({{tr("Planned minutes"), palette().color(QPalette::Highlight), workloadValues}});
+    m_workloadChart->setEmptyMessage(status.isOpen
+        ? tr("No planned sessions in the next seven days.")
+        : tr("Open a workspace to see the workload."));
 
     const ScheduleEntry *current = nullptr;
     const ScheduleEntry *next = nullptr;
@@ -299,6 +347,9 @@ void TodayPage::updateDerived()
 
     m_recommendedEntryId.clear();
     m_recommendedEntryKind.clear();
+    m_recommendationWhy->clear();
+    m_recommendationAlternatives->clear();
+    m_recommendationThreats->clear();
     if (m_facade->hasActiveSession()) {
         m_startButton->setText(tr("Finish"));
         m_startButton->setEnabled(m_facade->canEdit());
@@ -313,20 +364,38 @@ void TodayPage::updateDerived()
     } else {
         m_startButton->setText(tr("Start"));
 
-        // Prefer what is happening now, then what comes next, then the
-        // responsibility with the nearest due date.
+        // The decision engine ranks the candidate actions first. The calendar
+        // entry and the nearest due date are only fallbacks when it has no
+        // usable comparison, and its rationale is shown, not reconstructed.
+        const TodayRecommendationView engine = m_facade->todayRecommendation();
         QString targetTitle;
         QString targetWhen;
-        if (current != nullptr) {
+        if (engine.available) {
+            m_recommendedEntryId = engine.responsibilityId;
+            m_recommendedEntryKind = QStringLiteral("responsibility");
+            targetTitle = engine.title;
+            targetWhen = tr("chosen by the decision engine");
+            m_recommendationWhy->setText(engine.rationale);
+            if (!engine.alternatives.isEmpty()) {
+                m_recommendationAlternatives->setText(
+                    tr("Alternatives: %1").arg(engine.alternatives.join(QStringLiteral("; "))));
+            }
+            if (!engine.threatened.isEmpty()) {
+                m_recommendationThreats->setText(
+                    tr("Threatened if this overruns: %1").arg(engine.threatened.join(QStringLiteral("; "))));
+            }
+        } else if (current != nullptr) {
             m_recommendedEntryId = current->id;
             m_recommendedEntryKind = current->kind;
             targetTitle = current->title;
             targetWhen = timeRange(*current);
+            m_recommendationWhy->setText(engine.status);
         } else if (next != nullptr) {
             m_recommendedEntryId = next->id;
             m_recommendedEntryKind = next->kind;
             targetTitle = next->title;
             targetWhen = formatTime(next->start);
+            m_recommendationWhy->setText(engine.status);
         } else {
             const ResponsibilitySummary *nearest = nullptr;
             for (const ResponsibilitySummary &item : m_responsibilities) {
@@ -343,6 +412,7 @@ void TodayPage::updateDerived()
                 targetTitle = nearest->title;
                 targetWhen = formatDate(nearest->dueDate);
             }
+            m_recommendationWhy->setText(engine.status);
         }
 
         const bool startable = !m_recommendedEntryId.isEmpty() && m_facade->canEdit()

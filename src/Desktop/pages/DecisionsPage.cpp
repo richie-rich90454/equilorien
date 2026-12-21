@@ -10,6 +10,7 @@
 #include <QListWidget>
 #include <QMap>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QStandardItem>
@@ -172,6 +173,44 @@ DecisionsPage::DecisionsPage(WorkspaceFacade *facade, QWidget *parent)
     missingCard->contentLayout()->addWidget(m_missing);
     rightColumn->addWidget(missingCard);
 
+    auto *confidenceCard = new SectionCard(tr("Confidence"), this);
+    confidenceCard->setSubtitle(tr("Six independent dimensions. There is deliberately no aggregate percentage."));
+    m_confidence = new DataTable({tr("Dimension"), tr("Level"), tr("Detail")},
+                                 tr("Select a responsibility and a benefit model to build a confidence report."),
+                                 confidenceCard);
+    confidenceCard->contentLayout()->addWidget(m_confidence);
+    rightColumn->addWidget(confidenceCard);
+
+    auto *constraintsCard = new SectionCard(tr("Constraints"), this);
+    m_constraints = new DataTable({tr("Constraint"), tr("State"), tr("Detail")},
+                                  tr("Select a responsibility to see the constraints of its recommendation."),
+                                  constraintsCard);
+    constraintsCard->contentLayout()->addWidget(m_constraints);
+    rightColumn->addWidget(constraintsCard);
+
+    auto *recoveryCard = new SectionCard(tr("Recovery opportunities"), this);
+    recoveryCard->setSubtitle(tr("Recovery is defined per course; only stored policies are listed."));
+    m_recovery = new DataTable({tr("Course"), tr("Policy"), tr("Maximum recovery")},
+                               tr("No recovery policy is stored in this workspace."), recoveryCard);
+    recoveryCard->contentLayout()->addWidget(m_recovery);
+    rightColumn->addWidget(recoveryCard);
+
+    auto *explanationCard = new SectionCard(tr("Explanation"), this);
+    auto *levelRow = new QHBoxLayout;
+    levelRow->addWidget(new QLabel(tr("Level"), explanationCard));
+    m_explanationLevel = new QComboBox(explanationCard);
+    m_explanationLevel->addItem(tr("Concise"), QStringLiteral("concise"));
+    m_explanationLevel->addItem(tr("Detailed"), QStringLiteral("detailed"));
+    m_explanationLevel->addItem(tr("Mathematical"), QStringLiteral("mathematical"));
+    levelRow->addWidget(m_explanationLevel, 1);
+    explanationCard->contentLayout()->addLayout(levelRow);
+    m_explanation = new QPlainTextEdit(explanationCard);
+    m_explanation->setReadOnly(true);
+    m_explanation->setMinimumHeight(120);
+    m_explanation->setPlaceholderText(tr("Select a responsibility to explain the recommendation."));
+    explanationCard->contentLayout()->addWidget(m_explanation);
+    rightColumn->addWidget(explanationCard);
+
     lower->addLayout(rightColumn, 1);
     layout->addLayout(lower, 1);
 
@@ -183,6 +222,7 @@ DecisionsPage::DecisionsPage(WorkspaceFacade *facade, QWidget *parent)
     for (QDoubleSpinBox *field : {m_pointsPerHour, m_kneeHours, m_diminishingFactor, m_maximumImprovement}) {
         connect(field, &QDoubleSpinBox::valueChanged, this, [this](double) { updateCurve(); });
     }
+    connect(m_explanationLevel, &QComboBox::currentIndexChanged, this, [this](int) { showExplanationLevel(); });
     connect(m_newModel, &QPushButton::clicked, this, &DecisionsPage::startNewModel);
     connect(m_saveModel, &QPushButton::clicked, this, &DecisionsPage::saveModel);
     connect(m_deleteModel, &QPushButton::clicked, this, &DecisionsPage::removeModel);
@@ -228,6 +268,15 @@ void DecisionsPage::refresh()
     reloadModels();
     updateOpportunityCost();
     updateNotes();
+
+    m_recovery->clear();
+    for (const RecoveryPolicyView &policy : m_facade->recoveryPolicies()) {
+        appendRow(m_recovery, {policy.courseLabel,
+                               policy.description.isEmpty()
+                                   ? policy.name
+                                   : tr("%1 - %2").arg(policy.name, policy.description),
+                               QStringLiteral("%1%").arg(policy.maxRecoveryFraction * 100.0, 0, 'f', 0)});
+    }
 }
 
 QString DecisionsPage::selectedModelId() const
@@ -348,6 +397,7 @@ void DecisionsPage::removeModel()
 
 void DecisionsPage::updateCurve()
 {
+    updateDecisionAnalysis();
     m_curve->clear();
     const QString modelId = selectedModelId();
     const QString responsibilityId = m_responsibilitySelect->currentData().toString();
@@ -382,6 +432,41 @@ void DecisionsPage::updateCurve()
     m_curve->setAxisTitles(tr("Effort (minutes)"),
                            curve.unit.isEmpty() ? tr("Marginal benefit") : curve.unit);
     m_curve->setPoints(points);
+}
+
+void DecisionsPage::updateDecisionAnalysis()
+{
+    const QString responsibilityId = m_responsibilitySelect->currentData().toString();
+    const QString modelId = selectedModelId();
+    m_confidence->clear();
+    const ConfidenceReportView report = m_facade->decisionConfidence(responsibilityId, modelId);
+    if (!report.available) {
+        m_confidence->setEmptyMessage(tr("Select a responsibility and a benefit model to build a confidence report."));
+    } else {
+        for (const ConfidenceDimensionView &dimension : report.dimensions) {
+            appendRow(m_confidence, {dimension.label, dimension.level, dimension.detail});
+        }
+    }
+    m_explanationCache = m_facade->decisionExplanation(responsibilityId, modelId);
+    m_constraints->clear();
+    for (const ExplanationConstraintView &constraint : m_explanationCache.constraints) {
+        appendRow(m_constraints,
+                  {constraint.name, constraint.satisfied ? tr("Satisfied") : tr("Not satisfied"),
+                   constraint.detail});
+    }
+    showExplanationLevel();
+}
+
+void DecisionsPage::showExplanationLevel()
+{
+    if (!m_explanationCache.available) {
+        m_explanation->clear();
+        return;
+    }
+    const QString level = m_explanationLevel->currentData().toString();
+    m_explanation->setPlainText(level == QLatin1String("detailed")        ? m_explanationCache.detailed
+                                : level == QLatin1String("mathematical") ? m_explanationCache.mathematical
+                                                                        : m_explanationCache.concise);
 }
 
 void DecisionsPage::updateOpportunityCost()

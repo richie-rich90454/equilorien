@@ -7,6 +7,7 @@ class QDoubleSpinBox;
 class QLabel;
 class QLineEdit;
 class QListWidget;
+class QPlainTextEdit;
 class QPushButton;
 
 namespace equilorien::desktop {
@@ -27,6 +28,10 @@ private:
     void reloadModels();
     void loadSelectedModel();
     void updateCurve();
+    // Confidence dimensions and the three explanation levels for the selected
+    // recommendation.
+    void updateDecisionAnalysis();
+    void showExplanationLevel();
     void saveModel();
     void removeModel();
     void startNewModel();
@@ -40,6 +45,12 @@ private:
     QLabel *m_sensitivity = nullptr;
     QLabel *m_curveBasis = nullptr;
     QListWidget *m_missing = nullptr;
+    DataTable *m_confidence = nullptr;
+    DataTable *m_constraints = nullptr;
+    DataTable *m_recovery = nullptr;
+    QComboBox *m_explanationLevel = nullptr;
+    QPlainTextEdit *m_explanation = nullptr;
+    ExplanationView m_explanationCache;
 
     QComboBox *m_modelSelect = nullptr;
     QComboBox *m_responsibilitySelect = nullptr;

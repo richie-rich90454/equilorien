@@ -1,10 +1,12 @@
 #pragma once
 
+#include "Application/JobRunner.h"
 #include "Interoperability/Timetable.h"
 
 #include <QDialog>
 #include <QStringList>
 
+#include <memory>
 #include <optional>
 
 class QLabel;
@@ -13,6 +15,8 @@ class QPushButton;
 class QTableWidget;
 class QLineEdit;
 class QCheckBox;
+class QProgressBar;
+class QTimer;
 
 namespace equilorien::desktop {
 
@@ -31,6 +35,9 @@ public:
 
 private:
     void loadImage();
+    // Submits the OCR to the bounded job runner and polls it from a timer.
+    void startOcr(const QString &path);
+    void pollOcr();
     void recognize();
     void refreshTable();
     void confirmSelected();
@@ -56,6 +63,13 @@ private:
     QLineEdit *m_ocrArguments = nullptr;
     QPushButton *m_ocrBrowse = nullptr;
     QCheckBox *m_useWindowsOcr = nullptr;
+    QProgressBar *m_ocrProgress = nullptr;
+    QPushButton *m_ocrCancel = nullptr;
+    QTimer *m_ocrTimer = nullptr;
+    // Declared before the runner so the runner is destroyed first and can see
+    // (and cancel) the outstanding job in its shutdown.
+    std::shared_ptr<application::Job<QString>> m_ocrJob;
+    std::unique_ptr<application::JobRunner> m_ocrRunner;
     std::optional<interoperability::TimetableReview> m_review;
 };
 

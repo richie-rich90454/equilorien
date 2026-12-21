@@ -5,6 +5,7 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QLocale>
+#include <QSortFilterProxyModel>
 #include <QStandardItemModel>
 #include <QStyle>
 #include <QTableView>
@@ -284,8 +285,16 @@ DataTable::DataTable(const QStringList &headers, const QString &emptyMessage, QW
     m_model = new QStandardItemModel(this);
     m_model->setHorizontalHeaderLabels(headers);
 
+    // Sorting is proxy-based and only starts when the user clicks a header, so
+    // rows keep their insertion order until then. Locale-aware comparison makes
+    // German umlauts and Chinese text sort the way the chosen language expects.
+    m_proxy = new QSortFilterProxyModel(this);
+    m_proxy->setSourceModel(m_model);
+    m_proxy->setSortLocaleAware(true);
+    m_proxy->setDynamicSortFilter(true);
+
     m_view = new QTableView(this);
-    m_view->setModel(m_model);
+    m_view->setModel(m_proxy);
     m_view->setMinimumHeight(170);
     m_view->setWordWrap(false);
     m_view->setShowGrid(false);
@@ -297,6 +306,15 @@ DataTable::DataTable(const QStringList &headers, const QString &emptyMessage, QW
     m_view->horizontalHeader()->setStretchLastSection(true);
     m_view->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
     m_view->horizontalHeader()->setHighlightSections(false);
+    m_view->horizontalHeader()->setSortIndicatorShown(true);
+    connect(m_view->horizontalHeader(), &QHeaderView::sectionClicked, this, [this](int section) {
+        m_sortOrder = section == m_sortColumn && m_sortOrder == Qt::AscendingOrder
+            ? Qt::DescendingOrder
+            : Qt::AscendingOrder;
+        m_sortColumn = section;
+        m_view->horizontalHeader()->setSortIndicator(section, m_sortOrder);
+        m_proxy->sort(section, m_sortOrder);
+    });
 
     m_empty = new QLabel(emptyMessage, this);
     m_empty->setObjectName(QStringLiteral("tableEmpty"));
@@ -324,6 +342,12 @@ QStandardItemModel *DataTable::model() const
 QTableView *DataTable::view() const
 {
     return m_view;
+}
+
+int DataTable::currentSourceRow() const
+{
+    const QModelIndex current = m_view->currentIndex();
+    return current.isValid() ? m_proxy->mapToSource(current).row() : -1;
 }
 
 void DataTable::setEmptyMessage(const QString &message)

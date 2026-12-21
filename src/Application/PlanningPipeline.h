@@ -8,6 +8,7 @@
 #include "Scheduling/Scheduler.h"
 #include "Scheduling/Validator.h"
 
+#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -37,6 +38,12 @@ struct PlanningPipelineRequest {
     // Number of allocation revisions attempted after an infeasible or
     // incomplete placement. Zero means one allocation attempt only.
     int maxRevisionIterations{3};
+    // Cooperative cancellation checked between stages (after allocation, after
+    // scheduling, after validation and before each revision). A cancelled run
+    // reports SolverStatus::Cancelled and is never executable.
+    std::function<bool()> cancelled;
+    // Stage progress in 0..1 with a short description. Optional.
+    std::function<void(double, const std::string&)> progress;
 };
 
 struct PlanningPipelineResult {

@@ -329,8 +329,23 @@ PlanningPipelineResult runPlanningPipeline(const PlanningPipelineRequest& reques
     PreparationRequest preparation = request.preparation;
     std::vector<scheduling::UnallocatedActivity> removed;
     bool invalid = false;
+    const auto cancelled = [&request] { return request.cancelled && request.cancelled(); };
+    const auto report = [&request](double fraction, const std::string& detail) {
+        if (request.progress) {
+            request.progress(fraction, detail);
+        }
+    };
+
+    if (cancelled()) {
+        result.status = core::SolverStatus::Cancelled;
+        result.statusDetail = "cancelled before the planning started";
+        result.executable = false;
+        appendEvidence(result);
+        return result;
+    }
 
     while (true) {
+        report(0.1, "Allocating preparation time");
         result.allocation = planPreparation(preparation);
         if (result.allocation.status == core::SolverStatus::InvalidInput) {
             result.status = core::SolverStatus::InvalidInput;
@@ -338,7 +353,13 @@ PlanningPipelineResult runPlanningPipeline(const PlanningPipelineRequest& reques
             invalid = true;
             break;
         }
+        if (cancelled()) {
+            result.status = core::SolverStatus::Cancelled;
+            result.statusDetail = "cancelled after the allocation";
+            break;
+        }
 
+        report(0.5, "Placing the allocated sessions");
         const scheduling::SchedulingInput input = buildSchedulingInput(request, result.allocation);
         auto scheduled = scheduling::buildSchedule(input);
         if (!scheduled) {
@@ -348,9 +369,20 @@ PlanningPipelineResult runPlanningPipeline(const PlanningPipelineRequest& reques
             break;
         }
         result.schedule = scheduled.take();
+        if (cancelled()) {
+            result.status = core::SolverStatus::Cancelled;
+            result.statusDetail = "cancelled after the scheduling";
+            break;
+        }
+        report(0.8, "Validating the placed plan");
         result.validation = scheduling::validatePlan(input, result.schedule);
 
         const bool complete = result.schedule.unallocated.empty() && !result.validation.hasErrors();
+        if (cancelled()) {
+            result.status = core::SolverStatus::Cancelled;
+            result.statusDetail = "cancelled after the validation";
+            break;
+        }
         if (complete || result.revisions >= request.maxRevisionIterations) {
             break;
         }
@@ -363,9 +395,10 @@ PlanningPipelineResult runPlanningPipeline(const PlanningPipelineRequest& reques
     result.remaining = removed;
     result.remaining.insert(result.remaining.end(), result.schedule.unallocated.begin(),
                             result.schedule.unallocated.end());
-    result.executable = !invalid && !result.validation.hasErrors();
+    result.executable = !invalid && result.status != core::SolverStatus::Cancelled && !result.validation.hasErrors();
+    report(0.95, "Preparing the explanation");
 
-    if (!invalid) {
+    if (!invalid && result.status != core::SolverStatus::Cancelled) {
         if (!result.remaining.empty()) {
             result.status = result.schedule.status == core::SolverStatus::Infeasible
                                 ? core::SolverStatus::Infeasible

@@ -10,6 +10,7 @@ class QTimer;
 
 namespace equilorien::desktop {
 
+class BarChart;
 class MetricDisplay;
 class ReminderPanel;
 class SessionPanel;
@@ -39,7 +40,11 @@ private:
     QProgressBar *m_realismBar = nullptr;
     QListWidget *m_dueList = nullptr;
     QLabel *m_dueEmpty = nullptr;
+    BarChart *m_workloadChart = nullptr;
     QLabel *m_recommendation = nullptr;
+    QLabel *m_recommendationWhy = nullptr;
+    QLabel *m_recommendationAlternatives = nullptr;
+    QLabel *m_recommendationThreats = nullptr;
     QPushButton *m_startButton = nullptr;
     QPushButton *m_deferButton = nullptr;
     QTimer *m_clock = nullptr;

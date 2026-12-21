@@ -100,6 +100,9 @@ public:
     // Re-validates, then applies the supported changes. A stale baseline is a
     // Conflict error and nothing is written.
     [[nodiscard]] core::Status applyScenario(const std::string& id);
+    // Writes the recorded old values back and returns the scenario to draft.
+    // Refuses when the workspace no longer holds the values the apply produced.
+    [[nodiscard]] core::Status revertScenarioApply(const std::string& id);
 
     // --- participants ------------------------------------------------------
     [[nodiscard]] core::Result<std::vector<persistence::ParticipantRecord>> listParticipants() const;
@@ -107,6 +110,8 @@ public:
     [[nodiscard]] core::Result<std::vector<persistence::ParticipantAvailabilityRecord>>
     listAvailability(core::Instant from, core::Instant to) const;
     [[nodiscard]] core::Status addAvailability(persistence::ParticipantAvailabilityRecord record);
+    [[nodiscard]] core::Status removeAvailability(const std::string& id);
+    [[nodiscard]] core::Status archiveParticipant(const std::string& id);
 
     // --- coordination profiles --------------------------------------------
     // Empty participantId lists every participant's skills.
@@ -147,12 +152,16 @@ public:
     reassignTutoringSession(const std::string& canceledId, core::Instant startsAt, core::Instant endsAt, int minutes,
                             const std::string& rationale);
     [[nodiscard]] core::Result<std::vector<persistence::FairnessObservationRecord>> listFairnessObservations() const;
+    // Appends declared burden observations, e.g. after a meeting was scheduled.
+    [[nodiscard]] core::Status
+    addFairnessObservations(std::vector<persistence::FairnessObservationRecord> observations);
 
     // --- coordination groups and resources --------------------------------
     [[nodiscard]] core::Status
     replaceCoordinationGroups(const std::vector<persistence::CoordinationGroupRecord>& groups);
     [[nodiscard]] core::Result<std::vector<persistence::CoordinationGroupRecord>> listCoordinationGroups() const;
     [[nodiscard]] core::Result<persistence::ResourceRecord> addResource(persistence::ResourceRecord record);
+    [[nodiscard]] core::Status archiveResource(const std::string& id);
     [[nodiscard]] core::Result<std::vector<persistence::ResourceRecord>> listResources() const;
     [[nodiscard]] core::Result<persistence::ResourceAvailabilityRecord>
     addResourceAvailability(persistence::ResourceAvailabilityRecord record);
@@ -166,9 +175,15 @@ public:
     [[nodiscard]] core::Result<std::vector<persistence::AssessmentRecord>>
     listAssessments(const std::string& courseId) const;
     [[nodiscard]] core::Result<persistence::AssessmentRecord> addAssessment(persistence::AssessmentRecord record);
+    [[nodiscard]] core::Status updateAssessment(const persistence::AssessmentRecord& record);
     [[nodiscard]] core::Result<std::vector<persistence::GradeRecordRecord>>
     listGradeRecords(const std::string& courseId) const;
     [[nodiscard]] core::Result<persistence::GradeRecordRecord> addGradeRecord(persistence::GradeRecordRecord record);
+    // Used by an import revert: the row is deleted, not hidden.
+    [[nodiscard]] core::Status removeAssessment(const std::string& id);
+    [[nodiscard]] core::Status removeGradeRecord(const std::string& id);
+    // Every stored recovery policy, across courses.
+    [[nodiscard]] core::Result<std::vector<persistence::RecoveryPolicyRecord>> listRecoveryPolicies() const;
 
     // --- decision runs -----------------------------------------------------
     [[nodiscard]] core::Result<std::vector<persistence::DecisionRunRecord>> listDecisionRuns() const;
@@ -201,6 +216,7 @@ public:
     [[nodiscard]] core::Result<std::optional<persistence::ActualSessionRecord>>
     actualSession(const std::string& id) const;
     [[nodiscard]] core::Status updateActualSession(const persistence::ActualSessionRecord& record);
+    [[nodiscard]] core::Status removeActualSession(const std::string& id);
 
     // Planned sessions are the future allocation. Editing, moving, splitting and
     // locking them never touches the recorded history.
@@ -274,6 +290,10 @@ private:
     // Scenario metadata edits do not change the plan, so the edited scenario
     // keeps its baseline at the current revision.
     [[nodiscard]] core::Status rebaseScenario(const std::string& id);
+    // Shared by apply and revert: `reverse` writes the stored old values and
+    // checks that the workspace still holds the new ones.
+    [[nodiscard]] core::Result<ScenarioApplyPlan> validateScenarioApplyFor(const std::string& id, bool reverse) const;
+    [[nodiscard]] core::Status applyScenarioInternal(const std::string& id, bool reverse);
 
     std::unique_ptr<persistence::Connection> connection_;
     WorkspaceInfo info_;

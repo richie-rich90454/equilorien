@@ -3,6 +3,7 @@
 #include "Application/StateRevision.h"
 #include "Core/Result.h"
 #include "Scheduling/Repair.h"
+#include "Scheduling/Validator.h"
 
 #include <optional>
 #include <string>
@@ -42,6 +43,9 @@ struct PlanRevisionPreview {
     scheduling::DisruptionMeasures disruption;
     double incumbentCost{0.0};
     double repairedCost{0.0};
+    // The request the preview was computed for, so a subset can be validated
+    // against the same change.
+    PlanRevisionRequest request;
 };
 
 // Derives the current scheduling input from the workspace, applies the change
@@ -53,5 +57,25 @@ struct PlanRevisionPreview {
 // from an outdated state is a StaleResult and nothing is written. Sessions that
 // the repair dropped are marked superseded, not deleted.
 [[nodiscard]] core::Status applyPlanRevision(Workspace& workspace, const PlanRevisionPreview& preview);
+
+// One proposed change with the text a selection list needs.
+struct PlanRevisionChangeSummary {
+    std::size_t index{0};
+    bool moved{true};
+    std::string activityId;
+    core::Instant begin{};
+    core::Instant end{};
+    core::Duration effort{};
+};
+
+[[nodiscard]] std::vector<PlanRevisionChangeSummary> summarizePlanRevision(const PlanRevisionPreview& preview);
+
+// Applies only the selected changes (indices into preview.changes). The
+// resulting plan is validated independently first; an incompatible subset
+// writes nothing and reports why through `report`. Unselected changes leave
+// their sessions untouched.
+[[nodiscard]] core::Status applyPlanRevisionSubset(Workspace& workspace, const PlanRevisionPreview& preview,
+                                                   const std::vector<std::size_t>& selectedChanges,
+                                                   scheduling::ValidationReport* report = nullptr);
 
 } // namespace equilorien::application

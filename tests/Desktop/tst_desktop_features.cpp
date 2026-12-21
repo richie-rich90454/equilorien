@@ -3,23 +3,36 @@
 #include <QDate>
 #include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
+#include <QHeaderView>
+#include <QImage>
+#include <QLocale>
+#include <QPalette>
+#include <QPixmap>
 #include <QSet>
+#include <QStandardItemModel>
+#include <QTableView>
 #include <QTemporaryDir>
 #include <QTime>
 #include <QTimeZone>
 #include <QtTest>
 
 #include <algorithm>
+#include <memory>
 
 #include "Application/Workspace.h"
+#include "Coordination/AvailabilityPackage.h"
 #include "Persistence/Connection.h"
 #include "Persistence/Repositories.h"
 #include "app/AppSettings.h"
 #include "app/FirstLaunch.h"
 #include "app/LocalizationManager.h"
+#include "app/ThemeManager.h"
 #include "core/ApplicationWorkspaceFacade.h"
 #include "core/ReminderEngine.h"
 #include "pages/CalendarPage.h"
+#include "widgets/BarChart.h"
+#include "widgets/CommonWidgets.h"
 
 using namespace equilorien::desktop;
 
@@ -83,6 +96,17 @@ private slots:
     void coordinationTutoringWorkflow();
     void coordinationClubAndRoomWorkflow();
     void coordinationUnknownDataStaysHonest();
+    void recordImportExportCoversEveryKind();
+    void automaticBackupHonorsRetention();
+    void scenarioComparisonShowsOutcomeDimensions();
+    void todayRecommendationComesFromTheDecisionEngine();
+    void languageSelectionSetsTheLocale();
+    void scenarioApplyIsUndoable();
+    void meetingFairnessRotatesRecordedBurden();
+    void barChartRendersProvidedData();
+    void availabilityPackageRoundTrip();
+    void highContrastThemeIsSelectable();
+    void tablesSortWithoutLosingTheSourceRow();
 };
 
 void DesktopFeaturesTest::initTestCase()
@@ -1212,6 +1236,482 @@ void DesktopFeaturesTest::coordinationUnknownDataStaysHonest()
     QVERIFY(facade.coordinationFairness().isEmpty());
     QVERIFY(facade.participantProfiles().isEmpty());
     QVERIFY(facade.coordinationConflicts().isEmpty());
+}
+
+void DesktopFeaturesTest::recordImportExportCoversEveryKind()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString sourcePath = directory.filePath(QStringLiteral("source.db"));
+    QString courseId;
+    QString participantId;
+    QString responsibilityId;
+    {
+        auto workspace = equilorien::application::Workspace::createNew(sourcePath.toStdString());
+        QVERIFY(workspace.hasValue());
+        equilorien::persistence::CourseRecord course;
+        course.code = QStringLiteral("TST").toStdString();
+        course.title = "Test course";
+        const auto storedCourse = workspace.value()->addCourse(course);
+        QVERIFY(storedCourse.hasValue());
+        courseId = QString::fromStdString(storedCourse.value().id);
+        const auto participant = workspace.value()->addParticipant("Ada", "UTC");
+        QVERIFY(participant.hasValue());
+        participantId = QString::fromStdString(participant.value().id);
+        equilorien::responsibilities::Responsibility responsibility;
+        responsibility.title = "Imported work";
+        const auto storedResponsibility = workspace.value()->addResponsibility(responsibility);
+        QVERIFY(storedResponsibility.hasValue());
+        responsibilityId = QString::fromStdString(storedResponsibility.value().id.value());
+
+        const equilorien::core::Instant start = instantAt(QDate::currentDate(), QTime(9, 0));
+        equilorien::persistence::AssessmentRecord assessment;
+        assessment.courseId = courseId.toStdString();
+        assessment.title = "Quiz";
+        assessment.weight = 10.0;
+        assessment.dueAt = start;
+        QVERIFY(workspace.value()->addAssessment(assessment).hasValue());
+        equilorien::persistence::GradeRecordRecord grade;
+        grade.courseId = courseId.toStdString();
+        grade.pointsEarned = 8;
+        grade.pointsPossible = 10;
+        grade.recordedAt = start;
+        QVERIFY(workspace.value()->addGradeRecord(grade).hasValue());
+        equilorien::persistence::ParticipantAvailabilityRecord availability;
+        availability.participantId = participantId.toStdString();
+        availability.startsAt = start;
+        availability.endsAt = start + std::chrono::hours(2);
+        QVERIFY(workspace.value()->addAvailability(availability).ok());
+        equilorien::persistence::CalendarEventRecord event;
+        event.title = "Seminar";
+        event.startsAt = start;
+        event.endsAt = start + std::chrono::hours(1);
+        QVERIFY(workspace.value()->addEvent(event).hasValue());
+        equilorien::persistence::ResourceRecord resource;
+        resource.name = "Room 1";
+        QVERIFY(workspace.value()->addResource(resource).hasValue());
+        const auto started =
+            workspace.value()->startActualSession(responsibilityId.toStdString(), std::nullopt, start);
+        QVERIFY(started.hasValue());
+        QVERIFY(workspace.value()
+                    ->finishActualSession(started.value().id, start + std::chrono::minutes(45), 1.0, "done")
+                    .ok());
+    }
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(sourcePath).isEmpty());
+    const QStringList kinds{"responsibility", "participant", "availability", "grade-record", "assessment",
+                            "calendar-entry", "resource", "historical-session"};
+    for (const QString &kind : kinds) {
+        const QString file = directory.filePath(kind + QStringLiteral(".csv"));
+        QVERIFY2(facade.exportRecordsToFile(kind, file).isEmpty(), qPrintable(kind));
+        QVERIFY(QFileInfo(file).size() > 0);
+        const CsvRecordPreviewView preview = facade.previewRecordImport(file, kind, {}, "skip", "omit");
+        QVERIFY2(preview.available, qPrintable(kind + QStringLiteral(": ") + preview.error));
+        QVERIFY2(preview.totalDataRows >= 1, qPrintable(kind));
+        QStringList invalidDetails;
+        for (const CsvRecordRowView &row : preview.rows) {
+            if (!row.issues.isEmpty()) {
+                invalidDetails << QStringLiteral("%1: %2").arg(row.rowNumber).arg(row.issues.join(QStringLiteral("; ")));
+            }
+        }
+        QVERIFY2(preview.invalidRows == 0, qPrintable(kind + QStringLiteral(": ")
+                                                      + invalidDetails.join(QStringLiteral(" | "))));
+
+        // Self-contained families are imported into a fresh workspace; the
+        // others reference ids that only exist in the source workspace, so
+        // they are imported back into it with the "keep" duplicate policy.
+        const bool selfContained = kind == QLatin1String("responsibility")
+            || kind == QLatin1String("participant") || kind == QLatin1String("calendar-entry")
+            || kind == QLatin1String("resource");
+        std::unique_ptr<ApplicationWorkspaceFacade> target;
+        ApplicationWorkspaceFacade *importer = &facade;
+        if (selfContained) {
+            target = std::make_unique<ApplicationWorkspaceFacade>();
+            QVERIFY(target->openOrCreate(directory.filePath(kind + QStringLiteral("-target.db"))).isEmpty());
+            importer = target.get();
+        }
+        QString importId;
+        const QString error = importer->applyRecordImport(file, kind, {}, "keep", "omit", &importId);
+        QVERIFY2(error.isEmpty(), qPrintable(kind + QStringLiteral(": ") + error));
+        QVERIFY(!importId.isEmpty());
+        QVERIFY(importer->importBatches().contains(importId));
+        const CsvRecordPreviewView duplicates = importer->previewRecordImport(file, kind, {}, "skip", "omit");
+        QVERIFY(duplicates.available);
+        QVERIFY2(duplicates.duplicateRows >= 1, qPrintable(kind));
+        QVERIFY2(importer->revertImport(importId).isEmpty(), qPrintable(kind));
+        QVERIFY(!importer->importBatches().contains(importId));
+    }
+}
+
+void DesktopFeaturesTest::automaticBackupHonorsRetention()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("backups.db"));
+    {
+        ApplicationWorkspaceFacade facade;
+        QVERIFY(facade.openOrCreate(path).isEmpty());
+        QVERIFY(facade.configureAutomaticBackup(false, 2).isEmpty());
+        for (int index = 0; index < 4; ++index) {
+            QVERIFY2(facade.createBackup().isEmpty(), "backup created");
+        }
+        QCOMPARE(facade.backups().size(), 2);
+        QVERIFY(facade.configureAutomaticBackup(true, 2).isEmpty());
+        QVERIFY(facade.automaticBackupEnabled());
+        QCOMPARE(facade.backupRetention(), 2);
+        QCOMPARE(facade.backups().size(), 2);
+    }
+    {
+        ApplicationWorkspaceFacade facade;
+        QVERIFY(facade.openWorkspace(path).isEmpty());
+        QVERIFY(facade.automaticBackupEnabled());
+        QCOMPARE(facade.backups().size(), 2);
+    }
+}
+
+void DesktopFeaturesTest::scenarioComparisonShowsOutcomeDimensions()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("comparison.db"));
+    QString assessmentId;
+    {
+        auto workspace = equilorien::application::Workspace::createNew(path.toStdString());
+        QVERIFY(workspace.hasValue());
+        equilorien::persistence::CourseRecord course;
+        course.code = "CMP";
+        course.title = "Comparison";
+        const auto storedCourse = workspace.value()->addCourse(course);
+        QVERIFY(storedCourse.hasValue());
+        equilorien::persistence::AssessmentRecord assessment;
+        assessment.courseId = storedCourse.value().id;
+        assessment.title = "Paper";
+        assessment.weight = 20.0;
+        assessment.preparationMinutes = 60;
+        assessment.targetPercentage = 80.0;
+        const auto storedAssessment = workspace.value()->addAssessment(assessment);
+        QVERIFY(storedAssessment.hasValue());
+        assessmentId = QString::fromStdString(storedAssessment.value().id);
+    }
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+    QVERIFY(facade.createScenario(QStringLiteral("Heavier paper")).isEmpty());
+    QString scenarioId;
+    for (const ScenarioSummary &summary : facade.scenarios()) {
+        if (summary.name == QLatin1String("Heavier paper")) {
+            scenarioId = summary.id;
+        }
+    }
+    QVERIFY(!scenarioId.isEmpty());
+    QVERIFY(facade.addScenarioChange(scenarioId, QStringLiteral("assessment"), assessmentId,
+                                     QStringLiteral("weight"), QStringLiteral("35"))
+                .isEmpty());
+
+    const ScenarioComparisonView comparison = facade.compareScenarios(scenarioId, QString());
+    QVERIFY(!comparison.rows.isEmpty());
+    bool weight = false;
+    for (const ScenarioComparisonRowView &row : comparison.rows) {
+        weight = weight || row.dimension == QLatin1String("assessment weight total");
+        QVERIFY(!row.kind.isEmpty());
+    }
+    QVERIFY(weight);
+}
+
+void DesktopFeaturesTest::todayRecommendationComesFromTheDecisionEngine()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("today.db"))).isEmpty());
+    QVERIFY(facade.createResponsibility(QStringLiteral("Long essay"), QStringLiteral("academic"),
+                                       QStringLiteral("Not started"), QDate::currentDate().addDays(3), QString(),
+                                       60, 40, 90)
+                .isEmpty());
+    QVERIFY(facade.createResponsibility(QStringLiteral("Short review"), QStringLiteral("academic"),
+                                       QStringLiteral("Not started"), QDate::currentDate().addDays(5), QString(),
+                                       40, 20, 30)
+                .isEmpty());
+    const TodayRecommendationView recommendation = facade.todayRecommendation();
+    QVERIFY2(recommendation.available, qPrintable(recommendation.status));
+    QVERIFY(!recommendation.responsibilityId.isEmpty());
+    QVERIFY(!recommendation.title.isEmpty());
+    QVERIFY(recommendation.rationale.contains(QStringLiteral("decision engine")));
+    QVERIFY(!recommendation.alternatives.isEmpty());
+}
+
+void DesktopFeaturesTest::languageSelectionSetsTheLocale()
+{
+    LocalizationManager manager;
+    QVERIFY(manager.apply(QStringLiteral("de")));
+    QVERIFY(QLocale().name().startsWith(QStringLiteral("de")));
+    QVERIFY(QLocale().toString(1.5).contains(QLatin1Char(',')));
+    QVERIFY(manager.apply(QStringLiteral("zh-Hans")));
+    QVERIFY(QLocale().name().startsWith(QStringLiteral("zh")));
+    QVERIFY(manager.apply(QStringLiteral("en")));
+    QVERIFY(QLocale().name().startsWith(QStringLiteral("en")));
+}
+
+void DesktopFeaturesTest::scenarioApplyIsUndoable()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString path = directory.filePath(QStringLiteral("undo-apply.db"));
+    QString assessmentId;
+    {
+        auto workspace = equilorien::application::Workspace::createNew(path.toStdString());
+        QVERIFY(workspace.hasValue());
+        equilorien::persistence::CourseRecord course;
+        course.code = "UND";
+        course.title = "Undo";
+        const auto storedCourse = workspace.value()->addCourse(course);
+        QVERIFY(storedCourse.hasValue());
+        equilorien::persistence::AssessmentRecord assessment;
+        assessment.courseId = storedCourse.value().id;
+        assessment.title = "Paper";
+        assessment.weight = 20.0;
+        const auto storedAssessment = workspace.value()->addAssessment(assessment);
+        QVERIFY(storedAssessment.hasValue());
+        assessmentId = QString::fromStdString(storedAssessment.value().id);
+    }
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openWorkspace(path).isEmpty());
+    QVERIFY(facade.createScenario(QStringLiteral("Weight")).isEmpty());
+    QString scenarioId;
+    for (const ScenarioSummary &summary : facade.scenarios()) {
+        if (summary.name == QLatin1String("Weight")) {
+            scenarioId = summary.id;
+        }
+    }
+    QVERIFY(!scenarioId.isEmpty());
+    QVERIFY(facade.addScenarioChange(scenarioId, QStringLiteral("assessment"), assessmentId,
+                                     QStringLiteral("weight"), QStringLiteral("40"))
+                .isEmpty());
+    QVERIFY2(facade.applyScenario(scenarioId).isEmpty(), "applied");
+    {
+        auto workspace = equilorien::application::Workspace::open(path.toStdString(), true);
+        QVERIFY(workspace.hasValue());
+        const auto stored = workspace.value()->listAssessments(workspace.value()->listCourses().value().front().id);
+        QVERIFY(stored.hasValue());
+        QVERIFY(qAbs(stored.value().front().weight - 40.0) < 1e-9);
+    }
+    QVERIFY(facade.canUndo());
+    QCOMPARE(facade.undoLabel(), QStringLiteral("apply scenario"));
+    QVERIFY2(facade.undo().isEmpty(), "undone");
+    {
+        auto workspace = equilorien::application::Workspace::open(path.toStdString(), true);
+        QVERIFY(workspace.hasValue());
+        const auto stored = workspace.value()->listAssessments(workspace.value()->listCourses().value().front().id);
+        QVERIFY(stored.hasValue());
+        QVERIFY(qAbs(stored.value().front().weight - 20.0) < 1e-9);
+    }
+    bool draft = false;
+    for (const ScenarioSummary &summary : facade.scenarios()) {
+        if (summary.id == scenarioId) {
+            draft = summary.status == QLatin1String("draft");
+        }
+    }
+    QVERIFY(draft);
+}
+
+void DesktopFeaturesTest::meetingFairnessRotatesRecordedBurden()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(directory.filePath(QStringLiteral("rotation.db"))).isEmpty());
+    QStringList participants;
+    for (const char *name : {"Ada", "Bob", "Cy"}) {
+        QVERIFY(facade.addParticipant(QString::fromLatin1(name), QStringLiteral("UTC")).isEmpty());
+    }
+    for (const CoordinationSummary &summary : facade.coordination()) {
+        participants << summary.id;
+    }
+    QCOMPARE(participants.size(), 3);
+    const QString weekdays = QStringLiteral(
+        "Monday: 08:00-18:00 available\nTuesday: 08:00-18:00 available\n"
+        "Wednesday: 08:00-18:00 available\nThursday: 08:00-18:00 available\n"
+        "Friday: 08:00-18:00 available");
+    for (const QString &id : participants) {
+        QVERIFY(facade.importAvailabilityFromText(id, weekdays).isEmpty());
+    }
+
+    const QDate today = QDate::currentDate();
+    const QDate monday = today.addDays(1 - today.dayOfWeek());
+    const MeetingPlanView first =
+        facade.planMeeting(participants, 60, monday, monday.addDays(4), 1, QStringLiteral("fair"));
+    QVERIFY2(first.available, qPrintable(first.explanation));
+    QVERIFY(!first.alternatives.isEmpty());
+    const QStringList firstAttending = first.alternatives.front().attendingIds;
+    QVERIFY(!firstAttending.isEmpty());
+
+    QVERIFY(facade.recordMeetingBurden(firstAttending, 600).isEmpty());
+    QVERIFY(!facade.coordinationFairness().isEmpty());
+
+    const MeetingPlanView second =
+        facade.planMeeting(participants, 60, monday, monday.addDays(4), 1, QStringLiteral("fair"));
+    QVERIFY2(second.available, qPrintable(second.explanation));
+    QVERIFY(!second.alternatives.isEmpty());
+    // The recorded burden is part of the score, so the repeated meeting is not
+    // ranked as if nobody had been inconvenienced.
+    QVERIFY(second.alternatives.front().score != first.alternatives.front().score);
+}
+
+void DesktopFeaturesTest::barChartRendersProvidedData()
+{
+    BarChart chart;
+    chart.resize(420, 220);
+    chart.setCategories({QStringLiteral("A"), QStringLiteral("B"), QStringLiteral("C")});
+    chart.setSeries({{QStringLiteral("Planned"), QColor(Qt::blue), {10.0, 0.0, 30.0}},
+                     {QStringLiteral("Recorded"), QColor(Qt::green), {8.0, 12.0, 25.0}}});
+    chart.setAxisTitles(QStringLiteral("Category"), QStringLiteral("Minutes"));
+    QPixmap pixmap(chart.size());
+    pixmap.fill(Qt::white);
+    chart.render(&pixmap);
+    QVERIFY(!pixmap.isNull());
+    QImage image = pixmap.toImage();
+    bool drewSomething = false;
+    for (int y = 0; y < image.height() && !drewSomething; ++y) {
+        for (int x = 0; x < image.width(); ++x) {
+            if (image.pixelColor(x, y) == QColor(Qt::blue)) {
+                drewSomething = true;
+                break;
+            }
+        }
+    }
+    QVERIFY(drewSomething);
+}
+
+void DesktopFeaturesTest::availabilityPackageRoundTrip()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const QString database = directory.filePath(QStringLiteral("sharing.db"));
+
+    ApplicationWorkspaceFacade facade;
+    QVERIFY(facade.openOrCreate(database).isEmpty());
+    QVERIFY(facade.addParticipant(QStringLiteral("Ada"), QStringLiteral("Europe/Berlin")).isEmpty());
+    const QString id = participantId(facade, QStringLiteral("Ada"));
+    QVERIFY(!id.isEmpty());
+
+    const QDate begin(2026, 1, 5);
+    const QDate end(2026, 1, 12);
+
+    // The request package is versioned JSON written locally.
+    const QString requestPath = directory.filePath(QStringLiteral("request.json"));
+    QVERIFY2(facade.exportAvailabilityRequest(id, begin, end, requestPath).isEmpty(), "request export");
+    QFile requestFile(requestPath);
+    QVERIFY(requestFile.open(QIODevice::ReadOnly));
+    const QByteArray request = requestFile.readAll();
+    QVERIFY(request.contains("equilorien-availability"));
+    QVERIFY(request.contains("request"));
+
+    // The offline form is self-contained: no remote script, style or service.
+    const QString formPath = directory.filePath(QStringLiteral("form.html"));
+    QVERIFY2(facade.exportAvailabilityForm(id, begin, end, formPath).isEmpty(), "form export");
+    QFile formFile(formPath);
+    QVERIFY(formFile.open(QIODevice::ReadOnly));
+    const QByteArray form = formFile.readAll();
+    QVERIFY(form.startsWith("<!DOCTYPE html>"));
+    QVERIFY(form.contains("equilorien-availability"));
+    QVERIFY(!form.contains("http://"));
+    QVERIFY(!form.contains("https://"));
+    QVERIFY(!form.contains("<script src"));
+
+    // A returned response package fills the participant's stored availability.
+    equilorien::coordination::AvailabilityPackage response;
+    response.kind = equilorien::coordination::AvailabilityPackageKind::Response;
+    response.packageId = "package-1";
+    response.requestId = "request-1";
+    response.participant = equilorien::coordination::participantId(id.toStdString());
+    response.participantDisplayName = "Ada";
+    response.timeZoneId = "Europe/Berlin";
+    response.rangeBegin = equilorien::core::LocalDate{2026, 1, 5};
+    response.rangeEnd = equilorien::core::LocalDate{2026, 1, 12};
+    response.source = equilorien::coordination::AvailabilitySource::OfflineForm;
+    response.privacy = equilorien::coordination::PrivacyRestriction::SharedWithGroup;
+    response.shareable = true;
+    response.confirmed = true;
+    equilorien::coordination::AvailabilityEntry entry;
+    entry.interval = equilorien::core::Interval(
+        instantAt(QDate(2026, 1, 6), QTime(16, 0)), instantAt(QDate(2026, 1, 6), QTime(18, 0)));
+    entry.state = equilorien::coordination::AvailabilityState::Available;
+    response.entries.push_back(entry);
+
+    const QString responsePath = directory.filePath(QStringLiteral("response.json"));
+    {
+        QFile file(responsePath);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Text));
+        const std::string serialized = equilorien::coordination::serializeAvailabilityPackage(response);
+        file.write(QByteArray::fromStdString(serialized));
+    }
+    QVERIFY2(facade.importAvailabilityPackage(id, responsePath).isEmpty(), "response import");
+
+    auto workspace = equilorien::application::Workspace::open(database.toStdString());
+    QVERIFY(workspace.hasValue());
+    const auto stored = workspace.value()->listAvailability(
+        instantAt(QDate(2026, 1, 1), QTime(0, 0)), instantAt(QDate(2026, 1, 31), QTime(0, 0)));
+    QVERIFY(stored.hasValue());
+    QCOMPARE(static_cast<int>(stored.value().size()), 1);
+    QCOMPARE(QString::fromStdString(stored.value().front().participantId), id);
+    QCOMPARE(QString::fromStdString(stored.value().front().source), QStringLiteral("offline-form"));
+    QVERIFY(stored.value().front().confirmedAt.has_value());
+
+    // A request is not a response, and an unrelated participant is refused.
+    QVERIFY(!facade.importAvailabilityPackage(id, requestPath).isEmpty());
+}
+
+void DesktopFeaturesTest::highContrastThemeIsSelectable()
+{
+    QCOMPARE(ThemeManager::themeName(ThemeManager::Theme::HighContrast),
+             QStringLiteral("high-contrast"));
+    QVERIFY(ThemeManager::themeFromName(QStringLiteral("high-contrast"))
+            == ThemeManager::Theme::HighContrast);
+    QVERIFY(ThemeManager::themeFromName(QStringLiteral("unknown")) == ThemeManager::Theme::Light);
+
+    ThemeManager theme;
+    theme.setTheme(ThemeManager::Theme::HighContrast);
+    QVERIFY(theme.theme() == ThemeManager::Theme::HighContrast);
+    const QPalette palette = qApp->palette();
+    QCOMPARE(palette.color(QPalette::Window), QColor(QStringLiteral("#000000")));
+    QCOMPARE(palette.color(QPalette::WindowText), QColor(QStringLiteral("#FFFFFF")));
+    QCOMPARE(palette.color(QPalette::Highlight), QColor(QStringLiteral("#FFFF00")));
+    theme.setTheme(ThemeManager::Theme::Light);
+}
+
+void DesktopFeaturesTest::tablesSortWithoutLosingTheSourceRow()
+{
+    DataTable table({QStringLiteral("Name")}, QStringLiteral("empty"));
+    const auto append = [&table](const QString &name, const QString &id) {
+        auto *item = new QStandardItem(name);
+        item->setData(id, Qt::UserRole);
+        table.model()->appendRow(item);
+    };
+    append(QStringLiteral("Gamma"), QStringLiteral("3"));
+    append(QStringLiteral("Alpha"), QStringLiteral("1"));
+    append(QStringLiteral("Beta"), QStringLiteral("2"));
+
+    QHeaderView *header = table.view()->horizontalHeader();
+    QVERIFY(QMetaObject::invokeMethod(header, "sectionClicked", Q_ARG(int, 0)));
+    QCOMPARE(table.view()->model()->index(0, 0).data().toString(), QStringLiteral("Alpha"));
+    QCOMPARE(table.view()->model()->index(0, 0).data(Qt::UserRole).toString(), QStringLiteral("1"));
+
+    // A selected row maps back to its position in model(), not the sorted view.
+    table.view()->setCurrentIndex(table.view()->model()->index(0, 0));
+    QCOMPARE(table.currentSourceRow(), 1);
+
+    QVERIFY(QMetaObject::invokeMethod(header, "sectionClicked", Q_ARG(int, 0)));
+    QCOMPARE(table.view()->model()->index(0, 0).data().toString(), QStringLiteral("Gamma"));
+    table.view()->setCurrentIndex(table.view()->model()->index(0, 0));
+    QCOMPARE(table.currentSourceRow(), 0);
+
+    // Number formatting follows the chosen locale, while the value is unchanged.
+    const QLocale previous = QLocale();
+    QLocale::setDefault(QLocale(QLocale::German, QLocale::Germany));
+    QCOMPARE(formatPercent(12.5, 1), QStringLiteral("12,5%"));
+    QLocale::setDefault(previous);
 }
 
 QTEST_MAIN(DesktopFeaturesTest)

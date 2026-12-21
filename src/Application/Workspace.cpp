@@ -476,6 +476,104 @@ core::Status Workspace::removeEvent(const std::string& id)
     return removed;
 }
 
+core::Status Workspace::removeAssessment(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::AssessmentRepository repository(*connection_);
+    const auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
+}
+
+core::Result<std::vector<persistence::RecoveryPolicyRecord>> Workspace::listRecoveryPolicies() const
+{
+    persistence::RecoveryPolicyRepository repository(*connection_);
+    std::vector<persistence::RecoveryPolicyRecord> policies;
+    const auto courses = listCourses();
+    if (!courses) {
+        return courses.error();
+    }
+    for (const auto& course : courses.value()) {
+        const auto listed = repository.listByCourse(course.id);
+        if (!listed) {
+            return listed.error();
+        }
+        for (const auto& policy : listed.value()) {
+            policies.push_back(policy);
+        }
+    }
+    return policies;
+}
+
+core::Status Workspace::removeGradeRecord(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::GradeRecordRepository repository(*connection_);
+    const auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
+}
+
+core::Status Workspace::removeAvailability(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::ParticipantAvailabilityRepository repository(*connection_);
+    const auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
+}
+
+core::Status Workspace::archiveParticipant(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::ParticipantRepository repository(*connection_);
+    const auto archived = repository.archive(id);
+    if (archived) {
+        revision_ = revision_.next();
+    }
+    return archived;
+}
+
+core::Status Workspace::archiveResource(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::ResourceRepository repository(*connection_);
+    const auto archived = repository.archive(id);
+    if (archived) {
+        revision_ = revision_.next();
+    }
+    return archived;
+}
+
+core::Status Workspace::removeActualSession(const std::string& id)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::ActualSessionRepository repository(*connection_);
+    const auto removed = repository.remove(id);
+    if (removed) {
+        revision_ = revision_.next();
+    }
+    return removed;
+}
+
 core::Result<std::string> Workspace::preference(const std::string& key, const std::string& fallback) const
 {
     persistence::PreferenceRepository repository(*connection_);
@@ -818,6 +916,12 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
 
 core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(const std::string& id) const
 {
+    return validateScenarioApplyFor(id, false);
+}
+
+core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApplyFor(const std::string& id,
+                                                                               bool reverse) const
+{
     persistence::ScenarioRepository scenarios(*connection_);
     auto scenario = scenarios.get(id);
     if (!scenario) {
@@ -826,7 +930,9 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
     if (!scenario.value()) {
         return core::makeError(core::ErrorCode::NotFound, "no such scenario", id);
     }
-    if (scenario.value()->baselineRevision != static_cast<std::int64_t>(revision_.value())) {
+    // A revert is the undo of an apply that necessarily advanced the revision,
+    // so it checks the produced values instead of the original baseline.
+    if (!reverse && scenario.value()->baselineRevision != static_cast<std::int64_t>(revision_.value())) {
         return core::makeError(core::ErrorCode::Conflict,
                                "scenario baseline is out of date; its plan changed since it was recorded", id);
     }
@@ -843,7 +949,7 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
         return responsibilities.error();
     }
     for (const auto& change : listed.value()) {
-        const std::string value = change.newValue.value_or("");
+        const std::string value = (reverse ? change.oldValue : change.newValue).value_or("");
         std::string current;
         bool hasCurrent = false;
         if (change.entityKind == "responsibility") {
@@ -931,9 +1037,12 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
         // A stored old value is a promise about the state the scenario was
         // built from. If it no longer matches, someone changed the entity
         // meanwhile and the scenario must not silently overwrite that.
-        if (hasCurrent && change.oldValue && !change.oldValue->empty() && *change.oldValue != current) {
+        const std::optional<std::string>& promised = reverse ? change.newValue : change.oldValue;
+        if (hasCurrent && promised && !promised->empty() && *promised != current) {
             return core::makeError(core::ErrorCode::Conflict,
-                                   "the stored old value no longer matches the workspace; rebase the scenario",
+                                   reverse
+                                       ? "the workspace no longer holds the values the scenario applied"
+                                       : "the stored old value no longer matches the workspace; rebase the scenario",
                                    change.entityId);
         }
         if (change.fieldName == "title" && value.empty()) {
@@ -949,12 +1058,16 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
     return plan;
 }
 
-core::Status Workspace::applyScenario(const std::string& id)
+core::Status Workspace::applyScenario(const std::string& id) { return applyScenarioInternal(id, false); }
+
+core::Status Workspace::revertScenarioApply(const std::string& id) { return applyScenarioInternal(id, true); }
+
+core::Status Workspace::applyScenarioInternal(const std::string& id, bool reverse)
 {
     if (const auto writable = requireWritable(); !writable) {
         return writable;
     }
-    auto plan = validateScenarioApply(id);
+    auto plan = validateScenarioApplyFor(id, reverse);
     if (!plan) {
         return core::Status{plan.error()};
     }
@@ -969,7 +1082,7 @@ core::Status Workspace::applyScenario(const std::string& id)
     const StateRevision revisionBefore = revision_;
 
     for (const auto& change : plan.value().changes) {
-        const std::string value = change.newValue.value_or("");
+        const std::string value = (reverse ? change.oldValue : change.newValue).value_or("");
         if (change.entityKind == "responsibility") {
             auto responsibilities = listResponsibilities(10000);
             if (!responsibilities) {
@@ -1083,7 +1196,8 @@ core::Status Workspace::applyScenario(const std::string& id)
             } else if (change.fieldName == "preparationMinutes") {
                 updated.preparationMinutes = std::strtoll(value.c_str(), nullptr, 10);
             } else if (change.fieldName == "targetPercentage") {
-                updated.targetPercentage = std::strtod(value.c_str(), nullptr);
+                updated.targetPercentage =
+                    value.empty() ? std::nullopt : std::optional<double>(std::strtod(value.c_str(), nullptr));
             } else {
                 updated.status = value;
             }
@@ -1103,7 +1217,7 @@ core::Status Workspace::applyScenario(const std::string& id)
     }
     if (scenario.value()) {
         persistence::ScenarioRecord record = scenario.value().value();
-        record.status = "applied";
+        record.status = reverse ? "draft" : "applied";
         const auto stored = scenarios.update(record);
         if (!stored) {
             revision_ = revisionBefore;
@@ -1114,6 +1228,11 @@ core::Status Workspace::applyScenario(const std::string& id)
     if (const auto committed = transaction.value().commit(); !committed) {
         revision_ = revisionBefore;
         return committed;
+    }
+    if (reverse) {
+        // The reverted scenario is a draft again, recorded against the state
+        // it now describes, so it can be applied again.
+        return rebaseScenario(id);
     }
     return {};
 }
@@ -1498,6 +1617,22 @@ core::Result<std::vector<persistence::FairnessObservationRecord>> Workspace::lis
     return repository.listAll();
 }
 
+core::Status Workspace::addFairnessObservations(std::vector<persistence::FairnessObservationRecord> observations)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::FairnessObservationRepository repository(*connection_);
+    for (auto& observation : observations) {
+        const auto inserted = repository.insert(std::move(observation));
+        if (!inserted) {
+            return inserted.error();
+        }
+    }
+    revision_ = revision_.next();
+    return {};
+}
+
 // --- coordination groups and resources -------------------------------------
 
 core::Status Workspace::replaceCoordinationGroups(const std::vector<persistence::CoordinationGroupRecord>& groups)
@@ -1608,6 +1743,19 @@ core::Result<persistence::AssessmentRecord> Workspace::addAssessment(persistence
         revision_ = revision_.next();
     }
     return inserted;
+}
+
+core::Status Workspace::updateAssessment(const persistence::AssessmentRecord& record)
+{
+    if (const auto writable = requireWritable(); !writable) {
+        return writable;
+    }
+    persistence::AssessmentRepository repository(*connection_);
+    const auto updated = repository.update(record);
+    if (updated) {
+        revision_ = revision_.next();
+    }
+    return updated;
 }
 
 core::Result<std::vector<persistence::GradeRecordRecord>> Workspace::listGradeRecords(const std::string& courseId) const

@@ -182,8 +182,7 @@ MainWindow::MainWindow(WorkspaceFacade *facade, QWidget *parent)
 
     m_theme = new ThemeManager(this);
     m_localization = new LocalizationManager(this);
-    m_theme->setTheme(m_settings.theme() == QLatin1String("dark") ? ThemeManager::Theme::Dark
-                                                                  : ThemeManager::Theme::Light);
+    m_theme->setTheme(ThemeManager::themeFromName(m_settings.theme()));
     m_theme->setDensity(m_settings.density() == QLatin1String("compact")
                             ? ThemeManager::Density::Compact
                             : ThemeManager::Density::Comfortable);
@@ -513,8 +512,9 @@ void MainWindow::handleCommand(const QString &id)
 void MainWindow::toggleTheme()
 {
     const bool toDark = m_theme->theme() == ThemeManager::Theme::Light;
-    m_theme->setTheme(toDark ? ThemeManager::Theme::Dark : ThemeManager::Theme::Light);
-    m_settings.setTheme(toDark ? QStringLiteral("dark") : QStringLiteral("light"));
+    const ThemeManager::Theme next = toDark ? ThemeManager::Theme::Dark : ThemeManager::Theme::Light;
+    m_theme->setTheme(next);
+    m_settings.setTheme(ThemeManager::themeName(next));
 }
 
 void MainWindow::refreshWorkspaceStatus()

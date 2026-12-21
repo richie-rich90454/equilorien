@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 #include <QDateEdit>
 #include <QDialog>
+#include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -14,6 +15,7 @@
 #include <QLineEdit>
 #include <QListView>
 #include <QLocale>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -26,6 +28,7 @@
 #include <QStandardItem>
 #include <QStandardItemModel>
 #include <QTableView>
+#include <QTableWidget>
 #include <QToolButton>
 #include <QTreeView>
 #include <QVBoxLayout>
@@ -211,6 +214,9 @@ ResponsibilitiesPage::ResponsibilitiesPage(WorkspaceFacade *facade, QWidget *par
     m_proxy->setFilterKeyColumn(-1);
     m_proxy->setSortRole(Qt::UserRole);
     m_proxy->setSortCaseSensitivity(Qt::CaseInsensitive);
+    // User-visible order follows the selected language's collation, not code
+    // points, so accented titles sort where a reader expects them.
+    m_proxy->setSortLocaleAware(true);
     m_proxy->sort(DueColumn, Qt::AscendingOrder);
 
     m_listView = new QListView(this);
@@ -533,7 +539,17 @@ void ResponsibilitiesPage::openEditor()
     QObject::connect(hasDue, &QCheckBox::toggled, due, &QDateEdit::setEnabled);
     dueLayout->addWidget(hasDue);
     dueLayout->addWidget(due, 1);
-    identityForm->addRow(tr("Type"), profile);
+    auto *typeRow = new QWidget(&dialog);
+    auto *typeLayout = new QHBoxLayout(typeRow);
+    typeLayout->setContentsMargins(0, 0, 0, 0);
+    typeLayout->addWidget(profile, 1);
+    auto *newType = new QPushButton(tr("New type..."), typeRow);
+    newType->setEnabled(m_facade->canEdit());
+    newType->setToolTip(m_facade->canEdit()
+        ? tr("Compose a custom type from a built-in preset and override its fields and behavior.")
+        : tr("Requires an open, editable workspace."));
+    typeLayout->addWidget(newType);
+    identityForm->addRow(tr("Type"), typeRow);
     identityForm->addRow(tr("Title"), title);
     identityForm->addRow(tr("Status"), status);
     identityForm->addRow(tr("Due"), dueRow);
@@ -681,6 +697,209 @@ void ResponsibilitiesPage::openEditor()
 
     QObject::connect(profile, &QComboBox::currentIndexChanged, &dialog, [&](int) { rebuildFields(); });
     rebuildFields();
+
+    QObject::connect(newType, &QPushButton::clicked, &dialog, [&] {
+        QDialog author(&dialog);
+        author.setWindowTitle(tr("Custom responsibility type"));
+        author.setMinimumWidth(620);
+        auto *authorLayout = new QVBoxLayout(&author);
+        authorLayout->addWidget(new Banner(
+            tr("A custom type inherits a built-in preset. Every save appends a new version; existing responsibilities keep the version they were created with."),
+            Banner::Tone::Info, &author));
+
+        const ResponsibilityTypeDraft start =
+            m_facade->responsibilityTypeDraft(profile->currentData().toString());
+        auto *form = new QFormLayout;
+        auto *base = new QComboBox(&author);
+        for (const ResponsibilityTypeView &type : m_facade->responsibilityTypes()) {
+            if (!type.custom) {
+                base->addItem(type.displayName, type.id);
+            }
+        }
+        const int baseIndex = base->findData(start.baseProfileId);
+        if (baseIndex >= 0) {
+            base->setCurrentIndex(baseIndex);
+        }
+        auto *name = new QLineEdit(start.displayName, &author);
+        auto *category = new QLineEdit(start.category, &author);
+        form->addRow(tr("Preset"), base);
+        form->addRow(tr("Display name"), name);
+        form->addRow(tr("Category"), category);
+        authorLayout->addLayout(form);
+
+        auto *fieldsLabel = new QLabel(tr("Fields"), &author);
+        authorLayout->addWidget(fieldsLabel);
+        auto *fields = new QTableWidget(0, 5, &author);
+        fields->setHorizontalHeaderLabels({tr("Id"), tr("Label"), tr("Type"), tr("Required"), tr("Default")});
+        fields->horizontalHeader()->setStretchLastSection(true);
+        fields->verticalHeader()->setVisible(false);
+        const QStringList kinds{
+            QStringLiteral("text"), QStringLiteral("longtext"), QStringLiteral("integer"),
+            QStringLiteral("decimal"), QStringLiteral("duration"), QStringLiteral("date"),
+            QStringLiteral("datetime"), QStringLiteral("percentage"), QStringLiteral("percentage-points"),
+            QStringLiteral("boolean"), QStringLiteral("enumeration"), QStringLiteral("ordinal"),
+            QStringLiteral("reference"), QStringLiteral("list")};
+        const auto appendField = [fields, kinds, &start](const ProfileFieldView &field) {
+            const int row = fields->rowCount();
+            fields->insertRow(row);
+            fields->setItem(row, 0, new QTableWidgetItem(field.id));
+            fields->setItem(row, 1, new QTableWidgetItem(field.label));
+            auto *kind = new QComboBox(fields);
+            kind->addItems(kinds);
+            const int kindIndex = kind->findText(field.kind);
+            if (kindIndex >= 0) {
+                kind->setCurrentIndex(kindIndex);
+            }
+            fields->setCellWidget(row, 2, kind);
+            auto *required = new QTableWidgetItem;
+            required->setCheckState(field.required ? Qt::Checked : Qt::Unchecked);
+            fields->setItem(row, 3, required);
+            fields->setItem(row, 4,
+                            new QTableWidgetItem(field.defaultValue.isEmpty()
+                                                    ? start.defaults.value(field.id)
+                                                    : field.defaultValue));
+        };
+        for (const ProfileFieldView &field : start.fields) {
+            appendField(field);
+        }
+        authorLayout->addWidget(fields, 1);
+        auto *fieldButtons = new QHBoxLayout;
+        auto *addField = new QPushButton(tr("Add field"), &author);
+        auto *removeField = new QPushButton(tr("Remove field"), &author);
+        fieldButtons->addWidget(addField);
+        fieldButtons->addWidget(removeField);
+        fieldButtons->addStretch(1);
+        authorLayout->addLayout(fieldButtons);
+        QObject::connect(addField, &QPushButton::clicked, &author, [&] {
+            appendField(ProfileFieldView{});
+        });
+        QObject::connect(removeField, &QPushButton::clicked, &author, [&] {
+            if (fields->currentRow() >= 0) {
+                fields->removeRow(fields->currentRow());
+            }
+        });
+
+        auto *behaviorForm = new QFormLayout;
+        auto *threshold = new QDoubleSpinBox(&author);
+        threshold->setRange(0.0, 1.0);
+        threshold->setSingleStep(0.05);
+        threshold->setValue(start.completionThreshold);
+        auto *bonus = new QDoubleSpinBox(&author);
+        bonus->setRange(0.0, 100.0);
+        bonus->setValue(start.thresholdBonus);
+        auto *minimumChunk = new QSpinBox(&author);
+        minimumChunk->setRange(0, 24 * 60);
+        minimumChunk->setValue(start.minimumChunkMinutes);
+        auto *maxSessions = new QSpinBox(&author);
+        maxSessions->setRange(0, 100);
+        maxSessions->setValue(start.maxSessionsPerDay);
+        auto *leads = new QLineEdit(start.reminderLeadMinutes.join(QStringLiteral(", ")), &author);
+        leads->setPlaceholderText(tr("Reminder lead times in minutes, comma separated"));
+        auto *metricsEdit = new QLineEdit(start.decisionMetrics.join(QStringLiteral(", ")), &author);
+        metricsEdit->setPlaceholderText(tr("Applicable decision metrics, comma separated"));
+        auto *parameters = new QPlainTextEdit(&author);
+        parameters->setPlaceholderText(tr("One key=value model parameter per line"));
+        QStringList parameterLines;
+        for (auto it = start.modelParameters.constBegin(); it != start.modelParameters.constEnd(); ++it) {
+            parameterLines << it.key() + QLatin1Char('=') + it.value();
+        }
+        parameters->setPlainText(parameterLines.join(QLatin1Char('\n')));
+        behaviorForm->addRow(tr("Completion threshold"), threshold);
+        behaviorForm->addRow(tr("Threshold bonus"), bonus);
+        behaviorForm->addRow(tr("Minimum chunk minutes"), minimumChunk);
+        behaviorForm->addRow(tr("Maximum sessions per day"), maxSessions);
+        behaviorForm->addRow(tr("Reminder lead times"), leads);
+        behaviorForm->addRow(tr("Decision metrics"), metricsEdit);
+        authorLayout->addLayout(behaviorForm);
+        authorLayout->addWidget(parameters, 1);
+
+        auto *feedback = new QLabel(&author);
+        feedback->setWordWrap(true);
+        feedback->setObjectName(QStringLiteral("pageSubtitle"));
+        authorLayout->addWidget(feedback);
+        auto *buttons = new QHBoxLayout;
+        buttons->addStretch(1);
+        auto *cancelType = new QPushButton(tr("Cancel"), &author);
+        auto *saveType = new QPushButton(tr("Save type"), &author);
+        saveType->setProperty("primary", true);
+        buttons->addWidget(cancelType);
+        buttons->addWidget(saveType);
+        authorLayout->addLayout(buttons);
+        QObject::connect(cancelType, &QPushButton::clicked, &author, &QDialog::reject);
+        QObject::connect(saveType, &QPushButton::clicked, &author, [&] {
+            ResponsibilityTypeDraft draft;
+            draft.id = start.id;
+            draft.baseProfileId = base->currentData().toString();
+            draft.displayName = name->text();
+            draft.category = category->text();
+            for (int row = 0; row < fields->rowCount(); ++row) {
+                const QTableWidgetItem *id = fields->item(row, 0);
+                const QTableWidgetItem *label = fields->item(row, 1);
+                if (id == nullptr || id->text().trimmed().isEmpty()) {
+                    feedback->setText(tr("Row %1 has no field id.").arg(row + 1));
+                    return;
+                }
+                ProfileFieldView field;
+                field.id = id->text().trimmed();
+                field.label = label != nullptr && !label->text().isEmpty()
+                    ? label->text()
+                    : field.id;
+                field.kind = qobject_cast<QComboBox *>(fields->cellWidget(row, 2))->currentText();
+                field.required = fields->item(row, 3) != nullptr
+                    && fields->item(row, 3)->checkState() == Qt::Checked;
+                field.section = QStringLiteral("Fields");
+                for (const ProfileFieldView &known : start.fields) {
+                    if (known.id == field.id) {
+                        field.section = known.section;
+                        break;
+                    }
+                }
+                const QTableWidgetItem *defaultValue = fields->item(row, 4);
+                if (defaultValue != nullptr && !defaultValue->text().isEmpty()) {
+                    draft.defaults.insert(field.id, defaultValue->text());
+                }
+                draft.fields.push_back(field);
+            }
+            for (const QString &line : parameters->toPlainText().split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+                const int separator = line.indexOf(QLatin1Char('='));
+                if (separator <= 0) {
+                    feedback->setText(tr("Model parameters use key=value: %1").arg(line));
+                    return;
+                }
+                draft.modelParameters.insert(line.left(separator).trimmed(), line.mid(separator + 1).trimmed());
+            }
+            draft.completionThreshold = threshold->value();
+            draft.thresholdBonus = bonus->value();
+            draft.minimumChunkMinutes = minimumChunk->value();
+            draft.maxSessionsPerDay = maxSessions->value();
+            for (const QString &lead : leads->text().split(QLatin1Char(','), Qt::SkipEmptyParts)) {
+                draft.reminderLeadMinutes << lead.trimmed();
+            }
+            for (const QString &metric : metricsEdit->text().split(QLatin1Char(','), Qt::SkipEmptyParts)) {
+                draft.decisionMetrics << metric.trimmed();
+            }
+            QString savedId;
+            int version = 0;
+            const QString error = m_facade->saveResponsibilityType(draft, &savedId, &version);
+            if (!error.isEmpty()) {
+                feedback->setText(error);
+                return;
+            }
+            author.accept();
+            profile->clear();
+            for (const auto &entry : m_facade->responsibilityProfiles()) {
+                profile->addItem(entry.second, entry.first);
+            }
+            const int index = profile->findData(savedId);
+            if (index >= 0) {
+                profile->setCurrentIndex(index);
+            }
+            rebuildFields();
+            QMessageBox::information(&dialog, tr("Custom type"),
+                                     tr("The type was saved as version %1.").arg(version));
+        });
+        author.exec();
+    });
 
     auto *validation = new QLabel(&dialog);
     validation->setWordWrap(true);

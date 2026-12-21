@@ -396,14 +396,30 @@ void ScenariosPage::updateComparison()
     };
 
     const QString compareId = m_compareWith->currentData().toString();
+    // Outcome dimensions computed from the effective values, never a raw field
+    // dump: each row says whether it is direct, propagated, inferred or
+    // unavailable.
+    const auto appendOutcomeRows = [this, &appendRow, &selectedId, &compareId] {
+        const ScenarioComparisonView outcome = m_facade->compareScenarios(selectedId, compareId);
+        for (const ScenarioComparisonRowView &row : outcome.rows) {
+            appendRow(tr("%1 [%2]").arg(row.dimension, row.kind), row.left, row.right);
+        }
+        return outcome;
+    };
+
     if (compareId.isEmpty()) {
         for (const ScenarioChangeView &change : selectedChanges) {
             const QString dimension = tr("%1 %2: %3").arg(change.entityKind, change.entityId, change.field);
             appendRow(dimension, change.oldValue, change.newValue);
         }
+        const ScenarioComparisonView outcome = appendOutcomeRows();
         m_comparisonNote->setText(selectedChanges.isEmpty()
-            ? tr("This scenario has no stored changes.")
-            : tr("%1 change(s) compared with the baseline plan.").arg(selectedChanges.size()));
+            ? (outcome.rows.isEmpty()
+                   ? tr("This scenario has no stored changes.")
+                   : tr("%1 outcome dimension(s) compared with the baseline plan.").arg(outcome.rows.size()))
+            : tr("%1 change(s) and %2 outcome dimension(s) compared with the baseline plan.")
+                  .arg(selectedChanges.size())
+                  .arg(outcome.rows.size()));
         return;
     }
 
@@ -443,9 +459,12 @@ void ScenariosPage::updateComparison()
         appendRow(tr("%1 %2: %3").arg(change.entityKind, change.entityId, change.field),
                   selectedValue, otherValue);
     }
-    m_comparisonNote->setText(differing == 0
+    const ScenarioComparisonView outcome = appendOutcomeRows();
+    m_comparisonNote->setText(differing == 0 && outcome.rows.isEmpty()
         ? tr("The two scenarios do not differ on any stored dimension.")
-        : tr("%1 dimension(s) differ between the two scenarios.").arg(differing));
+        : tr("%1 field difference(s) and %2 outcome dimension(s) differ between the two scenarios.")
+              .arg(differing)
+              .arg(outcome.rows.size()));
 }
 
 void ScenariosPage::addSelectedChange()

@@ -34,6 +34,8 @@ public:
     WorkspaceStatus status() const override;
     bool canEdit() const override;
     QList<ScheduleEntry> schedule(const QDate &from, const QDate &to) const override;
+    QList<DurationAccuracyView> durationAccuracy() const override;
+    TodayRecommendationView todayRecommendation() const override;
     QList<ResponsibilitySummary> responsibilities() const override;
     QList<CourseSummary> courses() const override;
     QList<DecisionSummary> decisions() const override;
@@ -41,6 +43,7 @@ public:
     QList<CoordinationSummary> coordination() const override;
     QList<InsightSummary> insights() const override;
     QList<AssessmentSummary> assessments() const override;
+    QString saveAssessmentInputs(const AssessmentSummary &assessment) override;
     QString createResponsibility(
         const QString &title,
         const QString &category,
@@ -57,6 +60,10 @@ public:
     CreateResponsibilityResult createResponsibilityFromProfile(
         const QString &profileId, const QMap<QString, QString> &values) override;
     QMap<QString, QString> responsibilityProfileValues(const QString &responsibilityId) const override;
+    QList<ResponsibilityTypeView> responsibilityTypes() const override;
+    ResponsibilityTypeDraft responsibilityTypeDraft(const QString &profileId) const override;
+    QString saveResponsibilityType(const ResponsibilityTypeDraft &draft,
+                                   QString *savedId = nullptr, int *newVersion = nullptr) override;
     QList<ScenarioChangeView> scenarioChanges(const QString &scenarioId) const override;
     QString createScenario(const QString &name) override;
     QString duplicateScenario(const QString &id) override;
@@ -66,9 +73,15 @@ public:
     QString applyScenario(const QString &id) override;
     QString addParticipant(const QString &name, const QString &timeZone) override;
     QString importAvailabilityFromText(const QString &participantId, const QString &text) override;
+    QString exportAvailabilityRequest(const QString &participantId, const QDate &begin,
+                                      const QDate &end, const QString &path) override;
+    QString exportAvailabilityForm(const QString &participantId, const QDate &begin,
+                                   const QDate &end, const QString &path) override;
+    QString importAvailabilityPackage(const QString &participantId, const QString &path) override;
     MeetingPlanView planMeeting(const QStringList &participantIds, int durationMinutes,
                                 const QDate &from, const QDate &to, int minimumQuorum,
                                 const QString &mode) const override;
+    QString recordMeetingBurden(const QStringList &attendingIds, int minutes) override;
     QList<ParticipantProfileView> participantProfiles() const override;
     QString addParticipantSkill(const QString& participantId, const QString& skill, int level) override;
     QString addParticipantRole(const QString& participantId, const QString& role) override;
@@ -107,9 +120,23 @@ public:
     QString openWorkspaceReadOnly(const QString &path) override;
     QString importExternalData(const QString &path) override;
     QString seedDemonstration() override;
+    CsvRecordPreviewView previewRecordImport(const QString &path, const QString &kind,
+                                             const QMap<QString, QString> &mapping,
+                                             const QString &duplicatePolicy,
+                                             const QString &missingPolicy) const override;
+    QString applyRecordImport(const QString &path, const QString &kind,
+                              const QMap<QString, QString> &mapping, const QString &duplicatePolicy,
+                              const QString &missingPolicy, QString *importId = nullptr) override;
+    QStringList importBatches() const override;
+    QString revertImport(const QString &importId) override;
+    QString exportRecordsToFile(const QString &kind, const QString &path) const override;
+
     QList<WorkspaceFacade::BackupEntry> backups() const override;
     QString createBackup() override;
     QString restoreBackupTo(const QString &backupPath, const QString &targetPath) override;
+    bool automaticBackupEnabled() const override;
+    int backupRetention() const override;
+    QString configureAutomaticBackup(bool enabled, int retention) override;
     bool hasActiveSession() const override;
     QDateTime activeSessionStartedAt() const override;
     QString startSession(const QString &entryId) override;
@@ -130,6 +157,8 @@ public:
 
     PlanRevisionView previewPlanRevision(const QString &entryId, int extraMinutes) override;
     QString applyPlanRevision() override;
+    QString applyPlanRevisionSubset(const QList<int> &selectedIndices,
+                                    QString *validationReport = nullptr) override;
 
     bool hasRecurrenceSeries(const QString &eventId) const override;
     QString createRecurrenceSeries(const QString &eventId, const QDate &date, const QTime &time,
@@ -167,8 +196,21 @@ public:
     PreparationPlanView preparationPlan(int availableMinutes) const override;
 
     QList<PreparationObjectiveView> preparationObjectives() const override;
+    QString preparationCurveFamily() const override;
+    QString savePreparationCurveFamily(const QString &family) override;
     PreparationRunView runPreparation(int availableMinutes, const QString &objectiveId) const override;
     PreparationFrontierView preparationFrontier(int availableMinutes, const QString &objectiveId) const override;
+
+    int startPreparationRun(int availableMinutes, const QString &objectiveId) override;
+    int startPreparationFrontier(int availableMinutes, const QString &objectiveId) override;
+    int startExternalImport(const QString &path) override;
+    int startBackupVerification(const QString &path) override;
+    BackgroundJobView backgroundJob(int jobId) const override;
+    void cancelBackgroundJob(int jobId) override;
+    PreparationRunView preparationRunResult(int jobId) const override;
+    PreparationFrontierView preparationFrontierResult(int jobId) const override;
+    QString externalImportResult(int jobId) override;
+    QString backupVerificationResult(int jobId) const override;
     QList<CourseGoalView> courseGoals() const override;
     QString saveCourseGoal(const CourseGoalView &goal) override;
     QString removeCourseGoal(const QString &courseId) override;
@@ -196,8 +238,14 @@ public:
     QString addScenarioTemplateChange(const QString &scenarioId, const QString &templateId,
                                       const QString &entityId, const QStringList &values) override;
     QList<ScenarioEffectView> scenarioEffects(const QString &scenarioId) const override;
+    ScenarioComparisonView compareScenarios(const QString &leftId, const QString &rightId) const override;
 
     QList<DecisionAlternativeView> decisionAlternatives() const override;
+    ConfidenceReportView decisionConfidence(const QString &responsibilityId,
+                                            const QString &modelId) const override;
+    ExplanationView decisionExplanation(const QString &responsibilityId,
+                                        const QString &modelId) const override;
+    QList<RecoveryPolicyView> recoveryPolicies() const override;
 
     QList<BenefitModelView> benefitModels() const override;
     QString saveBenefitModel(const QString &id, const QString &name, const QString &description,
@@ -226,6 +274,10 @@ private:
     QDateTime m_activeSessionStartedAt;
     mutable std::uint64_t m_historyRevision{0};
     std::optional<application::PlanRevisionPreview> m_pendingRevision;
+    // Bounded worker pool and the jobs submitted to it. Defined in the
+    // implementation so the thread machinery stays out of the header.
+    struct BackgroundJobs;
+    std::unique_ptr<BackgroundJobs> m_backgroundJobs;
 };
 
 } // namespace equilorien::desktop

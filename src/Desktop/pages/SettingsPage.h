@@ -6,8 +6,11 @@ class QCheckBox;
 class QComboBox;
 class QLabel;
 class QLineEdit;
+class QProgressBar;
 class QPushButton;
+class QSpinBox;
 class QTimeEdit;
+class QTimer;
 
 namespace equilorien::desktop {
 
@@ -36,6 +39,7 @@ private:
     QWidget *buildShortcutsTab();
     QWidget *buildRemindersTab();
     QWidget *buildBackupsTab();
+    QWidget *buildImportExportTab();
 #ifdef EQUILORIEN_HAS_BACKEND
     QWidget *buildDiagnosticsTab();
 #endif
@@ -58,6 +62,13 @@ private:
     QLabel *m_trayNote = nullptr;
     QPushButton *m_backupButton = nullptr;
     QPushButton *m_restoreButton = nullptr;
+    QCheckBox *m_autoBackup = nullptr;
+    QSpinBox *m_backupRetention = nullptr;
+    QPushButton *m_verifyBackup = nullptr;
+    QProgressBar *m_verifyProgress = nullptr;
+    QLabel *m_verifyReport = nullptr;
+    int m_verifyJobId = 0;
+    QTimer *m_verifyTimer = nullptr;
     DataTable *m_backups = nullptr;
     QCheckBox *m_quietEnabled = nullptr;
     QTimeEdit *m_quietStart = nullptr;

@@ -5,6 +5,7 @@
 #include "Core/Time.h"
 #include "Core/Types.h"
 
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -193,7 +194,11 @@ struct PreparationFrontierPoint {
 
 // Recomputes the allocation at evenly spaced budgets. Used by the marginal
 // benefit simulator; every point is a real solver run of the same formulation.
+// `cancelled` and `progress` are optional; when supplied, the sweep stops at a
+// cancellation request (returning the points computed so far) and reports the
+// fraction of budgets already solved.
 [[nodiscard]] std::vector<PreparationFrontierPoint>
-preparationFrontier(const PreparationRequest& request, core::Duration maximumBudget, core::Duration step);
+preparationFrontier(const PreparationRequest& request, core::Duration maximumBudget, core::Duration step,
+                    const std::function<bool()>& cancelled = {}, const std::function<void(double)>& progress = {});
 
 } // namespace equilorien::application

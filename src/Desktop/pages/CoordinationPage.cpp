@@ -6,6 +6,7 @@
 #include <QDateTimeEdit>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QFileDialog>
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QInputDialog>
@@ -86,7 +87,7 @@ QString firstColumnData(DataTable* table)
     if (!current.isValid()) {
         return {};
     }
-    QStandardItem* item = table->model()->item(current.row(), 0);
+    QStandardItem* item = table->model()->item(table->currentSourceRow(), 0);
     return item == nullptr ? QString() : item->data(Qt::UserRole).toString();
 }
 
@@ -167,6 +168,37 @@ CoordinationPage::CoordinationPage(WorkspaceFacade* facade, QWidget* parent) : W
                           m_availability},
                          1),
                  tr("Availability"));
+
+    // --- Availability sharing (§80) ---------------------------------------
+    auto* shareRange = new QWidget(this);
+    auto* shareRangeLayout = new QHBoxLayout(shareRange);
+    shareRangeLayout->setContentsMargins(0, 0, 0, 0);
+    shareRangeLayout->setSpacing(8);
+    m_shareFrom = new QDateEdit(QDate::currentDate(), shareRange);
+    m_shareFrom->setCalendarPopup(true);
+    m_shareFrom->setAccessibleName(tr("Request range from"));
+    m_shareTo = new QDateEdit(QDate::currentDate().addDays(14), shareRange);
+    m_shareTo->setCalendarPopup(true);
+    m_shareTo->setAccessibleName(tr("Request range until"));
+    m_exportRequest = new QPushButton(tr("Save request package..."), shareRange);
+    m_exportForm = new QPushButton(tr("Save offline form..."), shareRange);
+    m_importResponse = new QPushButton(tr("Import response..."), shareRange);
+    shareRangeLayout->addWidget(new QLabel(tr("From"), shareRange));
+    shareRangeLayout->addWidget(m_shareFrom);
+    shareRangeLayout->addWidget(new QLabel(tr("To"), shareRange));
+    shareRangeLayout->addWidget(m_shareTo);
+    shareRangeLayout->addWidget(m_exportRequest);
+    shareRangeLayout->addWidget(m_exportForm);
+    shareRangeLayout->addWidget(m_importResponse);
+    shareRangeLayout->addStretch(1);
+    tabs->addTab(
+        tabPage(this,
+                 {shareRange,
+                  note(tr("Both files are written locally. A participant needs no account and no network: "
+                          "the offline form opens in a browser and exports the response package."),
+                       this)},
+                 0),
+        tr("Sharing"));
 
     // --- Meetings ----------------------------------------------------------
     auto* meetingControls = new QWidget(this);
@@ -410,9 +442,58 @@ CoordinationPage::CoordinationPage(WorkspaceFacade* facade, QWidget* parent) : W
         showError(QString());
         refresh();
     });
+    connect(m_exportRequest, &QPushButton::clicked, this, [this, showError] {
+        const QString participantId = selectedParticipantId();
+        if (participantId.isEmpty()) {
+            showError(tr("Select a participant first."));
+            return;
+        }
+        const QString path = QFileDialog::getSaveFileName(
+            this, tr("Save availability request"), QStringLiteral("availability-request.json"),
+            tr("Availability package (*.json)"));
+        if (path.isEmpty()) {
+            return;
+        }
+        showError(m_facade->exportAvailabilityRequest(participantId, m_shareFrom->date(), m_shareTo->date(),
+                                                      path));
+    });
+    connect(m_exportForm, &QPushButton::clicked, this, [this, showError] {
+        const QString participantId = selectedParticipantId();
+        if (participantId.isEmpty()) {
+            showError(tr("Select a participant first."));
+            return;
+        }
+        const QString path = QFileDialog::getSaveFileName(
+            this, tr("Save offline availability form"), QStringLiteral("availability-form.html"),
+            tr("HTML form (*.html)"));
+        if (path.isEmpty()) {
+            return;
+        }
+        showError(m_facade->exportAvailabilityForm(participantId, m_shareFrom->date(), m_shareTo->date(), path));
+    });
+    connect(m_importResponse, &QPushButton::clicked, this, [this, showError] {
+        const QString participantId = selectedParticipantId();
+        if (participantId.isEmpty()) {
+            showError(tr("Select a participant first."));
+            return;
+        }
+        const QString path = QFileDialog::getOpenFileName(
+            this, tr("Import availability response"), QString(), tr("Availability package (*.json)"));
+        if (path.isEmpty()) {
+            return;
+        }
+        const QString error = m_facade->importAvailabilityPackage(participantId, path);
+        showError(error);
+        if (error.isEmpty()) {
+            refresh();
+        }
+    });
     connect(m_participants->view()->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this] {
         const bool selected = m_participants->view()->currentIndex().isValid() && m_facade->canEdit();
         m_importAvailability->setEnabled(selected);
+        m_exportRequest->setEnabled(selected);
+        m_exportForm->setEnabled(selected);
+        m_importResponse->setEnabled(selected);
         m_addSkill->setEnabled(selected);
         m_addRole->setEnabled(selected);
         m_addCommitment->setEnabled(selected);
@@ -457,8 +538,9 @@ CoordinationPage::CoordinationPage(WorkspaceFacade* facade, QWidget* parent) : W
     m_addParticipant->setEnabled(m_facade->canEdit());
     m_importAvailability->setEnabled(false);
     for (QPushButton* button :
-         {m_addSkill, m_addRole, m_addCommitment, m_editPreference, m_applyTutoring, m_cancelTutoring,
-          m_rescheduleTutoring, m_reassignTutoring, m_applyGroups, m_bookRooms}) {
+         {m_exportRequest, m_exportForm, m_importResponse, m_addSkill, m_addRole, m_addCommitment,
+          m_editPreference, m_applyTutoring, m_cancelTutoring, m_rescheduleTutoring, m_reassignTutoring,
+          m_applyGroups, m_bookRooms}) {
         button->setEnabled(false);
     }
 
@@ -771,7 +853,7 @@ void CoordinationPage::applyTutoringMatch()
     if (!current.isValid()) {
         return;
     }
-    QStandardItem* item = m_matches->model()->item(current.row(), 0);
+    QStandardItem* item = m_matches->model()->item(m_matches->currentSourceRow(), 0);
     if (item == nullptr) {
         return;
     }
@@ -837,7 +919,7 @@ void CoordinationPage::reassignTutoring()
     if (!current.isValid()) {
         return;
     }
-    QStandardItem* item = m_matches->model()->item(current.row(), 0);
+    QStandardItem* item = m_matches->model()->item(m_matches->currentSourceRow(), 0);
     if (item == nullptr) {
         return;
     }
@@ -952,7 +1034,7 @@ void CoordinationPage::addResourceWindow()
         m_error->setVisible(true);
         return;
     }
-    QStandardItem* item = m_resources->model()->item(current.row(), 0);
+    QStandardItem* item = m_resources->model()->item(m_resources->currentSourceRow(), 0);
     if (item == nullptr) {
         return;
     }
@@ -1009,7 +1091,7 @@ void CoordinationPage::removeRoomRequest()
     if (!current.isValid()) {
         return;
     }
-    m_roomRequests->model()->removeRow(current.row());
+    m_roomRequests->model()->removeRow(m_roomRequests->currentSourceRow());
 }
 
 void CoordinationPage::allocateRooms()
@@ -1118,6 +1200,7 @@ void CoordinationPage::findMeeting()
         auto* optionItem = new QStandardItem(tr("Option %1 (score %2)").arg(index + 1).arg(option.score, 0, 'f', 2));
         optionItem->setData(option.start, Qt::UserRole);
         optionItem->setData(option.durationMinutes, Qt::UserRole + 1);
+        optionItem->setData(option.attendingIds.join(QLatin1Char('\x1f')), Qt::UserRole + 2);
         QList<QStandardItem*> row;
         row << optionItem << new QStandardItem(tr("%1 - %2").arg(option.startsAt, option.endsAt))
             << new QStandardItem(option.attending.isEmpty() ? notAvailable() : option.attending)
@@ -1147,7 +1230,7 @@ void CoordinationPage::addMeetingToCalendar()
     if (!current.isValid()) {
         return;
     }
-    QStandardItem* item = m_meetings->model()->item(current.row(), 0);
+    QStandardItem* item = m_meetings->model()->item(m_meetings->currentSourceRow(), 0);
     if (item == nullptr) {
         return;
     }
@@ -1158,7 +1241,18 @@ void CoordinationPage::addMeetingToCalendar()
     }
     const QString title = m_meetingTitle->text().trimmed().isEmpty() ? tr("Meeting") : m_meetingTitle->text().trimmed();
     const QString error = m_facade->createEvent(title, start.date(), start.time(), minutes);
-    m_meetingExplanation->setText(error.isEmpty() ? tr("Added \"%1\" to the calendar.").arg(title) : error);
+    if (!error.isEmpty()) {
+        m_meetingExplanation->setText(error);
+        return;
+    }
+    // The scheduled burden feeds the next fair search, so repeated meetings
+    // rotate the inconvenient time instead of pinning it to one participant.
+    const QStringList attendingIds =
+        item->data(Qt::UserRole + 2).toString().split(QLatin1Char('\x1f'), Qt::SkipEmptyParts);
+    const QString burdenError = m_facade->recordMeetingBurden(attendingIds, minutes);
+    m_meetingExplanation->setText(burdenError.isEmpty()
+        ? tr("Added \"%1\" to the calendar and recorded the attending burden.").arg(title)
+        : tr("Added \"%1\" to the calendar, but the burden was not recorded: %2").arg(title, burdenError));
 }
 
 } // namespace equilorien::desktop

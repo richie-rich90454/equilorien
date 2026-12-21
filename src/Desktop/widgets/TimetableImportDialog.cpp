@@ -10,10 +10,12 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QProcess>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTableWidget>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <array>
@@ -24,6 +26,40 @@
 namespace equilorien::desktop {
 
 namespace {
+
+// Optional platform adapter: the Windows engine exposed through the same
+// OcrEngine interface as the portable local-process engine. It is only added
+// to the selection on Windows where the engine is actually available.
+class WindowsOcrEngine final : public interoperability::OcrEngine {
+public:
+    explicit WindowsOcrEngine(std::function<bool()> cancelled)
+        : m_cancelled(std::move(cancelled))
+    {
+    }
+
+    [[nodiscard]] std::string name() const override { return "windows"; }
+
+    [[nodiscard]] bool isAvailable() const override { return WindowsOcr::isAvailable(); }
+
+    [[nodiscard]] core::Result<interoperability::OcrResult> recognize(std::string_view imagePath) const override
+    {
+        const WindowsOcrResult result = WindowsOcr::recognize(
+            QString::fromUtf8(imagePath.data(), static_cast<int>(imagePath.size())), m_cancelled);
+        if (!result.available) {
+            return core::makeError(core::ErrorCode::Io, result.error.toStdString());
+        }
+        interoperability::OcrResult ocr;
+        ocr.engineName = name();
+        const QStringList lines = result.text.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        for (const QString &line : lines) {
+            ocr.lines.push_back(interoperability::OcrLine{line.toStdString(), {}, std::nullopt});
+        }
+        return ocr;
+    }
+
+private:
+    std::function<bool()> m_cancelled;
+};
 
 QString weekdayName(const std::optional<int> &weekday)
 {
@@ -129,8 +165,27 @@ TimetableImportDialog::TimetableImportDialog(QWidget *parent)
     m_ocrArguments->setPlaceholderText(QStringLiteral("{image} stdout"));
     ocrRow->addWidget(m_ocrArguments, 2);
     m_useWindowsOcr = new QCheckBox(tr("Use the built-in Windows OCR"), this);
+    m_useWindowsOcr->setToolTip(tr("Optional Windows-only engine. A configured external executable takes precedence."));
     ocrRow->addWidget(m_useWindowsOcr);
+    m_ocrProgress = new QProgressBar(this);
+    m_ocrProgress->setRange(0, 100);
+    m_ocrProgress->setValue(0);
+    m_ocrProgress->setVisible(false);
+    m_ocrCancel = new QPushButton(tr("Stop OCR"), this);
+    m_ocrCancel->setEnabled(false);
+    ocrRow->addWidget(m_ocrProgress, 1);
+    ocrRow->addWidget(m_ocrCancel);
     layout->addLayout(ocrRow);
+    m_ocrRunner = std::make_unique<application::JobRunner>(1);
+    m_ocrTimer = new QTimer(this);
+    m_ocrTimer->setInterval(150);
+    connect(m_ocrTimer, &QTimer::timeout, this, &TimetableImportDialog::pollOcr);
+    connect(m_ocrCancel, &QPushButton::clicked, this, [this] {
+        if (m_ocrJob) {
+            m_ocrJob->cancel();
+            setStatus(tr("Stopping the OCR..."));
+        }
+    });
     auto *ocrNote = new QLabel(
         tr("OCR always runs locally: the image path is passed to the program you choose and nothing is "
            "uploaded. On Windows the built-in engine is the zero-configuration default."),
@@ -237,76 +292,145 @@ void TimetableImportDialog::loadImage()
     }
 
     saveOcrSettings();
-    const QString configuredExecutable = m_ocrExecutable->text().trimmed();
-    if (!configuredExecutable.isEmpty()) {
-        interoperability::LocalProcessOcrConfig config;
-        config.engineName = QFileInfo(configuredExecutable).baseName().toStdString();
-        config.executable = configuredExecutable.toStdString();
-        const QStringList argumentParts = m_ocrArguments->text().split(QLatin1Char(' '), Qt::SkipEmptyParts);
-        for (const QString &argument : argumentParts) {
-            config.arguments.push_back(argument.toStdString());
-        }
-        const auto runner = [](const std::string &executable,
-                               const std::vector<std::string> &arguments) -> core::Result<std::string> {
-            QStringList qtArguments;
-            for (const std::string &argument : arguments) {
-                qtArguments << QString::fromStdString(argument);
-            }
-            QProcess process;
-            process.start(QString::fromStdString(executable), qtArguments);
-            if (!process.waitForStarted(5000)) {
-                return core::makeError(core::ErrorCode::NotFound,
-                                       "the configured OCR executable could not be started");
-            }
-            if (!process.waitForFinished(60000)) {
-                process.kill();
-                return core::makeError(core::ErrorCode::Io, "the OCR process did not finish");
-            }
-            if (process.exitCode() != 0) {
-                return core::makeError(core::ErrorCode::Io,
-                                       QString::fromLocal8Bit(process.readAllStandardError())
-                                           .trimmed()
-                                           .toStdString());
-            }
-            return process.readAllStandardOutput().toStdString();
-        };
-        const interoperability::LocalProcessOcrEngine engine(std::move(config), runner);
-        const auto recognized = engine.recognize(path.toStdString());
-        if (!recognized) {
-            setStatus(tr("The configured OCR engine failed: %1")
-                          .arg(QString::fromStdString(recognized.error().describe())));
-            return;
-        }
-        QStringList lines;
-        for (const auto &line : recognized.value().lines) {
-            lines << QString::fromStdString(line.text);
-        }
-        if (lines.join(QLatin1Char('\n')).trimmed().isEmpty()) {
-            setStatus(tr("The OCR engine produced no text."));
-            return;
-        }
-        m_text->setPlainText(lines.join(QLatin1Char('\n')));
-        setStatus(tr("OCR text loaded with %1 from %2. Review it before recognizing.")
-                      .arg(QString::fromStdString(engine.name()), QFileInfo(path).fileName()));
+    if (m_ocrExecutable->text().trimmed().isEmpty()
+        && !(m_useWindowsOcr->isChecked() && WindowsOcr::isAvailable())) {
+        QMessageBox::information(
+            this,
+            tr("OCR unavailable"),
+            tr("No local OCR engine is configured. Choose an external executable or enable the built-in "
+               "Windows OCR. The image is never uploaded; you can also paste the timetable text into the field."));
         return;
     }
+    startOcr(path);
+}
 
-    if (m_useWindowsOcr->isChecked() && WindowsOcr::isAvailable()) {
-        const WindowsOcrResult result = WindowsOcr::recognize(path);
-        if (!result.available) {
-            setStatus(result.error);
-            return;
-        }
-        m_text->setPlainText(result.text);
-        setStatus(tr("OCR text loaded from %1. Review it before recognizing.").arg(QFileInfo(path).fileName()));
+void TimetableImportDialog::startOcr(const QString &path)
+{
+    if (!m_ocrRunner) {
         return;
     }
+    if (m_ocrJob) {
+        m_ocrJob->cancel();
+    }
+    const QString executable = m_ocrExecutable->text().trimmed();
+    QStringList argumentParts = m_ocrArguments->text().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+    const bool useWindows = m_useWindowsOcr->isChecked() && WindowsOcr::isAvailable();
 
-    QMessageBox::information(
-        this,
-        tr("OCR unavailable"),
-        tr("No local OCR engine is configured. Choose an external executable or enable the built-in "
-           "Windows OCR. The image is never uploaded; you can also paste the timetable text into the field."));
+    m_ocrProgress->setVisible(true);
+    m_ocrProgress->setRange(0, 0); // busy until OCR reports a result
+    m_ocrCancel->setEnabled(true);
+    m_loadImage->setEnabled(false);
+    m_recognize->setEnabled(false);
+    setStatus(tr("Reading the image locally in the background..."));
+
+    m_ocrJob = m_ocrRunner->submit<QString>(
+        application::JobSnapshot{application::StateRevision::initial(), path.toStdString()},
+        [path, executable, argumentParts, useWindows](application::JobContext &context) -> core::Result<QString> {
+            interoperability::OcrEngineSelection selection;
+            if (!executable.isEmpty()) {
+                selection.localProcess.engineName = QFileInfo(executable).baseName().toStdString();
+                selection.localProcess.executable = executable.toStdString();
+                for (const QString &argument : argumentParts) {
+                    selection.localProcess.arguments.push_back(argument.toStdString());
+                }
+                selection.runner = [&context](const std::string &program,
+                                              const std::vector<std::string> &arguments)
+                    -> core::Result<std::string> {
+                    QStringList qtArguments;
+                    for (const std::string &argument : arguments) {
+                        qtArguments << QString::fromStdString(argument);
+                    }
+                    QProcess process;
+                    process.start(QString::fromStdString(program), qtArguments);
+                    if (!process.waitForStarted(5000)) {
+                        return core::makeError(core::ErrorCode::NotFound,
+                                               "the configured OCR executable could not be started");
+                    }
+                    for (int waited = 0; waited < 60'000; waited += 200) {
+                        if (context.cancellation.requested()) {
+                            process.kill();
+                            process.waitForFinished(2000);
+                            return core::makeError(core::ErrorCode::Cancelled, "the OCR was cancelled");
+                        }
+                        if (process.waitForFinished(200)) {
+                            break;
+                        }
+                        if (process.state() == QProcess::NotRunning) {
+                            break;
+                        }
+                    }
+                    if (process.state() != QProcess::NotRunning) {
+                        process.kill();
+                        return core::makeError(core::ErrorCode::Io, "the OCR process did not finish");
+                    }
+                    if (process.exitCode() != 0) {
+                        return core::makeError(core::ErrorCode::Io,
+                                               QString::fromLocal8Bit(process.readAllStandardError())
+                                                   .trimmed()
+                                                   .toStdString());
+                    }
+                    return process.readAllStandardOutput().toStdString();
+                };
+            }
+            if (useWindows) {
+                selection.platformAdapter = [&context]() -> std::unique_ptr<interoperability::OcrEngine> {
+                    return std::make_unique<WindowsOcrEngine>(
+                        [&context] { return context.cancellation.requested(); });
+                };
+                // The portable local-process engine stays the default whenever
+                // it is configured; the Windows adapter is only the
+                // zero-configuration fallback on Windows.
+                selection.preferPlatformAdapter = executable.isEmpty();
+            }
+            const std::unique_ptr<interoperability::OcrEngine> engine =
+                interoperability::makeOcrEngine(std::move(selection));
+            const auto recognized = engine->recognize(path.toStdString());
+            if (!recognized) {
+                return recognized.error();
+            }
+            QStringList lines;
+            for (const auto &line : recognized.value().lines) {
+                lines << QString::fromStdString(line.text);
+            }
+            const QString joined = lines.join(QLatin1Char('\n'));
+            if (joined.trimmed().isEmpty()) {
+                return core::makeError(core::ErrorCode::NotFound, "the OCR engine produced no text");
+            }
+            context.progress.report(1.0, "OCR finished");
+            return joined;
+        });
+    m_ocrTimer->start();
+}
+
+void TimetableImportDialog::pollOcr()
+{
+    if (!m_ocrJob) {
+        m_ocrTimer->stop();
+        return;
+    }
+    const auto result = m_ocrJob->tryResult();
+    if (!result) {
+        m_ocrProgress->setValue(static_cast<int>(m_ocrJob->progress() * 100.0));
+        return;
+    }
+    m_ocrTimer->stop();
+    m_ocrProgress->setRange(0, 100);
+    m_ocrProgress->setValue(0);
+    m_ocrProgress->setVisible(false);
+    m_ocrCancel->setEnabled(false);
+    m_loadImage->setEnabled(true);
+    m_recognize->setEnabled(true);
+    if (result->state == application::JobState::Completed && result->value) {
+        m_text->setPlainText(*result->value);
+        setStatus(tr("OCR text loaded. Review it before recognizing."));
+    } else if (result->state == application::JobState::Cancelled) {
+        setStatus(tr("The OCR was cancelled."));
+    } else {
+        setStatus(tr("The OCR failed: %1")
+                      .arg(result->error ? QString::fromStdString(result->error->message)
+                                         : tr("unknown error")));
+    }
+    m_ocrJob.reset();
 }
 
 void TimetableImportDialog::recognize()

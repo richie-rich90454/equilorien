@@ -4,6 +4,7 @@
 #include "TestHarness.h"
 
 #include <chrono>
+#include <cstdio>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -156,6 +157,83 @@ TEST(revised_plan_apply_rejects_a_stale_preview)
     EXPECT_TRUE(sessions.hasValue());
     EXPECT_EQ(sessions.value().size(), std::size_t{1});
     EXPECT_EQ(sessions.value().front().startsAt, start);
+}
+
+TEST(revised_plan_subset_applies_only_selected_changes)
+{
+    TempWorkspace temp;
+    Workspace& workspace = *temp.workspace;
+    const std::string responsibility = addResponsibilityWithEffort(workspace, 120);
+    const core::Instant start = futureInstant();
+    addPlannedSession(workspace, responsibility, start, 60);
+    addPlannedSession(workspace, responsibility, start + std::chrono::hours(3), 30);
+
+    const auto preview = previewPlanRevision(workspace, overlappingCommitment(start));
+    EXPECT_TRUE(preview.hasValue());
+    EXPECT_TRUE(preview.value().proposed);
+    EXPECT_TRUE(!preview.value().changes.empty());
+    const auto summaries = summarizePlanRevision(preview.value());
+    EXPECT_EQ(summaries.size(), preview.value().changes.size());
+
+    scheduling::ValidationReport report;
+    const auto invalid = applyPlanRevisionSubset(workspace, preview.value(), {99}, &report);
+    EXPECT_FALSE(invalid.ok());
+    EXPECT_TRUE(invalid.error().code == core::ErrorCode::InvalidArgument);
+
+    const auto empty = applyPlanRevisionSubset(workspace, preview.value(), {}, &report);
+    EXPECT_FALSE(empty.ok());
+    EXPECT_TRUE(empty.error().code == core::ErrorCode::InvalidArgument);
+
+    const auto applied = applyPlanRevisionSubset(workspace, preview.value(), {0}, &report);
+    if (!applied.ok()) {
+        std::fprintf(stderr, "subset apply failed: %s\n", applied.error().describe().c_str());
+        for (const auto& issue : report.issues) {
+            std::fprintf(stderr, "  issue: %s %s %s\n", issue.code.c_str(), issue.entityId.c_str(),
+                         issue.message.c_str());
+        }
+    }
+    EXPECT_TRUE(applied.ok());
+    const auto sessions =
+        workspace.listPlannedSessions(start - std::chrono::hours(24), start + std::chrono::hours(48));
+    EXPECT_TRUE(sessions.hasValue());
+    int active = 0;
+    for (const auto& record : sessions.value()) {
+        if (record.status != "superseded") {
+            ++active;
+        }
+    }
+    EXPECT_EQ(active, 2);
+}
+
+TEST(revised_plan_subset_rejects_an_incompatible_selection)
+{
+    TempWorkspace temp;
+    Workspace& workspace = *temp.workspace;
+    const std::string responsibility = addResponsibilityWithEffort(workspace, 120);
+    const core::Instant start = futureInstant();
+    addPlannedSession(workspace, responsibility, start, 60);
+    addPlannedSession(workspace, responsibility, start + std::chrono::hours(3), 30);
+
+    const auto preview = previewPlanRevision(workspace, overlappingCommitment(start));
+    EXPECT_TRUE(preview.hasValue());
+    EXPECT_TRUE(preview.value().proposed);
+    EXPECT_TRUE(preview.value().changes.size() >= 1);
+    EXPECT_TRUE(preview.value().incumbentSessions.size() >= 2);
+
+    // Force the selected change onto the interval of a session it does not
+    // replace: the independent validator must refuse the subset.
+    PlanRevisionPreview broken = preview.value();
+    broken.changes.front().session.interval = broken.incumbentSessions.back().interval;
+    scheduling::ValidationReport report;
+    const auto rejected = applyPlanRevisionSubset(workspace, broken, {0}, &report);
+    EXPECT_FALSE(rejected.ok());
+    EXPECT_TRUE(rejected.error().code == core::ErrorCode::Validation);
+    EXPECT_TRUE(report.hasErrors());
+
+    const auto sessions =
+        workspace.listPlannedSessions(start - std::chrono::hours(24), start + std::chrono::hours(48));
+    EXPECT_TRUE(sessions.hasValue());
+    EXPECT_EQ(sessions.value().size(), std::size_t{2});
 }
 
 TEST(revised_plan_apply_requires_a_proposal)

@@ -7,12 +7,16 @@ class QDateTimeEdit;
 class QDoubleSpinBox;
 class QLineEdit;
 class QPlainTextEdit;
+class QProgressBar;
 class QPushButton;
 class QSlider;
 class QSpinBox;
 class QTimer;
 
 namespace equilorien::desktop {
+
+class BarChart;
+class CurveChart;
 
 class AcademicsPage : public WorkspacePage {
     Q_OBJECT
@@ -34,12 +38,20 @@ private:
 
     void updateSimulatorState();
     void runSimulation();
+    void loadAssessmentInputs();
+    void saveAssessmentInputs();
     void refreshGrading();
     void refreshSensitivity();
 
     void runPreparation();
+    // Fills the preparation tables from one completed run.
+    void showPreparationRun(const PreparationRunView &run);
     void scheduleSimulatorUpdate();
     void updateSimulator();
+    // Polls the background jobs from the timer; never blocks.
+    void pollJobs();
+    void showFrontier(const PreparationFrontierView &frontier);
+    void showNextMarginal(const PreparationRunView &run);
     void refreshGoals();
     void saveGoal();
     void saveTopic();
@@ -58,6 +70,14 @@ private:
     MetricDisplay *m_simulatedMetric = nullptr;
     DataTable *m_courseTable = nullptr;
     DataTable *m_assessmentTable = nullptr;
+    QComboBox *m_assessmentEdit = nullptr;
+    QDoubleSpinBox *m_assessmentExpected = nullptr;
+    QDoubleSpinBox *m_assessmentTarget = nullptr;
+    QDoubleSpinBox *m_assessmentCeiling = nullptr;
+    QDoubleSpinBox *m_assessmentPreparedness = nullptr;
+    QSpinBox *m_assessmentPreparation = nullptr;
+    QComboBox *m_assessmentRecovery = nullptr;
+    QLabel *m_assessmentNote = nullptr;
     DataTable *m_resultsTable = nullptr;
     QComboBox *m_gradingCourse = nullptr;
     DataTable *m_categoryTable = nullptr;
@@ -68,16 +88,25 @@ private:
     QLabel *m_simulatorNote = nullptr;
     QComboBox *m_sensitivityCourse = nullptr;
     DataTable *m_sensitivityTable = nullptr;
+    BarChart *m_sensitivityChart = nullptr;
 
     // Validated planning pipeline.
     QSpinBox *m_preparationMinutes = nullptr;
     QComboBox *m_preparationObjective = nullptr;
+    QComboBox *m_curveFamily = nullptr;
     QPushButton *m_planButton = nullptr;
     DataTable *m_preparationTable = nullptr;
     DataTable *m_placedTable = nullptr;
     DataTable *m_remainingTable = nullptr;
     QPlainTextEdit *m_preparationNote = nullptr;
     QLabel *m_validationVerdict = nullptr;
+    QProgressBar *m_jobProgress = nullptr;
+    QLabel *m_jobState = nullptr;
+    QPushButton *m_cancelPreparation = nullptr;
+    QTimer *m_jobTimer = nullptr;
+    int m_preparationJobId = 0;
+    int m_frontierJobId = 0;
+    int m_marginalJobId = 0;
 
     // Marginal-benefit simulator.
     QSlider *m_simulatorBudget = nullptr;
@@ -86,6 +115,7 @@ private:
     DataTable *m_frontierTable = nullptr;
     DataTable *m_nextMarginalTable = nullptr;
     QLabel *m_frontierNote = nullptr;
+    CurveChart *m_frontierChart = nullptr;
 
     // Goals, topics and spacing.
     QComboBox *m_goalCourse = nullptr;
@@ -99,6 +129,7 @@ private:
     QDoubleSpinBox *m_topicMastery = nullptr;
     DataTable *m_topicTable = nullptr;
     DataTable *m_sharedTopicTable = nullptr;
+    DataTable *m_recoveryTable = nullptr;
     QSpinBox *m_spacingMinimum = nullptr;
     QSpinBox *m_spacingMaximum = nullptr;
     QSpinBox *m_spacingGap = nullptr;

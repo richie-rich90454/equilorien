@@ -8,6 +8,7 @@ class QPushButton;
 
 namespace equilorien::desktop {
 
+class BarChart;
 class WorkspaceFacade;
 
 // Planned allocations and recorded sessions side by side. Every action is
@@ -42,6 +43,7 @@ private:
     QLabel *m_plannedEmpty = nullptr;
     QLabel *m_actualEmpty = nullptr;
     QLabel *m_status = nullptr;
+    BarChart *m_accuracy = nullptr;
     QPushButton *m_start = nullptr;
     QPushButton *m_pause = nullptr;
     QPushButton *m_extend = nullptr;

@@ -348,6 +348,57 @@ PreparationPlan planCore(const PreparationRequest& request)
         contexts[assessment.id] = contextFor(assessment, request, weight, plan.assumptions);
     }
 
+    // Shared-preparation groups (§21): assessments connected by a common
+    // learning topic form one group. Their group benefit is evaluated once on
+    // the group total instead of summing independent per-assessment benefits.
+    std::map<std::string, std::string> groupByAssessment;
+    std::map<std::string, std::vector<const PreparationAssessment*>> groupMembers;
+    {
+        std::map<std::string, std::vector<std::string>> byTopic;
+        for (const auto& assessment : request.assessments) {
+            for (const auto& topic : assessment.topics) {
+                byTopic[topic.first].push_back(assessment.id);
+            }
+        }
+        std::map<std::string, std::string> parent;
+        std::function<std::string(const std::string&)> root;
+        root = [&parent, &root](const std::string& id) -> std::string {
+            const auto found = parent.find(id);
+            if (found == parent.end()) {
+                parent[id] = id;
+                return id;
+            }
+            if (found->second == id) {
+                return id;
+            }
+            const std::string resolved = root(found->second);
+            parent[id] = resolved;
+            return resolved;
+        };
+        for (const auto& [topic, ids] : byTopic) {
+            (void)topic;
+            for (std::size_t index = 1; index < ids.size(); ++index) {
+                const std::string left = root(ids.front());
+                const std::string right = root(ids[index]);
+                if (left != right) {
+                    parent[right] = left;
+                }
+            }
+        }
+        std::map<std::string, int> sizes;
+        for (const auto& assessment : request.assessments) {
+            ++sizes[root(assessment.id)];
+        }
+        for (const auto& assessment : request.assessments) {
+            const std::string representative = root(assessment.id);
+            if (sizes[representative] >= 2) {
+                const std::string groupId = "shared-topic:" + representative;
+                groupByAssessment[assessment.id] = groupId;
+                groupMembers[groupId].push_back(&assessment);
+            }
+        }
+    }
+
     allocation::AllocationProblem problem;
     problem.budget = request.availableTime;
     problem.objectiveId = toString(request.objective);
@@ -390,8 +441,11 @@ PreparationPlan planCore(const PreparationRequest& request)
         if (mandatory && minimum > maximum) {
             minimum = maximum;
         }
-        problem.candidates.push_back(allocation::AllocationCandidate{
-            assessment.id, assessment.title, "academic", "", minimum, maximum, request.increment, mandatory, 1.0});
+        const auto group = groupByAssessment.find(assessment.id);
+        problem.candidates.push_back(
+            allocation::AllocationCandidate{assessment.id, assessment.title, "academic",
+                                            group == groupByAssessment.end() ? std::string() : group->second, minimum,
+                                            maximum, request.increment, mandatory, 1.0});
     }
 
     const auto assessmentById = [&request](const std::string& id) -> const PreparationAssessment* {
@@ -409,9 +463,32 @@ PreparationPlan planCore(const PreparationRequest& request)
         return objectiveUtility(objective, *assessment, contexts.at(candidate.id), effort);
     };
 
-    allocation::AllocationResult result = allocation::solveDynamicProgram(problem, benefit);
-    if (result.status == core::SolverStatus::NoFeasibleWithinLimit) {
-        result = allocation::solveMarginal(problem, benefit);
+    // The shared mastery state after `total` minutes is evaluated by every
+    // group member, but the group value is produced exactly once per total.
+    const auto groupBenefit = [&groupMembers, &contexts, objective = request.objective](const std::string& groupId,
+                                                                                        core::Duration total) {
+        const auto members = groupMembers.find(groupId);
+        if (members == groupMembers.end()) {
+            return 0.0;
+        }
+        double value = 0.0;
+        for (const PreparationAssessment* assessment : members->second) {
+            value += objectiveUtility(objective, *assessment, contexts.at(assessment->id), total);
+        }
+        return value;
+    };
+
+    allocation::AllocationResult result;
+    if (groupByAssessment.empty()) {
+        result = allocation::solveDynamicProgram(problem, benefit);
+        if (result.status == core::SolverStatus::NoFeasibleWithinLimit) {
+            result = allocation::solveMarginal(problem, benefit);
+        }
+    } else {
+        result = allocation::solveGroupedDynamicProgram(problem, benefit, groupBenefit);
+        if (result.status == core::SolverStatus::NoFeasibleWithinLimit) {
+            result = allocation::solveGroupedMarginal(problem, benefit, groupBenefit);
+        }
     }
     if (result.status == core::SolverStatus::InvalidInput || result.status == core::SolverStatus::Infeasible) {
         plan.status = result.status;
@@ -428,13 +505,28 @@ PreparationPlan planCore(const PreparationRequest& request)
         allocated[entry.candidateId] = entry.allocated;
     }
 
+    std::map<std::string, core::Duration> groupTotals;
+    for (const auto& group : result.groups) {
+        groupTotals[group.groupId] = group.allocated;
+    }
+
     double bestMarginal = 0.0;
     for (const auto& assessment : request.assessments) {
         const core::Duration given = allocated[assessment.id];
-        const double next =
-            (objectiveUtility(request.objective, assessment, contexts[assessment.id], given + request.increment) -
-             objectiveUtility(request.objective, assessment, contexts[assessment.id], given)) /
-            std::max(1.0, request.increment.minutes());
+        double next = 0.0;
+        const auto group = groupByAssessment.find(assessment.id);
+        if (group != groupByAssessment.end()) {
+            // The marginal belongs to the shared investment, not to one member's
+            // reporting share.
+            const core::Duration total = groupTotals[group->second];
+            next = (groupBenefit(group->second, total + request.increment) - groupBenefit(group->second, total)) /
+                   std::max(1.0, request.increment.minutes());
+        } else {
+            next =
+                (objectiveUtility(request.objective, assessment, contexts[assessment.id], given + request.increment) -
+                 objectiveUtility(request.objective, assessment, contexts[assessment.id], given)) /
+                std::max(1.0, request.increment.minutes());
+        }
         bestMarginal = std::max(bestMarginal, next);
 
         PreparationAllocation entry;
@@ -768,13 +860,19 @@ PreparationPlan planPreparation(const PreparationRequest& request)
 }
 
 std::vector<PreparationFrontierPoint> preparationFrontier(const PreparationRequest& request,
-                                                          core::Duration maximumBudget, core::Duration step)
+                                                          core::Duration maximumBudget, core::Duration step,
+                                                          const std::function<bool()>& cancelled,
+                                                          const std::function<void(double)>& progress)
 {
     std::vector<PreparationFrontierPoint> points;
     if (step.isZero() || step.isNegative() || maximumBudget.isNegative()) {
         return points;
     }
+    const auto total = static_cast<double>(maximumBudget.seconds()) / static_cast<double>(step.seconds()) + 1.0;
     for (core::Duration budget{}; budget <= maximumBudget; budget += step) {
+        if (cancelled && cancelled()) {
+            break;
+        }
         PreparationRequest probe = request;
         probe.availableTime = budget;
         const PreparationPlan plan = planCore(probe);
@@ -789,6 +887,9 @@ std::vector<PreparationFrontierPoint> preparationFrontier(const PreparationReque
         }
         point.nextMarginal = nextMarginal;
         points.push_back(point);
+        if (progress && total > 0.0) {
+            progress(std::min(1.0, static_cast<double>(points.size()) / total));
+        }
     }
     return points;
 }

@@ -15,12 +15,17 @@
 #endif
 
 #ifdef EQUILORIEN_HAS_INTEROP
+#include "Interoperability/Ocr.h"
 #include "widgets/TimetableImportDialog.h"
 #endif
 #include "widgets/WindowsOcr.h"
 
 #include <QImage>
 #include <QPainter>
+
+#include <memory>
+#include <string>
+#include <vector>
 
 using namespace equilorien::desktop;
 
@@ -34,6 +39,7 @@ private slots:
     void workspaceAdapterPersistsResponsibilities();
     void workspaceAdapterRecordsSessionsAndDeferrals();
     void timetableDialogStartsWithoutEngine();
+    void ocrEngineSelectionPrefersConfiguredLocalProcess();
     void windowsOcrReadsGeneratedTimetable();
     void scenarioRoundTrip();
     void scenarioApplyCommitsValidatedChanges();
@@ -183,6 +189,51 @@ void DesktopSmokeTest::timetableDialogStartsWithoutEngine()
 #ifdef EQUILORIEN_HAS_INTEROP
     TimetableImportDialog dialog;
     QVERIFY(dialog.confirmedCommitments().isEmpty());
+#else
+    QSKIP("Desktop was built without the interoperability module");
+#endif
+}
+
+void DesktopSmokeTest::ocrEngineSelectionPrefersConfiguredLocalProcess()
+{
+#ifdef EQUILORIEN_HAS_INTEROP
+    class StubEngine final : public equilorien::interoperability::OcrEngine {
+    public:
+        explicit StubEngine(std::string name) : m_name(std::move(name)) {}
+        [[nodiscard]] std::string name() const override { return m_name; }
+        [[nodiscard]] bool isAvailable() const override { return true; }
+        [[nodiscard]] equilorien::core::Result<equilorien::interoperability::OcrResult> recognize(std::string_view) const override
+        {
+            equilorien::interoperability::OcrResult result;
+            result.engineName = m_name;
+            return result;
+        }
+
+    private:
+        std::string m_name;
+    };
+
+    const auto adapter = []() -> std::unique_ptr<equilorien::interoperability::OcrEngine> {
+        return std::make_unique<StubEngine>("windows");
+    };
+
+    equilorien::interoperability::OcrEngineSelection selection;
+    selection.localProcess.engineName = "tesseract";
+    selection.localProcess.executable = "tesseract";
+    selection.runner = [](const std::string &, const std::vector<std::string> &) -> equilorien::core::Result<std::string> {
+        return std::string("Monday 16:30");
+    };
+    selection.platformAdapter = adapter;
+    selection.preferPlatformAdapter = false;
+    QCOMPARE(QString::fromStdString(equilorien::interoperability::makeOcrEngine(std::move(selection))->name()),
+             QStringLiteral("tesseract"));
+
+    // The platform adapter is only used when it is explicitly preferred.
+    selection = {};
+    selection.platformAdapter = adapter;
+    selection.preferPlatformAdapter = true;
+    QCOMPARE(QString::fromStdString(equilorien::interoperability::makeOcrEngine(std::move(selection))->name()),
+             QStringLiteral("windows"));
 #else
     QSKIP("Desktop was built without the interoperability module");
 #endif

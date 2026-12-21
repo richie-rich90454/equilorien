@@ -29,6 +29,18 @@ TEST(job_runner_returns_the_result_and_snapshot)
     EXPECT_NEAR(result.progress, 1.0, 1e-9);
 }
 
+TEST(job_runner_runs_work_off_the_submitting_thread)
+{
+    JobRunner runner(1);
+    const std::thread::id submitting = std::this_thread::get_id();
+    auto job = runner.submit<std::thread::id>(
+        JobSnapshot{}, [](JobContext&) -> core::Result<std::thread::id> { return std::this_thread::get_id(); });
+    const JobResult<std::thread::id> result = job->wait();
+    EXPECT_TRUE(result.state == JobState::Completed);
+    EXPECT_TRUE(result.value.has_value());
+    EXPECT_TRUE(*result.value != submitting);
+}
+
 TEST(job_runner_cancels_cooperative_work)
 {
     JobRunner runner(1);

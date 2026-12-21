@@ -62,6 +62,8 @@ set(EQUILORIEN_DESKTOP_SOURCES
     pages/TodayPage.h
     widgets/AvailabilityGrid.cpp
     widgets/AvailabilityGrid.h
+    widgets/BarChart.cpp
+    widgets/BarChart.h
     widgets/CommonWidgets.cpp
     widgets/CommonWidgets.h
     widgets/CurveChart.cpp
@@ -82,6 +84,7 @@ if(TARGET equilorien_application)
     list(APPEND EQUILORIEN_DESKTOP_SOURCES
         core/ApplicationWorkspaceFacade.cpp
         core/ApplicationWorkspaceFacade.h
+        core/WorkspaceRecordImport.cpp
     )
     set(EQUILORIEN_HAS_BACKEND ON)
 endif()

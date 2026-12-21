@@ -10,6 +10,7 @@
 
 class QHBoxLayout;
 class QLabel;
+class QSortFilterProxyModel;
 class QStandardItemModel;
 class QTableView;
 class QVBoxLayout;
@@ -112,6 +113,9 @@ public:
 
     QStandardItemModel *model() const;
     QTableView *view() const;
+    // Row in model(), even after the user sorted the view. Pages that map a
+    // selected row back to facade data must use this, not currentIndex().row().
+    int currentSourceRow() const;
     void setEmptyMessage(const QString &message);
     void clear();
     bool isEmpty() const;
@@ -120,8 +124,11 @@ private:
     void updateEmptyState();
 
     QStandardItemModel *m_model = nullptr;
+    QSortFilterProxyModel *m_proxy = nullptr;
     QTableView *m_view = nullptr;
     QLabel *m_empty = nullptr;
+    int m_sortColumn = -1;
+    Qt::SortOrder m_sortOrder = Qt::AscendingOrder;
 };
 
 // Common base for the nine workspaces. refresh() re-reads the facade; it must

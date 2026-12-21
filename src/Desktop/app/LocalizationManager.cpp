@@ -4,6 +4,7 @@
 #include <QCoreApplication>
 #include <QGuiApplication>
 #include <QLibraryInfo>
+#include <QLocale>
 #include <QRegularExpression>
 #include <QSet>
 #include <QTranslator>
@@ -75,6 +76,10 @@ bool LocalizationManager::apply(const QString &code)
     // Widgets, dialogs and the navigation list mirror themselves when the
     // layout direction is right-to-left; the stored data is never reordered.
     QGuiApplication::setLayoutDirection(layoutDirection(normalized));
+    // Dates, numbers and collation follow the chosen language. This changes
+    // presentation only: stored values keep their original semantics.
+    QLocale::setDefault(QLocale(normalized == QLatin1String("zh-Hans") ? QStringLiteral("zh_CN")
+                                                                      : normalized));
 
     bool loaded = normalized == QLatin1String("en"); // English is the source language.
     if (normalized != QLatin1String("en")) {

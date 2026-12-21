@@ -11,7 +11,7 @@ class AppSettings {
 public:
     AppSettings();
 
-    QString theme() const;              // "light" (default) or "dark"
+    QString theme() const;              // "light" (default), "dark" or "high-contrast"
     void setTheme(const QString &theme);
 
     QString density() const;            // "comfortable" (default) or "compact"

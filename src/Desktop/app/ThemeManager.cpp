@@ -50,6 +50,29 @@ Palette darkPalette()
     };
 }
 
+// Maximum-contrast colours: black surfaces, white text, a yellow accent that
+// stays distinguishable from both. Status is never carried by colour alone in
+// the widgets, so the accent only highlights.
+Palette highContrastPalette()
+{
+    return {
+        QStringLiteral("#000000"), QStringLiteral("#000000"), QStringLiteral("#121212"),
+        QStringLiteral("#FFFFFF"), QStringLiteral("#FFFFFF"), QStringLiteral("#E6E6E6"),
+        QStringLiteral("#FFFF00"), QStringLiteral("#FFFF66"), QStringLiteral("#333300"),
+        QStringLiteral("#FFFF00"), QStringLiteral("#000000"), QStringLiteral("#1F1F1F"),
+        QStringLiteral("#FFFFFF"), QStringLiteral("#332B00"), QStringLiteral("#FFFF00"),
+        QStringLiteral("#FF8080")
+    };
+}
+
+Palette paletteOf(bool highContrast, bool dark)
+{
+    if (highContrast) {
+        return highContrastPalette();
+    }
+    return dark ? darkPalette() : lightPalette();
+}
+
 QPalette applicationPalette(const Palette &colors, bool dark)
 {
     QPalette palette;
@@ -83,6 +106,30 @@ QPalette applicationPalette(const Palette &colors, bool dark)
 ThemeManager::ThemeManager(QObject *parent)
     : QObject(parent)
 {
+}
+
+QString ThemeManager::themeName(Theme theme)
+{
+    switch (theme) {
+    case Theme::Dark:
+        return QStringLiteral("dark");
+    case Theme::HighContrast:
+        return QStringLiteral("high-contrast");
+    case Theme::Light:
+        break;
+    }
+    return QStringLiteral("light");
+}
+
+ThemeManager::Theme ThemeManager::themeFromName(const QString &name)
+{
+    if (name == QLatin1String("dark")) {
+        return Theme::Dark;
+    }
+    if (name == QLatin1String("high-contrast")) {
+        return Theme::HighContrast;
+    }
+    return Theme::Light;
 }
 
 ThemeManager::Theme ThemeManager::theme() const
@@ -120,16 +167,18 @@ void ThemeManager::apply()
     if (qApp == nullptr) {
         return;
     }
-    const bool dark = m_theme == Theme::Dark;
-    const Palette colors = dark ? darkPalette() : lightPalette();
+    const bool highContrast = m_theme == Theme::HighContrast;
+    const bool dark = m_theme != Theme::Light;
+    const Palette colors = paletteOf(highContrast, dark);
     qApp->setPalette(applicationPalette(colors, dark));
     qApp->setStyleSheet(styleSheet());
 }
 
 QString ThemeManager::styleSheet() const
 {
-    const bool dark = m_theme == Theme::Dark;
-    const Palette c = dark ? darkPalette() : lightPalette();
+    const bool highContrast = m_theme == Theme::HighContrast;
+    const bool dark = m_theme != Theme::Light;
+    const Palette c = paletteOf(highContrast, dark);
     const bool compact = m_density == Density::Compact;
 
     QHash<QString, QString> tokens;

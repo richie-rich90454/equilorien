@@ -1,5 +1,6 @@
 #include "widgets/SessionPanel.h"
 
+#include <QCheckBox>
 #include <QDateEdit>
 #include <QDialog>
 #include <QDialogButtonBox>
@@ -13,6 +14,7 @@
 #include <QTimeEdit>
 #include <QVBoxLayout>
 
+#include "widgets/BarChart.h"
 #include "widgets/CommonWidgets.h"
 
 namespace equilorien::desktop {
@@ -86,6 +88,14 @@ SessionPanel::SessionPanel(WorkspaceFacade *facade, QWidget *parent)
     columns->addLayout(actualColumn, 1);
 
     layout->addLayout(columns);
+
+    auto *accuracyTitle = new QLabel(tr("Duration accuracy (planned vs recorded, last 30 days)"), this);
+    accuracyTitle->setObjectName(QStringLiteral("cardTitle"));
+    layout->addWidget(accuracyTitle);
+    m_accuracy = new BarChart(this);
+    m_accuracy->setAxisTitles(tr("Responsibility"), tr("Minutes"));
+    m_accuracy->setEmptyMessage(tr("No planned or recorded sessions in the last 30 days."));
+    layout->addWidget(m_accuracy);
 
     auto *actions = new QHBoxLayout;
     actions->setSpacing(6);
@@ -175,6 +185,18 @@ void SessionPanel::refresh()
     m_actualEmpty->setVisible(m_actual->count() == 0);
     m_planned->setVisible(m_planned->count() > 0);
     m_actual->setVisible(m_actual->count() > 0);
+
+    QStringList accuracyCategories;
+    QVector<double> plannedMinutes;
+    QVector<double> actualMinutes;
+    for (const DurationAccuracyView &entry : m_facade->durationAccuracy()) {
+        accuracyCategories << entry.title;
+        plannedMinutes << entry.plannedMinutes;
+        actualMinutes << entry.actualMinutes;
+    }
+    m_accuracy->setCategories(accuracyCategories);
+    m_accuracy->setSeries({{tr("Planned"), palette().color(QPalette::Mid), plannedMinutes},
+                           {tr("Recorded"), palette().color(QPalette::Highlight), actualMinutes}});
     updateActions();
 }
 
@@ -382,16 +404,57 @@ void SessionPanel::revisePlan()
             this, tr("Revised plan"), tr("No change is proposed: %1").arg(view.reason));
         return;
     }
-    const auto answer = QMessageBox::question(
-        this,
-        tr("Apply the revised plan?"),
-        tr("%1\n%2\n\nNothing has been written yet. Apply this revision?").arg(view.summary, view.disruption));
-    if (answer != QMessageBox::Yes) {
-        return;
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Apply the revised plan?"));
+    auto *layout = new QVBoxLayout(&dialog);
+    auto *header = new QLabel(
+        tr("%1\n%2\n\nNothing has been written yet. Choose the changes to apply; the subset is validated again.")
+            .arg(view.summary, view.disruption),
+        &dialog);
+    header->setWordWrap(true);
+    layout->addWidget(header);
+    QList<QCheckBox *> boxes;
+    for (const PlanRevisionChangeView &change : view.changes) {
+        auto *box = new QCheckBox(
+            tr("%1 %2: %3 - %4 (%5 min)")
+                .arg(change.moved ? tr("Move") : tr("Add"), change.title, change.begin, change.end)
+                .arg(change.minutes),
+            &dialog);
+        box->setChecked(true);
+        layout->addWidget(box);
+        boxes.push_back(box);
     }
-    report(m_facade->applyPlanRevision());
-    refresh();
-    emit changed();
+    auto *validation = new QLabel(&dialog);
+    validation->setWordWrap(true);
+    validation->setObjectName(QStringLiteral("pageSubtitle"));
+    layout->addWidget(validation);
+    auto *buttons = new QHBoxLayout;
+    buttons->addStretch(1);
+    auto *cancel = new QPushButton(tr("Cancel"), &dialog);
+    auto *apply = new QPushButton(tr("Apply selected"), &dialog);
+    apply->setProperty("primary", true);
+    buttons->addWidget(cancel);
+    buttons->addWidget(apply);
+    layout->addLayout(buttons);
+    QObject::connect(cancel, &QPushButton::clicked, &dialog, &QDialog::reject);
+    QObject::connect(apply, &QPushButton::clicked, &dialog, [&] {
+        QList<int> selected;
+        for (int index = 0; index < boxes.size(); ++index) {
+            if (boxes[index]->isChecked()) {
+                selected << view.changes[index].index;
+            }
+        }
+        QString reportText;
+        const QString error = m_facade->applyPlanRevisionSubset(selected, &reportText);
+        validation->setText(error.isEmpty() ? tr("Applied. %1").arg(reportText) : error + QLatin1Char('\n') + reportText);
+        if (!error.isEmpty()) {
+            return;
+        }
+        refresh();
+        emit changed();
+        dialog.accept();
+    });
+    dialog.exec();
 }
 
 } // namespace equilorien::desktop

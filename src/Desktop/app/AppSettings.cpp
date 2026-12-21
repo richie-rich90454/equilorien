@@ -12,13 +12,17 @@ QString AppSettings::theme() const
 {
     const QString value = m_settings.value(QStringLiteral("appearance/theme"),
                                           QStringLiteral("light")).toString();
-    return value == QLatin1String("dark") ? value : QStringLiteral("light");
+    return value == QLatin1String("dark") || value == QLatin1String("high-contrast")
+        ? value
+        : QStringLiteral("light");
 }
 
 void AppSettings::setTheme(const QString &theme)
 {
     m_settings.setValue(QStringLiteral("appearance/theme"),
-                        theme == QLatin1String("dark") ? theme : QStringLiteral("light"));
+                        theme == QLatin1String("dark") || theme == QLatin1String("high-contrast")
+                            ? theme
+                            : QStringLiteral("light"));
 }
 
 QString AppSettings::density() const

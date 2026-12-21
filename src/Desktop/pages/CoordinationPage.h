@@ -67,6 +67,11 @@ private:
     QPushButton* m_addParticipant = nullptr;
     QPushButton* m_importAvailability = nullptr;
     QPushButton* m_importTimetable = nullptr;
+    QPushButton* m_exportRequest = nullptr;
+    QPushButton* m_exportForm = nullptr;
+    QPushButton* m_importResponse = nullptr;
+    QDateEdit* m_shareFrom = nullptr;
+    QDateEdit* m_shareTo = nullptr;
     QPushButton* m_addSkill = nullptr;
     QPushButton* m_addRole = nullptr;
     QPushButton* m_addCommitment = nullptr;
