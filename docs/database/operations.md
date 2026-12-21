@@ -7,7 +7,9 @@ directly.
 ## Identity and compatibility
 
 - `PRAGMA application_id` is `0x45514C52` (`EQLR` in ASCII).
-- `PRAGMA user_version` is the schema version, currently `2`.
+- `PRAGMA user_version` is the schema version. The current value is
+  `kCurrentSchemaVersion` in `src/Persistence/Database.h`; the code is
+  authoritative and this document deliberately does not repeat the number.
 - A file is only adopted when its `application_id` matches. An unrelated
   SQLite database, a corrupted file, a locked file or a newer schema is
   reported by kind and never initialized or overwritten.
