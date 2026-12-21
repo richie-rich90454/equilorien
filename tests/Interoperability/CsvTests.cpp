@@ -381,3 +381,47 @@ TEST(csvGradeRecordValidatesNumbers)
         EXPECT_EQ(preview.value().invalidRows, std::size_t{2});
     }
 }
+
+TEST(csvRecordKindsCoverTheRemainingSpecificationFamilies)
+{
+    for (const CsvRecordKind kind : {CsvRecordKind::Assessment, CsvRecordKind::CalendarEntry,
+                                     CsvRecordKind::Resource, CsvRecordKind::HistoricalSession}) {
+        const auto specs = csvFieldsFor(kind);
+        EXPECT_FALSE(specs.empty());
+        EXPECT_FALSE(std::string(toString(kind)) == "unknown");
+        bool hasRequired = false;
+        for (const auto& spec : specs) {
+            hasRequired = hasRequired || spec.required;
+        }
+        EXPECT_TRUE(hasRequired);
+    }
+}
+
+TEST(csvCalendarEntryRejectsReversedInterval)
+{
+    const CsvTable table =
+        parseOrFail("title,startsAt,endsAt\nMeeting,2026-01-01T10:00:00Z,2026-01-01T09:00:00Z\n");
+    CsvRecordImportOptions options;
+    options.kind = CsvRecordKind::CalendarEntry;
+    const auto preview = previewRecords(table, options, 5);
+    EXPECT_TRUE(preview.hasValue());
+    if (preview.hasValue()) {
+        EXPECT_EQ(preview.value().invalidRows, std::size_t{1});
+    }
+}
+
+TEST(csvAssessmentExportRoundTrips)
+{
+    const std::vector<CsvRecordFields> records = {
+        {{"courseId", "course-1"}, {"title", "Unit 4"}, {"weight", "0.2"}, {"preparationMinutes", "90"}}};
+    const std::string text = exportRecords(CsvRecordKind::Assessment, records);
+    const CsvTable table = parseOrFail(text);
+    CsvRecordImportOptions options;
+    options.kind = CsvRecordKind::Assessment;
+    const auto preview = previewRecords(table, options, 5);
+    EXPECT_TRUE(preview.hasValue());
+    if (preview.hasValue()) {
+        EXPECT_EQ(preview.value().invalidRows, std::size_t{0});
+        EXPECT_EQ(preview.value().totalDataRows, std::size_t{1});
+    }
+}

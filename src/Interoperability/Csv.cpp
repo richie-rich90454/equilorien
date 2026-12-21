@@ -873,6 +873,10 @@ const char* toString(CsvRecordKind kind) noexcept
     case CsvRecordKind::Participant: return "participant";
     case CsvRecordKind::Availability: return "availability";
     case CsvRecordKind::GradeRecord: return "grade-record";
+    case CsvRecordKind::Assessment: return "assessment";
+    case CsvRecordKind::CalendarEntry: return "calendar-entry";
+    case CsvRecordKind::Resource: return "resource";
+    case CsvRecordKind::HistoricalSession: return "historical-session";
     }
     return "unknown";
 }
@@ -919,6 +923,55 @@ std::vector<CsvFieldSpec> csvFieldsFor(CsvRecordKind kind)
             {"recordedAt", false, Type::Instant, {}},
             {"exempt", false, Type::Boolean, {}},
             {"extraCredit", false, Type::Boolean, {}},
+        };
+    case CsvRecordKind::Assessment:
+        return {
+            {"id", false, Type::Text, {}},
+            {"courseId", true, Type::Text, {}},
+            {"title", true, Type::Text, {}},
+            {"kind", false, Type::Text, {}},
+            {"classification", false, Type::Text, {}},
+            {"category", false, Type::Text, {}},
+            {"dueAt", false, Type::Instant, {}},
+            {"maxPoints", false, Type::Number, {}},
+            {"weight", false, Type::Number, {}},
+            {"preparedness", false, Type::Number, {}},
+            {"expectedPercentage", false, Type::Number, {}},
+            {"targetPercentage", false, Type::Number, {}},
+            {"ceilingPercentage", false, Type::Number, {}},
+            {"preparationMinutes", false, Type::Integer, {}},
+            {"extraCredit", false, Type::Boolean, {}},
+            {"recordedScore", false, Type::Number, {}},
+        };
+    case CsvRecordKind::CalendarEntry:
+        return {
+            {"id", false, Type::Text, {}},
+            {"calendarId", false, Type::Text, {}},
+            {"title", true, Type::Text, {}},
+            {"startsAt", true, Type::Instant, {}},
+            {"endsAt", true, Type::Instant, {}},
+            {"allDay", false, Type::Boolean, {}},
+            {"location", false, Type::Text, {}},
+            {"status", false, Type::Text, {}},
+        };
+    case CsvRecordKind::Resource:
+        return {
+            {"id", false, Type::Text, {}},
+            {"name", true, Type::Text, {}},
+            {"capacity", false, Type::Integer, {}},
+            {"location", false, Type::Text, {}},
+            {"features", false, Type::Text, {}},
+            {"setupMinutes", false, Type::Integer, {}},
+        };
+    case CsvRecordKind::HistoricalSession:
+        return {
+            {"id", false, Type::Text, {}},
+            {"responsibilityId", true, Type::Text, {}},
+            {"startedAt", true, Type::Instant, {}},
+            {"endedAt", false, Type::Instant, {}},
+            {"minutes", false, Type::Integer, {}},
+            {"progressFraction", false, Type::Number, {}},
+            {"outcome", false, Type::Text, {}},
         };
     }
     return {};
@@ -1197,6 +1250,14 @@ std::string duplicateKey(CsvRecordKind kind, const CsvRecordFields& fields)
         return "availability:" + value("participantId") + ":" + value("startsAt") + ":" + value("endsAt");
     case CsvRecordKind::GradeRecord:
         return "grade:" + value("courseId") + ":" + value("assessmentId") + ":" + value("recordedAt");
+    case CsvRecordKind::Assessment:
+        return "assessment:" + value("courseId") + ":" + value("title") + ":" + value("dueAt");
+    case CsvRecordKind::CalendarEntry:
+        return "event:" + value("title") + ":" + value("startsAt") + ":" + value("endsAt");
+    case CsvRecordKind::Resource:
+        return "resource:" + value("name");
+    case CsvRecordKind::HistoricalSession:
+        return "session:" + value("responsibilityId") + ":" + value("startedAt");
     }
     return {};
 }
@@ -1264,11 +1325,19 @@ Result<CsvRecordPreview> previewRecords(const CsvTable& table, const CsvRecordIm
         }
 
         // Cross-field checks.
-        if (options.kind == CsvRecordKind::Availability) {
+        if (options.kind == CsvRecordKind::Availability || options.kind == CsvRecordKind::CalendarEntry) {
             const auto starts = values.find("startsAt");
             const auto ends = values.find("endsAt");
             if (starts != values.end() && ends != values.end() && ends->second <= starts->second) {
                 record.issues.push_back(CsvRowIssue{rowNumber, "endsAt", "end must be after start",
+                                                    CsvRowIssue::Severity::Error});
+            }
+        }
+        if (options.kind == CsvRecordKind::HistoricalSession) {
+            const auto starts = values.find("startedAt");
+            const auto ends = values.find("endedAt");
+            if (starts != values.end() && ends != values.end() && ends->second < starts->second) {
+                record.issues.push_back(CsvRowIssue{rowNumber, "endedAt", "end must not precede start",
                                                     CsvRowIssue::Severity::Error});
             }
         }

@@ -168,7 +168,7 @@ struct CsvExportOptions {
 // availability, grade records)
 // ---------------------------------------------------------------------------
 
-enum class CsvRecordKind { Responsibility, Participant, Availability, GradeRecord };
+enum class CsvRecordKind { Responsibility, Participant, Availability, GradeRecord, Assessment, CalendarEntry, Resource, HistoricalSession };
 
 [[nodiscard]] const char* toString(CsvRecordKind kind) noexcept;
 
