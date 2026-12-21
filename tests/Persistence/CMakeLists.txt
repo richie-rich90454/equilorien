@@ -10,10 +10,12 @@ add_executable(equilorien_persistence_tests
     CoordinationTests.cpp
     AttachmentTests.cpp
     AggregateRepositoryTests.cpp
+    CommitmentRepositoryTests.cpp
     StructureRepositoryTests.cpp
     AcademicRepositoryTests.cpp
     AnalysisRepositoryTests.cpp
     DurabilityTests.cpp
+    AtomicityPropertyTests.cpp
 )
 
 target_link_libraries(equilorien_persistence_tests

@@ -26,4 +26,8 @@ namespace equilorien::persistence {
 // constraint is changed or removed.
 [[nodiscard]] const char* schemaV5Sql();
 
+// SQL for schema version 6: appointments and deadlines as distinct entities
+// (PLAN 6.2). Additive: no existing table, column or constraint is changed.
+[[nodiscard]] const char* schemaV6Sql();
+
 } // namespace equilorien::persistence

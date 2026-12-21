@@ -34,7 +34,8 @@ struct ValidationReport {
 //
 // Issue codes: "referential-integrity", "overlap", "participant-overlap",
 // "resource-capacity", "resource-availability", "deadline", "session-length",
-// "dependency", "travel-buffer", "locked-commitment", "protected-time",
+// "session-spacing", "dependency", "travel-buffer", "locked-commitment",
+// "protected-time",
 // "selected-action", "effort-consistency", "unsupported-hard-constraint",
 // "unscored-soft-constraint", "status-inconsistent".
 [[nodiscard]] ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan);

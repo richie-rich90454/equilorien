@@ -22,10 +22,10 @@ scheduling::SchedulingInput repairInput()
     input.activities = {
         scheduling::Activity{"A", "resp-A", "A", core::Duration::fromMinutes(120), core::Duration::fromMinutes(30),
                              core::Duration::zero(), false, std::nullopt, std::nullopt, {}, {"p"},
-                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero()},
+                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero(), {}},
         scheduling::Activity{"B", "resp-B", "B", core::Duration::fromMinutes(120), core::Duration::fromMinutes(30),
                              core::Duration::zero(), false, std::nullopt, std::nullopt, {}, {"p"},
-                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero()}};
+                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero(), {}}};
     return input;
 }
 

@@ -103,6 +103,7 @@ const std::vector<MigrationStep>& schemaMigrations()
         MigrationStep{2, 3, "external calendar identity and attachment detail", schemaV3Sql()},
         MigrationStep{3, 4, "follow-up tracking", schemaV4Sql()},
         MigrationStep{4, 5, "coordination profiles and assignments", schemaV5Sql()},
+        MigrationStep{5, 6, "appointments and deadlines", schemaV6Sql()},
     };
     return steps;
 }

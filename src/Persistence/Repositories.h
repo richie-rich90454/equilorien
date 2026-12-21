@@ -801,6 +801,41 @@ private:
     Connection* connection_;
 };
 
+// --- appointments and deadlines ---------------------------------------------
+// An appointment is a commitment at an agreed time; its participants are part
+// of it and are written in the same transaction as the appointment itself.
+class AppointmentRepository {
+public:
+    explicit AppointmentRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<AppointmentRecord> insert(AppointmentRecord record);
+    core::Result<std::optional<AppointmentRecord>> get(const std::string& id) const;
+    core::Result<std::vector<AppointmentRecord>> listInRange(core::Instant from, core::Instant to) const;
+    core::Status update(AppointmentRecord record);
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
+// A deadline is attached to a subject (a responsibility, assessment, project
+// or submission) and is listed by that subject. It is not the subject itself.
+class DeadlineRepository {
+public:
+    explicit DeadlineRepository(Connection& connection) : connection_(&connection) {}
+
+    core::Result<DeadlineRecord> insert(DeadlineRecord record);
+    core::Result<std::optional<DeadlineRecord>> get(const std::string& id) const;
+    core::Result<std::vector<DeadlineRecord>> listForSubject(const std::string& subjectKind,
+                                                             const std::string& subjectId) const;
+    core::Result<std::vector<DeadlineRecord>> listUpTo(core::Instant limit) const;
+    core::Status update(DeadlineRecord record);
+    core::Status remove(const std::string& id);
+
+private:
+    Connection* connection_;
+};
+
 // --- plans ------------------------------------------------------------------
 // A plan owns its ordered entries and its revision history: none of them has
 // meaning outside the plan, so they are exposed through this one aggregate.

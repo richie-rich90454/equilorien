@@ -1,6 +1,8 @@
 #include "Academics/Topics.h"
 
+#include <algorithm>
 #include <cmath>
+#include <map>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -168,6 +170,74 @@ core::Result<TopicMasteryChange> applyPreparationSession(std::vector<Topic>& top
             AssessmentImpact{assessment.id, gain / weightSum * weightOfTarget * 100.0});
     }
     return change;
+}
+
+std::vector<SharedTopicGroup> sharedTopicGroups(const std::vector<Assessment>& assessments)
+{
+    std::map<TopicId, SharedTopicGroup> groups;
+    for (const Assessment& assessment : assessments) {
+        for (const TopicWeight& topicWeight : assessment.topics) {
+            SharedTopicGroup& group = groups[topicWeight.topic];
+            group.topic = topicWeight.topic;
+            if (std::find(group.assessmentIds.begin(), group.assessmentIds.end(), assessment.id)
+                == group.assessmentIds.end()) {
+                group.assessmentIds.push_back(assessment.id);
+                group.totalWeight += topicWeight.weight.value();
+            }
+        }
+    }
+    std::vector<SharedTopicGroup> result;
+    result.reserve(groups.size());
+    for (auto& [topic, group] : groups) {
+        result.push_back(std::move(group));
+    }
+    return result;
+}
+
+core::Result<SharedPreparationBenefit> sharedPreparationBenefit(
+    std::vector<Topic>& topics, const std::vector<Assessment>& assessments, const PreparationSession& session)
+{
+    std::map<std::string, double> before;
+    for (const Assessment& assessment : assessments) {
+        const bool references = std::any_of(assessment.topics.begin(), assessment.topics.end(),
+                                            [&session](const TopicWeight& topicWeight) {
+                                                return topicWeight.topic == session.topic;
+                                            });
+        if (!references) {
+            continue;
+        }
+        const auto percent = assessmentPercentFromTopics(assessment, topics);
+        if (percent) {
+            before.emplace(assessment.id.value(), percent.value());
+        }
+    }
+
+    const auto change = applyPreparationSession(topics, assessments, session);
+    if (!change) {
+        return change.error();
+    }
+
+    SharedPreparationBenefit benefit;
+    benefit.topic = session.topic;
+    benefit.masteryBefore = change.value().before;
+    benefit.masteryAfter = change.value().after;
+    for (const Assessment& assessment : assessments) {
+        const auto previous = before.find(assessment.id.value());
+        if (previous == before.end()) {
+            continue;
+        }
+        const auto after = assessmentPercentFromTopics(assessment, topics);
+        if (!after) {
+            continue;
+        }
+        const double delta = after.value() - previous->second;
+        if (delta == 0.0) {
+            continue;
+        }
+        benefit.impacts.push_back(AssessmentImpact{assessment.id, delta});
+        benefit.totalPercentGain += delta;
+    }
+    return benefit;
 }
 
 } // namespace equilorien::academics

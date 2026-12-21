@@ -73,6 +73,12 @@ Result<OcrResult> LocalProcessOcrEngine::recognize(std::string_view imagePath) c
     if (imagePath.empty()) {
         return Error{ErrorCode::InvalidArgument, "image path is empty", "ocr"};
     }
+    // Recognition is local-only: a remote reference is refused rather than
+    // fetched, so an image can never leave the machine through this path.
+    if (imagePath.find("://") != std::string_view::npos) {
+        return Error{ErrorCode::InvalidArgument,
+                     "OCR accepts local image paths only; remote locations are never fetched or uploaded", "ocr"};
+    }
 
     const std::string path(imagePath);
     std::vector<std::string> arguments;
@@ -115,6 +121,36 @@ Result<OcrResult> LocalProcessOcrEngine::recognize(std::string_view imagePath) c
         result.lines.push_back(OcrLine{std::move(text), BoundingBox{}, std::nullopt});
     }
     return result;
+}
+
+// ---------------------------------------------------------------------------
+// Engine selection
+// ---------------------------------------------------------------------------
+
+std::unique_ptr<OcrEngine> makeOcrEngine(OcrEngineSelection selection)
+{
+    auto local = std::make_unique<LocalProcessOcrEngine>(std::move(selection.localProcess),
+                                                        std::move(selection.runner));
+    const auto adapter = [&selection]() -> std::unique_ptr<OcrEngine> {
+        if (!selection.platformAdapter) {
+            return nullptr;
+        }
+        return selection.platformAdapter();
+    };
+
+    if (selection.preferPlatformAdapter) {
+        if (auto platform = adapter(); platform && platform->isAvailable()) {
+            return platform;
+        }
+    }
+    if (local->isAvailable()) {
+        return local;
+    }
+    if (auto platform = adapter(); platform && platform->isAvailable()) {
+        return platform;
+    }
+    // Nothing configured: an honest NullOcrEngine reports Unsupported.
+    return std::make_unique<NullOcrEngine>();
 }
 
 // ---------------------------------------------------------------------------

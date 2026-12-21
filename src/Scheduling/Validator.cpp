@@ -222,6 +222,43 @@ ValidationReport validatePlan(const SchedulingInput& input, const Plan& plan)
         }
     }
 
+    // Preparation spacing (PLAN 22): a plan that violates the declared gap or
+    // daily session cap is reported, never silently accepted.
+    for (const auto& activity : input.activities) {
+        const SessionShape& shape = activity.shape;
+        if (shape.minimumGap.isZero() && shape.maximumSessionsPerDay == 0) {
+            continue;
+        }
+        std::vector<Interval> intervals;
+        for (const auto& session : plan.sessions) {
+            if (session.activityId == activity.id) {
+                intervals.push_back(session.interval);
+            }
+        }
+        for (const auto& locked : input.lockedEntries) {
+            if (locked.activityId == activity.id) {
+                intervals.push_back(locked.interval);
+            }
+        }
+        std::sort(intervals.begin(), intervals.end(),
+                  [](const Interval& a, const Interval& b) { return a.begin() < b.begin(); });
+        std::map<std::int64_t, int> perDay;
+        for (std::size_t index = 0; index < intervals.size(); ++index) {
+            if (!shape.minimumGap.isZero() && index > 0
+                && intervals[index].begin() < intervals[index - 1].end() + shape.minimumGap.value()) {
+                add(report, IssueSeverity::Error, "session-spacing",
+                    "two sessions of '" + activity.id + "' are closer than the declared minimum gap", activity.id);
+            }
+            if (shape.maximumSessionsPerDay > 0) {
+                const std::int64_t day = core::floorDiv(intervals[index].begin().time_since_epoch().count(), 86400);
+                if (++perDay[day] > shape.maximumSessionsPerDay) {
+                    add(report, IssueSeverity::Error, "session-spacing",
+                        "activity '" + activity.id + "' exceeds its daily session cap", activity.id);
+                }
+            }
+        }
+    }
+
     // Resource capacity and availability.
     for (const auto& resource : input.resources) {
         std::vector<const PlanSession*> users;

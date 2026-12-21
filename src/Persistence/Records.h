@@ -705,6 +705,44 @@ struct ProtectedWindowRecord {
     core::Instant updatedAt{};
 };
 
+// --- appointments and deadlines ---------------------------------------------
+// Distinct from calendar events (an occurrence) and responsibilities
+// (something to do): an appointment is a commitment at an agreed time, and a
+// deadline is a temporal condition attached to another subject.
+struct AppointmentRecord {
+    std::string id;
+    std::string title;
+    core::Instant startsAt{};
+    core::Instant endsAt{};
+    std::string kind{"fixed"}; // fixed, negotiable
+    std::string location;
+    std::int64_t requiredPreparationMinutes{0};
+    std::int64_t travelMinutes{0};
+    bool attendanceRequired{true};
+    std::int64_t cancellationNoticeMinutes{0};
+    bool reschedulable{false};
+    int participantInconvenience{0};
+    std::string alternativeArrangements;
+    std::string confirmationState{"unknown"};
+    std::vector<std::string> participantIds;
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
+struct DeadlineRecord {
+    std::string id;
+    std::string label;
+    core::Instant at{};
+    std::string kind{"unknown"}; // hard, soft, recurring, information-only, unknown
+    std::string subjectKind;
+    std::string subjectId;
+    bool affectsEligibility{false};
+    std::optional<std::int64_t> graceMinutes;
+    std::string timeZone{"UTC"};
+    core::Instant createdAt{};
+    core::Instant updatedAt{};
+};
+
 // --- plans and reminders ----------------------------------------------------
 struct PlanRecord {
     std::string id;

@@ -19,7 +19,7 @@ scheduling::SchedulingInput baseInput()
     input.activities = {scheduling::Activity{"A", "resp-A", "Activity A", core::Duration::fromMinutes(120),
                                              core::Duration::fromMinutes(30), core::Duration::zero(), false,
                                              std::nullopt, std::nullopt, {"r"}, {"p"},
-                                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero()}};
+                                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero(), {}}};
     input.resources = {{"r", "room", 1, {}}};
     return input;
 }
@@ -92,7 +92,7 @@ TEST(validatorCatchesResourceOverCapacity)
     input.activities.push_back(scheduling::Activity{"B", "resp-B", "Activity B", core::Duration::fromMinutes(60),
                                                     core::Duration::fromMinutes(30), core::Duration::zero(), false,
                                                     std::nullopt, std::nullopt, {"r"}, {"p2"},
-                                                    core::Duration::zero(), core::Duration::zero(), core::Duration::zero()});
+                                                    core::Duration::zero(), core::Duration::zero(), core::Duration::zero(), {}});
     input.activities[0].remainingEffort = core::Duration::fromMinutes(60);
     input.activities[0].participantIds = {"p1"};
 
@@ -161,10 +161,10 @@ TEST(validatorCatchesDependencyViolation)
     input.activities = {
         scheduling::Activity{"A", "resp-A", "A", core::Duration::fromMinutes(60), core::Duration::fromMinutes(30),
                              core::Duration::zero(), false, std::nullopt, std::nullopt, {}, {"p"},
-                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero()},
+                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero(), {}},
         scheduling::Activity{"B", "resp-B", "B", core::Duration::fromMinutes(60), core::Duration::fromMinutes(30),
                              core::Duration::zero(), false, std::nullopt, std::nullopt, {}, {"p"},
-                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero()}};
+                             core::Duration::zero(), core::Duration::zero(), core::Duration::zero(), {}}};
     input.dependencies = {{"A", "B", scheduling::DependencyKind::FinishToStart, core::Duration::zero(), true}};
     scheduling::Plan plan;
     plan.sessions = {makeSession("A#0", "A", utc(2026, 3, 2, 10), utc(2026, 3, 2, 11), {"p"}),

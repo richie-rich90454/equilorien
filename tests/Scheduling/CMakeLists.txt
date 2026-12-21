@@ -7,6 +7,10 @@ add_executable(equilorien_scheduling_tests
     RepairTests.cpp
     SolverPolicyTests.cpp
     LocalSearchTests.cpp
+    RecurrenceReferenceTests.cpp
+    PlanPropertyTests.cpp
+    SessionShapeTests.cpp
+    CommitmentTypesTests.cpp
 )
 
 target_link_libraries(equilorien_scheduling_tests

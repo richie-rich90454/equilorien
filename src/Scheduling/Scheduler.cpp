@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <functional>
 #include <map>
@@ -41,12 +42,22 @@ struct PlacementContext {
 
 // Chooses the next session length: at most the maximum, and never leaves a
 // remainder smaller than the minimum unless that remainder is the whole work.
+// A preferred length (PLAN 22) shortens a session when it is within bounds.
 Duration chooseSessionLength(const Activity& activity, Duration remaining)
 {
     if (activity.contiguousOnly || activity.maxSessionLength.isZero() || activity.maxSessionLength >= remaining) {
-        return remaining;
+        Duration length = remaining;
+        const Duration preferred = activity.shape.preferredLength;
+        if (preferred > Duration::zero() && preferred < length) {
+            length = std::max(preferred, std::min(activity.minSessionLength, remaining));
+        }
+        return length;
     }
     Duration length = activity.maxSessionLength;
+    const Duration preferred = activity.shape.preferredLength;
+    if (preferred > Duration::zero() && preferred < length) {
+        length = std::max(preferred, std::min(activity.minSessionLength, remaining));
+    }
     const Duration leftover = remaining - length;
     if (leftover > Duration::zero() && leftover < activity.minSessionLength && remaining > activity.minSessionLength) {
         length = remaining - activity.minSessionLength;
@@ -344,6 +355,8 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
     std::map<std::string, Duration> lockedEffort;
     std::map<std::string, Instant> activityEnd;
     std::map<std::string, Instant> activityStart;
+    // Sessions already placed per activity and UTC day (PLAN 22).
+    std::map<std::string, std::map<std::int64_t, int>> sessionsPerDay;
     for (const auto& locked : input.lockedEntries) {
         if (locked.activityId.empty()) {
             continue;
@@ -475,7 +488,16 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
             }
 
             remaining -= session.effort;
-            earliestBound = later(earliestBound, slot->end());
+            // Spacing between sessions of the same activity (PLAN 22).
+            earliestBound = later(earliestBound, slot->end() + activity.shape.minimumGap.value());
+            if (activity.shape.maximumSessionsPerDay > 0) {
+                const std::int64_t day = core::floorDiv(slot->begin().time_since_epoch().count(), 86400);
+                const int placed = ++sessionsPerDay[activity.id][day];
+                if (placed >= activity.shape.maximumSessionsPerDay) {
+                    earliestBound =
+                        later(earliestBound, Instant(std::chrono::seconds((day + 1) * 86400)));
+                }
+            }
             if (activity.contiguousOnly) {
                 break;
             }
@@ -544,6 +566,13 @@ core::Result<Plan> buildScheduleImpl(const SchedulingInput& input, const SolverB
     plan.assumptions.push_back("Fixed events, locked entries and hard protected windows are excluded from free time.");
     if (!input.constraints.empty()) {
         plan.assumptions.push_back("Soft constraints contribute only when their penalty is defined.");
+    }
+    const bool hasSessionShape =
+        std::any_of(input.activities.begin(), input.activities.end(),
+                    [](const Activity& activity) { return !activity.shape.isDefault(); });
+    if (hasSessionShape) {
+        plan.assumptions.push_back(
+            "Preparation timing costs are the declared session-shape values, not laws of learning.");
     }
     if (budget != nullptr) {
         budget->report(SolverProgress{"construct", static_cast<int>(position), static_cast<int>(activityOrder.size()),
@@ -710,6 +739,51 @@ PlanObjective evaluatePlanObjective(const SchedulingInput& input, const Plan& pl
         default: break;
         }
     }
+    // Preparation timing (PLAN 22): per-session switching cost and retention at
+    // the deadline. Both are minutes-equivalent and only apply to activities
+    // that declared a non-default shape.
+    for (const auto& activity : input.activities) {
+        const SessionShape& shape = activity.shape;
+        if (shape.isDefault()) {
+            continue;
+        }
+        int sessionCount = 0;
+        for (const auto& session : plan.sessions) {
+            if (session.activityId == activity.id) {
+                ++sessionCount;
+            }
+        }
+        for (const auto& locked : input.lockedEntries) {
+            if (locked.activityId == activity.id) {
+                ++sessionCount;
+            }
+        }
+        if (sessionCount > 1 && shape.switchingPenaltyMinutes > 0.0) {
+            const double penalty = static_cast<double>(sessionCount - 1) * shape.switchingPenaltyMinutes;
+            cost += penalty;
+            outcome.violations.push_back(SoftConstraintViolation{
+                "session-shape", activity.id, penalty,
+                "activity '" + activity.id + "' is split into " + std::to_string(sessionCount)
+                    + " sessions; each extra session pays the declared switching cost"});
+        }
+        if (shape.retentionHalfLifeHours > 0.0 && activity.deadline) {
+            const auto end = lastEnd(activity.id);
+            if (end) {
+                const double gapHours = std::max(0.0, minutesBetween(*end, *activity.deadline) / 60.0);
+                const double retention = std::pow(0.5, gapHours / shape.retentionHalfLifeHours);
+                const double penalty = (1.0 - retention) * shape.retentionPenaltyMinutes;
+                if (penalty > 0.0) {
+                    cost += penalty;
+                    outcome.violations.push_back(SoftConstraintViolation{
+                        "session-shape", activity.id, penalty,
+                        "the last session of '" + activity.id + "' ends "
+                            + std::to_string(static_cast<int>(gapHours)) + " h before its deadline; retention "
+                            + std::to_string(retention)});
+                }
+            }
+        }
+    }
+
     outcome.result.value = cost;
     return outcome;
 }

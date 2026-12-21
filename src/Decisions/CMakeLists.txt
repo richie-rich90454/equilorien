@@ -1,4 +1,6 @@
 add_library(equilorien_decisions STATIC
+    AdministrativeConsequences.cpp
+    AdministrativeConsequences.h
     AdvancedMetrics.cpp
     AdvancedMetrics.h
     Comparison.cpp

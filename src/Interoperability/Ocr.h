@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -89,6 +90,29 @@ private:
     LocalProcessOcrConfig config_;
     OcrProcessRunner runner_;
 };
+
+// ---------------------------------------------------------------------------
+// Engine selection
+// ---------------------------------------------------------------------------
+
+// Chooses the OCR engine without putting platform code in the core. The local
+// process engine is the default path on every platform: it is used whenever it
+// is configured. A platform adapter (for example the Windows engine) is
+// optional, is supplied by the platform layer, and is only used when the
+// caller explicitly prefers it or the local process engine is unavailable.
+// Every engine receives a local image path; no selection ever uploads it.
+struct OcrEngineSelection {
+    LocalProcessOcrConfig localProcess;
+    OcrProcessRunner runner;
+    // May be empty on platforms without a built-in engine.
+    std::function<std::unique_ptr<OcrEngine>()> platformAdapter;
+    // When true the platform adapter is tried first, if available.
+    bool preferPlatformAdapter{false};
+};
+
+// Always returns an engine. When nothing is available the result is a
+// NullOcrEngine, which reports Unsupported instead of fabricating lines.
+[[nodiscard]] std::unique_ptr<OcrEngine> makeOcrEngine(OcrEngineSelection selection);
 
 // ---------------------------------------------------------------------------
 // Image preprocessing

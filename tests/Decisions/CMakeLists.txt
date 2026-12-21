@@ -1,4 +1,5 @@
 add_executable(equilorien_decisions_tests
+    AdministrativeConsequenceTests.cpp
     ComparisonTests.cpp
     ConsequenceSlackTests.cpp
     ConfidenceTests.cpp

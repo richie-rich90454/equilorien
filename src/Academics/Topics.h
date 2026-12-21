@@ -59,4 +59,36 @@ struct TopicMasteryChange {
                                                                        const std::vector<Assessment>& assessments,
                                                                        const PreparationSession& session);
 
+// A topic shared by several assessments. The mastery state is one investment
+// that every listed assessment evaluates, so overlapping preparation is never
+// counted as separate duplicated investments (PLAN 21).
+struct SharedTopicGroup {
+    TopicId topic;
+    std::vector<AssessmentId> assessmentIds;
+    // Sum of the assessments' topic weights; a relative measure of how much
+    // the group matters, not a probability.
+    double totalWeight{0.0};
+};
+
+[[nodiscard]] std::vector<SharedTopicGroup> sharedTopicGroups(const std::vector<Assessment>& assessments);
+
+// The result of studying one shared topic: mastery changes once, and every
+// assessment that references the topic reports its own score change.
+struct SharedPreparationBenefit {
+    TopicId topic;
+    double masteryBefore{0.0};
+    double masteryAfter{0.0};
+    // Sum of the per-assessment percent changes; each assessment contributes
+    // only its own score model's evaluation of the same mastery state.
+    double totalPercentGain{0.0};
+    std::vector<AssessmentImpact> impacts;
+};
+
+// Applies one preparation session to the shared mastery state and evaluates
+// every assessment that references the topic through its own score model.
+// Assessments whose topic mastery is unknown are skipped, never scored as
+// zero.
+[[nodiscard]] core::Result<SharedPreparationBenefit> sharedPreparationBenefit(
+    std::vector<Topic>& topics, const std::vector<Assessment>& assessments, const PreparationSession& session);
+
 } // namespace equilorien::academics

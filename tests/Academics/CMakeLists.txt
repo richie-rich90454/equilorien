@@ -7,6 +7,7 @@ add_executable(equilorien_academics_tests
     GoalsTests.cpp
     GradingPolicyFormsTests.cpp
     GradingRobustnessTests.cpp
+    GradingPropertyTests.cpp
     GradingTests.cpp
     ObjectivesTests.cpp
     PreparationTests.cpp

@@ -3,6 +3,7 @@ add_executable(equilorien_interoperability_tests
     IcsTests.cpp
     InterchangeTests.cpp
     JsonTests.cpp
+    InterchangePropertyTests.cpp
     OcrTests.cpp
     main.cpp
 )

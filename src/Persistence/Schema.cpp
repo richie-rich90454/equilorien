@@ -1158,4 +1158,57 @@ ALTER TABLE coordination_groups ADD COLUMN leader_id TEXT REFERENCES participant
 )sql";
 }
 
+const char* schemaV6Sql()
+{
+    // Additive only. Migration 5 stays frozen. Appointments and deadlines are
+    // distinct entities (PLAN 6.2): an appointment is a commitment at an
+    // agreed time, while a deadline is a temporal condition on another subject.
+    return R"sql(
+CREATE TABLE appointments (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL CHECK (length(title) > 0),
+    starts_at INTEGER NOT NULL,
+    ends_at INTEGER NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'fixed' CHECK (kind IN ('fixed', 'negotiable')),
+    location TEXT NOT NULL DEFAULT '',
+    required_preparation_minutes INTEGER NOT NULL DEFAULT 0 CHECK (required_preparation_minutes >= 0),
+    travel_minutes INTEGER NOT NULL DEFAULT 0 CHECK (travel_minutes >= 0),
+    attendance_required INTEGER NOT NULL DEFAULT 1 CHECK (attendance_required IN (0, 1)),
+    cancellation_notice_minutes INTEGER NOT NULL DEFAULT 0 CHECK (cancellation_notice_minutes >= 0),
+    reschedulable INTEGER NOT NULL DEFAULT 0 CHECK (reschedulable IN (0, 1)),
+    participant_inconvenience INTEGER NOT NULL DEFAULT 0 CHECK (participant_inconvenience >= 0),
+    alternative_arrangements TEXT NOT NULL DEFAULT '',
+    confirmation_state TEXT NOT NULL DEFAULT 'unknown'
+        CHECK (confirmation_state IN ('unknown', 'unconfirmed', 'tentative', 'confirmed', 'declined')),
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    CHECK (ends_at >= starts_at)
+) STRICT;
+CREATE INDEX ix_appointments_time ON appointments (starts_at, ends_at);
+
+CREATE TABLE appointment_participants (
+    appointment_id TEXT NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,
+    participant_id TEXT NOT NULL,
+    PRIMARY KEY (appointment_id, participant_id)
+) STRICT;
+
+CREATE TABLE deadlines (
+    id TEXT PRIMARY KEY,
+    label TEXT NOT NULL DEFAULT '',
+    at INTEGER NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'unknown'
+        CHECK (kind IN ('hard', 'soft', 'recurring', 'information-only', 'unknown')),
+    subject_kind TEXT NOT NULL DEFAULT '',
+    subject_id TEXT NOT NULL DEFAULT '',
+    affects_eligibility INTEGER NOT NULL DEFAULT 0 CHECK (affects_eligibility IN (0, 1)),
+    grace_minutes INTEGER CHECK (grace_minutes IS NULL OR grace_minutes >= 0),
+    time_zone TEXT NOT NULL DEFAULT 'UTC',
+    created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+    updated_at INTEGER NOT NULL DEFAULT (unixepoch())
+) STRICT;
+CREATE INDEX ix_deadlines_at ON deadlines (at);
+CREATE INDEX ix_deadlines_subject ON deadlines (subject_kind, subject_id);
+)sql";
+}
+
 } // namespace equilorien::persistence

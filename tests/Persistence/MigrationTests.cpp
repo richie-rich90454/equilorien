@@ -193,3 +193,36 @@ TEST(migratesVersionTwoToCurrentAdditively)
     EXPECT_TRUE(recorded.hasValue());
     EXPECT_EQ(recorded.value(), std::int64_t{1});
 }
+
+TEST(migratesVersionFiveToCurrentAdditively)
+{
+    testing::TempDir dir;
+    const std::string path = dir.file("v5.db");
+    {
+        auto connection = Connection::open(path, OpenMode::Create);
+        EXPECT_TRUE(connection.hasValue());
+        EXPECT_TRUE(connection.value().setApplicationId(kApplicationId).ok());
+        EXPECT_TRUE(connection.value().setUserVersion(0).ok());
+        EXPECT_TRUE(connection.value().execute(schemaV1Sql()).ok());
+        EXPECT_TRUE(connection.value().execute(schemaV2Sql()).ok());
+        EXPECT_TRUE(connection.value().execute(schemaV3Sql()).ok());
+        EXPECT_TRUE(connection.value().execute(schemaV4Sql()).ok());
+        EXPECT_TRUE(connection.value().execute(schemaV5Sql()).ok());
+        EXPECT_TRUE(connection.value().setUserVersion(5).ok());
+        EXPECT_TRUE(connection.value().execute("INSERT INTO preferences(key, value) VALUES('kept', 'v5')").ok());
+    }
+
+    const auto migrated = migrateToLatest(path);
+    EXPECT_TRUE(migrated.hasValue());
+
+    auto connection = Connection::open(path, OpenMode::ReadOnly);
+    EXPECT_TRUE(connection.hasValue());
+    EXPECT_EQ(connection.value().userVersion().value(), std::int64_t{kCurrentSchemaVersion});
+    // The new entities exist and the old data survived.
+    EXPECT_TRUE(tableExists(connection.value(), "appointments"));
+    EXPECT_TRUE(tableExists(connection.value(), "appointment_participants"));
+    EXPECT_TRUE(tableExists(connection.value(), "deadlines"));
+    auto kept = connection.value().queryInt64("SELECT COUNT(*) FROM preferences WHERE key = 'kept'");
+    EXPECT_TRUE(kept.hasValue());
+    EXPECT_EQ(kept.value(), std::int64_t{1});
+}

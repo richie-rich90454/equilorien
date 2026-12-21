@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -107,6 +108,81 @@ TEST(ocrProcessAdapterIsOptionalAndLocal)
     EXPECT_EQ(captured.size(), std::size_t{2});
     EXPECT_EQ(captured[0], std::string("local/photo.png"));
     EXPECT_EQ(captured[1], std::string("stdout"));
+}
+
+TEST(localProcessOcrRefusesRemoteLocations)
+{
+    bool called = false;
+    LocalProcessOcrEngine engine(LocalProcessOcrConfig{"local", "fake-ocr", {"{image}"}},
+                                 [&called](const std::string&, const std::vector<std::string>&) {
+                                     called = true;
+                                     return core::Result<std::string>(std::string("text"));
+                                 });
+    const auto remote = engine.recognize("https://example.com/timetable.png");
+    EXPECT_FALSE(remote.hasValue());
+    if (!remote.hasValue()) {
+        EXPECT_EQ(remote.error().code, core::ErrorCode::InvalidArgument);
+    }
+    // The configured runner is never asked to touch a remote location.
+    EXPECT_FALSE(called);
+}
+
+TEST(ocrEngineSelectionDefaultsToLocalProcess)
+{
+    OcrEngineSelection selection;
+    selection.localProcess.engineName = "local";
+    selection.localProcess.executable = "fake-ocr";
+    selection.runner = [](const std::string&, const std::vector<std::string>&) {
+        return core::Result<std::string>(std::string("text"));
+    };
+    int adapterCalls = 0;
+    selection.platformAdapter = [&adapterCalls]() -> std::unique_ptr<OcrEngine> {
+        ++adapterCalls;
+        return std::make_unique<SyntheticOcrEngine>("platform", std::vector<OcrLine>{});
+    };
+
+    const auto engine = makeOcrEngine(std::move(selection));
+    EXPECT_TRUE(engine != nullptr);
+    EXPECT_EQ(engine->name(), std::string("local"));
+    // The platform adapter is optional and was not consulted.
+    EXPECT_EQ(adapterCalls, 0);
+}
+
+TEST(ocrEngineSelectionFallsBackToThePlatformAdapter)
+{
+    OcrEngineSelection selection;
+    int adapterCalls = 0;
+    selection.platformAdapter = [&adapterCalls]() -> std::unique_ptr<OcrEngine> {
+        ++adapterCalls;
+        return std::make_unique<SyntheticOcrEngine>("platform", std::vector<OcrLine>{});
+    };
+
+    const auto engine = makeOcrEngine(std::move(selection));
+    EXPECT_EQ(engine->name(), std::string("platform"));
+    EXPECT_EQ(adapterCalls, 1);
+}
+
+TEST(ocrEngineSelectionPrefersPlatformOnlyWhenRequested)
+{
+    OcrEngineSelection selection;
+    selection.localProcess.engineName = "local";
+    selection.localProcess.executable = "fake-ocr";
+    selection.runner = [](const std::string&, const std::vector<std::string>&) {
+        return core::Result<std::string>(std::string("text"));
+    };
+    selection.platformAdapter = []() -> std::unique_ptr<OcrEngine> {
+        return std::make_unique<SyntheticOcrEngine>("platform", std::vector<OcrLine>{});
+    };
+    selection.preferPlatformAdapter = true;
+
+    EXPECT_EQ(makeOcrEngine(std::move(selection))->name(), std::string("platform"));
+}
+
+TEST(ocrEngineSelectionWithoutAnEngineIsHonest)
+{
+    const auto engine = makeOcrEngine(OcrEngineSelection{});
+    EXPECT_EQ(engine->name(), std::string("none"));
+    EXPECT_FALSE(engine->isAvailable());
 }
 
 TEST(imagePreprocessingStaysInTheCore)
