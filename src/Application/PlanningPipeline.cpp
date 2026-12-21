@@ -158,8 +158,10 @@ void appendEvidence(PlanningPipelineResult& result)
     trace.decisionId = "planning-pipeline";
     trace.selectedAction = result.executable ? "validated schedule" : "no executable schedule";
     trace.solutionStatus = core::toString(result.status);
-    trace.objective = explanations::ObjectiveEvidence{"maximize expected course-grade improvement",
-                                                      result.allocation.objectiveValue, "course-grade points"};
+    trace.objective = explanations::ObjectiveEvidence{result.allocation.objectiveLabel.empty()
+                                                          ? "maximize expected course-grade improvement"
+                                                          : result.allocation.objectiveLabel,
+                                                      result.allocation.objectiveValue, "objective units"};
 
     for (const auto& entry : result.allocation.entries) {
         std::ostringstream value;
@@ -227,7 +229,32 @@ std::string planningSnapshotHash(const PlanningPipelineRequest& request)
         hashInt(hash, static_cast<std::int64_t>(assessment->recoveryAvailability));
         hashInt(hash, assessment->estimatedPreparation.seconds());
         hashCurve(hash, assessment->curve);
+        hashNumber(hash, assessment->importance);
+        if (assessment->currentGradeFraction) {
+            hashNumber(hash, *assessment->currentGradeFraction);
+        }
+        if (assessment->targetGradeFraction) {
+            hashNumber(hash, *assessment->targetGradeFraction);
+        }
+        if (assessment->baselineImprovement) {
+            hashNumber(hash, *assessment->baselineImprovement);
+        }
+        if (assessment->recoveryProbability) {
+            hashNumber(hash, *assessment->recoveryProbability);
+        }
+        for (const auto& topic : assessment->topics) {
+            hashText(hash, topic.first);
+            hashNumber(hash, topic.second);
+        }
+        if (assessment->deadline) {
+            hashInstant(hash, *assessment->deadline);
+        }
+        if (assessment->minimumGradeFraction) {
+            hashNumber(hash, *assessment->minimumGradeFraction);
+        }
+        hashInt(hash, assessment->protectedPreparation.seconds());
     }
+    hashInt(hash, static_cast<std::int64_t>(request.preparation.objective));
     hashInt(hash, request.preparation.availableTime.seconds());
     hashInt(hash, request.preparation.increment.seconds());
     hashNumber(hash, request.preparation.defaultWeightPercent);

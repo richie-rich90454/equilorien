@@ -1,4 +1,6 @@
 add_library(equilorien_application STATIC
+    AcademicConfiguration.cpp
+    AcademicConfiguration.h
     AcademicPlanner.cpp
     AcademicPlanner.h
     Command.h

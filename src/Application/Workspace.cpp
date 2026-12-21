@@ -10,7 +10,9 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdlib>
 #include <optional>
+#include <sstream>
 #include <utility>
 
 namespace equilorien::application {
@@ -21,6 +23,31 @@ core::Instant now()
 {
     return core::Instant(
         std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()));
+}
+
+// Canonical text for a typed scenario value. Old and new values go through the
+// same formatter, so a stored old value can be compared exactly.
+std::string canonicalNumber(double value)
+{
+    std::ostringstream stream;
+    stream.precision(12);
+    stream << value;
+    return stream.str();
+}
+
+std::string isoDateOf(core::Instant instant)
+{
+    const std::int64_t seconds = instant.time_since_epoch().count();
+    return core::LocalDate::fromEpochDays(core::floorDiv(seconds, 86400)).toIsoString();
+}
+
+core::Result<core::Instant> instantFromIsoDate(const std::string& text)
+{
+    const auto date = core::LocalDate::parseIso(text);
+    if (!date) {
+        return core::makeError(core::ErrorCode::Validation, "expected an ISO date (YYYY-MM-DD)", text);
+    }
+    return core::Instant(std::chrono::seconds(date->toEpochDays() * 86400));
 }
 
 const char* deadlineTypeToString(responsibilities::DeadlineType type)
@@ -665,7 +692,7 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
 
     std::string oldValue;
     if (entityKind == "responsibility") {
-        if (fieldName != "status" && fieldName != "title" && fieldName != "category") {
+        if (fieldName != "status" && fieldName != "title" && fieldName != "category" && fieldName != "deadline") {
             return core::makeError(core::ErrorCode::Unsupported, "cannot record field '" + fieldName + "'", entityId);
         }
         auto responsibilities = listResponsibilities(10000);
@@ -683,11 +710,13 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
             oldValue = responsibilities::toString(found->status);
         } else if (fieldName == "title") {
             oldValue = found->title;
+        } else if (fieldName == "deadline") {
+            oldValue = found->deadline ? isoDateOf(*found->deadline) : std::string();
         } else {
             oldValue = found->categoryId;
         }
     } else if (entityKind == "course") {
-        if (fieldName != "title" && fieldName != "status") {
+        if (fieldName != "title" && fieldName != "status" && fieldName != "credits") {
             return core::makeError(core::ErrorCode::Unsupported, "cannot record field '" + fieldName + "'", entityId);
         }
         persistence::CourseRepository repository(*connection_);
@@ -698,9 +727,16 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
         if (!course.value()) {
             return core::makeError(core::ErrorCode::NotFound, "no such course", entityId);
         }
-        oldValue = fieldName == "title" ? course.value()->title : course.value()->status;
+        if (fieldName == "title") {
+            oldValue = course.value()->title;
+        } else if (fieldName == "status") {
+            oldValue = course.value()->status;
+        } else {
+            oldValue = canonicalNumber(course.value()->credits);
+        }
     } else if (entityKind == "assessment") {
-        if (fieldName != "title" && fieldName != "status") {
+        if (fieldName != "title" && fieldName != "status" && fieldName != "weight" &&
+            fieldName != "dueAt" && fieldName != "preparationMinutes" && fieldName != "targetPercentage") {
             return core::makeError(core::ErrorCode::Unsupported, "cannot record field '" + fieldName + "'", entityId);
         }
         persistence::AssessmentRepository repository(*connection_);
@@ -711,7 +747,21 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
         if (!assessment.value()) {
             return core::makeError(core::ErrorCode::NotFound, "no such assessment", entityId);
         }
-        oldValue = fieldName == "title" ? assessment.value()->title : assessment.value()->status;
+        if (fieldName == "title") {
+            oldValue = assessment.value()->title;
+        } else if (fieldName == "status") {
+            oldValue = assessment.value()->status;
+        } else if (fieldName == "weight") {
+            oldValue = canonicalNumber(assessment.value()->weight);
+        } else if (fieldName == "dueAt") {
+            oldValue = assessment.value()->dueAt ? isoDateOf(*assessment.value()->dueAt) : std::string();
+        } else if (fieldName == "preparationMinutes") {
+            oldValue = std::to_string(assessment.value()->preparationMinutes);
+        } else {
+            oldValue = assessment.value()->targetPercentage
+                ? canonicalNumber(*assessment.value()->targetPercentage)
+                : std::string();
+        }
     } else {
         return core::makeError(core::ErrorCode::Unsupported, "cannot record a change to '" + entityKind + "'",
                                entityId);
@@ -719,6 +769,26 @@ core::Status Workspace::addScenarioChange(const std::string& scenarioId, const s
 
     if (fieldName == "title" && newValue.empty()) {
         return core::makeError(core::ErrorCode::Validation, "a title must not be empty", entityId);
+    }
+    if ((fieldName == "weight" || fieldName == "targetPercentage" || fieldName == "credits") &&
+        !newValue.empty()) {
+        char* end = nullptr;
+        std::strtod(newValue.c_str(), &end);
+        if (end == newValue.c_str() || *end != '\0') {
+            return core::makeError(core::ErrorCode::Validation, "expected a number", newValue);
+        }
+    }
+    if ((fieldName == "dueAt" || fieldName == "deadline") && !newValue.empty()) {
+        if (const auto parsed = instantFromIsoDate(newValue); !parsed) {
+            return parsed.error();
+        }
+    }
+    if (fieldName == "preparationMinutes" && !newValue.empty()) {
+        char* end = nullptr;
+        std::strtoll(newValue.c_str(), &end, 10);
+        if (end == newValue.c_str() || *end != '\0') {
+            return core::makeError(core::ErrorCode::Validation, "expected a whole number of minutes", newValue);
+        }
     }
 
     persistence::ScenarioChangeRepository repository(*connection_);
@@ -779,7 +849,8 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
         std::string current;
         bool hasCurrent = false;
         if (change.entityKind == "responsibility") {
-            if (change.fieldName != "status" && change.fieldName != "title" && change.fieldName != "category") {
+            if (change.fieldName != "status" && change.fieldName != "title" && change.fieldName != "category" &&
+                change.fieldName != "deadline") {
                 return core::makeError(core::ErrorCode::Unsupported, "cannot apply field '" + change.fieldName + "'",
                                        change.entityId);
             }
@@ -791,16 +862,18 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
                 return core::makeError(core::ErrorCode::NotFound, "the responsibility in this change no longer exists",
                                        change.entityId);
             }
-            hasCurrent = true;
             if (change.fieldName == "status") {
                 current = responsibilities::toString(found->status);
             } else if (change.fieldName == "title") {
                 current = found->title;
+            } else if (change.fieldName == "deadline") {
+                current = found->deadline ? isoDateOf(*found->deadline) : std::string();
             } else {
                 current = found->categoryId;
             }
+            hasCurrent = !current.empty();
         } else if (change.entityKind == "course") {
-            if (change.fieldName != "title" && change.fieldName != "status") {
+            if (change.fieldName != "title" && change.fieldName != "status" && change.fieldName != "credits") {
                 return core::makeError(core::ErrorCode::Unsupported, "cannot apply field '" + change.fieldName + "'",
                                        change.entityId);
             }
@@ -814,9 +887,17 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
                                        change.entityId);
             }
             hasCurrent = true;
-            current = change.fieldName == "title" ? course.value()->title : course.value()->status;
+            if (change.fieldName == "title") {
+                current = course.value()->title;
+            } else if (change.fieldName == "status") {
+                current = course.value()->status;
+            } else {
+                current = canonicalNumber(course.value()->credits);
+            }
         } else if (change.entityKind == "assessment") {
-            if (change.fieldName != "title" && change.fieldName != "status") {
+            if (change.fieldName != "title" && change.fieldName != "status" && change.fieldName != "weight" &&
+                change.fieldName != "dueAt" && change.fieldName != "preparationMinutes" &&
+                change.fieldName != "targetPercentage") {
                 return core::makeError(core::ErrorCode::Unsupported, "cannot apply field '" + change.fieldName + "'",
                                        change.entityId);
             }
@@ -829,8 +910,22 @@ core::Result<Workspace::ScenarioApplyPlan> Workspace::validateScenarioApply(cons
                 return core::makeError(core::ErrorCode::NotFound, "the assessment in this change no longer exists",
                                        change.entityId);
             }
-            hasCurrent = true;
-            current = change.fieldName == "title" ? assessment.value()->title : assessment.value()->status;
+            if (change.fieldName == "title") {
+                current = assessment.value()->title;
+            } else if (change.fieldName == "status") {
+                current = assessment.value()->status;
+            } else if (change.fieldName == "weight") {
+                current = canonicalNumber(assessment.value()->weight);
+            } else if (change.fieldName == "dueAt") {
+                current = assessment.value()->dueAt ? isoDateOf(*assessment.value()->dueAt) : std::string();
+            } else if (change.fieldName == "preparationMinutes") {
+                current = std::to_string(assessment.value()->preparationMinutes);
+            } else {
+                current = assessment.value()->targetPercentage
+                    ? canonicalNumber(*assessment.value()->targetPercentage)
+                    : std::string();
+            }
+            hasCurrent = !current.empty();
         } else {
             return core::makeError(core::ErrorCode::Unsupported, "cannot apply a change to '" + change.entityKind + "'",
                                    change.entityId);
@@ -909,6 +1004,17 @@ core::Status Workspace::applyScenario(const std::string& id)
                                                         change.entityId)};
                 }
                 updated.title = value;
+            } else if (change.fieldName == "deadline") {
+                if (value.empty()) {
+                    updated.deadline.reset();
+                } else {
+                    const auto parsed = instantFromIsoDate(value);
+                    if (!parsed) {
+                        revision_ = revisionBefore;
+                        return core::Status{parsed.error()};
+                    }
+                    updated.deadline = parsed.value();
+                }
             } else {
                 updated.categoryId = value;
             }
@@ -935,6 +1041,8 @@ core::Status Workspace::applyScenario(const std::string& id)
                     return core::makeError(core::ErrorCode::Validation, "a course needs a title", change.entityId);
                 }
                 updated.title = value;
+            } else if (change.fieldName == "credits") {
+                updated.credits = std::strtod(value.c_str(), nullptr);
             } else {
                 updated.status = value;
             }
@@ -962,6 +1070,23 @@ core::Status Workspace::applyScenario(const std::string& id)
                     return core::makeError(core::ErrorCode::Validation, "an assessment needs a title", change.entityId);
                 }
                 updated.title = value;
+            } else if (change.fieldName == "weight") {
+                updated.weight = std::strtod(value.c_str(), nullptr);
+            } else if (change.fieldName == "dueAt") {
+                if (value.empty()) {
+                    updated.dueAt.reset();
+                } else {
+                    const auto parsed = instantFromIsoDate(value);
+                    if (!parsed) {
+                        revision_ = revisionBefore;
+                        return core::Status{parsed.error()};
+                    }
+                    updated.dueAt = parsed.value();
+                }
+            } else if (change.fieldName == "preparationMinutes") {
+                updated.preparationMinutes = std::strtoll(value.c_str(), nullptr, 10);
+            } else if (change.fieldName == "targetPercentage") {
+                updated.targetPercentage = std::strtod(value.c_str(), nullptr);
             } else {
                 updated.status = value;
             }
