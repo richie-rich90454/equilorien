@@ -351,3 +351,48 @@ TEST(timetablePipelineProducesProposedCandidates)
         EXPECT_EQ(candidate.state, CandidateState::Proposed);
     }
 }
+
+TEST(localProcessOcrEngineComposesTheConfiguredArguments)
+{
+    std::string seenExecutable;
+    std::vector<std::string> seenArguments;
+    LocalProcessOcrConfig config;
+    config.engineName = "external";
+    config.executable = "fake-ocr";
+    config.arguments = {"--image", "{image}", "stdout"};
+    LocalProcessOcrEngine engine(config, [&](const std::string& executable,
+                                            const std::vector<std::string>& arguments) {
+        seenExecutable = executable;
+        seenArguments = arguments;
+        return core::Result<std::string>(std::string("Monday 08:00-09:30 Math"));
+    });
+    EXPECT_TRUE(engine.isAvailable());
+    EXPECT_EQ(engine.name(), std::string("external"));
+    const auto recognized = engine.recognize("local.png");
+    EXPECT_TRUE(recognized.hasValue());
+    EXPECT_EQ(seenExecutable, std::string("fake-ocr"));
+    EXPECT_EQ(seenArguments.size(), std::size_t{3});
+    EXPECT_EQ(seenArguments[1], std::string("local.png"));
+    EXPECT_EQ(recognized.value().lines.front().text, std::string("Monday 08:00-09:30 Math"));
+
+    // Without an argument containing {image} the path is appended last.
+    config.arguments = {"stdout"};
+    LocalProcessOcrEngine appending(config, [&](const std::string&,
+                                                const std::vector<std::string>& arguments) {
+        seenArguments = arguments;
+        return core::Result<std::string>(std::string("text"));
+    });
+    EXPECT_TRUE(appending.recognize("second.png").hasValue());
+    EXPECT_EQ(seenArguments.back(), std::string("second.png"));
+
+    // A missing executable or runner is reported, never assumed available.
+    LocalProcessOcrEngine unconfigured(LocalProcessOcrConfig{}, OcrProcessRunner{});
+    EXPECT_FALSE(unconfigured.isAvailable());
+    EXPECT_FALSE(unconfigured.recognize("local.png").hasValue());
+
+    LocalProcessOcrEngine failing(config, [](const std::string&, const std::vector<std::string>&) {
+        return core::Result<std::string>(
+            core::makeError(core::ErrorCode::NotFound, "the OCR binary is not installed"));
+    });
+    EXPECT_FALSE(failing.recognize("local.png").hasValue());
+}
